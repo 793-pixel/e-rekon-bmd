@@ -2063,6 +2063,7 @@ window.impJSON = function(e) {
       return;
     }
 
+    var dbSebelumnya = db;
     try {
       db = dataBaru;
       db.simda = db.simda || { rows: [], fileName: '', importedAt: null };
@@ -2072,7 +2073,11 @@ window.impJSON = function(e) {
       render();
       alert('Draf berhasil dimuat.');
     } catch (err) {
-      alert('Backup gagal diterapkan. Periksa file dan coba lagi. Data mungkin perlu dimuat ulang dari backup sebelumnya.');
+      db = dbSebelumnya;
+      attachScopeGetters();
+      try { sv(); } catch (e) {}
+      render();
+      alert('Backup gagal diterapkan. Data sebelumnya dipulihkan dan tidak diganti.');
     }
     e.target.value = '';
   };
