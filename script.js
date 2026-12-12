@@ -39,6 +39,7 @@ var db = JSON.parse(localStorage.getItem('spn_bmd_v2')) || JSON.parse(JSON.strin
   if (db.id && idDihapus.indexOf(db.id.skpd) !== -1) {
     db.id.skpd = db.skpd && db.skpd.length ? db.skpd[0].id : '';
   }
+  if (idDihapus.length) sv();
 })();
 // DATA SALDO AKHIR SIMDA - DISIMPAN GLOBAL, TIDAK TERIKAT SKPD
 db.simda = db.simda || {
