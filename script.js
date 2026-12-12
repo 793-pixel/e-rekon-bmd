@@ -921,7 +921,7 @@ window.importSimdaExcel = function(event) {
       ['JALAN, IRIGASI DAN JARINGAN'],
       ['ASET TETAP LAINNYA'],
       ['KONTRUKSI DALAM PENGERJAAN', 'KONSTRUKSI DALAM PENGERJAAN'],
-      ['JUMLAH'],
+      ['JUMLAH', 'JUMLAH ASET TETAP'],
       ['Aset Rusak Berat/Tidak diketahui Keberadaan', 'ASET RUSAK BERAT'],
       ['Aset Tidak Berwujud', 'ASET TIDAK BERWUJUD'],
       ['SEWA'],
@@ -1048,7 +1048,7 @@ window.importSimdaExcel = function(event) {
           ),
 
           jumlah: angkaExcel(
-            ambil(r, ['JUMLAH'])
+            ambil(r, ['JUMLAH', 'JUMLAH ASET TETAP'])
           ),
 
           aset_rb: angkaExcel(
