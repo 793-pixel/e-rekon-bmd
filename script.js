@@ -11,7 +11,74 @@ var DEF = {
   mut: { persediaan:[], kib_a:[], kib_b:[], kib_c:[], kib_d:[], kib_e:[], kib_f:[], aset_rb:[], aset_tb:[], aset_mp:[] },
   cat: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" }
 };
-var db = JSON.parse(localStorage.getItem('spn_bmd_v2')) || JSON.parse(JSON.stringify(DEF));
+
+function validasiStrukturDb(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (!data.id || typeof data.id !== 'object' || Array.isArray(data.id)) return false;
+  if (!data.pj || typeof data.pj !== 'object' || Array.isArray(data.pj)) return false;
+  if (!Array.isArray(data.skpd)) return false;
+
+  if (data.skpd.some(function(s) {
+    return !s || typeof s !== 'object' || Array.isArray(s) ||
+      (typeof s.id !== 'string' && typeof s.id !== 'number') ||
+      !String(s.id).trim() || typeof s.nama !== 'string';
+  })) return false;
+
+  if (data.dataSkpd !== undefined) {
+    if (!data.dataSkpd || typeof data.dataSkpd !== 'object' || Array.isArray(data.dataSkpd)) return false;
+    var kunciData = ['awal','peng','ket','mut','cat'];
+    for (var id in data.dataSkpd) {
+      if (!Object.prototype.hasOwnProperty.call(data.dataSkpd, id)) continue;
+      var d = data.dataSkpd[id];
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+      for (var i = 0; i < kunciData.length; i++) {
+        var k = kunciData[i];
+        if (d[k] !== undefined && (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k]))) return false;
+      }
+      if (d.mut) {
+        for (var mk in d.mut) {
+          if (Object.prototype.hasOwnProperty.call(d.mut, mk) && !Array.isArray(d.mut[mk])) return false;
+        }
+      }
+    }
+  }
+
+  if (data.simda !== undefined &&
+      (!data.simda || typeof data.simda !== 'object' || Array.isArray(data.simda) ||
+       (data.simda.rows !== undefined && !Array.isArray(data.simda.rows)))) return false;
+
+  for (var j = 0; j < 5; j++) {
+    var kunciRoot = ['awal','peng','ket','mut','cat'][j];
+    if (data[kunciRoot] !== undefined &&
+        (!data[kunciRoot] || typeof data[kunciRoot] !== 'object' || Array.isArray(data[kunciRoot]))) return false;
+  }
+  if (data.mut) {
+    for (var rk in data.mut) {
+      if (Object.prototype.hasOwnProperty.call(data.mut, rk) && !Array.isArray(data.mut[rk])) return false;
+    }
+  }
+  return true;
+}
+
+var db;
+var peringatanDataLokal = '';
+var dataLokalMentah = null;
+try {
+  dataLokalMentah = localStorage.getItem('spn_bmd_v2');
+  if (dataLokalMentah) {
+    var dataLokal = JSON.parse(dataLokalMentah);
+    if (!validasiStrukturDb(dataLokal)) throw new Error('Struktur data tidak sesuai.');
+    db = dataLokal;
+  } else {
+    db = JSON.parse(JSON.stringify(DEF));
+  }
+} catch (err) {
+  if (dataLokalMentah) {
+    try { localStorage.setItem('spn_bmd_v2_corrupt_backup', dataLokalMentah); } catch (e) {}
+  }
+  db = JSON.parse(JSON.stringify(DEF));
+  peringatanDataLokal = 'Data tersimpan di browser tidak dapat dibaca atau strukturnya tidak sesuai. Aplikasi dibuka dengan data kosong. Salinan data bermasalah dipertahankan bila browser mengizinkan. Jangan simpan data baru sebelum memeriksa atau memulihkan backup.';
+}
 
 // Bersihkan dua SKPD uji coba yang tidak digunakan.
 (function() {
@@ -1968,30 +2035,57 @@ window.cetakSemua = function() {
 
 window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
 window.impJSON = function(e) {
+  var file = e && e.target && e.target.files && e.target.files[0];
+  if (!file) {
+    alert('Pilih file backup JSON terlebih dahulu.');
+    return;
+  }
+
   var r = new FileReader();
-
   r.onload = function(ev) {
-    db = JSON.parse(ev.target.result);
-
-    // Pastikan data SIMDA tetap tersedia setelah draf dimuat
-    db.simda = db.simda || {
-      rows: [],
-      fileName: '',
-      importedAt: null
-    };
-
-    if (!Array.isArray(db.simda.rows)) {
-      db.simda.rows = [];
+    var dataBaru;
+    try {
+      dataBaru = JSON.parse(ev.target.result);
+    } catch (err) {
+      alert('File backup tidak dapat dibaca: format JSON rusak atau tidak valid. Data aktif tidak diubah.');
+      e.target.value = '';
+      return;
     }
 
-    attachScopeGetters();
-    sv();
-    render();
+    if (!validasiStrukturDb(dataBaru)) {
+      alert('Struktur file bukan backup E-REKON BMD yang sesuai. Data aktif tidak diubah.');
+      e.target.value = '';
+      return;
+    }
 
-    alert("Draf dimuat!");
+    if (!confirm('Muat backup ini dan ganti seluruh data yang sedang terbuka? Pastikan backup data saat ini sudah disimpan.')) {
+      e.target.value = '';
+      return;
+    }
+
+    var dbSebelumnya = db;
+    try {
+      db = dataBaru;
+      db.simda = db.simda || { rows: [], fileName: '', importedAt: null };
+      if (!Array.isArray(db.simda.rows)) db.simda.rows = [];
+      attachScopeGetters();
+      sv();
+      render();
+      alert('Draf berhasil dimuat.');
+    } catch (err) {
+      db = dbSebelumnya;
+      attachScopeGetters();
+      try { sv(); } catch (e) {}
+      render();
+      alert('Backup gagal diterapkan. Data sebelumnya dipulihkan dan tidak diganti.');
+    }
+    e.target.value = '';
   };
-
-  r.readAsText(e.target.files[0]);
+  r.onerror = function() {
+    alert('File backup gagal dibaca oleh browser. Data aktif tidak diubah.');
+    e.target.value = '';
+  };
+  r.readAsText(file);
 };
   window.resetData = function() {
     if (confirm("Reset data?")) {
@@ -2011,5 +2105,6 @@ window.impJSON = function(e) {
   };
 
 render();
+if (peringatanDataLokal) setTimeout(function() { alert(peringatanDataLokal); }, 0);
 var logoEl = document.getElementById('sbLogo');
 if (logoEl) logoEl.src = LOGO_SPN;
