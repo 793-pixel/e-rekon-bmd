@@ -852,7 +852,10 @@ window.importSimdaExcel = function(event) {
     }
 
     var n = Number(s);
-    return isFinite(n) ? Number(n.toFixed(4)) : 0;
+    if (!isFinite(n)) {
+      throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
+    }
+    return Number(n.toFixed(4));
   } 
 
   function ambil(row, daftarNama) {
@@ -877,6 +880,54 @@ window.importSimdaExcel = function(event) {
       .replace(/\.0$/, '');
   }
 
+  function validasiKolom(data) {
+    var tersedia = {};
+    Object.keys(data[0] || {}).forEach(function(k) {
+      tersedia[normalisasi(k)] = true;
+    });
+
+    var wajib = [
+      ['Kode', 'Kode Satker'],
+      ['NAMA SATKER', 'Nama Satker'],
+      ['TANAH'],
+      ['PERALATAN DAN MESIN'],
+      ['GEDUNG DAN BANGUNAN'],
+      ['JALAN, IRIGASI DAN JARINGAN'],
+      ['ASET TETAP LAINNYA'],
+      ['KONTRUKSI DALAM PENGERJAAN', 'KONSTRUKSI DALAM PENGERJAAN'],
+      ['Aset Rusak Berat/Tidak diketahui Keberadaan', 'ASET RUSAK BERAT'],
+      ['Aset Tidak Berwujud', 'ASET TIDAK BERWUJUD'],
+      ['SEWA'],
+      ['PINJAM PAKAI'],
+      ['PDAM'],
+      ['KETERANGAN']
+    ];
+
+    var kurang = wajib.filter(function(alternatif) {
+      return !alternatif.some(function(n) {
+        return tersedia[normalisasi(n)];
+      });
+    }).map(function(alternatif) {
+      return alternatif[0];
+    });
+
+    if (kurang.length) {
+      throw new Error('Kolom wajib tidak ditemukan: ' + kurang.join(', ') +
+        '. Gunakan file Excel sesuai format template.');
+    }
+  }
+
+  function validasiKelengkapan(kodeTerpakai, kodeMaster) {
+    var belumAda = Object.keys(kodeMaster).filter(function(kode) {
+      return !kodeTerpakai[kode];
+    });
+
+    if (belumAda.length) {
+      throw new Error('Impor dibatalkan. File belum memuat seluruh SKPD. ' +
+        'Kode yang belum ada: ' + belumAda.join(', '));
+    }
+  }
+
   var reader = new FileReader();
 
   reader.onload = function(e) {
@@ -896,6 +947,8 @@ window.importSimdaExcel = function(event) {
         alert('File Excel tidak memiliki data.');
         return;
       }
+
+      validasiKolom(data);
 
       var hasil = [];
       var kodeTerpakai = {};
@@ -1010,6 +1063,8 @@ window.importSimdaExcel = function(event) {
         );
         return;
       }
+
+      validasiKelengkapan(kodeTerpakai, kodeMaster);
 
       if (!hasil.length) {
         alert('Tidak ada data SIMDA yang dapat diimpor.');
@@ -1169,7 +1224,10 @@ window.importSaldoAwalExcel = function(event) {
     }
 
     var n = Number(s);
-    return isFinite(n) ? Number(n.toFixed(4)) : 0;
+    if (!isFinite(n)) {
+      throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
+    }
+    return Number(n.toFixed(4));
   }
 
   function ambil(row, daftarNama) {
@@ -1194,6 +1252,54 @@ window.importSaldoAwalExcel = function(event) {
       .replace(/\.0$/, '');
   }
 
+  function validasiKolom(data) {
+    var tersedia = {};
+    Object.keys(data[0] || {}).forEach(function(k) {
+      tersedia[normalisasi(k)] = true;
+    });
+
+    var wajib = [
+      ['Kode', 'Kode Satker'],
+      ['NAMA SATKER', 'Nama Satker'],
+      ['TANAH'],
+      ['PERALATAN DAN MESIN'],
+      ['GEDUNG DAN BANGUNAN'],
+      ['JALAN, IRIGASI DAN JARINGAN'],
+      ['ASET TETAP LAINNYA'],
+      ['KONTRUKSI DALAM PENGERJAAN', 'KONSTRUKSI DALAM PENGERJAAN'],
+      ['Aset Rusak Berat/Tidak diketahui Keberadaan', 'ASET RUSAK BERAT'],
+      ['Aset Tidak Berwujud', 'ASET TIDAK BERWUJUD'],
+      ['SEWA'],
+      ['PINJAM PAKAI'],
+      ['PDAM'],
+      ['KETERANGAN']
+    ];
+
+    var kurang = wajib.filter(function(alternatif) {
+      return !alternatif.some(function(n) {
+        return tersedia[normalisasi(n)];
+      });
+    }).map(function(alternatif) {
+      return alternatif[0];
+    });
+
+    if (kurang.length) {
+      throw new Error('Kolom wajib tidak ditemukan: ' + kurang.join(', ') +
+        '. Gunakan file Excel sesuai format template.');
+    }
+  }
+
+  function validasiKelengkapan(kodeTerpakai, kodeMaster) {
+    var belumAda = Object.keys(kodeMaster).filter(function(kode) {
+      return !kodeTerpakai[kode];
+    });
+
+    if (belumAda.length) {
+      throw new Error('Impor dibatalkan. File belum memuat seluruh SKPD. ' +
+        'Kode yang belum ada: ' + belumAda.join(', '));
+    }
+  }
+
   var reader = new FileReader();
 
   reader.onload = function(e) {
@@ -1213,6 +1319,8 @@ window.importSaldoAwalExcel = function(event) {
         alert('File Excel tidak memiliki data.');
         return;
       }
+
+      validasiKolom(data);
 
       var kodeMaster = {};
       var kodeTerpakai = {};
@@ -1318,6 +1426,8 @@ window.importSaldoAwalExcel = function(event) {
         );
         return;
       }
+
+      validasiKelengkapan(kodeTerpakai, kodeMaster);
 
       if (!hasil.length) {
         alert('Tidak ada data Saldo Awal yang dapat diimpor.');
