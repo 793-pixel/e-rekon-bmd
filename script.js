@@ -4,10 +4,7 @@ if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
   id: { skpd:"s1", no:"028/      /BAR-BMD/BKAD/2026", tgl:"2026-12-31", per:"Semester II Tahun Anggaran 2026", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
   pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jl. Depati Parbo Kota Sungai Penuh - Jambi", kaNama:"Nama Kepala BKAD, S.E., M.Si.", kaNip:"19700101 199503 1 001", kbNama:"Nama Kabid Aset, S.E.", kbNip:"19800202 200501 1 002" },
-  skpd: [
-    { id:"s1", nama:"Dinas Pendidikan Kota Sungai Penuh", ka:"Dr. H. Ahmad Fauzi, M.Pd.", kaNip:"19720510 199802 1 003", pb:"Budi Santoso, S.Kom.", pbNip:"19850812 201001 1 005" },
-    { id:"s2", nama:"Dinas Kesehatan Kota Sungai Penuh", ka:"dr. Siti Rahmawati, M.Kes.", kaNip:"19750315 200212 2 004", pb:"Rina Marlina, A.Md.", pbNip:"19881120 201101 2 007" }
-  ],
+  skpd: [],
   awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
   peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
   ket: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" },
@@ -15,6 +12,34 @@ var DEF = {
   cat: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" }
 };
 var db = JSON.parse(localStorage.getItem('spn_bmd_v2')) || JSON.parse(JSON.stringify(DEF));
+
+// Bersihkan dua SKPD uji coba yang tidak digunakan.
+(function() {
+  var namaUjiCoba = [
+    'Dinas Pendidikan Kota Sungai Penuh',
+    'Dinas Kesehatan Kota Sungai Penuh'
+  ];
+  var idDihapus = [];
+  [DEF.skpd, db.skpd].forEach(function(daftar) {
+    if (!Array.isArray(daftar)) return;
+    daftar.forEach(function(sk) {
+      if (namaUjiCoba.indexOf(String(sk.nama || '').trim()) !== -1) {
+        idDihapus.push(sk.id);
+      }
+    });
+    for (var i = daftar.length - 1; i >= 0; i--) {
+      if (namaUjiCoba.indexOf(String(daftar[i].nama || '').trim()) !== -1) {
+        daftar.splice(i, 1);
+      }
+    }
+  });
+  if (db.dataSkpd) {
+    idDihapus.forEach(function(id) { delete db.dataSkpd[id]; });
+  }
+  if (db.id && idDihapus.indexOf(db.id.skpd) !== -1) {
+    db.id.skpd = db.skpd && db.skpd.length ? db.skpd[0].id : '';
+  }
+})();
 // DATA SALDO AKHIR SIMDA - DISIMPAN GLOBAL, TIDAK TERIKAT SKPD
 db.simda = db.simda || {
   rows: [],
