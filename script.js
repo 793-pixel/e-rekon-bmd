@@ -24,7 +24,6 @@ function validasiStrukturDb(data) {
       !String(s.id).trim() || typeof s.nama !== 'string';
   })) return false;
 
-  ['dataSkpd','simda'].forEach(function() {});
   if (data.dataSkpd !== undefined) {
     if (!data.dataSkpd || typeof data.dataSkpd !== 'object' || Array.isArray(data.dataSkpd)) return false;
     var kunciData = ['awal','peng','ket','mut','cat'];
@@ -48,14 +47,15 @@ function validasiStrukturDb(data) {
       (!data.simda || typeof data.simda !== 'object' || Array.isArray(data.simda) ||
        (data.simda.rows !== undefined && !Array.isArray(data.simda.rows)))) return false;
 
-  ['awal','peng','ket','mut','cat'].forEach(function(k) {
-    if (data[k] !== undefined && (!data[k] || typeof data[k] !== 'object' || Array.isArray(data[k]))) {
-      data._strukturTidakValid = true;
+  for (var j = 0; j < 5; j++) {
+    var kunciRoot = ['awal','peng','ket','mut','cat'][j];
+    if (data[kunciRoot] !== undefined &&
+        (!data[kunciRoot] || typeof data[kunciRoot] !== 'object' || Array.isArray(data[kunciRoot]))) return false;
+  }
+  if (data.mut) {
+    for (var rk in data.mut) {
+      if (Object.prototype.hasOwnProperty.call(data.mut, rk) && !Array.isArray(data.mut[rk])) return false;
     }
-  });
-  if (data._strukturTidakValid) {
-    delete data._strukturTidakValid;
-    return false;
   }
   return true;
 }
