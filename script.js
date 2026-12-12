@@ -895,11 +895,13 @@ window.importSimdaExcel = function(event) {
       ['JALAN, IRIGASI DAN JARINGAN'],
       ['ASET TETAP LAINNYA'],
       ['KONTRUKSI DALAM PENGERJAAN', 'KONSTRUKSI DALAM PENGERJAAN'],
+      ['JUMLAH'],
       ['Aset Rusak Berat/Tidak diketahui Keberadaan', 'ASET RUSAK BERAT'],
       ['Aset Tidak Berwujud', 'ASET TIDAK BERWUJUD'],
       ['SEWA'],
       ['PINJAM PAKAI'],
       ['PDAM'],
+      ['JUMLAH ASET LAINNYA'],
       ['KETERANGAN']
     ];
 
