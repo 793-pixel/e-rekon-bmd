@@ -957,7 +957,8 @@ window.importSimdaExcel = function(event) {
       var kodeMaster = {};
 
       (db.skpd || []).forEach(function(s) {
-        kodeMaster[normalisasiKode(s.kode)] = true;
+        var kode = normalisasiKode(s.kode);
+        if (kode) kodeMaster[kode] = true;
       });
 
       var kodeTidakDikenal = [];
@@ -1330,7 +1331,8 @@ window.importSaldoAwalExcel = function(event) {
       var kodeTidakDikenal = [];
 
       (db.skpd || []).forEach(function(sk) {
-        kodeMaster[normalisasiKode(sk.kode)] = sk;
+        var kode = normalisasiKode(sk.kode);
+        if (kode) kodeMaster[kode] = sk;
       });
 
       data.forEach(function(r) {
