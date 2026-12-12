@@ -1751,7 +1751,7 @@ function buildHalamanBA(s, p, ttd) {
     '<div class="kop-line2"></div>' +
     '<div class="ba-hdr"><div class="ba-main-title">BERITA ACARA REKONSILIASI BARANG MILIK DAERAH (BMD)</div><div class="ba-skpd">'+s.nama.toUpperCase()+'</div><div class="ba-period">'+db.id.per.toUpperCase()+'</div><div class="ba-no">NOMOR : '+db.id.no+'</div></div>' +
     '<div class="ba-body">' +
-    '<p class="ba-p">Pada hari ini <b>'+td.hari+'</b> Tanggal <b>'+td.tgl+'</b> Bulan <b>'+td.bln+'</b> Tahun <b>'+td.thn+'</b> Bertempat di '+db.id.tmp+', yang bertandatangan di bawah ini :</p>' +
+    '<p class="ba-p">Pada hari ini <b>'+td.hari+'</b> Tanggal <b>'+td.tgl+'</b> Bulan <b>'+td.bln+'</b> Tahun <b>'+td.thn+'</b> Bertempat di Badan Keuangan dan Aset Daerah, yang bertandatangan di bawah ini :</p>' +
         '<table class="pihak-tbl">' +
       '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+s.ka+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+s.kaNip+'</td></tr>' +
