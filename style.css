@@ -218,10 +218,6 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
   #print-area .pg { width: 100%; max-width: 100%; overflow: hidden; }
   #print-area .cat-wrap table { width: 100%; table-layout: fixed; }
   #print-area .cat-wrap td { word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
-  .cat-lbl { margin-bottom:6px; }
-  .cat-sec-hdr { width:100%; border-collapse:collapse; font-weight:bold; margin:6px 0 3px 0; }
-  .cat-list { width:100%; border-collapse:collapse; margin-bottom:8px; }
-  .cat-list td { padding:2px 4px; vertical-align:top; }
 
   /* TANDA TANGAN */
   .ttd-wrap { page-break-inside:avoid; break-inside:avoid; margin-top:22px; }
