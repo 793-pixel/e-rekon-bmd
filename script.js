@@ -8,7 +8,7 @@ var DEF = {
     { id:"s1", nama:"Dinas Pendidikan Kota Sungai Penuh", ka:"Dr. H. Ahmad Fauzi, M.Pd.", kaNip:"19720510 199802 1 003", pb:"Budi Santoso, S.Kom.", pbNip:"19850812 201001 1 005" },
     { id:"s2", nama:"Dinas Kesehatan Kota Sungai Penuh", ka:"dr. Siti Rahmawati, M.Kes.", kaNip:"19750315 200212 2 004", pb:"Rina Marlina, A.Md.", pbNip:"19881120 201101 2 007" }
   ],
-  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
+  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
   peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
   ket: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" },
   mut: { persediaan:[], kib_a:[], kib_b:[], kib_c:[], kib_d:[], kib_e:[], kib_f:[], aset_rb:[], aset_tb:[], aset_mp:[] },
@@ -331,11 +331,7 @@ function initSaldoScroll() {
     wrap = newWrap;
   }
 
-  if (view === 'saldo_simda') {
-    table.classList.add('saldo-simda-table');
-  } else {
-    table.classList.remove('saldo-simda-table');
-  }
+  table.classList.add('saldo-simda-table');
 
   if (!fixed) {
     fixed = document.createElement('div');
@@ -511,24 +507,100 @@ function catBox(m, r) {
 }
 
 function vAwal() {
-  var tot = 0;
+  var skpdList = db.skpd || [];
 
-  AKUN.forEach(function(a) {
-    tot += Number(db.awal[a.k] || 0);
-  });
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
 
-  var trs = AKUN.map(function(a) {
-    return '<tr><td class="ctr"><b>' + a.kd +
-      '</b></td><td>' + a.nm +
-      '</td><td><input type="number" class="num" value="' +
-      db.awal[a.k] +
-      '" onchange="db.awal[\'' + a.k +
-      '\']=Number(this.value||0);sv();render();"></td></tr>';
+  function formatAngka(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n === 0) return '-';
+    return n.toLocaleString('id-ID', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  var kolom = [
+    ['kode', 'KODE'],
+    ['nama_satker', 'NAMA SATKER'],
+    ['tanah', 'TANAH'],
+    ['peralatan_mesin', 'PERALATAN DAN MESIN'],
+    ['gedung_bangunan', 'GEDUNG DAN BANGUNAN'],
+    ['jalan_irigasi_jaringan', 'JALAN, IRIGASI DAN JARINGAN'],
+    ['aset_tetap_lainnya', 'ASET TETAP LAINNYA'],
+    ['konstruksi_dalam_pengerjaan', 'KONSTRUKSI DALAM PENGERJAAN'],
+    ['jumlah', 'JUMLAH'],
+    ['aset_rb', 'ASET RUSAK BERAT / TIDAK DIKETAHUI'],
+    ['aset_tb', 'ASET TIDAK BERWUJUD'],
+    ['sewa', 'SEWA'],
+    ['pinjam_pakai', 'PINJAM PAKAI'],
+    ['pdam', 'PDAM'],
+    ['jumlah_aset_lainnya', 'JUMLAH ASET LAINNYA'],
+    ['keterangan', 'KETERANGAN']
+  ];
+
+  var rows = skpdList.map(function(sk) {
+    var awal = ensureSkpdData(sk.id).awal || {};
+    var sewaAda = Object.prototype.hasOwnProperty.call(awal, 'sewa') ||
+      Object.prototype.hasOwnProperty.call(awal, 'pinjam_pakai') ||
+      Object.prototype.hasOwnProperty.call(awal, 'pdam');
+
+    var jumlah = Number(awal.kib_a || 0) +
+      Number(awal.kib_b || 0) +
+      Number(awal.kib_c || 0) +
+      Number(awal.kib_d || 0) +
+      Number(awal.kib_e || 0) +
+      Number(awal.kib_f || 0);
+
+    var jumlahLainnya = Number(awal.aset_rb || 0) +
+      Number(awal.aset_tb || 0) +
+      Number(awal.aset_mp || 0);
+
+    var nilai = {
+      kode: sk.kode || '',
+      nama_satker: sk.nama || '',
+      tanah: awal.kib_a,
+      peralatan_mesin: awal.kib_b,
+      gedung_bangunan: awal.kib_c,
+      jalan_irigasi_jaringan: awal.kib_d,
+      aset_tetap_lainnya: awal.kib_e,
+      konstruksi_dalam_pengerjaan: awal.kib_f,
+      jumlah: jumlah,
+      aset_rb: awal.aset_rb,
+      aset_tb: awal.aset_tb,
+      sewa: sewaAda ? awal.sewa : 0,
+      pinjam_pakai: sewaAda ? awal.pinjam_pakai : 0,
+      pdam: sewaAda ? awal.pdam : 0,
+      jumlah_aset_lainnya: jumlahLainnya,
+      keterangan: awal.keterangan || (!sewaAda && Number(awal.aset_mp || 0) !== 0
+        ? 'Saldo Aset Dimanfaatkan Pihak Lain lama masih gabungan; rincian Sewa, Pinjam Pakai, dan PDAM belum tersedia.'
+        : '')
+    };
+
+    return '<tr>' + kolom.map(function(k) {
+      var key = k[0];
+      var numerik = key !== 'kode' && key !== 'nama_satker' && key !== 'keterangan';
+      var v = nilai[key];
+      return '<td class="' + (numerik ? 'num' : '') + '">' +
+        esc(numerik ? formatAngka(v) : v) +
+        '</td>';
+    }).join('') + '</tr>';
   }).join('');
 
   return '<div class="card">' +
     '<div class="ch">' +
       '<h2>Lampiran 1: Saldo Awal BMD</h2>' +
+      '<span class="bdg">' + skpdList.length + ' SKPD</span>' +
       '<div class="import-tools">' +
         '<button class="btn" onclick="downloadSaldoTemplate()">Unduh Template Excel</button>' +
         '<label class="btn btn-p">Impor Saldo Awal (.xlsx)' +
@@ -536,17 +608,18 @@ function vAwal() {
         '</label>' +
       '</div>' +
     '</div>' +
-
-    '<p class="hint">Impor Saldo Awal menggunakan format Excel SIMDA, dengan satu baris untuk setiap SKPD. Kolom yang digunakan: Kode, Nama Satker, Tanah, Peralatan dan Mesin, Gedung dan Bangunan, Jalan, Irigasi dan Jaringan, Aset Tetap Lainnya, Konstruksi Dalam Pengerjaan, Aset Rusak Berat, Aset Tidak Berwujud, Sewa, Pinjam Pakai, dan PDAM. Persediaan tetap diisi secara manual.</p>' +
-
-    '<table class="saldo-table">' +
-      '<thead><tr><th>Kode</th><th>Uraian Akun</th><th>Saldo Awal (Rp)</th></tr></thead>' +
-      '<tbody>' + trs + '</tbody>' +
-      '<tfoot><tr style="font-weight:bold;"><td colspan="2" class="num">TOTAL SKPD AKTIF</td><td class="num">Rp ' + rp(tot) + '</td></tr></tfoot>' +
-    '</table>' +
-  '</div>';
+    '<p class="hint">Data Saldo Awal seluruh SKPD menggunakan format kolom yang sama dengan Saldo Akhir SIMDA. Persediaan tidak ditampilkan di tabel ini karena dikelola melalui menu Aset Lancar.</p>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="ch"><h2>Tabel Saldo Awal Seluruh SKPD</h2></div>' +
+      '<table class="saldo-table" style="min-width:1900px">' +
+        '<thead><tr>' + kolom.map(function(k) {
+          return '<th>' + k[1] + '</th>';
+        }).join('') + '</tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="' + kolom.length + '" class="ctr">Belum ada data Master SKPD.</td></tr>') + '</tbody>' +
+      '</table>' +
+    '</div>';
 }
-
 function vSaldoSimda() {
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
@@ -1229,7 +1302,11 @@ window.importSaldoAwalExcel = function(event) {
             ambil(r, ['ASET TIDAK BERWUJUD'])
           ),
 
-          aset_mp: sewa + pinjamPakai + pdam
+          sewa: sewa,
+          pinjam_pakai: pinjamPakai,
+          pdam: pdam,
+          aset_mp: sewa + pinjamPakai + pdam,
+          keterangan: String(ambil(r, ['KETERANGAN']) || '').trim()
         });
       });
 
@@ -1265,7 +1342,11 @@ window.importSaldoAwalExcel = function(event) {
         awal.kib_f = x.kib_f;
         awal.aset_rb = x.aset_rb;
         awal.aset_tb = x.aset_tb;
+        awal.sewa = x.sewa;
+        awal.pinjam_pakai = x.pinjam_pakai;
+        awal.pdam = x.pdam;
         awal.aset_mp = x.aset_mp;
+        awal.keterangan = x.keterangan;
       });
 
       sv();
