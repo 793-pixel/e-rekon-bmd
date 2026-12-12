@@ -817,7 +817,6 @@ function vSkpd() {
         '<label class="btn btn-p">Impor Master SKPD (.xlsx)' +
           '<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importMasterSkpdExcel(event)">' +
         '</label>' +
-        '<button class="btn btn-ok" onclick="var id=\'s\'+Date.now();db.skpd.push({id:id,kode:\'\',nama:\'SKPD Baru\',ka:\'Nama Kepala\',kaNip:\'1970...\',pb:\'Nama Pengurus\',pbNip:\'1980...\'});db.id.skpd=id;sv();render();">+ Tambah SKPD</button>' +
       '</div>' +
     '</div>' +
     '<p class="hint">Kode Satker wajib diisi dan harus unik. Kode ini digunakan untuk menghubungkan Master SKPD, Saldo Awal, dan Saldo Akhir SIMDA.</p>' +
