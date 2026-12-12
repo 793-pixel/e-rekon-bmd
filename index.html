@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard & Identitas BMD V.2</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  
+</head>
+<body>
+  <aside class="sb" id="sidebar">
+    <div class="brand"><img id="sbLogo" alt="Logo Kota Sungai Penuh"><h1>E-REKON BMD V.2</h1><p>Sinergi Data, Wujudkan Pengelolaan BMD yang Lebih Baik</p></div>
+    <div class="grp">Beranda</div>
+    <div class="nav-link active" onclick="go('dashboard',this)"><span class="nav-ico">⌂</span>Dashboard & Identitas BA</div>
+    <div class="nav-group" id="group-lancar"><button class="nav-parent" onclick="toggleNavGroup('group-lancar',this)"><span class="nav-label"><span class="nav-ico">▣</span>Aset Lancar</span><span class="chev">›</span></button><div class="nav-children"><div class="nav-link" onclick="go('persediaan',this)"><span class="nav-ico">▤</span>Persediaan (1.1.7)</div></div></div>
+    <div class="nav-group" id="group-tetap"><button class="nav-parent" onclick="toggleNavGroup('group-tetap',this)"><span class="nav-label"><span class="nav-ico">▦</span>Mutasi Aset Tetap</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('kib_a',this)"><span class="nav-ico">◫</span>Tanah</div>
+      <div class="nav-link" onclick="go('kib_b',this)"><span class="nav-ico">▣</span>Peralatan dan Mesin</div>
+      <div class="nav-link" onclick="go('kib_c',this)"><span class="nav-ico">▥</span>Gedung dan Bangunan</div>
+      <div class="nav-link" onclick="go('kib_d',this)"><span class="nav-ico">⌁</span>Jalan, Irigasi dan Jaringan</div>
+      <div class="nav-link" onclick="go('kib_e',this)"><span class="nav-ico">▧</span>Aset Tetap Lainnya</div>
+      <div class="nav-link" onclick="go('kib_f',this)"><span class="nav-ico">⚒</span>Konstruksi Dalam Pengerjaan</div>
+    </div></div>
+    <div class="nav-group" id="group-lain"><button class="nav-parent" onclick="toggleNavGroup('group-lain',this)"><span class="nav-label"><span class="nav-ico">◇</span>Mutasi Aset Lainnya</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('aset_rb',this)"><span class="nav-ico">⚠</span>Aset Rusak Berat <span class="bdg">Auto</span></div>
+      <div class="nav-link" onclick="go('aset_tb',this)"><span class="nav-ico">◈</span>Aset Tak Berwujud</div>
+      <div class="nav-link" onclick="go('aset_mp',this)"><span class="nav-ico">⇄</span>Dimanfaatkan Pihak Lain <span class="bdg">Auto</span></div>
+    </div></div>
+    <div class="nav-group" id="group-arsip"><button class="nav-parent" onclick="toggleNavGroup('group-arsip',this)"><span class="nav-label"><span class="nav-ico">▤</span>Arsip dan Ekspor</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('saldo_awal',this)"><span class="nav-ico">↥</span>Saldo Awal</div>
+      <div class="nav-link" onclick="go('saldo_akhir',this)"><span class="nav-ico">⇄</span>Saldo Akhir & Rekon</div>
+      <div class="nav-link" onclick="go('saldo_simda',this)"><span class="nav-ico">▦</span>Saldo Akhir SIMDA</div>
+      <div class="nav-link" onclick="go('cetak',this)"><span class="nav-ico">▧</span>Cetak dan Ekspor File</div>
+    </div></div>
+    <div class="nav-group" id="group-master"><button class="nav-parent" onclick="toggleNavGroup('group-master',this)"><span class="nav-label"><span class="nav-ico">⚙</span>Master Data</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('master_skpd',this)"><span class="nav-ico">▦</span>Data SKPD</div>
+      <div class="nav-link" onclick="go('master_pejabat',this)"><span class="nav-ico">♙</span>Data Pejabat</div>
+    </div></div>
+  </aside>
+  <div id="mobileShade" onclick="toggleMenu(false)"></div>
+  <main class="main">
+    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong><div class="bar-sub">Ringkasan Data Barang Milik Daerah Kota Sungai Penuh</div></div></div>
+      <div class="bar-actions"><button class="btn optional-action" onclick="resetData()">Reset</button><label class="btn optional-action">Muat Draf<input type="file" accept=".json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" onclick="expJSON()">Simpan Draf</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
+    </header>
+    <div class="box" id="app"></div>
+  </main>
+  <nav class="mobile-bottom"><button class="active" onclick="go('dashboard',null);setBottom(this)"><span>⌂</span>Beranda</button><button onclick="toggleMenu()"><span>☷</span>Menu</button><button onclick="go('saldo_akhir',null);setBottom(this)"><span>▤</span>Rekon</button><button onclick="go('cetak',null);setBottom(this)"><span>♧</span>Laporan</button></nav>
+  <div id="print-area"></div>
+  <script src="script.js"></script>
+</body>
+</html>
