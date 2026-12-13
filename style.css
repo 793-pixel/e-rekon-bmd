@@ -416,12 +416,16 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   color:#fff; background:linear-gradient(115deg,rgba(16,75,151,.97),rgba(22,112,205,.78)),url("assets/login-building.png") center 58%/cover no-repeat;
 }
 .login-intro::before {
-  content:""; position:absolute; z-index:-1; inset:auto -5% -1px -2%; height:19%;
-  background:linear-gradient(170deg,#d8edff 0%,#f3f9ff 72%); clip-path:polygon(0 23%,25% 35%,52% 82%,78% 92%,100% 54%,100% 100%,0 100%);
+  content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:22%;
+  background-color:#edf6ff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='none'%3E%3Cpath fill='%23d8edff' d='M0 38 C135 30 220 58 350 105 C500 160 650 190 805 150 C900 125 960 78 1000 60 L1000 220 L0 220Z'/%3E%3Cpath fill='%23f4f9ff' d='M0 65 C145 55 230 83 365 128 C520 180 675 205 830 165 C915 142 965 103 1000 88 L1000 220 L0 220Z'/%3E%3Cpath fill='%231b75c7' d='M0 105 C145 100 245 128 380 163 C540 205 690 215 840 180 C925 160 970 126 1000 112 L1000 139 C960 155 920 184 835 202 C680 235 520 222 370 183 C235 148 140 124 0 132Z'/%3E%3Cpath fill='%23ffffff' d='M0 133 C140 126 235 151 370 184 C520 222 680 235 835 202 C920 184 960 155 1000 139 L1000 220 L0 220Z'/%3E%3C/svg%3E");
+  background-size:100% 100%; background-position:center bottom; background-repeat:no-repeat;
+  pointer-events:none;
 }
 .login-intro::after {
-  content:""; position:absolute; z-index:-1; left:0; right:0; bottom:12%; height:5px;
-  background:#1680d7; transform:rotate(5deg); opacity:.95;
+  content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:22%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='none'%3E%3Cpath fill='%238fc9f5' opacity='.8' d='M0 38 C135 30 220 58 350 105 C500 160 650 190 805 150 C900 125 960 78 1000 60 L1000 88 C960 108 910 148 815 174 C655 214 500 180 350 132 C220 86 135 58 0 66Z'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;
+  pointer-events:none;
 }
 .login-brand { display:flex; align-items:center; gap:clamp(20px,3vw,44px); }
 .login-brand img { width:clamp(100px,10vw,154px); max-height:180px; object-fit:contain; }
