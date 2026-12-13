@@ -754,7 +754,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .hero {
   background:
     linear-gradient(110deg, rgba(12, 55, 108, .88), rgba(23, 105, 181, .58)),
-    url("assets/bukit.jpg") center 48% / cover no-repeat;
+    url("assets/bukit.jpg") 65% 48% / cover no-repeat;
   color: #fff;
 }
 .hero h2,
