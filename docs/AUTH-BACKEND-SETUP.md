@@ -27,7 +27,7 @@ Fondasi backend Apps Script telah ditambahkan. Ini **belum siap dipakai untuk da
 
 ## File backend
 
-- `gas/Code.gs`: fungsi autentikasi, sesi, manajemen pengguna, audit, dan akses data dengan pemeriksaan server.
+- `gas/Code.gs`: fungsi autentikasi, sesi, manajemen pengguna, audit, sinkronisasi data aplikasi, dan pemeriksaan izin di server.
 - `gas/appsscript.json`: konfigurasi runtime V8 dan zona waktu Asia/Jakarta.
 
 ## Langkah setup (belum dilakukan)
@@ -37,12 +37,14 @@ Fondasi backend Apps Script telah ditambahkan. Ini **belum siap dipakai untuk da
 3. Di Project Settings → Script Properties, isi sementara `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_USERNAME`, dan `INITIAL_ADMIN_PASSWORD`. Jalankan `setupFirstAdminFromScriptProperties_()` satu kali dari editor Apps Script. Fungsi menghapus properti password setelah berhasil. Jangan simpan password di GitHub.
 4. Pastikan folder `E-REKON BMD - DATA PRIVAT` di Drive tidak dibagikan ke siapa pun.
 5. Benchmark PBKDF2 120.000 iterasi pada project target; jika terlalu lambat, jangan turunkan parameter tanpa tinjauan keamanan.
-6. Sebelum deployment, integrasikan antarmuka dengan `google.script.run` dari halaman HtmlService. Jangan gunakan JSONP atau menaruh token sesi pada URL.
-7. Uji login, sesi tunggal, logout, timeout, pencabutan akun, batas akses modul, audit log (termasuk cetak PDF), dan pemulihan data.
-8. Baru setelah lulus uji, deploy sebagai web app dengan eksekusi sebagai pemilik.
+6. Antarmuka wajib disajikan oleh HtmlService dan memanggil backend melalui `google.script.run`. Jangan gunakan JSONP atau menaruh token sesi pada URL.
+7. Setelah login, frontend memuat snapshot melalui `apiLoadApplicationData(token)` dan menyimpan perubahan melalui `apiSaveApplicationData(token, data)`. Backend mempertahankan nilai `skpd`, `pj`, `simda`, `awal`, serta saldo awal per-SKPD dari data server saat operator menyimpan. Pemeriksaan ini tetap berlaku walaupun tombol di frontend dimanipulasi.
+8. Login dibatasi setelah lima kegagalan untuk username yang sama selama jendela 15 menit. Ini lapisan dasar; tetap perlu uji dan pemantauan sebelum produksi.
+9. Uji login, sesi tunggal, logout, timeout, pencabutan akun, batas akses modul, audit log (termasuk cetak PDF), dan pemulihan data.
+10. Baru setelah lulus uji, deploy sebagai web app dengan eksekusi sebagai pemilik.
 
 ## Catatan penting
 
 Google Apps Script Web App yang menjalankan kode sebagai pemilik memberi backend akses ke Drive pemilik. Karena itu setiap fungsi yang dipanggil browser harus memvalidasi token, status akun, peran, dan izin modul di server. Menyembunyikan menu atau tombol saja tidak cukup.
 
-File backend ini merupakan fondasi awal. Integrasi penuh dengan aplikasi saat ini masih perlu dilakukan: saat ini frontend lama menyimpan data di `localStorage`, sehingga belum boleh dianggap sebagai sistem multi-pengguna atau penyimpanan Drive.
+File backend ini masih fondasi, belum aplikasi siap pakai. Frontend lama masih membaca dan menulis `localStorage`; integrasi login, pemuatan/penyimpanan Drive, manajemen pengguna, pembatasan menu/tombol, dan footer nama pencetak belum selesai. Jangan masukkan data riil atau gunakan deployment untuk operasional sebelum seluruh integrasi dan pengujian selesai.
