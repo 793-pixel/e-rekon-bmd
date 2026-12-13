@@ -64,17 +64,28 @@ var db;
 var peringatanDataLokal = '';
 var dataLokalMentah = null;
 try {
-  dataLokalMentah = localStorage.getItem('spn_bmd_v2');
-  if (dataLokalMentah) {
-    var dataLokal = JSON.parse(dataLokalMentah);
-    if (!validasiStrukturDb(dataLokal)) throw new Error('Struktur data tidak sesuai.');
-    db = dataLokal;
+  // Authenticated Google Drive data is authoritative; never fall back to an empty browser copy.
+  var dataServer = window.EREKON_INITIAL_DATA;
+  if (dataServer !== null && dataServer !== undefined) {
+    if (!validasiStrukturDb(dataServer)) throw new Error('Struktur data dari Google Drive tidak valid.');
+    db = JSON.parse(JSON.stringify(dataServer));
   } else {
-    db = JSON.parse(JSON.stringify(DEF));
+    dataLokalMentah = localStorage.getItem('spn_bmd_v2');
+    if (dataLokalMentah) {
+      var dataLokal = JSON.parse(dataLokalMentah);
+      if (!validasiStrukturDb(dataLokal)) throw new Error('Struktur data tidak sesuai.');
+      db = dataLokal;
+    } else {
+      db = JSON.parse(JSON.stringify(DEF));
+    }
   }
 } catch (err) {
   if (dataLokalMentah) {
     try { localStorage.setItem('spn_bmd_v2_corrupt_backup', dataLokalMentah); } catch (e) {}
+  }
+  // Do not silently initialize an authenticated session with blank data after a server-data error.
+  if (window.EREKON_INITIAL_DATA !== null && window.EREKON_INITIAL_DATA !== undefined) {
+    throw err;
   }
   db = JSON.parse(JSON.stringify(DEF));
   peringatanDataLokal = 'Data tersimpan di browser tidak dapat dibaca atau strukturnya tidak sesuai. Aplikasi dibuka dengan data kosong. Salinan data bermasalah dipertahankan bila browser mengizinkan. Jangan simpan data baru sebelum memeriksa atau memulihkan backup.';
