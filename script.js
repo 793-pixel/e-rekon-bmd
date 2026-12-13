@@ -2051,7 +2051,7 @@ window.cetakSemua = function() {
     var pa = document.getElementById('print-area');
     function tampilkanCetak(namaPencetak) {
       var footer = namaPencetak
-        ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">' + escapeHtmlApp(namaPencetak) + '</div>'
+        ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</div>'
         : '';
       pa.innerHTML = h + footer;
       window.onafterprint = function() { pa.innerHTML = ''; };
