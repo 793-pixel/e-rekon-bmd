@@ -164,7 +164,7 @@ function apiChangeOwnPassword(token, oldPassword, newPassword) {
   lock.waitLock(30000);
   try {
     const db = readDb_();
-    const user = requireSession_(db, token);
+    const user = requireSession_(db, token, true);
     if (!constantTimeEqual_(user.passwordHash, passwordHash_(String(oldPassword || ''), user.passwordSalt))) {
       return { ok: false, message: 'Password lama tidak sesuai.' };
     }
@@ -411,9 +411,12 @@ function requireAdmin_(db, token) {
   return user;
 }
 
-function requireSession_(db, token) {
+function requireSession_(db, token, allowPasswordChange) {
   const user = findSessionUser_(db, token);
   if (!user || !user.active) throw new Error('Sesi tidak berlaku. Silakan login kembali.');
+  if (user.mustChangePassword && allowPasswordChange !== true) {
+    throw new Error('Password sementara wajib diganti sebelum menggunakan aplikasi.');
+  }
   const session = db.sessions[user.id];
   if (!session || session.expiresAt < Date.now()) {
     delete db.sessions[user.id];
