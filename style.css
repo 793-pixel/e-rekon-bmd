@@ -522,3 +522,22 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .login-card { height:auto; min-height:0; grid-template-columns:1fr; }
   .login-intro { background-size:auto 108%; background-position:right center; }
 }
+
+
+/* PENGATURAN FOTO LOGIN — ubah angka posisi sesuai bagian foto yang ingin ditampilkan */
+/* Posisi: 50% center = tengah; 70% center = lebih ke kanan.
+   Ukuran: cover = memenuhi panel; auto 108% = foto sedikit diperbesar. */
+:root {
+  --login-photo-position: 65% center;
+  --login-photo-size: cover;
+}
+.login-intro {
+  background-position: var(--login-photo-position);
+  background-size: var(--login-photo-size);
+}
+@media (max-width:900px) {
+  .login-intro {
+    background-position: var(--login-photo-position);
+    background-size: var(--login-photo-size);
+  }
+}
