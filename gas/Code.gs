@@ -520,7 +520,31 @@ function readDb_() {
 function writeDb_(db) {
   const id = getDbFileId_();
   if (!id) throw new Error('File basis data tidak ditemukan.');
-  DriveApp.getFileById(id).setContent(JSON.stringify(db));
+  const file = DriveApp.getFileById(id);
+  backupDbIfNeeded_(file);
+  file.setContent(JSON.stringify(db));
+}
+
+function backupDbIfNeeded_(file) {
+  const props = PropertiesService.getScriptProperties();
+  const timeZone = Session.getScriptTimeZone() || 'Asia/Jakarta';
+  const today = Utilities.formatDate(new Date(), timeZone, 'yyyyMMdd');
+  const backupDateKey = 'EREKON_DB_BACKUP_DATE';
+  if (props.getProperty(backupDateKey) === today) return;
+
+  const parents = file.getParents();
+  const folder = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  file.makeCopy('e-rekon-bmd-data-backup-' + today, folder);
+
+  // Keep the most recent 30 daily backups in the private data folder.
+  const cutoff = Utilities.formatDate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), timeZone, 'yyyyMMdd');
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const backup = files.next();
+    const match = backup.getName().match(/^e-rekon-bmd-data-backup-(\\d{8})$/);
+    if (match && match[1] < cutoff) backup.setTrashed(true);
+  }
+  props.setProperty(backupDateKey, today);
 }
 
 function getDbFileId_() {
