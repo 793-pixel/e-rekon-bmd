@@ -27,6 +27,19 @@ function doGet() {
  * Run once manually from the Apps Script editor by the Drive owner.
  * This creates the first administrator. Never put the password in source code.
  */
+function setupFirstAdminFromScriptProperties() {
+  const props = PropertiesService.getScriptProperties();
+  const name = props.getProperty('INITIAL_ADMIN_NAME');
+  const username = props.getProperty('INITIAL_ADMIN_USERNAME');
+  const password = props.getProperty('INITIAL_ADMIN_PASSWORD');
+  if (!name || !username || !password) {
+    throw new Error('Isi INITIAL_ADMIN_NAME, INITIAL_ADMIN_USERNAME, dan INITIAL_ADMIN_PASSWORD di Script Properties terlebih dahulu.');
+  }
+  const result = initializeFirstAdmin(name, username, password);
+  props.deleteProperty('INITIAL_ADMIN_PASSWORD');
+  return result;
+}
+
 function initializeFirstAdmin(displayName, username, password) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -215,14 +228,30 @@ function apiAdminSetOperatorActive(token, userId, active) {
 function apiAdminListUsers(token) {
   const db = readDb_();
   requireAdmin_(db, token);
+  writeDb_(db);
   return db.users.map(publicUser_);
 }
 
 function apiGetAuditLog(token, limit) {
   const db = readDb_();
   requireAdmin_(db, token);
+  writeDb_(db);
   const n = Math.max(1, Math.min(Number(limit) || 200, 1000));
   return db.audit.slice(-n).reverse();
+}
+
+function apiRecordPrint(token, reportName) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    audit_(db, user, 'print', 'reports', 'Mencetak: ' + String(reportName || 'Laporan').slice(0, 150));
+    writeDb_(db);
+    return { ok: true, printedBy: user.name };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /**
@@ -232,6 +261,7 @@ function apiGetAuditLog(token, limit) {
 function apiReadModule(token, moduleKey) {
   const db = readDb_();
   requireSession_(db, token);
+  writeDb_(db); // persist sliding session expiry
   if (!Object.prototype.hasOwnProperty.call(db.data, moduleKey)) return null;
   return db.data[moduleKey];
 }
