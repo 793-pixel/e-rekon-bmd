@@ -842,7 +842,7 @@ function vAkhir() {
     return '<tr><td class="ctr"><b>'+a.kd+'</b></td><td>'+a.nm+'</td><td class="num">'+rp(r.aw)+'</td><td class="num">'+rp(r.t)+'</td><td class="num">'+rp(r.k)+'</td><td class="num"><b>'+rp(r.ap)+'</b></td>' +
       '<td><input type="number" class="num" value="'+r.ag+'" onchange="db.peng[\''+a.k+'\']=Number(this.value||0);sv();render();"></td>' +
       '<td class="num" style="color:'+(r.sel===0?'var(--ok)':'var(--er)')+'"><b>'+rp(r.sel)+'</b></td>' +
-      '<td><input value="'+(db.ket[a.k]||'')+'" onchange="db.ket[\''+a.k+'\']=this.value;sv();"></td></tr>';
+      '<td>'+(r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
   return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2><button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button></div>' +
     '<table class="saldo-table"><thead><tr><th>Kode</th><th>Akun</th><th>Awal</th><th>Tambah</th><th>Kurang</th><th>Akhir Pengguna</th><th>Akhir Pengelola</th><th>Selisih</th><th>Ket</th></tr></thead><tbody>'+trs+'</tbody>' +
@@ -1854,7 +1854,7 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     if (!row.k) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
     var r = rekap(row.k), val = isAkhir ? r.ap : r.aw, sesuai = isAkhir ? (r.sel === 0) : true;
     return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(row.k==='persediaan'&&val===0?'':rp2(val))+'</td>' +
-      '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir?(db.ket[row.k]||''):'')+'</td></tr>';
+      '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir&&r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
   var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+db.id.no+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
   return '<div class="pg">'+meta+'<div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+noLamp+' &nbsp;&nbsp; '+judul+'</div>' +
