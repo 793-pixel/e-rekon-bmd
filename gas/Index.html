@@ -194,13 +194,13 @@
         token=result.token;try{sessionStorage.setItem('EREKON_SESSION_TOKEN',token);}catch(e){}
         if(result.mustChangePassword){
           var oldp=prompt('Password sementara. Masukkan password saat ini:');
-          if(oldp===null){call('apiLogout',[token],function(){});token=null;return;}
+          if(oldp===null){call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
           var newp=prompt('Buat password baru minimal 12 karakter:');
-          if(newp===null){call('apiLogout',[token],function(){});token=null;return;}
+          if(newp===null){call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
           call('apiChangeOwnPassword',[token,oldp,newp],function(changed){
-            if(!changed||!changed.ok){say(changed&&changed.message||'Gagal mengganti password.');token=null;return;}
+            if(!changed||!changed.ok){say(changed&&changed.message||'Gagal mengganti password.');token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
             loadData(result.user);
-          },function(err){say(err.message);token=null;});
+          },function(err){say(err.message);token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}});
         }else loadData(result.user);
       },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
     });
