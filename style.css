@@ -419,13 +419,13 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-screen::before { right:-22vw; top:-25vw; }
 .login-screen::after { left:-29vw; bottom:-34vw; }
 .login-card {
-  position:relative; z-index:1; display:grid; grid-template-columns:57.5% 42.5%;
-  width:min(1516px,100%); min-height:min(770px,calc(100vh - 64px)); background:#fff;
+  position:relative; z-index:1; display:grid;
+  background:#fff;
   border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(25,75,135,.16);
 }
 .login-intro {
   position:relative; isolation:isolate; display:flex; flex-direction:column; padding:clamp(30px,4vw,66px);
-  color:#fff; background:linear-gradient(115deg,rgba(16,75,151,.97),rgba(22,112,205,.78)),url("assets/bukit.jpg") center 58%/cover no-repeat;
+  color:#fff;
 }.login-brand { display:flex; align-items:center; gap:clamp(20px,3vw,44px); }
 .login-brand img { width:clamp(100px,10vw,154px); max-height:180px; object-fit:contain; }
 .login-brand h1 { margin:0 0 7px; color:#fff; font-size:clamp(30px,3.5vw,56px); line-height:1.05; font-weight:800; letter-spacing:.2px; }
