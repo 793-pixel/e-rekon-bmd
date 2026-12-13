@@ -395,6 +395,16 @@ function render() {
     pt.innerText = "Mutasi " + m.gol + " - " + m.nm;
     el.innerHTML = vMutasi(m);
   }
+  var user = window.EREKON_CURRENT_USER;
+  var viewReadOnly = ['saldo_awal','saldo_simda','master_skpd','master_pejabat'];
+  if (user && user.role === 'operator' && viewReadOnly.indexOf(view) !== -1) {
+    var notice = document.createElement('div');
+    notice.className = 'card';
+    notice.style.cssText = 'border-left:4px solid #d97706;color:#92400e;background:#fffbeb;font-size:12px;';
+    notice.textContent = 'Mode lihat saja: operator tidak memiliki izin mengubah data pada modul ini.';
+    el.insertBefore(notice, el.firstChild);
+    el.querySelectorAll('input,select,textarea,button').forEach(function(control) { control.disabled = true; });
+  }
   initSaldoScroll();
 }
 
