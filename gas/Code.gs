@@ -312,6 +312,7 @@ function apiReadModule(token, moduleKey) {
   try {
     const db = readDb_();
     requireSession_(db, token);
+    validateModuleKey_(moduleKey);
     writeDb_(db); // persist sliding session expiry
     if (!Object.prototype.hasOwnProperty.call(db.data, moduleKey)) return null;
     return db.data[moduleKey];
@@ -326,11 +327,15 @@ function apiWriteModule(token, moduleKey, action, value) {
   try {
     const db = readDb_();
     const user = requireAdmin_(db, token);
+    validateModuleKey_(moduleKey);
     const mutating = CFG.MUTATING_ACTIONS.indexOf(String(action)) !== -1;
     if (!mutating) throw new Error('Jenis tindakan tidak dikenal.');
     // Generic module writes are reserved for administrators. Operator writes use
     // apiSaveApplicationData(), which preserves protected fields server-side.
-    db.data[moduleKey] = value;
+    let serializedValue;
+    try { serializedValue = JSON.stringify(value); } catch (e) { throw new Error('Data modul tidak valid.'); }
+    if (serializedValue.length > CFG.MAX_APPLICATION_DATA_CHARS) throw new Error('Ukuran data modul melebihi batas 8 MB.');
+    db.data[moduleKey] = JSON.parse(serializedValue);
     audit_(db, user, action, moduleKey, 'Data disimpan');
     writeDb_(db);
     return { ok: true };
@@ -466,6 +471,12 @@ function apiSaveApplicationData(token, nextData, expectedRevision) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function validateModuleKey_(moduleKey) {
+  const key = String(moduleKey || '');
+  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(key)) throw new Error('Identitas modul tidak valid.');
+  return key;
 }
 
 function requireAdmin_(db, token) {
