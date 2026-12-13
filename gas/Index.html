@@ -101,7 +101,10 @@
   <script>
   (function(){
     var token=null, pending=null, saving=false, idleTimer=null;
-    try{token=sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){}
+    function readStoredToken(){try{return localStorage.getItem('EREKON_SESSION_TOKEN')||sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(ignore){return null;}}}
+    function storeToken(value){try{localStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}}
+    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}clearStoredToken();}
+    token=readStoredToken();
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
     function saveStatus(t,ok){var el=document.getElementById('driveSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}}
@@ -191,7 +194,7 @@
       call('apiLogin',[document.getElementById('authUsername').value,document.getElementById('authPassword').value],function(result){
         btn.disabled=false;btn.textContent='MASUK';
         if(!result||!result.ok){say(result&&result.message||'Login gagal.');return;}
-        token=result.token;try{sessionStorage.setItem('EREKON_SESSION_TOKEN',token);}catch(e){}
+        token=result.token;storeToken(token);
         if(result.mustChangePassword){
           var oldp=prompt('Password sementara. Masukkan password saat ini:');
           if(oldp===null){call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
