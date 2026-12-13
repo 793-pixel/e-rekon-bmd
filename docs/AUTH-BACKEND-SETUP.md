@@ -84,7 +84,10 @@ Kode sudah memiliki integrasi awal ke HtmlService, tetapi belum boleh dianggap s
 
 Jika administrator login dan Drive belum memiliki snapshot aplikasi:
 
-1. Browser tidak menghapus atau menimpa `spn_bmd_v2` yang sudah ada.
+- Bila data browser hanya berisi contoh/uji coba dan tidak diperlukan, gunakan tombol **Abaikan data contoh dan mulai baru**. Sistem membuat salinan lokal terlebih dahulu, lalu memulai dari struktur awal aplikasi. Data contoh tidak wajib dipertahankan.
+- Bila data browser masih diperlukan, gunakan migrasi lokal seperti langkah berikut.
+
+1. Browser tidak menghapus atau menimpa `spn_bmd_v2` yang sudah ada selama alur migrasi dipilih.
 2. Sinkronisasi otomatis ditahan sampai administrator menyetujui migrasi.
 3. Aplikasi memeriksa struktur data lokal sebelum mengirimnya.
 4. Salinan mentah disimpan di localStorage dengan kunci `spn_bmd_v2_migration_backup` sebelum permintaan migrasi.
@@ -94,3 +97,8 @@ Jika administrator login dan Drive belum memiliki snapshot aplikasi:
 Jika data lokal tidak valid, jangan menghapus browser storage. Salinan bermasalah juga dipertahankan melalui `spn_bmd_v2_corrupt_backup` oleh mekanisme pemulihan lama.
 
 **Penting:** salinan di localStorage bukan pengganti backup eksternal. Sebelum migrasi pertama, administrator tetap perlu mengekspor/menyalin data browser secara terpisah. Jangan menghapus data lokal atau backup migrasi sampai hasil di Drive diverifikasi.
+
+
+## Catatan data awal / data contoh
+
+Data saldo awal, identitas, dan isi basis data yang tampil pada tahap pengembangan dapat berupa data contoh. Data tersebut bukan data produksi yang harus dipertahankan. Saat pemasangan pertama, administrator dapat memilih **Abaikan data contoh dan mulai baru**; browser menyimpan salinan cadangan lokal sebelum data contoh diabaikan. Setelah itu aplikasi membuat snapshot awal di Google Drive. Administrator kemudian mengisi master SKPD, data pejabat, saldo awal, dan data SIMDA yang benar melalui modul yang sesuai.
