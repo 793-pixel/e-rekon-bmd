@@ -748,3 +748,17 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     overflow-y: visible !important;
   }
 }
+
+
+/* Dashboard hero memakai foto Bukit Khayangan yang sama dengan halaman login */
+.hero {
+  background:
+    linear-gradient(110deg, rgba(12, 55, 108, .88), rgba(23, 105, 181, .58)),
+    url("assets/bukit.jpg") center 48% / cover no-repeat;
+  color: #fff;
+}
+.hero h2,
+.hero p,
+.hero .hero-tag {
+  color: #fff;
+}
