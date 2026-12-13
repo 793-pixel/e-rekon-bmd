@@ -11,6 +11,8 @@ const CFG = Object.freeze({
   PASSWORD_ITERATIONS: 120000,
   PASSWORD_MIN_LENGTH: 12,
   READ_ONLY_MODULES: ['saldo_awal', 'saldo_simda', 'master_skpd', 'master_pejabat'],
+  LOGIN_MAX_ATTEMPTS: 5,
+  LOGIN_LOCK_MINUTES: 15,
   MUTATING_ACTIONS: ['create', 'update', 'delete', 'import', 'replace']
 });
 
@@ -54,6 +56,7 @@ function initializeFirstAdmin_(displayName, username, password) {
       users: [],
       sessions: {},
       data: {},
+      applicationData: null,
       audit: []
     };
     db.users.push({
@@ -78,6 +81,12 @@ function initializeFirstAdmin_(displayName, username, password) {
 }
 
 function apiLogin(username, password) {
+  const loginKey = 'LOGIN_' + sha256Hex_(normalizeUsername_(username)).slice(0, 32);
+  const cache = CacheService.getScriptCache();
+  const blockedUntil = Number(cache.get(loginKey + '_BLOCKED') || 0);
+  if (blockedUntil > Date.now()) {
+    return { ok: false, message: 'Terlalu banyak percobaan login. Coba kembali setelah 15 menit.' };
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -87,8 +96,17 @@ function apiLogin(username, password) {
     if (!user || !user.active || !constantTimeEqual_(user.passwordHash, passwordHash_(String(password || ''), user.passwordSalt))) {
       audit_(db, null, 'login_failed', 'auth', 'Percobaan login gagal');
       writeDb_(db);
+      const attempts = Number(cache.get(loginKey + '_ATTEMPTS') || 0) + 1;
+      if (attempts >= CFG.LOGIN_MAX_ATTEMPTS) {
+        cache.remove(loginKey + '_ATTEMPTS');
+        cache.put(loginKey + '_BLOCKED', String(Date.now() + CFG.LOGIN_LOCK_MINUTES * 60000), CFG.LOGIN_LOCK_MINUTES * 60);
+      } else {
+        cache.put(loginKey + '_ATTEMPTS', String(attempts), CFG.LOGIN_LOCK_MINUTES * 60);
+      }
       return { ok: false, message: 'Username atau password tidak sesuai.' };
     }
+    cache.remove(loginKey + '_ATTEMPTS');
+    cache.remove(loginKey + '_BLOCKED');
 
     // One active session per account: a new login replaces the previous token.
     const token = Utilities.getUuid() + Utilities.getUuid();
@@ -283,6 +301,65 @@ function apiWriteModule(token, moduleKey, action, value) {
     audit_(db, user, action, moduleKey, 'Data disimpan');
     writeDb_(db);
     return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Read and save the complete application data object.
+ * The client must load this snapshot after authentication and save through this API.
+ * Operator writes preserve the four administrator-only data groups on the server.
+ */
+function apiLoadApplicationData(token) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    writeDb_(db);
+    return db.applicationData || null;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiSaveApplicationData(token, nextData) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    if (!nextData || typeof nextData !== 'object' || Array.isArray(nextData)) {
+      throw new Error('Format data aplikasi tidak valid.');
+    }
+    const current = db.applicationData || {};
+    const safe = JSON.parse(JSON.stringify(nextData));
+
+    if (user.role !== 'admin') {
+      // These fields are authoritative on the server and cannot be overwritten by operators.
+      ['skpd', 'pj', 'simda', 'awal'].forEach(function(key) {
+        if (Object.prototype.hasOwnProperty.call(current, key)) safe[key] = current[key];
+        else delete safe[key];
+      });
+      safe.dataSkpd = safe.dataSkpd && typeof safe.dataSkpd === 'object' ? safe.dataSkpd : {};
+      const oldPerSkpd = current.dataSkpd && typeof current.dataSkpd === 'object' ? current.dataSkpd : {};
+      Object.keys(oldPerSkpd).forEach(function(id) {
+        if (!safe.dataSkpd[id] || typeof safe.dataSkpd[id] !== 'object') safe.dataSkpd[id] = {};
+        if (oldPerSkpd[id] && Object.prototype.hasOwnProperty.call(oldPerSkpd[id], 'awal')) {
+          safe.dataSkpd[id].awal = oldPerSkpd[id].awal;
+        } else {
+          delete safe.dataSkpd[id].awal;
+        }
+      });
+      audit_(db, user, 'application_save', 'application', 'Simpan data; kelompok yang dibatasi dipertahankan dari server');
+    } else {
+      audit_(db, user, 'application_save', 'application', 'Administrator menyimpan data aplikasi');
+    }
+
+    db.applicationData = safe;
+    writeDb_(db);
+    return { ok: true, savedAt: new Date().toISOString() };
   } finally {
     lock.releaseLock();
   }
