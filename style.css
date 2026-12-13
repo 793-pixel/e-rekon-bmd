@@ -1,6 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root { --p:#1456a0; --pd:#092b55; --bg:#f3f7fc; --bd:#dbe5f1; --tx:#172b4d; --ok:#0eaa78; --warn:#f0a51b; --er:#dc4b4b; --soft:#eaf2fc; }
+:root {
+  --p:#1456a0;
+  --pd:#092b55;
+  --bg:#f3f7fc;
+  --bd:#dbe5f1;
+  --tx:#172b4d;
+  --ok:#0eaa78;
+  --warn:#f0a51b;
+  --er:#dc4b4b;
+  --soft:#eaf2fc;
+  --login-photo-position:5% center;
+  --login-photo-size:auto 110%;
+}
 * { box-sizing:border-box; font-family:'Roboto', sans-serif; }
 body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
 
@@ -510,13 +522,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 }
 
 
-/* PENGATURAN FOTO LOGIN — ubah angka posisi sesuai bagian foto yang ingin ditampilkan */
-/* Posisi: 50% center = tengah; 70% center = lebih ke kanan.
-   Ukuran: cover = memenuhi panel; auto 108% = foto sedikit diperbesar. */
-:root {
-  --login-photo-position: 5% center;
-  --login-photo-size: auto 110%;
-}
+/* Pengaturan foto login disatukan pada :root di bagian awal file. */
 .login-intro {
   background-position:
     left top,
