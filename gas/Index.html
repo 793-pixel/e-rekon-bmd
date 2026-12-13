@@ -103,7 +103,7 @@
     var token=null, pending=null, saving=false, idleTimer=null;
     function readStoredToken(){try{return localStorage.getItem('EREKON_SESSION_TOKEN')||sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(ignore){return null;}}}
     function storeToken(value){try{localStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}}
-    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}clearStoredToken();}
+    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}clearStoredToken()}
     token=readStoredToken();
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
@@ -137,7 +137,7 @@
         if(bar){
           var saveInfo=document.createElement('span');saveInfo.id='driveSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Google Drive';bar.prepend(saveInfo);
           var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
-          var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}location.reload();});};bar.appendChild(out);
+          var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken()location.reload();});};bar.appendChild(out);
         }
         var sc=document.createElement('script');
         sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@feature/google-drive-auth-foundation/script.js';
@@ -185,7 +185,7 @@
     }
     function resetIdle(){
       clearTimeout(idleTimer);idleTimer=setTimeout(function(){
-        if(token)call('apiLogout',[token],function(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}location.reload();},function(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}location.reload();});
+        if(token)call('apiLogout',[token],function(){clearStoredToken()location.reload();},function(){clearStoredToken()location.reload();});
       },30*60*1000);
     }
     ['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(token)resetIdle();},{passive:true});});
@@ -197,18 +197,18 @@
         token=result.token;storeToken(token);
         if(result.mustChangePassword){
           var oldp=prompt('Password sementara. Masukkan password saat ini:');
-          if(oldp===null){call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
+          if(oldp===null){call('apiLogout',[token],function(){});token=null;clearStoredToken()return;}
           var newp=prompt('Buat password baru minimal 12 karakter:');
-          if(newp===null){call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
+          if(newp===null){call('apiLogout',[token],function(){});token=null;clearStoredToken()return;}
           call('apiChangeOwnPassword',[token,oldp,newp],function(changed){
-            if(!changed||!changed.ok){say(changed&&changed.message||'Gagal mengganti password.');token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}
+            if(!changed||!changed.ok){say(changed&&changed.message||'Gagal mengganti password.');token=null;clearStoredToken()return;}
             loadData(result.user);
-          },function(err){say(err.message);token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}});
+          },function(err){say(err.message);token=null;clearStoredToken()});
         }else loadData(result.user);
       },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
     });
     function loadData(user){
-      call('apiLoadApplicationData',[token],function(data){if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Google Drive. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return;}startApp(data,user);},function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){} });
+      call('apiLoadApplicationData',[token],function(data){if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Google Drive. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken()return;}startApp(data,user);},function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken() });
     }
     // Restore the authenticated session after a page refresh in the same browser tab.
     if(token){
@@ -216,9 +216,9 @@
       say('Memulihkan sesi login...');
       call('apiKeepAlive',[token],function(result){
         if(result&&result.ok&&result.user){loadData(result.user);}
-        else{token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}say('Sesi tidak berlaku. Silakan login kembali.');}
+        else{token=null;clearStoredToken()say('Sesi tidak berlaku. Silakan login kembali.');}
         form.querySelector('button[type="submit"]').disabled=false;
-      },function(){token=null;try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
+      },function(){token=null;clearStoredToken()say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
     }
   })();
   </script>
