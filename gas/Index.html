@@ -131,7 +131,7 @@
     function startApp(data,user){
       try{
         if(data) localStorage.setItem('spn_bmd_v2',JSON.stringify(data)); else localStorage.removeItem('spn_bmd_v2');
-        token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user;
+        token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; window.EREKON_CURRENT_USER=user;
         document.body.classList.add('erekon-authenticated');
         document.getElementById('authOverlay').style.display='none';
         var bar=document.querySelector('.bar-actions');
