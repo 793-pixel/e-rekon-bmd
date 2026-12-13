@@ -103,7 +103,7 @@
     var token=null, pending=null, saving=false, idleTimer=null;
     function readStoredToken(){try{return localStorage.getItem('EREKON_SESSION_TOKEN')||sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(ignore){return null;}}}
     function storeToken(value){try{localStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}}
-    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}clearStoredToken()}
+    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     token=readStoredToken();
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
