@@ -140,7 +140,7 @@
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
         }
         var sc=document.createElement('script');
-        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@feature/google-drive-auth-foundation/script.js';
+        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@b6dd09b039f2292d2e840a8cdf5669d3606ff90b/script.js';
         sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           if(window.EREKON_MIGRATION_PENDING){
