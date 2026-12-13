@@ -716,3 +716,35 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     height:38px;
   }
 }
+
+
+/* PERBAIKAN SCROLLBAR DAN AREA GULIR PADA PDF */
+@media print {
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  #print-area,
+  #print-area * {
+    scrollbar-width: none !important;
+  }
+  #print-area *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  #print-area .saldo-scroll,
+  #print-area .saldo-fixed-scrollbar {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  #print-area .saldo-fixed-scrollbar {
+    display: none !important;
+  }
+  #print-area .saldo-scroll {
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+  }
+}
