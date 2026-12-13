@@ -113,16 +113,17 @@ function apiLogin(username, password) {
     cache.remove(loginKey + '_ATTEMPTS');
     cache.remove(loginKey + '_BLOCKED');
 
-    // One active session per account: a new login replaces the previous token.
+    // Allow the same account to remain signed in on multiple devices/tabs.
     const token = Utilities.getUuid() + Utilities.getUuid();
     const tokenHash = sha256Hex_(token);
-    db.sessions[user.id] = {
+    db.sessions[tokenHash] = {
+      userId: user.id,
       tokenHash: tokenHash,
       createdAt: new Date().toISOString(),
       expiresAt: Date.now() + CFG.SESSION_MINUTES * 60000
     };
     user.lastLoginAt = new Date().toISOString();
-    audit_(db, user, 'login', 'auth', 'Login berhasil; sesi sebelumnya diganti jika ada');
+    audit_(db, user, 'login', 'auth', 'Login berhasil; sesi perangkat lain tetap aktif');
     writeDb_(db);
     return {
       ok: true,
@@ -154,10 +155,10 @@ function apiLogout(token) {
   lock.waitLock(30000);
   try {
     const db = readDb_();
-    const user = findSessionUser_(db, token);
-    if (user) {
-      delete db.sessions[user.id];
-      audit_(db, user, 'logout', 'auth', 'Logout');
+    const sessionRecord = findSessionRecord_(db, token);
+    if (sessionRecord) {
+      delete db.sessions[sessionRecord.key];
+      audit_(db, sessionRecord.user, 'logout', 'auth', 'Logout dari perangkat ini');
       writeDb_(db);
     }
     return { ok: true };
@@ -180,7 +181,9 @@ function apiChangeOwnPassword(token, oldPassword, newPassword) {
     user.passwordSalt = salt;
     user.passwordHash = passwordHash_(newPassword, salt);
     user.mustChangePassword = false;
-    db.sessions[user.id].expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
+    const sessionRecord = findSessionRecord_(db, token);
+    if (!sessionRecord) throw new Error('Sesi tidak berlaku. Silakan login kembali.');
+    sessionRecord.session.expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
     audit_(db, user, 'password_changed', 'account', 'Pengguna mengganti password sendiri');
     writeDb_(db);
     return { ok: true };
@@ -234,7 +237,7 @@ function apiAdminResetOperatorPassword(token, userId, temporaryPassword) {
     user.passwordSalt = salt;
     user.passwordHash = passwordHash_(temporaryPassword, salt);
     user.mustChangePassword = true;
-    delete db.sessions[user.id];
+    revokeUserSessions_(db, user.id);
     audit_(db, admin, 'password_reset', 'users', 'Reset password operator: ' + user.username);
     writeDb_(db);
     return { ok: true };
@@ -252,7 +255,7 @@ function apiAdminSetOperatorActive(token, userId, active) {
     const user = db.users.find(u => u.id === userId && u.role === 'operator');
     if (!user) throw new Error('Akun operator tidak ditemukan.');
     user.active = active === true;
-    if (!user.active) delete db.sessions[user.id]; // immediate revocation on next server request
+    if (!user.active) revokeUserSessions_(db, user.id); // revoke every device session
     audit_(db, admin, user.active ? 'user_activated' : 'user_deactivated', 'users', user.username);
     writeDb_(db);
     return { ok: true, user: publicUser_(user) };
@@ -485,29 +488,49 @@ function requireAdmin_(db, token) {
   return user;
 }
 
+function findSessionRecord_(db, token) {
+  if (!token) return null;
+  const hash = sha256Hex_(String(token));
+  const sessions = db.sessions || {};
+  for (const key in sessions) {
+    if (!Object.prototype.hasOwnProperty.call(sessions, key)) continue;
+    const session = sessions[key];
+    if (!session || !session.tokenHash || !constantTimeEqual_(session.tokenHash, hash)) continue;
+    // Support legacy sessions keyed by user ID and new sessions keyed by token hash.
+    const userId = session.userId || key;
+    const user = db.users.find(u => u.id === userId);
+    if (user) return { key: key, session: session, user: user };
+  }
+  return null;
+}
+
+function findSessionUser_(db, token) {
+  const record = findSessionRecord_(db, token);
+  return record && record.session.expiresAt >= Date.now() && record.user.active ? record.user : null;
+}
+
+function revokeUserSessions_(db, userId) {
+  const sessions = db.sessions || {};
+  Object.keys(sessions).forEach(function(key) {
+    const session = sessions[key];
+    if (key === userId || (session && session.userId === userId)) delete sessions[key];
+  });
+}
+
 function requireSession_(db, token, allowPasswordChange) {
-  const user = findSessionUser_(db, token);
+  const record = findSessionRecord_(db, token);
+  const user = record && record.user;
   if (!user || !user.active) throw new Error('Sesi tidak berlaku. Silakan login kembali.');
   if (user.mustChangePassword && allowPasswordChange !== true) {
     throw new Error('Password sementara wajib diganti sebelum menggunakan aplikasi.');
   }
-  const session = db.sessions[user.id];
-  if (!session || session.expiresAt < Date.now()) {
-    delete db.sessions[user.id];
+  if (!record.session || record.session.expiresAt < Date.now()) {
+    delete db.sessions[record.key];
     throw new Error('Sesi berakhir. Silakan login kembali.');
   }
-  // Sliding timeout: refresh expiry only on authenticated server activity.
-  session.expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
+  // Sliding timeout is tracked independently for each device/session.
+  record.session.expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
   return user;
-}
-
-function findSessionUser_(db, token) {
-  if (!token) return null;
-  const hash = sha256Hex_(String(token));
-  return db.users.find(u => {
-    const s = db.sessions[u.id];
-    return s && constantTimeEqual_(s.tokenHash, hash) && s.expiresAt >= Date.now() && u.active;
-  }) || null;
 }
 
 function readDb_() {
