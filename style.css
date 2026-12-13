@@ -718,34 +718,36 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 }
 
 
-/* PERBAIKAN SCROLLBAR DAN AREA GULIR PADA PDF */
+/* HILANGKAN SEMUA SCROLLBAR SAAT CETAK PDF */
 @media print {
   html, body {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
   }
-  #print-area,
-  #print-area * {
+  *, *::before, *::after {
     scrollbar-width: none !important;
   }
-  #print-area *::-webkit-scrollbar {
+  *::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
   }
-  #print-area .saldo-scroll,
-  #print-area .saldo-fixed-scrollbar {
+  /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
+     Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
+  .saldo-fixed-scrollbar {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .saldo-scroll {
     overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
     height: auto !important;
     max-height: none !important;
   }
-  #print-area .saldo-fixed-scrollbar {
-    display: none !important;
-  }
-  #print-area .saldo-scroll {
-    overflow-x: visible !important;
-    overflow-y: visible !important;
+  #print-area, #print-area * {
+    scrollbar-width: none !important;
   }
 }
 
