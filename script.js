@@ -260,7 +260,7 @@ function buildReklasifikasiKembali(src, x) {
   return kalimat + '.';
 }
 
-function sv() { localStorage.setItem('spn_bmd_v2', JSON.stringify(db)); }
+function sv() { localStorage.setItem('spn_bmd_v2', JSON.stringify(db)); if (typeof window.EREKON_REMOTE_SAVE === 'function') window.EREKON_REMOTE_SAVE(db); }
 function rp(n) { return new Intl.NumberFormat('id-ID').format(Math.round(n||0)); }
 function rpMutasi(n, digits) { var d = digits === 4 ? 4 : 2; return new Intl.NumberFormat('id-ID', { minimumFractionDigits:d, maximumFractionDigits:d }).format(Number(n||0)); }
 function digitMutasi(rows, field) { return (rows||[]).some(function(x){ return Number(x[field]||0)!==0 && x.desimal===4; }) ? 4 : 2; }
