@@ -17,12 +17,10 @@ const CFG = Object.freeze({
 });
 
 function doGet() {
-  return HtmlService.createHtmlOutput(
-    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>E-REKON BMD</title></head><body>' +
-    '<h2>Backend E-REKON BMD siap</h2>' +
-    '<p>Antarmuka aplikasi akan dihubungkan pada tahap integrasi.</p></body></html>'
-  ).setTitle(CFG.APP_NAME);
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle(CFG.APP_NAME)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /**
