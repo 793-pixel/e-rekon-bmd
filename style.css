@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root { --p:#1e3a8a; --pd:#172554; --bg:#f1f5f9; --bd:#cbd5e1; --tx:#1e293b; --ok:#16a34a; --er:#dc2626; }
+:root { --p:#1456a0; --pd:#092b55; --bg:#f3f7fc; --bd:#dbe5f1; --tx:#172b4d; --ok:#0eaa78; --warn:#f0a51b; --er:#dc4b4b; --soft:#eaf2fc; }
 * { box-sizing:border-box; font-family:'Roboto', sans-serif; }
 body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
 
@@ -230,7 +230,6 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
 
 
 /* ===== E-REKON RESPONSIVE UI REFRESH ===== */
-:root{--p:#1456a0;--pd:#092b55;--bg:#f3f7fc;--bd:#dbe5f1;--tx:#172b4d;--ok:#0eaa78;--warn:#f0a51b;--er:#dc4b4b;--soft:#eaf2fc}
 body{background:var(--bg);color:var(--tx)}
 .sb{width:258px;background:linear-gradient(180deg,#092b55,#0b3970);height:100vh;position:sticky;top:0;overflow-y:auto;box-shadow:4px 0 22px #0b2c5018;z-index:40}
 .brand{background:linear-gradient(145deg,#0b2c59,#1558a1);padding:20px 16px 18px;border-bottom:1px solid #ffffff20}
@@ -534,21 +533,26 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   --login-photo-size: cover;
 }
 .login-intro {
-  background-position: var(--login-photo-position);
-  background-size: var(--login-photo-size);
+  background-position:
+    left top,
+    var(--login-photo-position),
+    left top;
+  background-size:
+    100% 100%,
+    var(--login-photo-size),
+    100% 100%;
 }
 @media (max-width:900px) {
   .login-intro {
-    background-position: var(--login-photo-position);
-    background-size: var(--login-photo-size);
+    background-position:
+      left top,
+      var(--login-photo-position),
+      left top;
+    background-size:
+      100% 100%,
+      var(--login-photo-size),
+      100% 100%;
   }
-}
-
-
-/* FONT HALAMAN LOGIN — uji coba Inter, tanpa mengubah font aplikasi utama */
-.login-screen,
-.login-screen * {
-  font-family: 'Inter', sans-serif;
 }
 
 
