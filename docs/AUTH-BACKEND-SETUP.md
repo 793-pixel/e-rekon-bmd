@@ -48,3 +48,15 @@ Fondasi backend Apps Script telah ditambahkan. Ini **belum siap dipakai untuk da
 Google Apps Script Web App yang menjalankan kode sebagai pemilik memberi backend akses ke Drive pemilik. Karena itu setiap fungsi yang dipanggil browser harus memvalidasi token, status akun, peran, dan izin modul di server. Menyembunyikan menu atau tombol saja tidak cukup.
 
 File backend ini masih fondasi, belum aplikasi siap pakai. Frontend lama masih membaca dan menulis `localStorage`; integrasi login, pemuatan/penyimpanan Drive, manajemen pengguna, pembatasan menu/tombol, dan footer nama pencetak belum selesai. Jangan masukkan data riil atau gunakan deployment untuk operasional sebelum seluruh integrasi dan pengujian selesai.
+
+
+## Status integrasi HtmlService
+
+- `gas/Index.html` menjadi shell aplikasi yang disajikan melalui `doGet()`.
+- Login memanggil `apiLogin()`; setelah autentikasi, aplikasi memuat snapshot melalui `apiLoadApplicationData()`.
+- Fungsi simpan aplikasi `sv()` mengirim perubahan melalui jembatan `EREKON_REMOTE_SAVE` ke `apiSaveApplicationData()`.
+- Sesi browser berakhir setelah 30 menit tanpa aktivitas; server tetap memvalidasi token pada setiap permintaan.
+- Aset CSS/JavaScript dimuat dari branch GitHub. Karena itu, branch ini harus tetap tersedia dan URL aset perlu diperbarui bila nama branch berubah.
+- Logo sidebar menggunakan URL aset GitHub. Foto `assets/bukit.jpg` belum ada di branch remote; latar login dapat tampil tanpa foto sampai aset tersebut tersedia.
+
+**Batas integrasi saat ini:** halaman HtmlService dan jalur login/muat/simpan awal sudah dibuat, tetapi belum siap operasional. Manajemen Pengguna, pembatasan kontrol antarmuka per peran, footer nama pencetak, migrasi data lokal, pengujian browser, dan pengujian langsung pada Google Drive masih harus diselesaikan. Jangan deploy untuk data riil.
