@@ -128,12 +128,12 @@
       });
     }
     window.EREKON_REMOTE_SAVE=function(data){
-      try{pending=JSON.parse(JSON.stringify(data));flushSave();}
+      try{if(window.EREKON_MIGRATION_PENDING){saveStatus('Menunggu konfirmasi migrasi data lokal',false);return;}pending=JSON.parse(JSON.stringify(data));flushSave();}
       catch(e){say('Data tidak dapat disiapkan untuk disimpan.');}
     };
     function startApp(data,user){
       try{
-        if(data) localStorage.setItem('spn_bmd_v2',JSON.stringify(data)); else localStorage.removeItem('spn_bmd_v2');
+        var localRaw=localStorage.getItem('spn_bmd_v2'); window.EREKON_MIGRATION_PENDING=!data&&user.role==='admin'&&!!localRaw; if(data) localStorage.setItem('spn_bmd_v2',JSON.stringify(data)); else if(user.role!=='admin'||!localRaw) localStorage.removeItem('spn_bmd_v2');
         token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
         document.body.classList.add('erekon-authenticated');
         document.getElementById('authOverlay').style.display='none';
@@ -146,6 +146,33 @@
         var sc=document.createElement('script');
         sc.src='https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/feature/google-drive-auth-foundation/script.js';
         sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('authOverlay').style.display='grid';};
+        sc.onload=function(){
+          if(window.EREKON_MIGRATION_PENDING){
+            var host=document.getElementById('app');
+            if(host){
+              var panel=document.createElement('div');panel.className='card';panel.id='localMigrationPanel';
+              panel.style.cssText='border:1px solid #f59e0b;background:#fffbeb;margin-bottom:14px';
+              panel.innerHTML='<h3 style="margin:0 0 8px;color:#92400e">Data lokal ditemukan — belum dipindahkan</h3><p style="font-size:12px;color:#78350f">Data lama tetap disimpan di browser. Sebelum memindahkan, buat salinan cadangan. Migrasi hanya dapat dilakukan sekali dan tidak menimpa data yang sudah ada di Google Drive.</p><button type="button" class="btn btn-p" id="migrateLocalButton">Migrasikan data lokal ke Google Drive</button><span id="migrateLocalMessage" style="display:block;font-size:12px;margin-top:8px"></span>';
+              host.prepend(panel);
+              document.getElementById('migrateLocalButton').onclick=function(){
+                var raw=localStorage.getItem('spn_bmd_v2'), note=document.getElementById('migrateLocalMessage'), btn=this;
+                if(!raw){note.textContent='Data lokal tidak ditemukan.';return;}
+                var localData;
+                try{localData=JSON.parse(raw);}catch(e){note.textContent='Data lokal tidak dapat dibaca. Salinan asli tetap dipertahankan.';return;}
+                if(typeof validasiStrukturDb!=='function'||!validasiStrukturDb(localData)){note.textContent='Struktur data lokal tidak valid. Tidak ada data yang dipindahkan.';return;}
+                if(!confirm('Pindahkan data lokal ini ke Google Drive? Pastikan salinan cadangan sudah dibuat.'))return;
+                btn.disabled=true;btn.textContent='MEMINDAHKAN...';note.textContent='Sedang memindahkan data...';
+                try{localStorage.setItem('spn_bmd_v2_migration_backup',raw);}catch(e){}
+                call('apiMigrateLocalData',[token,localData],function(result){
+                  if(result&&result.ok){window.EREKON_MIGRATION_PENDING=false;note.textContent='Migrasi berhasil. Aplikasi akan memuat ulang data dari Google Drive.';setTimeout(function(){location.reload();},700);}
+                  else{btn.disabled=false;btn.textContent='Coba Migrasi Lagi';note.textContent='Migrasi tidak berhasil. Data lokal tetap tersimpan.';}
+                },function(err){btn.disabled=false;btn.textContent='Coba Migrasi Lagi';note.textContent='Migrasi gagal: '+(err&&err.message||'kesalahan server')+'. Data lokal tetap tersimpan.';});
+              };
+            }
+          } else if(!data&&user.role==='admin'&&window.db){
+            call('apiSaveApplicationData',[token,window.db],function(){saveStatus('Data awal tersimpan di Google Drive',true);},function(e){saveStatus('Gagal inisialisasi data awal: '+(e&&e.message||''),false);});
+          }
+        };
         document.body.appendChild(sc);
         resetIdle();
         window.setInterval(function(){if(token)call('apiKeepAlive',[token],function(){},function(){location.reload();});},5*60*1000);
