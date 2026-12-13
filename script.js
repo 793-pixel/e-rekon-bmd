@@ -1,4 +1,4 @@
-var LOGO_SPN = 'assets/logo-spn.png';
+var LOGO_SPN = 'https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/feature/google-drive-auth-foundation/assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
