@@ -60,3 +60,21 @@ File backend ini masih fondasi, belum aplikasi siap pakai. Frontend lama masih m
 - Logo sidebar menggunakan URL aset GitHub. Foto `assets/bukit.jpg` belum ada di branch remote; latar login dapat tampil tanpa foto sampai aset tersebut tersedia.
 
 **Batas integrasi saat ini:** halaman HtmlService dan jalur login/muat/simpan awal sudah dibuat, tetapi belum siap operasional. Manajemen Pengguna, pembatasan kontrol antarmuka per peran, footer nama pencetak, migrasi data lokal, pengujian browser, dan pengujian langsung pada Google Drive masih harus diselesaikan. Jangan deploy untuk data riil.
+
+
+## Integrasi lanjutan yang sudah ditambahkan
+
+- Menu **Manajemen Pengguna** ditempatkan tepat setelah **Data SKPD** dan hanya ditampilkan untuk administrator.
+- Halaman manajemen pengguna memanggil API server untuk membuat operator, melihat daftar akun, reset password sementara, aktivasi/nonaktifkan akun, serta melihat 100 audit terbaru.
+- Operator melihat empat modul yang dibatasi dalam mode baca saja: Saldo Awal, Saldo Akhir SIMDA, Master SKPD, dan Data Pejabat. Validasi server tetap menjadi pengaman utama.
+- Aktivitas cetak Paket BAR dicatat melalui `apiRecordPrint()`; nama tampilan pengguna ditambahkan sebagai footer kecil pada hasil cetak.
+- `apiKeepAlive()` dipanggil berkala selama aplikasi aktif agar sesi bergulir, dengan logout browser setelah 30 menit tanpa aktivitas.
+
+## Hal yang belum boleh dianggap selesai
+
+1. Data lama yang masih tersimpan pada `localStorage` browser belum dimigrasikan otomatis ke Drive. Jangan menghapus cache/browser atau melakukan reset sebelum backup data lama diverifikasi.
+2. Foto login `assets/bukit.jpg` belum tersedia di branch remote. File tersebut pernah berada di lingkungan lokal pengguna, tetapi tidak ada pada repository yang sedang dipakai untuk hosting.
+3. Aset frontend saat ini dimuat dari URL raw GitHub branch ini. Jangan hapus atau ganti nama branch sebelum hosting dipindahkan ke paket aset yang stabil.
+4. Belum dilakukan uji browser nyata, uji lintas akun/perangkat, benchmark PBKDF2 pada Apps Script, ataupun uji tulis-baca terhadap Google Drive pribadi.
+5. Belum ada deployment Apps Script. Administrator masih harus membuat project Apps Script, mengisi Script Properties awal secara aman, menjalankan inisialisasi administrator, dan melakukan deployment setelah pengujian.
+6. Integrasi ini merupakan tahap awal yang perlu diuji. Jangan gunakan untuk transaksi atau data BMD riil sebelum seluruh pengujian, migrasi, dan pemeriksaan keamanan selesai.
