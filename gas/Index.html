@@ -93,7 +93,21 @@
     body.erekon-authenticated .login-screen{display:none!important}
     body.erekon-authenticated .mobile-bottom{display:none}
     @media(max-width:760px){
-      body.erekon-authenticated .mobile-bottom{display:grid}
+      body.erekon-authenticated .mobile-bottom{
+        display:grid!important;
+        position:fixed!important;
+        left:0!important;right:0!important;top:auto!important;bottom:0!important;
+        width:100%!important;height:62px!important;
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+        grid-auto-flow:column!important;
+        align-items:stretch!important;
+        z-index:10000!important;
+      }
+      body.erekon-authenticated .mobile-bottom button{
+        display:flex!important;flex-direction:column!important;
+        width:auto!important;min-width:0!important;height:100%!important;
+        align-items:center!important;justify-content:center!important;
+      }
     }
     .auth-overlay{position:fixed;inset:0;z-index:9999;background:#f3f7fc;display:grid;place-items:center;padding:20px}
     .auth-card{width:min(440px,100%);background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:28px;box-shadow:0 16px 45px #17385b18}
