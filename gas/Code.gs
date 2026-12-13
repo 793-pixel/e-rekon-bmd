@@ -516,3 +516,8 @@ function constantTimeEqual_(a, b) {
   for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return diff === 0;
 }
+
+/** Public menu entry point for first administrator initialization. */
+function setupFirstAdmin() {
+  return setupFirstAdminFromScriptProperties_();
+}
