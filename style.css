@@ -308,7 +308,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .nav-ico { width:18px; text-align:center; opacity:.95; flex-shrink:0; }
   .import-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
-  @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px}.saldo-table th,.saldo-table td{padding-top:12px;padding-bottom:12px} }
+  @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px} }
 
 /* SCROLLBAR HORIZONTAL SALDO */
 .saldo-scroll {
