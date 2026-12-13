@@ -145,7 +145,7 @@
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
         }
         var sc=document.createElement('script');
-        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@daab78642798a49777dcf5d015b66588be3a2367/script.js';
+        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@50e4d64bda35d43a3327c05ffc099b6a5a933837/script.js';
         sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           if(window.EREKON_MIGRATION_PENDING){
