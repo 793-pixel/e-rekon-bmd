@@ -464,8 +464,8 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .login-brand h1 { font-size:32px; }
   .login-brand p { font-size:13px; }
   .login-description { max-width:520px; margin:20px 0; font-size:15px; }
-  .login-features { grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 80px; }
-  .login-feature { align-items:flex-start; flex-direction:column; gap:7px; font-size:12px; }
+  .login-features { grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 80px; }
+  .login-feature { align-items:center; flex-direction:column; gap:7px; font-size:12px; text-align:center; }
   .feature-icon { width:40px; height:40px; flex-basis:40px; font-size:20px; }
   .login-office { bottom:18px; left:30px; font-size:13px; }
   .login-panel { padding:34px 30px; }
@@ -518,7 +518,6 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-brand,.login-description,.login-features { position:relative; z-index:1; }
 @media (max-width:900px) {
   .login-card { height:auto; min-height:0; grid-template-columns:1fr; }
-  .login-intro { background-size:auto 108%; background-position:right center; }
 }
 
 
@@ -719,22 +718,6 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   font-size:12px;
   letter-spacing:.025em;
 }
-@media (max-width:900px) {
-  .login-intro {
-    background-image:
-      linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 35%,rgba(18,91,166,.0) 100%),
-      url("assets/bukit.jpg"),
-      linear-gradient(115deg,#15539d,#237bc9);
-  }
-  .login-features {
-    gap:10px;
-  }
-  .login-feature {
-    align-items:center;
-    flex-direction:column;
-    text-align:center;
-  }
-}
 @media (max-width:520px) {
   .login-feature {
     align-items:flex-start;
@@ -744,8 +727,5 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     flex-basis:38px;
     width:38px;
     height:38px;
-  }
-  .login-office {
-    font-size:12px;
   }
 }
