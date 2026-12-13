@@ -474,7 +474,7 @@ function vDash() {
   AKUN.forEach(function(a){var r=rekap(a.k);totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var kib=AKUN.filter(function(a){return a.k.indexOf('kib_')===0;});
-  var kibHtml=kib.map(function(a,i){var r=rekap(a.k);var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+a.nm.replace(/ \(KIB [A-F]\)/,'')+'</span><b>Rp '+rp(r.ap)+'</b></div>';}).join('');
+  var kibHtml=kib.map(function(a,i){var r=rekap(a.k);var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm.replace(/ \(KIB [A-F]\)/,''))+'</span><b>Rp '+rp(r.ap)+'</b></div>';}).join('');
   var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];var mv=months.map(function(m,i){var t=0,k=0;AKUN.forEach(function(a){rekap(a.k).rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(d.getMonth()===i){t+=Number(x.t||0);k+=Number(x.k||0);}}});});return {m:m,t:t,k:k};});var max=Math.max.apply(null,mv.map(function(x){return Math.max(x.t,x.k)}).concat([1]));
   var bars=mv.map(function(x){return '<div class="chart-col" title="'+x.m+' | Tambah Rp '+rp(x.t)+' | Kurang Rp '+rp(x.k)+'"><div style="display:flex;align-items:end;gap:2px;height:100%;width:100%;justify-content:center"><div class="chart-bar" style="height:'+Math.max(3,x.t/max*100)+'%"></div><div class="chart-bar" style="height:'+Math.max(3,x.k/max*100)+'%;background:linear-gradient(180deg,#ffc45a,#e99a16)"></div></div><small>'+x.m+'</small></div>';}).join('');
   var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
@@ -506,7 +506,7 @@ window.toggleTransferField = function() {
 function vMutasi(m) {
   var r = rekap(m.k);
   var jList = getJnsList(m.k);
-  var jOpts = jList.map(function(j,i){ return '<option value="'+i+'">'+j.l+' ('+(j.a==='t'?'TAMBAH':'KURANG')+')</option>'; }).join('');
+  var jOpts = jList.map(function(j,i){ return '<option value="'+i+'">'+escapeHtmlApp(j.l)+' ('+(j.a==='t'?'TAMBAH':'KURANG')+')</option>'; }).join('');
   var trs = r.rows.length===0 ? '<tr><td colspan="8" class="ctr">Belum ada mutasi</td></tr>' : r.rows.map(function(x,i){
     var btn = x.auto
       ? '<span class="bdg" style="color:#fff;">Auto</span>'
@@ -527,7 +527,7 @@ function vMutasi(m) {
     '<div class="fg"><label>No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
     '<div class="fg"><label>Jenis Mutasi</label><select id="mjns" onchange="toggleTransferField()">'+jOpts+'</select></div></div>' +
     '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return s.id!==db.id.skpd;}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
-    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+t.k+'">'+assetLabel(t.k)+'</option>';}).join('')+'</select></div>' +
+    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
     '<div class="g2">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
@@ -1765,12 +1765,12 @@ window.muatAuditPengguna=function(){adminCall('apiGetAuditLog',[window.EREKON_SE
 function vPejabat() {
   var p=db.pj;
   return '<div class="card"><div class="ch"><h2>Master Pejabat BKAD Kota Sungai Penuh</h2></div><div class="g2">' +
-    '<div class="fg"><label>Instansi</label><input value="'+p.inst+'" onchange="db.pj.inst=this.value;sv();"></div>' +
-    '<div class="fg"><label>Alamat Kop Surat</label><input value="'+p.alm+'" onchange="db.pj.alm=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+p.kbNama+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kabid Aset</label><input value="'+p.kbNip+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+p.kaNama+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+p.kaNip+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>Instansi</label><input value="'+escapeHtmlApp(p.inst)+'" onchange="db.pj.inst=this.value;sv();"></div>' +
+    '<div class="fg"><label>Alamat Kop Surat</label><input value="'+escapeHtmlApp(p.alm)+'" onchange="db.pj.alm=this.value;sv();"></div>' +
+    '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+escapeHtmlApp(p.kbNama)+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
+    '<div class="fg"><label>NIP Kabid Aset</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+escapeHtmlApp(p.kaNama)+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
+    '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNip)+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
   '</div></div>';
 }
 function vCetak() {
@@ -2027,7 +2027,7 @@ function buildLampMatriks(la, ttd) {
 
   cat += '</div>';
 
-  return '<div class="pg"><div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+la.no+' &nbsp;&nbsp; '+la.nm+'</div>' +
+  return '<div class="pg"><div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+escapeHtmlApp(la.no)+' &nbsp;&nbsp; '+escapeHtmlApp(la.nm)+'</div>' +
     '<table class="pgrid"><thead><tr><th rowspan="2" width="28">No</th><th rowspan="2">Uraian</th><th colspan="2">Nilai Perolehan (Rp)</th><th colspan="2">Hasil Rekonsiliasi</th><th rowspan="2" width="55">Ket.</th></tr>' +
     '<tr><th width="95">Tambah</th><th width="95">Kurang</th><th width="58">Disetujui<br>[√]</th><th width="58">Perbaikan<br>[√]</th></tr>' +
     '<tr class="col-num"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody>'+mRows+'</tbody></table>'+cat+'</div>';
