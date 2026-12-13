@@ -2108,3 +2108,27 @@ render();
 if (peringatanDataLokal) setTimeout(function() { alert(peringatanDataLokal); }, 0);
 var logoEl = document.getElementById('sbLogo');
 if (logoEl) logoEl.src = LOGO_SPN;
+
+
+// ==================== HALAMAN LOGIN E-REKON BMD ====================
+window.toggleLoginPassword = function() {
+  var field = document.getElementById('loginPassword');
+  var button = document.querySelector('.password-toggle');
+  if (!field) return;
+  var tampil = field.type === 'password';
+  field.type = tampil ? 'text' : 'password';
+  if (button) {
+    button.textContent = tampil ? '⊘' : '◉';
+    button.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+    button.title = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+  }
+};
+
+window.handleLogin = function(event) {
+  if (event) event.preventDefault();
+  var pesan = document.getElementById('loginMessage');
+  if (pesan) {
+    pesan.textContent = 'Tampilan login sudah terpasang. Verifikasi akun perlu dihubungkan ke sistem autentikasi sebelum digunakan.';
+  }
+  return false;
+};
