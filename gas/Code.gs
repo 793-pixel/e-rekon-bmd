@@ -541,7 +541,7 @@ function backupDbIfNeeded_(file) {
   const files = folder.getFiles();
   while (files.hasNext()) {
     const backup = files.next();
-    const match = backup.getName().match(/^e-rekon-bmd-data-backup-(\\d{8})$/);
+    const match = backup.getName().match(/^e-rekon-bmd-data-backup-(\d{8})$/);
     if (match && match[1] < cutoff) backup.setTrashed(true);
   }
   props.setProperty(backupDateKey, today);
