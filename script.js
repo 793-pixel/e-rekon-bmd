@@ -515,7 +515,7 @@ function vMutasi(m) {
           '<button class="btn btn-er" onclick="delMut(\''+m.k+'\','+x.idx+')">Hapus</button>' +
         '</div>';
     var uraianTabel=x.internalReclass?(x.sourceKey?(x.namaTujuan+' ← '+x.namaAsal):(x.ur+' → '+x.namaTujuan)):x.ur;
-    return '<tr class="'+(x.auto?'auto':'')+'"><td class="ctr">'+(i+1)+'</td><td class="ctr">'+x.tgl+'</td><td>'+(x.dok||'-')+'</td><td>'+uraianTabel+'</td><td>'+x.jns+'</td><td class="num">'+(x.t>0?rpMutasi(x.t,x.desimal):'-')+'</td><td class="num">'+(x.k>0?rpMutasi(x.k,x.desimal):'-')+'</td><td class="ctr">'+btn+'</td></tr>';
+    return '<tr class="'+(x.auto?'auto':'')+'"><td class="ctr">'+(i+1)+'</td><td class="ctr">'+escapeHtmlApp(x.tgl)+'</td><td>'+escapeHtmlApp(x.dok||'-')+'</td><td>'+escapeHtmlApp(uraianTabel)+'</td><td>'+escapeHtmlApp(x.jns)+'</td><td class="num">'+(x.t>0?rpMutasi(x.t,x.desimal):'-')+'</td><td class="num">'+(x.k>0?rpMutasi(x.k,x.desimal):'-')+'</td><td class="ctr">'+btn+'</td></tr>';
   }).join('');
 
   var btnForm = editIdx !== null
