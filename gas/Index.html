@@ -111,6 +111,7 @@
     var token=null, pending=null, saving=false, idleTimer=null;
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
+    function saveStatus(t,ok){var el=document.getElementById('driveSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}}
     function call(name,args,ok,fail){
       var runner=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){if(fail)fail(e);else say(e&&e.message||'Terjadi kesalahan server.');});
       runner[name].apply(runner,args);
@@ -119,9 +120,10 @@
       if(saving||!pending||!token)return;
       saving=true;var snapshot=pending;pending=null;
       call('apiSaveApplicationData',[token,snapshot],function(){
-        saving=false;if(pending)flushSave();
+        saving=false;saveStatus('Tersimpan di Google Drive',true);if(pending)flushSave();
       },function(e){
         saving=false;pending=snapshot;
+        saveStatus('Gagal menyimpan ke Drive — data lokal belum tersinkron',false);
         say('Penyimpanan ke Google Drive gagal: '+(e&&e.message||'periksa koneksi'));
       });
     }
@@ -137,6 +139,7 @@
         document.getElementById('authOverlay').style.display='none';
         var bar=document.querySelector('.bar-actions');
         if(bar){
+          var saveInfo=document.createElement('span');saveInfo.id='driveSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Google Drive';bar.prepend(saveInfo);
           var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){location.reload();});};bar.appendChild(out);
         }
