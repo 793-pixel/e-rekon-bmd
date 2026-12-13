@@ -11,8 +11,8 @@ body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height
 .grp { padding:10px 16px 4px; font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:bold; }
 .nav { padding:9px 16px 9px 22px; font-size:13px; cursor:pointer; color:#e2e8f0; border-left:3px solid transparent; display:flex; justify-content:space-between; }
 .nav:hover { background:rgba(255,255,255,0.1); }
-.nav.active { background:rgba(59,130,246,0.3); border-left-color:#60a5fa; color:#fff; font-weight:bold; }
-.top { padding-left:16px; font-weight:bold; }
+.nav.active { background:rgba(59,130,246,0.3); border-left-color:#60a5fa; color:#fff; font-weight:400; }
+.top { padding-left:16px; font-weight:400; }
 .bdg { font-size:9px; background:#0284c7; padding:2px 5px; border-radius:4px; }
 
 /* AREA UTAMA & TOMBOL */
@@ -283,7 +283,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 
   .saldo-table th,.saldo-table td { padding-top:12px; padding-bottom:12px; min-height:44px; }
   .nav-group { margin:3px 8px; }
-  .nav-parent { width:calc(100% - 0px); border:0; background:transparent; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:11px 12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:700; }
+  .nav-parent { width:calc(100% - 0px); border:0; background:transparent; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:11px 12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:400; }
   .nav-parent:hover,.nav-parent.open { background:#ffffff15; }
   .nav-parent .nav-label { display:flex; align-items:center; gap:10px; }
   .nav-parent .chev { transition:transform .2s; }
@@ -292,7 +292,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .nav-group.open .nav-children { display:block; }
   .nav-link { margin:2px 0 2px 8px; padding:9px 10px; border-radius:7px; font-size:13px; display:flex; align-items:center; gap:9px; color:#dbeafe; cursor:pointer; border-left:0; }
   .nav-link:hover { background:#ffffff12; }
-  .nav-link.active { background:linear-gradient(90deg,#2479d5,#1761b6); color:#fff; font-weight:700; }
+  .nav-link.active { background:linear-gradient(90deg,#2479d5,#1761b6); color:#fff; font-weight:400; }
   .nav-ico { width:18px; text-align:center; opacity:.95; flex-shrink:0; }
   .import-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
