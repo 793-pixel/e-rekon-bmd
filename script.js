@@ -472,21 +472,21 @@ function vDash() {
   var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
   var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0;
   AKUN.forEach(function(a){var r=rekap(a.k);totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
-  var opts=db.skpd.map(function(x){return '<option value="'+x.id+'" '+(x.id===s.id?'selected':'')+'>'+x.nama+'</option>';}).join('');
+  var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var kib=AKUN.filter(function(a){return a.k.indexOf('kib_')===0;});
   var kibHtml=kib.map(function(a,i){var r=rekap(a.k);var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+a.nm.replace(/ \(KIB [A-F]\)/,'')+'</span><b>Rp '+rp(r.ap)+'</b></div>';}).join('');
   var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];var mv=months.map(function(m,i){var t=0,k=0;AKUN.forEach(function(a){rekap(a.k).rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(d.getMonth()===i){t+=Number(x.t||0);k+=Number(x.k||0);}}});});return {m:m,t:t,k:k};});var max=Math.max.apply(null,mv.map(function(x){return Math.max(x.t,x.k)}).concat([1]));
   var bars=mv.map(function(x){return '<div class="chart-col" title="'+x.m+' | Tambah Rp '+rp(x.t)+' | Kurang Rp '+rp(x.k)+'"><div style="display:flex;align-items:end;gap:2px;height:100%;width:100%;justify-content:center"><div class="chart-bar" style="height:'+Math.max(3,x.t/max*100)+'%"></div><div class="chart-bar" style="height:'+Math.max(3,x.k/max*100)+'%;background:linear-gradient(180deg,#ffc45a,#e99a16)"></div></div><small>'+x.m+'</small></div>';}).join('');
   var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
-  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+z.a+'</b><div>'+z.x.ur+'</div><small style="color:#8393a8">'+(z.x.tgl||'-')+' · Rp '+rp(Number(z.x.t||0)+Number(z.x.k||0))+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
+  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rp(Number(z.x.t||0)+Number(z.x.k||0))+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
   var balance=totalSel===0;
   return '<section class="hero"><h2>Selamat Datang di E-REKON BMD V.2</h2><p>Dashboard Pengelolaan Barang Milik Daerah · Pemerintah Kota Sungai Penuh</p><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
   '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rp(totalAkhir)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rp(totalTambah)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rp(totalKurang)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rp(totalSel))+'</div></div></div>'+
   '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo per KIB</h2><span class="bdg">KIB A–F</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+
   '<div class="card"><div class="ch"><h2>Tren Mutasi Bulanan</h2><span style="font-size:10px;color:#8293a8">Tahun '+(db.id.tgl||'').slice(0,4)+'</span></div><div style="display:flex;gap:14px;font-size:10px;color:#70839b"><span><i class="dot" style="background:#2676c9"></i>Tambah</span><span><i class="dot" style="background:#f1a72b"></i>Kurang</span></div><div class="chart-bars">'+bars+'</div><p style="font-size:10px;color:#8393a8;margin:8px 0 0">Arahkan kursor ke batang grafik untuk melihat nilai mutasi.</p></div>'+
   '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi BMD</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rp(totalAwal)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rp(totalAkhir)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rp(totalSel)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>'+
-  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="db.id.skpd=this.value;sv();render();">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+db.id.no+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+db.id.tgl+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div><div class="card quick-card"><div class="ch"><h2>Menu Cepat</h2></div><div class="quick-grid"><div class="quick" onclick="go(\'kib_a\')"><span>＋</span>Input Tanah</div><div class="quick" onclick="go(\'kib_b\')"><span>▣</span>Input KIB B</div><div class="quick" onclick="go(\'saldo_akhir\')"><span>⇄</span>Rekonsiliasi</div><div class="quick" onclick="go(\'saldo_awal\')"><span>▤</span>Saldo Awal</div><div class="quick" onclick="go(\'cetak\')"><span>▧</span>Cetak BAR</div><div class="quick" onclick="go(\'master_skpd\')"><span>♙</span>Master SKPD</div></div></div></div>'+
-  '<div class="card identity-card"><div class="ch"><h2>Identitas Para Pihak</h2><span style="font-size:10px;color:#8393a8">Data digunakan pada dokumen BAR</span></div><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+s.ka+' (NIP. '+s.kaNip+')"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+s.pb+' (NIP. '+s.pbNip+')"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+db.pj.kbNama+' (NIP. '+db.pj.kbNip+')"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+db.pj.kaNama+' (NIP. '+db.pj.kaNip+')"></div></div></div><button class="btn" onclick="go(\'master_pejabat\')">Kelola Data Pejabat</button></div>';
+  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="db.id.skpd=this.value;sv();render();">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div><div class="card quick-card"><div class="ch"><h2>Menu Cepat</h2></div><div class="quick-grid"><div class="quick" onclick="go(\'kib_a\')"><span>＋</span>Input Tanah</div><div class="quick" onclick="go(\'kib_b\')"><span>▣</span>Input KIB B</div><div class="quick" onclick="go(\'saldo_akhir\')"><span>⇄</span>Rekonsiliasi</div><div class="quick" onclick="go(\'saldo_awal\')"><span>▤</span>Saldo Awal</div><div class="quick" onclick="go(\'cetak\')"><span>▧</span>Cetak BAR</div><div class="quick" onclick="go(\'master_skpd\')"><span>♙</span>Master SKPD</div></div></div></div>'+
+  '<div class="card identity-card"><div class="ch"><h2>Identitas Para Pihak</h2><span style="font-size:10px;color:#8393a8">Data digunakan pada dokumen BAR</span></div><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(s.ka)+' (NIP. '+escapeHtmlApp(s.kaNip)+')"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(s.pb)+' (NIP. '+escapeHtmlApp(s.pbNip)+')"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+' (NIP. '+escapeHtmlApp(db.pj.kbNip)+')"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+' (NIP. '+escapeHtmlApp(db.pj.kaNip)+')"></div></div></div><button class="btn" onclick="go(\'master_pejabat\')">Kelola Data Pejabat</button></div>';
 }
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
@@ -523,7 +523,7 @@ function vMutasi(m) {
     : '<button class="btn btn-p" onclick="addMut(\''+m.k+'\')">+ Tambahkan Mutasi</button>';
 
   var formHtml = '<div class="card"><div class="ch"><h2>'+(editIdx!==null?'Edit Mutasi - ':'Input Mutasi - ')+m.nm+'</h2></div><div class="g3">' +
-    '<div class="fg"><label>Tanggal</label><input type="date" id="mtgl" value="'+db.id.tgl+'"></div>' +
+    '<div class="fg"><label>Tanggal</label><input type="date" id="mtgl" value="'+escapeHtmlApp(db.id.tgl)+'"></div>' +
     '<div class="fg"><label>No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
     '<div class="fg"><label>Jenis Mutasi</label><select id="mjns" onchange="toggleTransferField()">'+jOpts+'</select></div></div>' +
     '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return s.id!==db.id.skpd;}).map(function(s){return '<option value="'+s.id+'">'+s.nama+'</option>';}).join('')+'</select></div>' +
@@ -604,10 +604,10 @@ window.delMut = function(k, i) {
 function catBox(m, r) {
   var gt={}, gk={};
   r.rows.forEach(function(x){ if(x.t>0) gt[x.jns]=(gt[x.jns]||0)+Number(x.t); if(x.k>0) gk[x.jns]=(gk[x.jns]||0)+Number(x.k); });
-  var lt = Object.keys(gt).length ? '<ul>'+Object.keys(gt).map(function(k){return '<li>'+k+': Rp '+rp(gt[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
-  var lk = Object.keys(gk).length ? '<ul>'+Object.keys(gk).map(function(k){return '<li>'+k+': Rp '+rp(gk[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
+  var lt = Object.keys(gt).length ? '<ul>'+Object.keys(gt).map(function(k){return '<li>'+escapeHtmlApp(k)+': Rp '+rp(gt[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
+  var lk = Object.keys(gk).length ? '<ul>'+Object.keys(gk).map(function(k){return '<li>'+escapeHtmlApp(k)+': Rp '+rp(gk[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
   return '<div class="cat"><b>CATATAN MUTASI '+m.nm.toUpperCase()+' (OTOMATIS):</b><br>1. Mutasi Tambah Rp '+rp(r.t)+':'+lt+'2. Mutasi Kurang Rp '+rp(r.k)+':'+lk+
-    '<div class="fg" style="margin-top:6px;"><label>Catatan Tambahan (Opsional):</label><input value="'+(db.cat[m.k]||'')+'" onchange="db.cat[\''+m.k+'\']=this.value;sv();"></div></div>';
+    '<div class="fg" style="margin-top:6px;"><label>Catatan Tambahan (Opsional):</label><input value="'+escapeHtmlApp(db.cat[m.k]||'')+'" onchange="db.cat[\''+m.k+'\']=this.value;sv();"></div></div>';
 }
 
 function vAwal() {
@@ -1760,7 +1760,7 @@ window.muatDaftarPengguna=function(){if(!window.EREKON_CURRENT_USER||window.EREK
 window.buatAkunOperator=function(){var n=document.getElementById('userNewName'),u=document.getElementById('userNewUsername'),p=document.getElementById('userNewPassword');if(!n||!u||!p||!n.value.trim()||!u.value.trim()||p.value.length<12){alert('Lengkapi nama, username, dan password sementara minimal 12 karakter.');return;}adminCall('apiAdminCreateOperator',[window.EREKON_SESSION_TOKEN,n.value,u.value,p.value],function(){alert('Akun operator berhasil dibuat.');n.value='';u.value='';p.value='';muatDaftarPengguna();});};
 window.resetPasswordOperator=function(id){var p=prompt('Password sementara baru (minimal 12 karakter):');if(p===null)return;if(p.length<12){alert('Password minimal 12 karakter.');return;}adminCall('apiAdminResetOperatorPassword',[window.EREKON_SESSION_TOKEN,id,p],function(){alert('Password direset. Operator wajib menggantinya saat login.');muatDaftarPengguna();});};
 window.ubahStatusOperator=function(id,active){if(!confirm(active?'Aktifkan akun operator?':'Nonaktifkan akun operator?'))return;adminCall('apiAdminSetOperatorActive',[window.EREKON_SESSION_TOKEN,id,active],function(){muatDaftarPengguna();});};
-window.muatAuditPengguna=function(){adminCall('apiGetAuditLog',[window.EREKON_SESSION_TOKEN,100],function(rows){var el=document.getElementById('auditPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+(rows||[]).map(function(x){return '<tr><td>'+escapeHtmlApp(new Date(x.at).toLocaleString('id-ID'))+'</td><td>'+escapeHtmlApp(x.userName||'Sistem')+'</td><td>'+escapeHtmlApp(x.action)+'</td><td>'+escapeHtmlApp(x.module)+'</td><td>'+escapeHtmlApp(x.details)+'</td></tr>';}).join('')+'</tbody></table></div>';});};
+window.muatAuditPengguna=function(){adminCall('apiGetAuditLog',[window.EREKON_SESSION_TOKEN,100],function(rows){var el=document.getElementById('auditPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+(rows||[]).map(function(x){return '<tr><td>'+escapeHtmlApp(new Date(x.at).toLocaleString('id-ID'))+'</td><td>'+escapeHtmlApp(x.name||'Sistem')+'</td><td>'+escapeHtmlApp(x.action)+'</td><td>'+escapeHtmlApp(x.module)+'</td><td>'+escapeHtmlApp(x.detail)+'</td></tr>';}).join('')+'</tbody></table></div>';});};
 
 function vPejabat() {
   var p=db.pj;
@@ -1837,19 +1837,19 @@ function buildHalamanBA(s, p, ttd) {
       '<div class="kop-email">e-mail: dppka@sungaipenuhkota.go.id</div>' +
     '</div>' +
     '<div class="kop-line2"></div>' +
-    '<div class="ba-hdr"><div class="ba-main-title">BERITA ACARA REKONSILIASI BARANG MILIK DAERAH (BMD)</div><div class="ba-skpd">'+s.nama.toUpperCase()+'</div><div class="ba-period">'+db.id.per.toUpperCase()+'</div><div class="ba-no">NOMOR : '+db.id.no+'</div></div>' +
+    '<div class="ba-hdr"><div class="ba-main-title">BERITA ACARA REKONSILIASI BARANG MILIK DAERAH (BMD)</div><div class="ba-skpd">'+escapeHtmlApp(s.nama).toUpperCase()+'</div><div class="ba-period">'+escapeHtmlApp(db.id.per).toUpperCase()+'</div><div class="ba-no">NOMOR : '+escapeHtmlApp(db.id.no)+'</div></div>' +
     '<div class="ba-body">' +
     '<p class="ba-p">Pada hari ini <b>'+td.hari+'</b> Tanggal <b>'+td.tgl+'</b> Bulan <b>'+td.bln+'</b> Tahun <b>'+td.thn+'</b> Bertempat di Badan Keuangan dan Aset Daerah, yang bertandatangan di bawah ini :</p>' +
         '<table class="pihak-tbl">' +
-      '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+s.ka+'</b></td></tr>' +
-      '<tr><td></td><td>NIP</td><td>:</td><td>'+s.kaNip+'</td></tr>' +
-      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+(s.kaGol||'-')+'</td></tr>' +
+      '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+escapeHtmlApp(s.ka)+'</b></td></tr>' +
+      '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(s.kaNip)+'</td></tr>' +
+      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(s.kaGol||'-')+'</td></tr>' +
       '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+s.nama+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengguna Barang, selanjutnya sebagai PIHAK PERTAMA.</td></tr>' +
       '<tr><td colspan="4" style="height:10px;"></td></tr>' +
-      '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+p.kbNama+'</b></td></tr>' +
-      '<tr><td></td><td>NIP</td><td>:</td><td>'+p.kbNip+'</td></tr>' +
-      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+(p.kbGol||'-')+'</td></tr>' +
+      '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
+      '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(p.kbNip)+'</td></tr>' +
+      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(p.kbGol||'-')+'</td></tr>' +
       '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala Bidang Pengelolaan BMD</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pembantu Pengurus Barang Pengelola, selanjutnya sebagai PIHAK KEDUA.</td></tr>' +
     '</table>' +
@@ -1991,7 +1991,7 @@ function buildLampMatriks(la, ttd) {
     '<tr class="tot-row"><td colspan="2" class="ctr">TOTAL</td><td class="num">'+rp2(totT,digitMutasi(allRows,'t'))+'</td><td class="num">'+rp2(totK,digitMutasi(allRows,'k'))+'</td><td></td><td></td><td></td></tr>';
 
     var cgCat = '<colgroup><col style="width:28px;"><col style="width:auto;"><col style="width:125px;"></colgroup>';
-  var catGab = keys.map(function(k) { return db.cat[k]; }).filter(Boolean).join(' | ');
+  var catGab = escapeHtmlApp(keys.map(function(k) { return db.cat[k]; }).filter(Boolean).join(' | '));
   var cat = '<div class="cat-wrap" style="margin-top:10px;font-size:8.5pt;"><div style="margin-bottom:6px;">Catatan Hasil Rekonsiliasi :</div>';
   var ttdSudahGabung = false;
 
@@ -2036,7 +2036,7 @@ function buildLampMatriks(la, ttd) {
 
 window.cetakSemua = function() {
   var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0], p = db.pj;
-    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+p.kbNama+'</b><br>NIP. '+p.kbNip+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+s.ka+'</b><br>NIP. '+s.kaNip+'</td></tr></table></div>';
+    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
   [
     { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
