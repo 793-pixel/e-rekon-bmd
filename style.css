@@ -413,7 +413,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 }
 .login-intro {
   position:relative; isolation:isolate; display:flex; flex-direction:column; padding:clamp(30px,4vw,66px);
-  color:#fff; background:linear-gradient(115deg,rgba(16,75,151,.97),rgba(22,112,205,.78)),url("assets/login-building.png") center 58%/cover no-repeat;
+  color:#fff; background:linear-gradient(115deg,rgba(16,75,151,.97),rgba(22,112,205,.78)),url("assets/bukit.jpg") center 58%/cover no-repeat;
 }
 .login-intro::before {
   content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:22%;
@@ -501,7 +501,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-intro {
   background:
     linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 55%,rgba(18,91,166,.34) 100%),
-    url("assets/login-building.jpg") right center / auto 108% no-repeat,
+    url("assets/bukit.jpg") right center / auto 108% no-repeat,
     linear-gradient(115deg,#15539d,#237bc9);
 }
 .login-intro::before,.login-intro::after { content:none; }
