@@ -87,8 +87,8 @@
   
   <style>
     #sidebar,.main,.mobile-bottom{display:none}
-    body.ere kon-authenticated #sidebar,body.ere kon-authenticated .main{display:flex}
-    body.ere kon-authenticated .mobile-bottom{display:grid}
+    body.erekon-authenticated #sidebar,body.erekon-authenticated .main{display:flex} body.erekon-authenticated .login-screen{display:none!important}
+    body.erekon-authenticated .mobile-bottom{display:grid}
     .auth-overlay{position:fixed;inset:0;z-index:9999;background:#f3f7fc;display:grid;place-items:center;padding:20px}
     .auth-card{width:min(440px,100%);background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:28px;box-shadow:0 16px 45px #17385b18}
     .auth-card h2{color:#1456a0;margin:0 0 8px}.auth-card p{font-size:13px;color:#64748b}
@@ -130,9 +130,9 @@
     };
     function startApp(data,user){
       try{
-        localStorage.setItem('spn_bmd_v2',JSON.stringify(data||{}));
+        if(data) localStorage.setItem('spn_bmd_v2',JSON.stringify(data)); else localStorage.removeItem('spn_bmd_v2');
         token=window.EREKON_SESSION_TOKEN=token;
-        document.body.classList.add('ere kon-authenticated');
+        document.body.classList.add('erekon-authenticated');
         document.getElementById('authOverlay').style.display='none';
         var bar=document.querySelector('.bar-actions');
         if(bar){
