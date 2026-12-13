@@ -332,6 +332,35 @@ function apiLoadApplicationData(token) {
   }
 }
 
+function apiMigrateLocalData(token, legacyData) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const admin = requireAdmin_(db, token);
+    if (db.applicationData !== null && db.applicationData !== undefined) {
+      throw new Error('Google Drive sudah memiliki data aplikasi. Migrasi awal ditolak agar data tidak tertimpa.');
+    }
+    if (!legacyData || typeof legacyData !== 'object' || Array.isArray(legacyData) ||
+        !legacyData.id || typeof legacyData.id !== 'object' ||
+        !legacyData.pj || typeof legacyData.pj !== 'object' ||
+        !Array.isArray(legacyData.skpd)) {
+      throw new Error('Struktur data lokal tidak valid. Tidak ada data yang dipindahkan.');
+    }
+    const snapshot = JSON.parse(JSON.stringify(legacyData));
+    const serialized = JSON.stringify(snapshot);
+    if (serialized.length > 8 * 1024 * 1024) {
+      throw new Error('Data lokal melebihi batas migrasi 8 MB. Hubungi administrator aplikasi.');
+    }
+    db.applicationData = snapshot;
+    audit_(db, admin, 'data_migration', 'application', 'Migrasi awal data browser ke Google Drive; ukuran ' + serialized.length + ' karakter');
+    writeDb_(db);
+    return { ok: true, migratedAt: new Date().toISOString(), size: serialized.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function apiSaveApplicationData(token, nextData) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
