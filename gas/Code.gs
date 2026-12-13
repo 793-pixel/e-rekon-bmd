@@ -344,13 +344,16 @@ function apiSaveApplicationData(token, nextData) {
       });
       safe.dataSkpd = safe.dataSkpd && typeof safe.dataSkpd === 'object' ? safe.dataSkpd : {};
       const oldPerSkpd = current.dataSkpd && typeof current.dataSkpd === 'object' ? current.dataSkpd : {};
-      Object.keys(oldPerSkpd).forEach(function(id) {
-        if (!safe.dataSkpd[id] || typeof safe.dataSkpd[id] !== 'object') safe.dataSkpd[id] = {};
+      Object.keys(safe.dataSkpd).forEach(function(id) {
+        if (!safe.dataSkpd[id] || typeof safe.dataSkpd[id] !== 'object' || Array.isArray(safe.dataSkpd[id])) safe.dataSkpd[id] = {};
         if (oldPerSkpd[id] && Object.prototype.hasOwnProperty.call(oldPerSkpd[id], 'awal')) {
           safe.dataSkpd[id].awal = oldPerSkpd[id].awal;
         } else {
           delete safe.dataSkpd[id].awal;
         }
+      });
+      Object.keys(oldPerSkpd).forEach(function(id) {
+        if (!Object.prototype.hasOwnProperty.call(safe.dataSkpd, id)) safe.dataSkpd[id] = { awal: oldPerSkpd[id].awal };
       });
       audit_(db, user, 'application_save', 'application', 'Simpan data; kelompok yang dibatasi dipertahankan dari server');
     } else {
