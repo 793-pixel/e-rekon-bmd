@@ -100,7 +100,7 @@
   </style>
   <script>
   (function(){
-    var token=null, pending=null, saving=false, idleTimer=null;
+    var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
     function readStoredToken(){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){return null;}}
     function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
@@ -115,8 +115,11 @@
     function flushSave(){
       if(saving||!pending||!token)return;
       saving=true;var snapshot=pending;pending=null;
-      call('apiSaveApplicationData',[token,snapshot],function(){
-        saving=false;saveStatus('Tersimpan di Google Drive',true);if(pending)flushSave();
+      call('apiSaveApplicationData',[token,snapshot,dataRevision],function(result){
+        saving=false;
+        if(!result||!result.ok){pending=snapshot;saveStatus('Penyimpanan belum dikonfirmasi',false);say('Server tidak mengonfirmasi penyimpanan. Muat ulang aplikasi dan periksa data terakhir di Google Drive.');return;}
+        dataRevision=Number(result.revision)||dataRevision;
+        saveStatus('Tersimpan di Google Drive',true);if(pending)flushSave();
       },function(e){
         saving=false;pending=snapshot;
         saveStatus('Gagal menyimpan ke Drive — data lokal belum tersinkron',false);
@@ -127,8 +130,9 @@
       try{if(window.EREKON_MIGRATION_PENDING){saveStatus('Menunggu konfirmasi migrasi data lokal',false);return;}pending=JSON.parse(JSON.stringify(data));flushSave();}
       catch(e){say('Data tidak dapat disiapkan untuk disimpan.');}
     };
-    function startApp(data,user){
+    function startApp(data,user,serverRevision){
       try{
+        dataRevision=Number(serverRevision)||0;
         var localRaw=localStorage.getItem('spn_bmd_v2'); window.EREKON_MIGRATION_PENDING=!data&&user.role==='admin'&&!!localRaw; if(data) localStorage.removeItem('spn_bmd_v2'); else if(user.role!=='admin'||!localRaw) localStorage.removeItem('spn_bmd_v2');
         token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
         document.body.classList.add('erekon-authenticated');
@@ -175,7 +179,7 @@
               };
             }
           } else if(!data&&user.role==='admin'&&window.db){
-            call('apiSaveApplicationData',[token,window.db],function(){saveStatus('Data awal tersimpan di Google Drive',true);},function(e){saveStatus('Gagal inisialisasi data awal: '+(e&&e.message||''),false);});
+            call('apiSaveApplicationData',[token,window.db,dataRevision],function(result){if(result&&result.ok){dataRevision=Number(result.revision)||dataRevision;saveStatus('Data awal tersimpan di Google Drive',true);}else saveStatus('Data awal belum tersimpan',false);},function(e){saveStatus('Gagal inisialisasi data awal: '+(e&&e.message||''),false);});
           }
         };
         document.body.appendChild(sc);
@@ -208,7 +212,12 @@
       },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
     });
     function loadData(user){
-      call('apiLoadApplicationData',[token],function(data){if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Google Drive. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}startApp(data,user);},function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
+      call('apiLoadApplicationData',[token],function(payload){
+        var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
+        var revision=payload&&Number(payload.revision)||0;
+        if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Google Drive. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
+        startApp(data,user,revision);
+      },function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
     }
     // Restore the authenticated session after a page refresh in the same browser tab.
     if(token){
