@@ -70,7 +70,7 @@ function initializeFirstAdmin_(displayName, username, password) {
       lastLoginAt: null
     });
     const folder = DriveApp.createFolder('E-REKON BMD - DATA PRIVAT');
-    const file = folder.createFile('ere kon-bmd-data.json'.replace(' ', ''), JSON.stringify(db), MimeType.PLAIN_TEXT);
+    const file = folder.createFile('e-rekon-bmd-data.json', JSON.stringify(db), MimeType.PLAIN_TEXT);
     PropertiesService.getScriptProperties().setProperty(CFG.DB_PROPERTY, file.getId());
     return { ok: true, message: 'Administrator awal berhasil dibuat. Simpan folder Drive ini tetap privat.' };
   } finally {
