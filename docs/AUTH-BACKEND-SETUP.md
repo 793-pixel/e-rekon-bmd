@@ -78,3 +78,19 @@ File backend ini masih fondasi, belum aplikasi siap pakai. Frontend lama masih m
 4. Belum dilakukan uji browser nyata, uji lintas akun/perangkat, benchmark PBKDF2 pada Apps Script, ataupun uji tulis-baca terhadap Google Drive pribadi.
 5. Belum ada deployment Apps Script. Administrator masih harus membuat project Apps Script, mengisi Script Properties awal secara aman, menjalankan inisialisasi administrator, dan melakukan deployment setelah pengujian.
 6. Integrasi ini merupakan tahap awal yang perlu diuji. Jangan gunakan untuk transaksi atau data BMD riil sebelum seluruh pengujian, migrasi, dan pemeriksaan keamanan selesai.
+
+
+## Perlindungan dan migrasi data browser
+
+Jika administrator login dan Drive belum memiliki snapshot aplikasi:
+
+1. Browser tidak menghapus atau menimpa `spn_bmd_v2` yang sudah ada.
+2. Sinkronisasi otomatis ditahan sampai administrator menyetujui migrasi.
+3. Aplikasi memeriksa struktur data lokal sebelum mengirimnya.
+4. Salinan mentah disimpan di localStorage dengan kunci `spn_bmd_v2_migration_backup` sebelum permintaan migrasi.
+5. Server hanya menerima migrasi dari administrator dan hanya jika `applicationData` masih kosong. Migrasi dibatasi maksimal 8 MB dan dicatat dalam audit.
+6. Setelah berhasil, aplikasi memuat ulang snapshot dari Drive. Akun operator ditolak masuk sebelum administrator menyiapkan snapshot awal.
+
+Jika data lokal tidak valid, jangan menghapus browser storage. Salinan bermasalah juga dipertahankan melalui `spn_bmd_v2_corrupt_backup` oleh mekanisme pemulihan lama.
+
+**Penting:** salinan di localStorage bukan pengganti backup eksternal. Sebelum migrasi pertama, administrator tetap perlu mengekspor/menyalin data browser secara terpisah. Jangan menghapus data lokal atau backup migrasi sampai hasil di Drive diverifikasi.
