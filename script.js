@@ -469,7 +469,7 @@ function initSaldoScroll() {
 }
 
 function vDash() {
-  var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0];
+  var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
   var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0;
   AKUN.forEach(function(a){var r=rekap(a.k);totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+x.id+'" '+(x.id===s.id?'selected':'')+'>'+x.nama+'</option>';}).join('');
