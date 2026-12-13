@@ -56,6 +56,7 @@ function initializeFirstAdmin_(displayName, username, password) {
       sessions: {},
       data: {},
       applicationData: null,
+      applicationRevision: 0,
       audit: []
     };
     db.users.push({
@@ -345,7 +346,7 @@ function apiLoadApplicationData(token) {
     const db = readDb_();
     const user = requireSession_(db, token);
     writeDb_(db);
-    return db.applicationData || null;
+    return { data: db.applicationData || null, revision: Number(db.applicationRevision) || 0 };
   } finally {
     lock.releaseLock();
   }
@@ -372,6 +373,7 @@ function apiMigrateLocalData(token, legacyData) {
       throw new Error('Data lokal melebihi batas migrasi 8 MB. Hubungi administrator aplikasi.');
     }
     db.applicationData = snapshot;
+    db.applicationRevision = (Number(db.applicationRevision) || 0) + 1;
     audit_(db, admin, 'data_migration', 'application', 'Migrasi awal data browser ke Google Drive; ukuran ' + serialized.length + ' karakter');
     writeDb_(db);
     return { ok: true, migratedAt: new Date().toISOString(), size: serialized.length };
@@ -380,7 +382,7 @@ function apiMigrateLocalData(token, legacyData) {
   }
 }
 
-function apiSaveApplicationData(token, nextData) {
+function apiSaveApplicationData(token, nextData, expectedRevision) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -421,6 +423,10 @@ function apiSaveApplicationData(token, nextData) {
       throw new Error('Ukuran data aplikasi melebihi batas 8 MB. Data tidak disimpan.');
     }
 
+    const currentRevision = Number(db.applicationRevision) || 0;
+    if (Number(expectedRevision) !== currentRevision) {
+      throw new Error('Data aplikasi telah diperbarui oleh pengguna lain. Muat ulang aplikasi sebelum menyimpan perubahan berikutnya agar data tidak saling menimpa.');
+    }
     const current = db.applicationData || {};
     const safe = JSON.parse(serialized);
 
@@ -449,8 +455,9 @@ function apiSaveApplicationData(token, nextData) {
     }
 
     db.applicationData = safe;
+    db.applicationRevision = currentRevision + 1;
     writeDb_(db);
-    return { ok: true, savedAt: new Date().toISOString() };
+    return { ok: true, revision: db.applicationRevision, savedAt: new Date().toISOString() };
   } finally {
     lock.releaseLock();
   }
