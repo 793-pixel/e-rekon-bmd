@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root { --p:#1e3a8a; --pd:#172554; --bg:#f1f5f9; --bd:#cbd5e1; --tx:#1e293b; --ok:#16a34a; --er:#dc2626; }
 * { box-sizing:border-box; font-family:'Roboto', sans-serif; }
 body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
@@ -540,4 +542,11 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     background-position: var(--login-photo-position);
     background-size: var(--login-photo-size);
   }
+}
+
+
+/* FONT HALAMAN LOGIN — uji coba Inter, tanpa mengubah font aplikasi utama */
+.login-screen,
+.login-screen * {
+  font-family: 'Inter', sans-serif;
 }
