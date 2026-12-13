@@ -145,6 +145,7 @@
         sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('authOverlay').style.display='grid';};
         document.body.appendChild(sc);
         resetIdle();
+        window.setInterval(function(){if(token)call('apiKeepAlive',[token],function(){},function(){location.reload();});},5*60*1000);
       }catch(e){say('Gagal membuka aplikasi: '+e.message);}
     }
     function resetIdle(){
