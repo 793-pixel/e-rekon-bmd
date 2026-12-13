@@ -105,6 +105,7 @@
     function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     token=readStoredToken();
+    try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
     function saveStatus(t,ok){var el=document.getElementById('driveSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}}
@@ -122,7 +123,7 @@
         saveStatus('Tersimpan di Google Drive',true);if(pending)flushSave();
       },function(e){
         saving=false;pending=snapshot;
-        saveStatus('Gagal menyimpan ke Drive — data lokal belum tersinkron',false);
+        saveStatus('Gagal menyimpan ke Drive — perubahan belum tersimpan',false);
         say('Penyimpanan ke Google Drive gagal: '+(e&&e.message||'periksa koneksi'));
       });
     }
