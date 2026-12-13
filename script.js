@@ -1844,7 +1844,7 @@ function buildHalamanBA(s, p, ttd) {
       '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+escapeHtmlApp(s.ka)+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(s.kaNip)+'</td></tr>' +
       '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(s.kaGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+s.nama+'</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+escapeHtmlApp(s.nama)+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengguna Barang, selanjutnya sebagai PIHAK PERTAMA.</td></tr>' +
       '<tr><td colspan="4" style="height:10px;"></td></tr>' +
       '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
