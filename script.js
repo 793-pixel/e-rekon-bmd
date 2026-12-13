@@ -2118,7 +2118,7 @@ window.toggleLoginPassword = function() {
   var tampil = field.type === 'password';
   field.type = tampil ? 'text' : 'password';
   if (button) {
-    button.textContent = tampil ? '⊘' : '◉';
+    button.classList.toggle('is-visible', tampil);
     button.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
     button.title = tampil ? 'Sembunyikan password' : 'Tampilkan password';
   }
