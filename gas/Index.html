@@ -101,8 +101,8 @@
   <script>
   (function(){
     var token=null, pending=null, saving=false, idleTimer=null;
-    function readStoredToken(){try{return localStorage.getItem('EREKON_SESSION_TOKEN')||sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(ignore){return null;}}}
-    function storeToken(value){try{localStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}}
+    function readStoredToken(){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){return null;}}
+    function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     token=readStoredToken();
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
@@ -129,7 +129,7 @@
     };
     function startApp(data,user){
       try{
-        var localRaw=localStorage.getItem('spn_bmd_v2'); window.EREKON_MIGRATION_PENDING=!data&&user.role==='admin'&&!!localRaw; if(data) localStorage.setItem('spn_bmd_v2',JSON.stringify(data)); else if(user.role!=='admin'||!localRaw) localStorage.removeItem('spn_bmd_v2');
+        var localRaw=localStorage.getItem('spn_bmd_v2'); window.EREKON_MIGRATION_PENDING=!data&&user.role==='admin'&&!!localRaw; if(data) localStorage.removeItem('spn_bmd_v2'); else if(user.role!=='admin'||!localRaw) localStorage.removeItem('spn_bmd_v2');
         token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
         document.body.classList.add('erekon-authenticated');
         document.getElementById('loginScreen').style.display='none';
@@ -140,7 +140,7 @@
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
         }
         var sc=document.createElement('script');
-        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@b6dd09b039f2292d2e840a8cdf5669d3606ff90b/script.js';
+        sc.src='https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@daab78642798a49777dcf5d015b66588be3a2367/script.js';
         sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           if(window.EREKON_MIGRATION_PENDING){
