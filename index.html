@@ -14,6 +14,37 @@
   
 </head>
 <body>
+
+  <section class="login-screen" id="loginScreen" aria-label="Halaman masuk E-REKON BMD">
+    <div class="login-card">
+      <section class="login-intro">
+        <div class="login-brand">
+          <img src="assets/logo-spn.png" alt="Lambang Kota Sungai Penuh">
+          <div><h1>E-REKON BMD</h1><p>PENGELOLAAN BARANG MILIK DAERAH</p><span class="login-brand-line"></span></div>
+        </div>
+        <p class="login-description">Sistem informasi untuk mendukung rekonsiliasi dan pengelolaan Barang Milik Daerah secara akurat, transparan dan akuntabel.</p>
+        <div class="login-features">
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true">▥</span><span>Rekonsiliasi Data<br>Lebih Mudah</span></div>
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true">✓</span><span>Data Lebih Akurat<br>dan Terpercaya</span></div>
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true">▤</span><span>Laporan Lebih Cepat</span></div>
+        </div>
+        <div class="login-office"><strong>Badan Keuangan dan Aset Daerah</strong><br>Kota Sungai Penuh</div>
+      </section>
+      <section class="login-panel">
+        <div class="login-lock" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="27" width="40" height="30" rx="6" fill="currentColor"/><path d="M21 28V19a11 11 0 0 1 22 0v9" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="white"/><path d="M32 45v5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <h2>Selamat Datang</h2><p class="login-subtitle">Silakan masuk untuk melanjutkan ke aplikasi.</p>
+        <form class="login-form" onsubmit="handleLogin(event)">
+          <label for="loginUsername">Username</label>
+          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">♟</span><input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required></div>
+          <label for="loginPassword">Password</label>
+          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">▣</span><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" type="button" onclick="toggleLoginPassword()" aria-label="Tampilkan password" title="Tampilkan password">◉</button></div>
+          <button class="login-submit" type="submit"><span aria-hidden="true">↪</span> MASUK</button><p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+        </form>
+        <div class="login-signature"><span></span><b>E-REKON BMD · BKAD</b><span></span></div>
+      </section>
+    </div>
+  </section>
+
   <aside class="sb" id="sidebar">
     <div class="brand"><img id="sbLogo" alt="Logo Kota Sungai Penuh"><h1>E-REKON BMD V.2</h1><p>Sinergi Data, Wujudkan Pengelolaan BMD yang Lebih Baik</p></div>
     <div class="grp">Beranda</div>
