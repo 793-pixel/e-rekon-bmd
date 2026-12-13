@@ -531,18 +531,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     var(--login-photo-size),
     100% 100%;
 }
-@media (max-width:900px) {
-  .login-intro {
-    background-position:
-      left top,
-      var(--login-photo-position),
-      left top;
-    background-size:
-      100% 100%,
-      var(--login-photo-size),
-      100% 100%;
-  }
-}
+/* Posisi dan ukuran foto login berlaku konsisten di semua breakpoint. */
 
 
 /* PENYEMPURNAAN VISUAL LOGIN */
