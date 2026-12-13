@@ -27,7 +27,7 @@ function doGet() {
  * Run once manually from the Apps Script editor by the Drive owner.
  * This creates the first administrator. Never put the password in source code.
  */
-function setupFirstAdminFromScriptProperties() {
+function setupFirstAdminFromScriptProperties_() {
   const props = PropertiesService.getScriptProperties();
   const name = props.getProperty('INITIAL_ADMIN_NAME');
   const username = props.getProperty('INITIAL_ADMIN_USERNAME');
@@ -35,12 +35,12 @@ function setupFirstAdminFromScriptProperties() {
   if (!name || !username || !password) {
     throw new Error('Isi INITIAL_ADMIN_NAME, INITIAL_ADMIN_USERNAME, dan INITIAL_ADMIN_PASSWORD di Script Properties terlebih dahulu.');
   }
-  const result = initializeFirstAdmin(name, username, password);
+  const result = initializeFirstAdmin_(name, username, password);
   props.deleteProperty('INITIAL_ADMIN_PASSWORD');
   return result;
 }
 
-function initializeFirstAdmin(displayName, username, password) {
+function initializeFirstAdmin_(displayName, username, password) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
