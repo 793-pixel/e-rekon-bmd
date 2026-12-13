@@ -1,0 +1,368 @@
+/**
+ * E-REKON BMD — Google Apps Script backend foundation
+ * Deploy as a web app owned by the administrator. Keep the Drive data folder private.
+ * Frontend must call these functions with google.script.run (HtmlService origin).
+ */
+
+const CFG = Object.freeze({
+  APP_NAME: 'E-REKON BMD',
+  DB_PROPERTY: 'EREKON_DB_FILE_ID',
+  SESSION_MINUTES: 30,
+  PASSWORD_ITERATIONS: 120000,
+  PASSWORD_MIN_LENGTH: 12,
+  READ_ONLY_MODULES: ['saldo_awal', 'saldo_simda', 'master_skpd', 'master_pejabat'],
+  MUTATING_ACTIONS: ['create', 'update', 'delete', 'import', 'replace']
+});
+
+function doGet() {
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>E-REKON BMD</title></head><body>' +
+    '<h2>Backend E-REKON BMD siap</h2>' +
+    '<p>Antarmuka aplikasi akan dihubungkan pada tahap integrasi.</p></body></html>'
+  ).setTitle(CFG.APP_NAME);
+}
+
+/**
+ * Run once manually from the Apps Script editor by the Drive owner.
+ * This creates the first administrator. Never put the password in source code.
+ */
+function initializeFirstAdmin(displayName, username, password) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    if (getDbFileId_()) throw new Error('Inisialisasi sudah dilakukan. Gunakan menu reset password untuk pemulihan.');
+    validateIdentity_(displayName, username);
+    validatePassword_(password);
+    const salt = Utilities.getUuid() + Utilities.getUuid();
+    const db = {
+      schemaVersion: 1,
+      createdAt: new Date().toISOString(),
+      users: [],
+      sessions: {},
+      data: {},
+      audit: []
+    };
+    db.users.push({
+      id: Utilities.getUuid(),
+      name: String(displayName).trim(),
+      username: normalizeUsername_(username),
+      role: 'admin',
+      active: true,
+      passwordSalt: salt,
+      passwordHash: passwordHash_(password, salt),
+      mustChangePassword: false,
+      createdAt: new Date().toISOString(),
+      lastLoginAt: null
+    });
+    const folder = DriveApp.createFolder('E-REKON BMD - DATA PRIVAT');
+    const file = folder.createFile('ere kon-bmd-data.json'.replace(' ', ''), JSON.stringify(db), MimeType.PLAIN_TEXT);
+    PropertiesService.getScriptProperties().setProperty(CFG.DB_PROPERTY, file.getId());
+    return { ok: true, message: 'Administrator awal berhasil dibuat. Simpan folder Drive ini tetap privat.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiLogin(username, password) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const key = normalizeUsername_(username);
+    const user = db.users.find(u => u.username === key);
+    if (!user || !user.active || !constantTimeEqual_(user.passwordHash, passwordHash_(String(password || ''), user.passwordSalt))) {
+      audit_(db, null, 'login_failed', 'auth', 'Percobaan login gagal');
+      writeDb_(db);
+      return { ok: false, message: 'Username atau password tidak sesuai.' };
+    }
+
+    // One active session per account: a new login replaces the previous token.
+    const token = Utilities.getUuid() + Utilities.getUuid();
+    const tokenHash = sha256Hex_(token);
+    db.sessions[user.id] = {
+      tokenHash: tokenHash,
+      createdAt: new Date().toISOString(),
+      expiresAt: Date.now() + CFG.SESSION_MINUTES * 60000
+    };
+    user.lastLoginAt = new Date().toISOString();
+    audit_(db, user, 'login', 'auth', 'Login berhasil; sesi sebelumnya diganti jika ada');
+    writeDb_(db);
+    return {
+      ok: true,
+      token: token,
+      user: publicUser_(user),
+      mustChangePassword: !!user.mustChangePassword,
+      expiresInMinutes: CFG.SESSION_MINUTES
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiLogout(token) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = findSessionUser_(db, token);
+    if (user) {
+      delete db.sessions[user.id];
+      audit_(db, user, 'logout', 'auth', 'Logout');
+      writeDb_(db);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiChangeOwnPassword(token, oldPassword, newPassword) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    if (!constantTimeEqual_(user.passwordHash, passwordHash_(String(oldPassword || ''), user.passwordSalt))) {
+      return { ok: false, message: 'Password lama tidak sesuai.' };
+    }
+    validatePassword_(newPassword);
+    const salt = Utilities.getUuid() + Utilities.getUuid();
+    user.passwordSalt = salt;
+    user.passwordHash = passwordHash_(newPassword, salt);
+    user.mustChangePassword = false;
+    db.sessions[user.id].expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
+    audit_(db, user, 'password_changed', 'account', 'Pengguna mengganti password sendiri');
+    writeDb_(db);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiAdminCreateOperator(token, displayName, username, temporaryPassword) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const admin = requireAdmin_(db, token);
+    validateIdentity_(displayName, username);
+    validatePassword_(temporaryPassword);
+    const key = normalizeUsername_(username);
+    if (db.users.some(u => u.username === key)) throw new Error('Username sudah digunakan.');
+    const salt = Utilities.getUuid() + Utilities.getUuid();
+    const user = {
+      id: Utilities.getUuid(),
+      name: String(displayName).trim(),
+      username: key,
+      role: 'operator',
+      active: true,
+      passwordSalt: salt,
+      passwordHash: passwordHash_(temporaryPassword, salt),
+      mustChangePassword: true,
+      createdAt: new Date().toISOString(),
+      lastLoginAt: null
+    };
+    db.users.push(user);
+    audit_(db, admin, 'user_created', 'users', 'Membuat akun operator: ' + key);
+    writeDb_(db);
+    return { ok: true, user: publicUser_(user) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiAdminResetOperatorPassword(token, userId, temporaryPassword) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const admin = requireAdmin_(db, token);
+    validatePassword_(temporaryPassword);
+    const user = db.users.find(u => u.id === userId && u.role === 'operator');
+    if (!user) throw new Error('Akun operator tidak ditemukan.');
+    const salt = Utilities.getUuid() + Utilities.getUuid();
+    user.passwordSalt = salt;
+    user.passwordHash = passwordHash_(temporaryPassword, salt);
+    user.mustChangePassword = true;
+    delete db.sessions[user.id];
+    audit_(db, admin, 'password_reset', 'users', 'Reset password operator: ' + user.username);
+    writeDb_(db);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiAdminSetOperatorActive(token, userId, active) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const admin = requireAdmin_(db, token);
+    const user = db.users.find(u => u.id === userId && u.role === 'operator');
+    if (!user) throw new Error('Akun operator tidak ditemukan.');
+    user.active = active === true;
+    if (!user.active) delete db.sessions[user.id]; // immediate revocation on next server request
+    audit_(db, admin, user.active ? 'user_activated' : 'user_deactivated', 'users', user.username);
+    writeDb_(db);
+    return { ok: true, user: publicUser_(user) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiAdminListUsers(token) {
+  const db = readDb_();
+  requireAdmin_(db, token);
+  return db.users.map(publicUser_);
+}
+
+function apiGetAuditLog(token, limit) {
+  const db = readDb_();
+  requireAdmin_(db, token);
+  const n = Math.max(1, Math.min(Number(limit) || 200, 1000));
+  return db.audit.slice(-n).reverse();
+}
+
+/**
+ * Generic protected data access for the later frontend integration.
+ * All writes are checked on the server; hiding buttons is not authorization.
+ */
+function apiReadModule(token, moduleKey) {
+  const db = readDb_();
+  requireSession_(db, token);
+  if (!Object.prototype.hasOwnProperty.call(db.data, moduleKey)) return null;
+  return db.data[moduleKey];
+}
+
+function apiWriteModule(token, moduleKey, action, value) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    const mutating = CFG.MUTATING_ACTIONS.indexOf(String(action)) !== -1;
+    if (user.role !== 'admin' && mutating && CFG.READ_ONLY_MODULES.indexOf(String(moduleKey)) !== -1) {
+      audit_(db, user, 'permission_denied', moduleKey, 'Percobaan perubahan ditolak: ' + action);
+      writeDb_(db);
+      throw new Error('Akses ditolak. Modul ini hanya dapat diubah administrator.');
+    }
+    if (!mutating) throw new Error('Jenis tindakan tidak dikenal.');
+    db.data[moduleKey] = value;
+    audit_(db, user, action, moduleKey, 'Data disimpan');
+    writeDb_(db);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function requireAdmin_(db, token) {
+  const user = requireSession_(db, token);
+  if (user.role !== 'admin') throw new Error('Akses khusus administrator.');
+  return user;
+}
+
+function requireSession_(db, token) {
+  const user = findSessionUser_(db, token);
+  if (!user || !user.active) throw new Error('Sesi tidak berlaku. Silakan login kembali.');
+  const session = db.sessions[user.id];
+  if (!session || session.expiresAt < Date.now()) {
+    delete db.sessions[user.id];
+    throw new Error('Sesi berakhir. Silakan login kembali.');
+  }
+  // Sliding timeout: refresh expiry only on authenticated server activity.
+  session.expiresAt = Date.now() + CFG.SESSION_MINUTES * 60000;
+  return user;
+}
+
+function findSessionUser_(db, token) {
+  if (!token) return null;
+  const hash = sha256Hex_(String(token));
+  return db.users.find(u => {
+    const s = db.sessions[u.id];
+    return s && constantTimeEqual_(s.tokenHash, hash) && s.expiresAt >= Date.now() && u.active;
+  }) || null;
+}
+
+function readDb_() {
+  const id = getDbFileId_();
+  if (!id) throw new Error('Backend belum diinisialisasi. Jalankan initializeFirstAdmin terlebih dahulu.');
+  const file = DriveApp.getFileById(id);
+  return JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+}
+
+function writeDb_(db) {
+  const id = getDbFileId_();
+  if (!id) throw new Error('File basis data tidak ditemukan.');
+  DriveApp.getFileById(id).setContent(JSON.stringify(db));
+}
+
+function getDbFileId_() {
+  return PropertiesService.getScriptProperties().getProperty(CFG.DB_PROPERTY);
+}
+
+function audit_(db, user, action, moduleKey, detail) {
+  db.audit.push({
+    at: new Date().toISOString(),
+    userId: user ? user.id : null,
+    name: user ? user.name : 'Tidak dikenal',
+    username: user ? user.username : null,
+    action: action,
+    module: moduleKey,
+    detail: String(detail || '').slice(0, 500)
+  });
+  if (db.audit.length > 10000) db.audit = db.audit.slice(-10000);
+}
+
+function publicUser_(u) {
+  return {
+    id: u.id, name: u.name, username: u.username, role: u.role,
+    active: u.active, mustChangePassword: !!u.mustChangePassword,
+    createdAt: u.createdAt, lastLoginAt: u.lastLoginAt
+  };
+}
+
+function validateIdentity_(name, username) {
+  if (!String(name || '').trim() || String(name).trim().length > 100) throw new Error('Nama pengguna wajib diisi (maksimal 100 karakter).');
+  if (!/^[a-zA-Z0-9._-]{4,40}$/.test(String(username || '').trim())) throw new Error('Username harus 4–40 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.');
+}
+
+function validatePassword_(password) {
+  if (typeof password !== 'string' || password.length < CFG.PASSWORD_MIN_LENGTH || password.length > 256) {
+    throw new Error('Password minimal ' + CFG.PASSWORD_MIN_LENGTH + ' karakter.');
+  }
+}
+
+function normalizeUsername_(username) {
+  return String(username || '').trim().toLowerCase();
+}
+
+/** PBKDF2-HMAC-SHA256. Iteration count must be benchmarked in the target Apps Script project. */
+function passwordHash_(password, salt) {
+  const key = Utilities.newBlob(String(password), 'text/plain').getBytes();
+  const saltBytes = Utilities.newBlob(String(salt), 'text/plain').getBytes();
+  const block = saltBytes.concat([0, 0, 0, 1]);
+  let u = Utilities.computeHmacSha256Signature(block, key);
+  const out = u.slice();
+  for (let i = 1; i < CFG.PASSWORD_ITERATIONS; i++) {
+    u = Utilities.computeHmacSha256Signature(u, key);
+    for (let j = 0; j < out.length; j++) out[j] = out[j] ^ u[j];
+  }
+  return out.map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+}
+
+function sha256Hex_(value) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value), Utilities.Charset.UTF_8)
+    .map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+}
+
+function constantTimeEqual_(a, b) {
+  a = String(a || '');
+  b = String(b || '');
+  let diff = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
