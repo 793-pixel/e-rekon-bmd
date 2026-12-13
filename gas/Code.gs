@@ -81,7 +81,12 @@ function initializeFirstAdmin_(displayName, username, password) {
 }
 
 function apiLogin(username, password) {
-  const loginKey = 'LOGIN_' + sha256Hex_(normalizeUsername_(username)).slice(0, 32);
+  const rawUsername = String(username || '').trim();
+  const rawPassword = typeof password === 'string' ? password : '';
+  if (rawUsername.length > 40 || rawPassword.length > 256) {
+    return { ok: false, message: 'Username atau password tidak sesuai.' };
+  }
+  const loginKey = 'LOGIN_' + sha256Hex_(normalizeUsername_(rawUsername)).slice(0, 32);
   const cache = CacheService.getScriptCache();
   const blockedUntil = Number(cache.get(loginKey + '_BLOCKED') || 0);
   if (blockedUntil > Date.now()) {
@@ -91,9 +96,9 @@ function apiLogin(username, password) {
   lock.waitLock(30000);
   try {
     const db = readDb_();
-    const key = normalizeUsername_(username);
+    const key = normalizeUsername_(rawUsername);
     const user = db.users.find(u => u.username === key);
-    if (!user || !user.active || !constantTimeEqual_(user.passwordHash, passwordHash_(String(password || ''), user.passwordSalt))) {
+    if (!user || !user.active || !constantTimeEqual_(user.passwordHash, passwordHash_(rawPassword, user.passwordSalt))) {
       audit_(db, null, 'login_failed', 'auth', 'Percobaan login gagal');
       writeDb_(db);
       const attempts = Number(cache.get(loginKey + '_ATTEMPTS') || 0) + 1;
