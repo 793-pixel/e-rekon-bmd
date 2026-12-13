@@ -526,7 +526,7 @@ function vMutasi(m) {
     '<div class="fg"><label>Tanggal</label><input type="date" id="mtgl" value="'+escapeHtmlApp(db.id.tgl)+'"></div>' +
     '<div class="fg"><label>No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
     '<div class="fg"><label>Jenis Mutasi</label><select id="mjns" onchange="toggleTransferField()">'+jOpts+'</select></div></div>' +
-    '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return s.id!==db.id.skpd;}).map(function(s){return '<option value="'+s.id+'">'+s.nama+'</option>';}).join('')+'</select></div>' +
+    '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return s.id!==db.id.skpd;}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
     '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+t.k+'">'+assetLabel(t.k)+'</option>';}).join('')+'</select></div>' +
     '<div class="g2">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
@@ -1877,7 +1877,7 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(row.k==='persediaan'&&val===0?'':rp2(val))+'</td>' +
       '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir&&r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
-  var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+db.id.no+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
+  var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+escapeHtmlApp(db.id.no)+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
   return '<div class="pg">'+meta+'<div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+noLamp+' &nbsp;&nbsp; '+judul+'</div>' +
     '<table class="pgrid rekap-grid"><thead><tr><th width="50">No</th><th>Uraian</th><th width="145">Laporan BMD<br>Pengguna Barang (Rp)</th><th width="50">Sesuai (√)</th><th width="50">Tidak Sesuai<br>(√)</th><th width="50">Ket.</th></tr>' +
     '<tr class="col-num"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>'+tbody+'</tbody></table>'+ttd+'</div>';
@@ -1966,7 +1966,7 @@ function buildLampMatriks(la, ttd) {
   var mRows =
     '<tr><td class="ctr">1.</td><td colspan="6">Cara Perolehan</td></tr>' +
     '<tr><td rowspan="10"></td><td>a. &nbsp;Pengadaan dari APBD</td><td></td><td></td><td></td><td></td><td></td></tr>' +
-    '<tr><td style="padding-left:18px;">'+la.lra+'</td>'+cn('1a_lra')+'<td></td><td></td><td></td></tr>' +
+    '<tr><td style="padding-left:18px;">'+escapeHtmlApp(la.lra)+'</td>'+cn('1a_lra')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>b. &nbsp;Hibah</td>'+cn('1b')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>c. &nbsp;Pelaksanaan Dan Perjanjian / Kontrak</td>'+cn('1c')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>e. &nbsp;Putusan Pengadilan</td>'+cn('1e')+'<td></td><td></td><td></td></tr>' +
