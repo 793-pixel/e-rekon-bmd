@@ -10,6 +10,7 @@ const CFG = Object.freeze({
   SESSION_MINUTES: 30,
   PASSWORD_ITERATIONS: 120000,
   PASSWORD_MIN_LENGTH: 12,
+  MAX_APPLICATION_DATA_CHARS: 8 * 1024 * 1024,
   READ_ONLY_MODULES: ['saldo_awal', 'saldo_simda', 'master_skpd', 'master_pejabat'],
   LOGIN_MAX_ATTEMPTS: 5,
   LOGIN_LOCK_MINUTES: 15,
@@ -255,18 +256,30 @@ function apiAdminSetOperatorActive(token, userId, active) {
 }
 
 function apiAdminListUsers(token) {
-  const db = readDb_();
-  requireAdmin_(db, token);
-  writeDb_(db);
-  return db.users.map(publicUser_);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    requireAdmin_(db, token);
+    writeDb_(db);
+    return db.users.map(publicUser_);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function apiGetAuditLog(token, limit) {
-  const db = readDb_();
-  requireAdmin_(db, token);
-  writeDb_(db);
-  const n = Math.max(1, Math.min(Number(limit) || 200, 1000));
-  return db.audit.slice(-n).reverse();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    requireAdmin_(db, token);
+    writeDb_(db);
+    const n = Math.max(1, Math.min(Number(limit) || 200, 1000));
+    return db.audit.slice(-n).reverse();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function apiRecordPrint(token, reportName) {
@@ -288,11 +301,17 @@ function apiRecordPrint(token, reportName) {
  * All writes are checked on the server; hiding buttons is not authorization.
  */
 function apiReadModule(token, moduleKey) {
-  const db = readDb_();
-  requireSession_(db, token);
-  writeDb_(db); // persist sliding session expiry
-  if (!Object.prototype.hasOwnProperty.call(db.data, moduleKey)) return null;
-  return db.data[moduleKey];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    requireSession_(db, token);
+    writeDb_(db); // persist sliding session expiry
+    if (!Object.prototype.hasOwnProperty.call(db.data, moduleKey)) return null;
+    return db.data[moduleKey];
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function apiWriteModule(token, moduleKey, action, value) {
@@ -370,8 +389,40 @@ function apiSaveApplicationData(token, nextData) {
     if (!nextData || typeof nextData !== 'object' || Array.isArray(nextData)) {
       throw new Error('Format data aplikasi tidak valid.');
     }
+    if (!nextData.id || typeof nextData.id !== 'object' || Array.isArray(nextData.id) ||
+        !nextData.pj || typeof nextData.pj !== 'object' || Array.isArray(nextData.pj) ||
+        !Array.isArray(nextData.skpd)) {
+      throw new Error('Struktur data aplikasi tidak lengkap atau tidak valid.');
+    }
+    if (nextData.skpd.some(function(row) {
+      return !row || typeof row !== 'object' || Array.isArray(row) ||
+        (typeof row.id !== 'string' && typeof row.id !== 'number') ||
+        !String(row.id).trim() || typeof row.nama !== 'string';
+    })) {
+      throw new Error('Daftar Master SKPD tidak valid. Data tidak disimpan.');
+    }
+    if (nextData.simda !== undefined &&
+        (!nextData.simda || typeof nextData.simda !== 'object' || Array.isArray(nextData.simda) ||
+         (nextData.simda.rows !== undefined && !Array.isArray(nextData.simda.rows)))) {
+      throw new Error('Struktur Saldo Akhir SIMDA tidak valid. Data tidak disimpan.');
+    }
+    if (nextData.dataSkpd !== undefined &&
+        (!nextData.dataSkpd || typeof nextData.dataSkpd !== 'object' || Array.isArray(nextData.dataSkpd))) {
+      throw new Error('Struktur data per SKPD tidak valid. Data tidak disimpan.');
+    }
+
+    let serialized;
+    try {
+      serialized = JSON.stringify(nextData);
+    } catch (e) {
+      throw new Error('Data aplikasi tidak dapat diserialisasi.');
+    }
+    if (serialized.length > CFG.MAX_APPLICATION_DATA_CHARS) {
+      throw new Error('Ukuran data aplikasi melebihi batas 8 MB. Data tidak disimpan.');
+    }
+
     const current = db.applicationData || {};
-    const safe = JSON.parse(JSON.stringify(nextData));
+    const safe = JSON.parse(serialized);
 
     if (user.role !== 'admin') {
       // These fields are authoritative on the server and cannot be overwritten by operators.
