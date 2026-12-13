@@ -2039,9 +2039,22 @@ window.cetakSemua = function() {
     { no:10, keys:['aset_rb', 'aset_mp'], nm:'Aset Lain-lain', lra:'LRA Belanja Aset Lain-lain' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
     var pa = document.getElementById('print-area');
-    pa.innerHTML = h;
-    window.onafterprint = function() { pa.innerHTML = ''; };
-    setTimeout(function() { window.print(); }, 100);
+    function tampilkanCetak(namaPencetak) {
+      var footer = namaPencetak
+        ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">' + escapeHtmlApp(namaPencetak) + '</div>'
+        : '';
+      pa.innerHTML = h + footer;
+      window.onafterprint = function() { pa.innerHTML = ''; };
+      setTimeout(function() { window.print(); }, 100);
+    }
+    if (window.EREKON_SESSION_TOKEN && typeof google !== 'undefined' && google.script && google.script.run) {
+      var runner = google.script.run
+        .withSuccessHandler(function(result) { tampilkanCetak(result && result.printedBy ? result.printedBy : ''); })
+        .withFailureHandler(function(error) { alert('Pencetakan dibatalkan karena audit gagal: ' + (error && error.message ? error.message : 'kesalahan server')); });
+      runner.apiRecordPrint(window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD');
+    } else {
+      tampilkanCetak('');
+    }
 };
 
 window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
