@@ -550,3 +550,207 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-screen * {
   font-family: 'Inter', sans-serif;
 }
+
+
+/* PENYEMPURNAAN VISUAL LOGIN */
+.login-intro {
+  background-image:
+    linear-gradient(110deg,rgba(16,75,151,.78) 0%,rgba(20,101,184,.42) 55%,rgba(18,91,166,.12) 100%),
+    url("assets/bukit.jpg"),
+    linear-gradient(115deg,#15539d,#237bc9);
+}
+.login-screen,
+.login-screen * {
+  font-family:'Inter',sans-serif;
+}
+.login-brand h1,
+.login-panel h2 {
+  letter-spacing:-.035em;
+}
+.login-brand p {
+  letter-spacing:.015em;
+  line-height:1.35;
+}
+.login-description {
+  max-width:560px;
+  line-height:1.55;
+  text-shadow:0 1px 2px rgba(8,35,75,.18);
+}
+.login-features {
+  gap:14px;
+}
+.login-feature {
+  gap:14px;
+  font-weight:500;
+  line-height:1.35;
+  text-shadow:0 1px 2px rgba(8,35,75,.16);
+}
+.feature-icon {
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  font-size:0;
+  background:rgba(222,240,255,.22);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:0 3px 10px rgba(7,45,90,.12);
+}
+.feature-icon svg,
+.input-symbol svg,
+.password-toggle svg,
+.login-submit svg {
+  display:block;
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.feature-icon svg {
+  width:22px;
+  height:22px;
+  stroke-width:2;
+}
+.login-office {
+  font-size:14px;
+  line-height:1.5;
+}
+.login-panel {
+  padding:clamp(34px,4.2vw,64px);
+}
+.login-lock {
+  box-shadow:0 7px 20px rgba(23,96,173,.08);
+}
+.login-panel h2 {
+  font-size:clamp(28px,2.5vw,40px);
+  line-height:1.2;
+}
+.login-subtitle {
+  margin:9px 0 32px;
+  line-height:1.5;
+}
+.login-form label {
+  margin-bottom:8px;
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+.login-input-wrap {
+  margin-bottom:19px;
+}
+.login-input-wrap input {
+  height:54px;
+  padding:0 48px 0 54px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  color:#172b4d;
+  font:500 14px 'Inter',sans-serif;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.login-input-wrap input::placeholder {
+  color:#7b899c;
+  opacity:1;
+}
+.login-input-wrap input:focus {
+  border-color:#2875c5;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(40,117,197,.14);
+}
+.input-symbol {
+  left:18px;
+  display:grid;
+  place-items:center;
+  color:#71839b;
+}
+.input-symbol svg {
+  width:19px;
+  height:19px;
+}
+.password-toggle {
+  right:12px;
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  padding:6px;
+  border-radius:7px;
+  color:#71839b;
+  transition:background .18s ease,color .18s ease;
+}
+.password-toggle:hover {
+  color:#175da8;
+  background:#edf5ff;
+}
+.password-toggle svg {
+  width:19px;
+  height:19px;
+}
+.password-toggle .eye-hide,
+.password-toggle.is-visible .eye-show {
+  display:none;
+}
+.password-toggle.is-visible .eye-hide {
+  display:block;
+}
+.login-submit {
+  min-height:54px;
+  margin-top:4px;
+  border-radius:10px;
+  font:700 15px 'Inter',sans-serif;
+  letter-spacing:.035em;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.login-submit svg {
+  width:19px;
+  height:19px;
+  stroke-width:2.2;
+}
+.login-submit:hover {
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(21,86,164,.2);
+}
+.login-submit:active {
+  transform:translateY(0);
+}
+.login-submit:focus-visible,
+.password-toggle:focus-visible {
+  outline:3px solid rgba(40,117,197,.28);
+  outline-offset:2px;
+}
+.login-signature {
+  gap:14px;
+  margin-top:27px;
+  font-size:12px;
+  letter-spacing:.025em;
+}
+@media (max-width:900px) {
+  .login-intro {
+    background-image:
+      linear-gradient(110deg,rgba(16,75,151,.78) 0%,rgba(20,101,184,.42) 55%,rgba(18,91,166,.12) 100%),
+      url("assets/bukit.jpg"),
+      linear-gradient(115deg,#15539d,#237bc9);
+  }
+  .login-features {
+    gap:10px;
+  }
+  .login-feature {
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+  }
+}
+@media (max-width:520px) {
+  .login-feature {
+    align-items:flex-start;
+    text-align:left;
+  }
+  .feature-icon {
+    flex-basis:38px;
+    width:38px;
+    height:38px;
+  }
+  .login-office {
+    font-size:12px;
+  }
+}
