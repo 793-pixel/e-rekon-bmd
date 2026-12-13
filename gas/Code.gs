@@ -129,6 +129,19 @@ function apiLogin(username, password) {
   }
 }
 
+function apiKeepAlive(token) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const db = readDb_();
+    const user = requireSession_(db, token);
+    writeDb_(db);
+    return { ok: true, user: publicUser_(user) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function apiLogout(token) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
