@@ -1,5 +1,5 @@
 :root { --p:#1e3a8a; --pd:#172554; --bg:#f1f5f9; --bd:#cbd5e1; --tx:#1e293b; --ok:#16a34a; --er:#dc2626; }
-* { box-sizing:border-box; font-family:'Inter', sans-serif; }
+* { box-sizing:border-box; font-family:'Roboto', sans-serif; }
 body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
 
 /* SIDEBAR & NAVIGASI */
