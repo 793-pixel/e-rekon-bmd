@@ -34,11 +34,11 @@ Fondasi backend Apps Script telah ditambahkan. Ini **belum siap dipakai untuk da
 
 1. Buat project Apps Script baru di akun Google pribadi administrator.
 2. Salin `gas/Code.gs` dan manifest ke project tersebut.
-3. Jalankan `initializeFirstAdmin(nama, username, password)` satu kali dari editor Apps Script. Gunakan password kuat; jangan simpan password di GitHub.
+3. Di Project Settings → Script Properties, isi sementara `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_USERNAME`, dan `INITIAL_ADMIN_PASSWORD`. Jalankan `setupFirstAdminFromScriptProperties()` satu kali dari editor Apps Script. Fungsi menghapus properti password setelah berhasil. Jangan simpan password di GitHub.
 4. Pastikan folder `E-REKON BMD - DATA PRIVAT` di Drive tidak dibagikan ke siapa pun.
 5. Benchmark PBKDF2 120.000 iterasi pada project target; jika terlalu lambat, jangan turunkan parameter tanpa tinjauan keamanan.
 6. Sebelum deployment, integrasikan antarmuka dengan `google.script.run` dari halaman HtmlService. Jangan gunakan JSONP atau menaruh token sesi pada URL.
-7. Uji login, sesi tunggal, logout, timeout, pencabutan akun, batas akses modul, audit log, dan pemulihan data.
+7. Uji login, sesi tunggal, logout, timeout, pencabutan akun, batas akses modul, audit log (termasuk cetak PDF), dan pemulihan data.
 8. Baru setelah lulus uji, deploy sebagai web app dengan eksekusi sebagai pemilik.
 
 ## Catatan penting
