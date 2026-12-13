@@ -357,8 +357,8 @@ function apiLoadApplicationData(token) {
   lock.waitLock(30000);
   try {
     const db = readDb_();
-    const user = requireSession_(db, token);
-    writeDb_(db);
+    requireSession_(db, token);
+    // Loading is read-only: do not rewrite the Drive database just to display it.
     return { data: db.applicationData || null, revision: Number(db.applicationRevision) || 0 };
   } finally {
     lock.releaseLock();
@@ -436,11 +436,20 @@ function apiSaveApplicationData(token, nextData, expectedRevision) {
       throw new Error('Ukuran data aplikasi melebihi batas 8 MB. Data tidak disimpan.');
     }
 
+    const current = db.applicationData || {};
+    // Safety interlock: a blank browser snapshot must never erase an existing Master SKPD or SIMDA import.
+    if (Array.isArray(current.skpd) && current.skpd.length > 0 && nextData.skpd.length === 0) {
+      throw new Error('Penyimpanan ditolak: data Master SKPD di server tidak boleh ditimpa dengan daftar kosong.');
+    }
+    if (current.simda && Array.isArray(current.simda.rows) && current.simda.rows.length > 0 &&
+        (!nextData.simda || !Array.isArray(nextData.simda.rows) || nextData.simda.rows.length === 0)) {
+      throw new Error('Penyimpanan ditolak: data Saldo Akhir SIMDA di server tidak boleh ditimpa dengan data kosong.');
+    }
+
     const currentRevision = Number(db.applicationRevision) || 0;
     if (Number(expectedRevision) !== currentRevision) {
       throw new Error('Data aplikasi telah diperbarui oleh pengguna lain. Muat ulang aplikasi sebelum menyimpan perubahan berikutnya agar data tidak saling menimpa.');
     }
-    const current = db.applicationData || {};
     const safe = JSON.parse(serialized);
 
     if (user.role !== 'admin') {
