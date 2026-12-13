@@ -203,7 +203,7 @@
       },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
     });
     function loadData(user){
-      call('apiLoadApplicationData',[token],function(data){startApp(data,user);},function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;});
+      call('apiLoadApplicationData',[token],function(data){if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Google Drive. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;return;}startApp(data,user);},function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;});
     }
   })();
   </script>
