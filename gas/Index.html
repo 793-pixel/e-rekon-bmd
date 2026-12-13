@@ -92,7 +92,7 @@
     body.erekon-authenticated .main{display:flex;flex-direction:column}
     body.erekon-authenticated .login-screen{display:none!important}
     body.erekon-authenticated .mobile-bottom{display:none}
-    @media(max-width:760px){
+    @media screen and (max-width:760px){
       body.erekon-authenticated .mobile-bottom{
         display:grid!important;
         position:fixed!important;
@@ -107,6 +107,12 @@
         display:flex!important;flex-direction:column!important;
         width:auto!important;min-width:0!important;height:100%!important;
         align-items:center!important;justify-content:center!important;
+      }
+    }
+    @media print{
+      body.erekon-authenticated .mobile-bottom,
+      #sidebar,.main,.bar,#mobileShade{
+        display:none!important;
       }
     }
     .auth-overlay{position:fixed;inset:0;z-index:9999;background:#f3f7fc;display:grid;place-items:center;padding:20px}
