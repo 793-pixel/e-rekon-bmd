@@ -289,14 +289,11 @@ function apiWriteModule(token, moduleKey, action, value) {
   lock.waitLock(30000);
   try {
     const db = readDb_();
-    const user = requireSession_(db, token);
+    const user = requireAdmin_(db, token);
     const mutating = CFG.MUTATING_ACTIONS.indexOf(String(action)) !== -1;
-    if (user.role !== 'admin' && mutating && CFG.READ_ONLY_MODULES.indexOf(String(moduleKey)) !== -1) {
-      audit_(db, user, 'permission_denied', moduleKey, 'Percobaan perubahan ditolak: ' + action);
-      writeDb_(db);
-      throw new Error('Akses ditolak. Modul ini hanya dapat diubah administrator.');
-    }
     if (!mutating) throw new Error('Jenis tindakan tidak dikenal.');
+    // Generic module writes are reserved for administrators. Operator writes use
+    // apiSaveApplicationData(), which preserves protected fields server-side.
     db.data[moduleKey] = value;
     audit_(db, user, action, moduleKey, 'Data disimpan');
     writeDb_(db);
