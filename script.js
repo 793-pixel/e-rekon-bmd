@@ -1999,24 +1999,24 @@ function buildLampMatriks(la, ttd) {
     var headT = lT.slice(0, -1), lastT = lT[lT.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      headT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
+      headT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lT.length + '</td><td style="padding:2px 6px;vertical-align:top;">' + lastT.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(lastT.nil,lastT.desimal) + '</td></tr></table>' +
+      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lT.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastT.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastT.nil,lastT.desimal) + '</td></tr></table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   } else if (lT.length) {
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      lT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') + '</table>';
+      lT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') + '</table>';
   }
 
   if (lK.length) {
     var headK = lK.slice(0, -1), lastK = lK[lK.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI KURANG</td><td align="right">' + rp2(totK,digitMutasi(allRows,'k')) + '</td></tr>' +
-      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
+      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lK.length + '</td><td style="padding:2px 6px;vertical-align:top;">' + lastK.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(lastK.nil,lastK.desimal) + '</td></tr></table>' +
+      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lK.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastK.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastK.nil,lastK.desimal) + '</td></tr></table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   }
