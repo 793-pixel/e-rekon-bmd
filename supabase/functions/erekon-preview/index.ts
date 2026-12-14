@@ -1,7 +1,7 @@
 // E-REKON BMD preview redirector.
-// Static assets are served from a pinned GitHub commit via jsDelivr so HTML/CSS/JS
-// receive their correct MIME types. API/database remain on Supabase.
-const CDN_BASE = "https://cdn.jsdelivr.net/gh/793-pixel/e-rekon-bmd@d11ae26563ff7dabe25065b02d36f2f98bef0956/";
+// Serve the actual HTML document from GitHub's raw preview host, which renders
+// HTML as a document; Supabase remains the API and database host.
+const PREVIEW_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/2a3cd5a2ed431fcf630720db69b88c389cde11a9/";
 
 Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -17,13 +17,5 @@ Deno.serve((req: Request) => {
     ? url.pathname.slice(prefix.length)
     : "/";
   const assetPath = !path || path === "/" ? "index.html" : path.replace(/^\/+/, "");
-  const target = CDN_BASE + assetPath;
-
-  return new Response(null, {
-    status: 302,
-    headers: {
-      "Location": target,
-      "Cache-Control": "no-store"
-    }
-  });
+  return Response.redirect(PREVIEW_BASE + assetPath, 302);
 });
