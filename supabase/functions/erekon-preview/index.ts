@@ -1,7 +1,7 @@
 // E-REKON BMD preview redirector.
 // Serve the actual HTML document from GitHub's raw preview host, which renders
 // HTML as a document; Supabase remains the API and database host.
-const PREVIEW_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/2a3cd5a2ed431fcf630720db69b88c389cde11a9/";
+const PREVIEW_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/15c60ec51bdecb6ae38015970e6a0ffa5f7e584f/";
 
 Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
