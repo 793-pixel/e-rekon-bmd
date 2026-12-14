@@ -500,7 +500,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-intro {
   background:
     linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 55%,rgba(18,91,166,.34) 100%),
-    url("assets/bukit.jpg") right center / auto 108% no-repeat,
+    url("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/bukit.jpg") right center / auto 108% no-repeat,
     linear-gradient(115deg,#15539d,#237bc9);
 }.login-wave {
   position:absolute;
@@ -538,7 +538,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-intro {
   background-image:
     linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 35%,rgba(18,91,166,.0) 100%),
-    url("assets/bukit.jpg"),
+    url("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/bukit.jpg"),
     linear-gradient(115deg,#15539d,#237bc9);
 }
 .login-screen,
@@ -756,7 +756,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .hero {
   background:
     linear-gradient(110deg, rgba(12, 55, 108, .88), rgba(23, 105, 181, .58)),
-    url("assets/bukit.jpg") 65% 48% / cover no-repeat;
+    url("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/bukit.jpg") 65% 48% / cover no-repeat;
   color: #fff;
 }
 .hero h2,

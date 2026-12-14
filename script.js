@@ -1,4 +1,4 @@
-var LOGO_SPN = './assets/logo-spn.png';
+var LOGO_SPN = 'https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
@@ -2068,18 +2068,18 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     { no:'5.', lbl:'Aset Tetap Lainnya', k:'kib_e' }, { no:'6.', lbl:'Konstruksi Dalam Pengerjaan', k:'kib_f' },
     { no:'7.', lbl:'Akumulasi Penyusutan', k:null },
     { grp:'C.', lbl:'ASET LAINNYA' },
-    { no:'1.', lbl:'Aset Kondisi Rusak Berat/Hilang/Lainnya', k:'aset_rb' },
-    { no:'2.', lbl:'Aset yang dimanfaatkan Pihak Lain', k:'aset_mp' },
-    { no:'3.', lbl:'Aset Tidak Berwujud', k:'aset_tb' },
-    { no:'4.', lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:null },
-    { no:'5.', lbl:'Akumulasi Penyusutan Aset Lainnya', k:null }
+    { no:'1.', lbl:'Aset Lainnya', keys:['aset_rb','aset_tb','aset_mp'] }
   ];
   var tbody = rowsDef.map(function(row) {
     if (row.grp) return '<tr><td class="ctr bld">'+row.grp+'</td><td class="bld">'+row.lbl+'</td><td class="num">'+(row.grp==='A.'?'-':'')+'</td><td></td><td></td><td></td></tr>';
     if (!row.k) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
-    var r = rekap(row.k), val = isAkhir ? r.ap : r.aw, sesuai = isAkhir ? (r.sel === 0) : true;
-    return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(row.k==='persediaan'&&val===0?'':rp2(val))+'</td>' +
-      '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir&&r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
+    var keys = row.keys || [row.k];
+    var parts = keys.map(function(k) { return rekap(k); });
+    var val = round4(parts.reduce(function(total, r) { return total + (isAkhir ? r.ap : r.aw); }, 0));
+    var sel = round4(parts.reduce(function(total, r) { return total + r.sel; }, 0));
+    var sesuai = isAkhir ? (sel === 0) : true;
+    return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(val===0?'':rp2(val))+'</td>' +
+      '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir&&sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
   var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+escapeHtmlApp(db.id.no)+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
   return '<div class="pg">'+meta+'<div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+noLamp+' &nbsp;&nbsp; '+judul+'</div>' +
