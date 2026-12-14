@@ -16,13 +16,29 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\\n");
-    assert.ok(finalUrl.includes("/storage/v1/object/public/erekon-preview-static/index.html"), "preview should finish at the project-owned Storage page");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/"), "preview should finish at the pinned audited frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
     assert.equal(await page.locator("#authForm input[type=password]").count(), 1, "password field should be present");
     assert.equal(await page.locator("#authForm button[type=submit]").count(), 1, "login submit button should be present");
+    const tokenState = await page.evaluate(() => ({
+      stored: sessionStorage.getItem("EREKON_SESSION_TOKEN"),
+      global: window.EREKON_SESSION_TOKEN,
+    }));
+    assert.equal(tokenState.stored, null, "session token must not be persisted on the shared CDN origin");
+    assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
+    const apiSmoke = await page.evaluate(async () => {
+      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        referrerPolicy: "unsafe-url",
+        body: JSON.stringify({ action: "login", username: "x", password: "x" }),
+      });
+      return { status: response.status, body: await response.json() };
+    });
+    assert.equal(apiSmoke.status, 401, "legitimate app path should reach the API without logging in");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
     process.stdout.write("OK: live browser loaded E-REKON login screen with no page errors.\n");
   } finally {
