@@ -1,56 +1,12 @@
-// Serve the audited frontend from the Supabase preview origin.
-// This keeps browser storage scoped to the Supabase project rather than the
-// shared raw.githack origin, while static assets remain pinned to one commit.
-const FRONTEND_COMMIT = "d3313570f95e9186ef14d51bd5006f4546e14626";
-const FRONTEND_RAW = `https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/${FRONTEND_COMMIT}/index.html`;
-const FRONTEND_BASE = `https://raw.githack.com/793-pixel/e-rekon-bmd/${FRONTEND_COMMIT}/`;
-const CSP = [
-  "default-src 'self'",
-  "base-uri https://raw.githack.com",
-  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://raw.githack.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://raw.githack.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' https://raw.githack.com https://raw.githubusercontent.com data: blob:",
-  "connect-src 'self' https://cdctygruztogbklmjtne.supabase.co",
-  "object-src 'none'",
-  "form-action 'self'",
-  "frame-src 'none'",
-].join("; ");
+// Preview entry point. Keep the frontend pinned to the audited commit.
+const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/0f6d199469145225149f90719de8bdd5d9a49501/";
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return new Response("Method Not Allowed", {
       status: 405,
       headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" },
     });
   }
-  try {
-    const upstream = await fetch(FRONTEND_RAW, { headers: { "Accept": "text/html" } });
-    if (!upstream.ok) {
-      return new Response("Frontend preview tidak dapat dimuat.", {
-        status: 502,
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
-    let html = await upstream.text();
-    html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, "");
-    html = html.replace(/<head([^>]*)>/i, (head) =>
-      head + `<base href="${FRONTEND_BASE}"><meta http-equiv="Content-Security-Policy" content="${CSP}">`
-    );
-    return new Response(req.method === "HEAD" ? null : html, {
-      status: 200,
-      headers: {
-        "content-type": "text/html",
-        "cache-control": "no-store",
-        "content-security-policy": CSP,
-        "x-content-type-options": "nosniff",
-        "referrer-policy": "strict-origin-when-cross-origin",
-      },
-    });
-  } catch (_error) {
-    return new Response("Gagal menghubungi sumber frontend preview.", {
-      status: 502,
-      headers: { "Cache-Control": "no-store" },
-    });
-  }
+  return new Response(null, { status: 302, headers: { "Location": PREVIEW_URL, "Cache-Control": "no-store" } });
 });
