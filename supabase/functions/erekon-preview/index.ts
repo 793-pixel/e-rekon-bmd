@@ -17,13 +17,13 @@ Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
   }
-  const asset = ASSETS[path];
+  const asset = ASSETS[path] || (path === "/" ? ASSETS["/index.html"] : undefined);
   if (!asset) return new Response("Not Found", { status: 404 });
   const headers = new Headers({
-    "Content-Type": asset.type,
+    "Content-Type": (path === "/" || path === "/index.html") ? "text/html; charset=utf-8" : asset.type,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Cache-Control": path === "/" || path === "/index.html" ? "no-store" : "public, max-age=300"
+    "Cache-Control": "no-store"
   });
   return new Response(req.method === "HEAD" ? null : asset.body, { status: 200, headers });
 });
