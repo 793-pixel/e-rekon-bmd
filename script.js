@@ -1323,13 +1323,14 @@ window.hapusSimda = function() {
     ? db.simda.rows
     : [];
 
-  if (!rows.length) {
-    alert('Belum ada data SIMDA yang tersimpan.');
+  var adaSaldoImpor = rows.some(function(row) { return row && row.masterOnly !== true; });
+  if (!adaSaldoImpor) {
+    alert('Belum ada saldo SIMDA hasil impor. Identitas Kode dan Nama SKPD tetap ditampilkan dari Master SKPD.');
     return;
   }
 
   if (!confirm(
-    'Yakin ingin menghapus seluruh data Saldo Akhir SIMDA? Tindakan ini akan disimpan langsung ke Supabase.'
+    'Yakin ingin menghapus seluruh saldo hasil impor SIMDA? Baris identitas Kode dan Nama SKPD dari Master tetap dipertahankan.'
   )) return;
 
   if (typeof window.EREKON_ADMIN_CLEAR_SIMDA !== 'function') {
@@ -1337,10 +1338,14 @@ window.hapusSimda = function() {
     return;
   }
 
-  window.EREKON_ADMIN_CLEAR_SIMDA(function() {
-    db.simda = { rows: [], fileName: '', importedAt: null };
+  window.EREKON_ADMIN_CLEAR_SIMDA(function(result) {
+    db.simda = {
+      rows: result && Array.isArray(result.rows) ? result.rows : [],
+      fileName: '',
+      importedAt: null
+    };
     render();
-    alert('Data Saldo Akhir SIMDA berhasil dihapus dan tersimpan di Supabase.');
+    alert('Saldo hasil impor SIMDA berhasil dihapus. Baris Kode dan Nama SKPD tetap tersedia.');
   }, function(err) {
     alert('Data SIMDA tidak dihapus: ' + (err && err.message ? err.message : 'permintaan gagal.'));
   });
