@@ -2322,7 +2322,7 @@ window.impJSON = function(e) {
       attachScopeGetters();
       sv();
       render();
-      alert('Draf berhasil dimuat.');
+      alert('Draf berhasil dimuat ke aplikasi. Periksa indikator penyimpanan Supabase di bagian atas sebelum menutup atau memuat ulang aplikasi.');
     } catch (err) {
       db = dbSebelumnya;
       attachScopeGetters();
