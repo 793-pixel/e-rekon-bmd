@@ -1969,13 +1969,13 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("pengadaan") >= 0 || j.indexOf("belanja modal") >= 0) return "1a_lra";
   if (j.indexOf("hibah") >= 0) return "1b";
   if (j.indexOf("kontrak") >= 0 || j.indexOf("perjanjian") >= 0) return "1c";
+  if (j.indexOf("penghapusan") >= 0 && j.indexOf("putusan") >= 0) return "7c";
   if (j.indexOf("putusan") >= 0) return "1e";
   if (j.indexOf("divestasi") >= 0) return "1f";
   if (j.indexOf("inventari") >= 0) return "1g";
   if (j.indexOf("tukar") >= 0) return "1h";
   if (j.indexOf("pembatalan") >= 0) return "1i";
   if (j.indexOf("status penggunaan") >= 0) return "7b";
-  if (j.indexOf("penghapusan") >= 0 && j.indexOf("putusan") >= 0) return "7c";
   if (j.indexOf("transfer") >= 0 || j.indexOf("pengalihan") >= 0 || j.indexOf("penyerahan") >= 0) return "2a";
   if (j.indexOf("penerimaan internal") >= 0) return "3";
   if (j.indexOf("pengeluaran internal") >= 0) return "4";
