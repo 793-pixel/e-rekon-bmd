@@ -18,6 +18,84 @@ create table if not exists public.erekon_users (
   last_login_at timestamptz
 );
 
+
+-- Database-backed login throttling; survives Edge Function cold starts.
+create table if not exists public.erekon_login_attempts (
+  username_key text primary key,
+  attempts integer not null default 0 check (attempts >= 0),
+  window_started_at timestamptz not null default now(),
+  blocked_until timestamptz
+);
+alter table public.erekon_login_attempts enable row level security;
+revoke all on public.erekon_login_attempts from anon, authenticated;
+
+create or replace function public.erekon_login_failure(p_username_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_row public.erekon_login_attempts%rowtype;
+begin
+  insert into public.erekon_login_attempts(username_key, attempts, window_started_at)
+  values (left(p_username_key, 64), 1, now())
+  on conflict (username_key) do update
+    set attempts = case
+          when public.erekon_login_attempts.window_started_at < now() - interval '15 minutes' then 1
+          else public.erekon_login_attempts.attempts + 1 end,
+        window_started_at = case
+          when public.erekon_login_attempts.window_started_at < now() - interval '15 minutes' then now()
+          else public.erekon_login_attempts.window_started_at end,
+        blocked_until = case
+          when public.erekon_login_attempts.window_started_at < now() - interval '15 minutes' then null
+          when public.erekon_login_attempts.attempts + 1 >= 5 then now() + interval '15 minutes'
+          else public.erekon_login_attempts.blocked_until end
+  returning * into v_row;
+  return jsonb_build_object('blocked', v_row.blocked_until is not null and v_row.blocked_until > now(),
+                            'blockedUntil', v_row.blocked_until);
+end;
+$;
+
+create or replace function public.erekon_login_check(p_username_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare v_row public.erekon_login_attempts%rowtype;
+begin
+  select * into v_row from public.erekon_login_attempts where username_key = left(p_username_key, 64);
+  if not found then return jsonb_build_object('blocked', false); end if;
+  if v_row.blocked_until is not null and v_row.blocked_until <= now() then
+    delete from public.erekon_login_attempts where username_key = v_row.username_key;
+    return jsonb_build_object('blocked', false);
+  end if;
+  return jsonb_build_object('blocked', v_row.blocked_until is not null and v_row.blocked_until > now(),
+                            'blockedUntil', v_row.blocked_until);
+end;
+$;
+
+create or replace function public.erekon_login_success(p_username_key text)
+returns void
+language sql
+security definer
+set search_path = public, pg_temp
+as $
+  delete from public.erekon_login_attempts where username_key = left(p_username_key, 64);
+$;
+
+revoke all on function public.erekon_login_failure(text) from public, anon, authenticated;
+revoke all on function public.erekon_login_check(text) from public, anon, authenticated;
+revoke all on function public.erekon_login_success(text) from public, anon, authenticated;
+grant execute on function public.erekon_login_failure(text) to service_role;
+grant execute on function public.erekon_login_check(text) to service_role;
+grant execute on function public.erekon_login_success(text) to service_role;
+
+-- Exactly one administrator account may exist in the new backend.
+create unique index if not exists erekon_users_single_admin_idx
+  on public.erekon_users(role) where role = 'admin';
+
 create table if not exists public.erekon_sessions (
   token_hash text primary key,
   user_id uuid not null references public.erekon_users(id) on delete cascade,
