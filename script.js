@@ -108,7 +108,28 @@ if (!Array.isArray(db.simda.rows)) {
 function blankDataSkpd() {
   return { awal:JSON.parse(JSON.stringify(DEF.awal)), peng:JSON.parse(JSON.stringify(DEF.peng)), ket:JSON.parse(JSON.stringify(DEF.ket)), mut:JSON.parse(JSON.stringify(DEF.mut)), cat:JSON.parse(JSON.stringify(DEF.cat)) };
 }
-function ensureSkpdData(id) { if (!db.dataSkpd[id]) db.dataSkpd[id] = blankDataSkpd(); return db.dataSkpd[id]; }
+function ensureSkpdData(id) {
+  var base = blankDataSkpd();
+  var current = db.dataSkpd[id];
+  if (!current || typeof current !== 'object' || Array.isArray(current)) {
+    db.dataSkpd[id] = base;
+    return db.dataSkpd[id];
+  }
+  ['awal','peng','ket','mut','cat'].forEach(function(key) {
+    if (!current[key] || typeof current[key] !== 'object' || Array.isArray(current[key])) {
+      current[key] = base[key];
+      return;
+    }
+    Object.keys(base[key]).forEach(function(field) {
+      if (key === 'mut') {
+        if (!Array.isArray(current[key][field])) current[key][field] = [];
+      } else if (!Object.prototype.hasOwnProperty.call(current[key], field)) {
+        current[key][field] = base[key][field];
+      }
+    });
+  });
+  return current;
+}
 function attachScopeGetters() {
   db.dataSkpd = db.dataSkpd || {};
   (db.skpd || DEF.skpd).forEach(function(s) { if (!db.dataSkpd[s.id]) db.dataSkpd[s.id] = blankDataSkpd(); });
