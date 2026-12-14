@@ -204,6 +204,10 @@
         sc.src='./script.js';
         sc.onerror=function(){document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
+          if(!window.EREKON_APP_READY){
+            say('Aplikasi gagal diinisialisasi. Muat ulang halaman; sesi login tetap aman.');
+            return;
+          }
           document.body.classList.add('erekon-authenticated');
           document.getElementById('loginScreen').style.display='none';
           if(!data&&user.role==='admin'&&window.db){
