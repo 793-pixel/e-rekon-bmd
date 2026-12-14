@@ -205,17 +205,10 @@ Deno.test("API CORS allows the dedicated Supabase preview origin", () => {
 Deno.test("API CORS allows a configured dedicated app origin", () => {
   assert(isAllowedOrigin("https://bmd.example.go.id", "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "configured app origin should be allowed");
 });
-Deno.test("API CORS permits raw.githack preflight but request path is separately restricted", () => {
+Deno.test("API CORS rejects the shared raw.githack origin", () => {
   const origin = "https://raw.githack.com";
-  const appPath = "https://raw.githack.com/793-pixel/e-rekon-bmd/e64785a030937b0c3c94ae88a2f8d1f9f06bc1ea/index.html";
-  assert(isAllowedOrigin(origin, origin, "https://cdctygruztogbklmjtne.supabase.co"), "shared origin must pass preflight");
-  assert(isAllowedRequestOrigin(origin, appPath, origin, "https://cdctygruztogbklmjtne.supabase.co"), "audited app path should be allowed");
-});
-Deno.test("API rejects other repositories hosted on the shared raw.githack origin", () => {
-  const origin = "https://raw.githack.com";
-  const attackerPath = "https://raw.githack.com/attacker/other-repo/main/index.html";
-  assert(!isAllowedRequestOrigin(origin, attackerPath, origin, "https://cdctygruztogbklmjtne.supabase.co"), "other repository path must be rejected");
-  assert(!isAllowedRequestOrigin(origin, null, origin, "https://cdctygruztogbklmjtne.supabase.co"), "missing referer must be rejected");
+  assert(!isAllowedOrigin(origin, "", "https://cdctygruztogbklmjtne.supabase.co"), "shared CDN origin must not access the API");
+  assert(!isAllowedRequestOrigin(origin, "https://raw.githack.com/attacker/other-repo/main/index.html", "", "https://cdctygruztogbklmjtne.supabase.co"), "shared CDN referers must be rejected");
 });
 Deno.test("API CORS rejects unrelated and missing origins", () => {
   assert(!isAllowedOrigin("https://attacker.example", "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "unrelated origin must be rejected");
