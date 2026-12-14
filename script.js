@@ -410,6 +410,18 @@ function render() {
   }
   var user = window.EREKON_CURRENT_USER;
   var viewReadOnly = ['saldo_awal','saldo_simda','master_skpd','master_pejabat'];
+  if (user && user.role === 'operator' && view === 'dashboard') {
+    var identityCard = el.querySelector('.dash-lower .card:nth-child(2)');
+    if (identityCard) {
+      var identityControls = identityCard.querySelectorAll('input,select');
+      identityControls.forEach(function(control) {
+        // Operator boleh memilih SKPD untuk berpindah konteks kerja,
+        // tetapi identitas dan periode berita acara dikelola administrator.
+        if (control.tagName === 'SELECT' && control === identityControls[0]) return;
+        control.disabled = true;
+      });
+    }
+  }
   if (user && user.role === 'operator' && viewReadOnly.indexOf(view) !== -1) {
     var notice = document.createElement('div');
     notice.className = 'card';
