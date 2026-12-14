@@ -5,7 +5,7 @@
 - Working branch: `migration/supabase-foundation`.
 - Supabase project: created in the Singapore region.
 - SQL foundation: applied.
-- Edge Function `erekon-api`: deployed.
+- Edge Function `erekon-api`: deployed; recent branch-side permission and audit improvements have not yet been redeployed to the live function.
 - Administrator bootstrap: completed.
 - Administrator login: tested successfully.
 - `loadApplicationData`: tested successfully; it returned `data: null` and revision `0` because no application snapshot had been initialized.
