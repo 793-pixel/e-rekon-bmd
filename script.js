@@ -874,6 +874,8 @@ function vSaldoSimda() {
 
 function vAkhir() {
   var t1=0,t2=0,t3=0,t4=0,t5=0,t6=0;
+  var simdaImported = !!(db.simda && Array.isArray(db.simda.rows) &&
+    db.simda.rows.some(function(row) { return row && row.masterOnly !== true; }));
   var trs = AKUN.map(function(a){
     var r=rekap(a.k);
     var simdaTersedia = saldoSimda(a.k) !== null;
@@ -883,7 +885,7 @@ function vAkhir() {
       '<td class="num" style="color:'+(r.sel===0?'var(--ok)':'var(--er)')+'"><b>'+rp(r.sel)+'</b></td>' +
       '<td>'+(r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
-  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2><button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button></div>' +
+  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(simdaImported?'':'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>')+'</div>' +
     '<table class="saldo-table"><thead><tr><th>Kode</th><th>Akun</th><th>Awal</th><th>Tambah</th><th>Kurang</th><th>Akhir Pengguna</th><th>Akhir Pengelola</th><th>Selisih</th><th>Ket</th></tr></thead><tbody>'+trs+'</tbody>' +
     '<tfoot><tr style="font-weight:bold;"><td colspan="2" class="num">TOTAL</td><td class="num">'+rp(t1)+'</td><td class="num">'+rp(t2)+'</td><td class="num">'+rp(t3)+'</td><td class="num">'+rp(t4)+'</td><td class="num">'+rp(t5)+'</td><td class="num">'+rp(t6)+'</td><td></td></tr></tfoot></table></div>';
 }
