@@ -1,13 +1,14 @@
 // E-REKON BMD — Supabase Edge API
 // All privileged database access stays server-side. Never expose SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { isAllowedOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
+import { isAllowedOrigin, isAllowedRequestOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "";
 const PREVIEW_ORIGIN = "https://cdctygruztogbklmjtne.supabase.co";
 const isAllowedOriginForApp = (origin: string | null) => isAllowedOrigin(origin, APP_ORIGIN, PREVIEW_ORIGIN);
+const isAllowedRequestOriginForApp = (origin: string | null, referer: string | null) => isAllowedRequestOrigin(origin, referer, APP_ORIGIN, PREVIEW_ORIGIN);
 const SESSION_MINUTES = 30;
 const PASSWORD_ITERATIONS = 120000;
 const MAX_DATA_CHARS = 8 * 1024 * 1024;
@@ -377,7 +378,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return response({ ok: false, message: "Metode tidak diizinkan." }, 405, origin);
-  if (!isAllowedOriginForApp(origin)) return response({ ok: false, message: "Asal permintaan tidak diizinkan." }, 403, origin);
+  if (!isAllowedRequestOriginForApp(origin, req.headers.get("referer"))) return response({ ok: false, message: "Asal permintaan tidak diizinkan." }, 403, origin);
   try {
     if (!SUPABASE_URL || !SERVICE_KEY) fail("Konfigurasi backend belum lengkap.", 500);
     const body = await req.json();
