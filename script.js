@@ -2249,13 +2249,6 @@ window.cetakSemua = function() {
     alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
     return;
   }
-  // Buka tab dokumen langsung dari klik pengguna agar tidak bergantung pada dialog
-  // cetak dari halaman preview yang dapat diblokir/diabaikan browser.
-  var printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert('Tab cetak diblokir browser. Izinkan pop-up untuk alamat aplikasi E-REKON BMD, lalu klik Cetak Paket BAR kembali.');
-    return;
-  }
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0], p = db.pj;
   var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
@@ -2269,32 +2262,25 @@ window.cetakSemua = function() {
     { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
 
-  function tampilkanCetak(namaPencetak) {
-    var footer = namaPencetak
-      ? '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</span>'
-      : '';
-
-    // Semua perangkat menggunakan tab dokumen tersendiri. Tombol cetak di tab itu
-    // merupakan klik langsung pengguna, sehingga dialog PDF tidak bergantung pada
-    // user-activation halaman aplikasi setelah proses penyusunan lampiran.
-    var styleLinks = Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'), function(link) {
-      return '<link rel="stylesheet" href="' + escapeHtmlApp(link.href) + '">';
-    }).join('');
-    var inlineStyles = Array.prototype.map.call(document.querySelectorAll('style'), function(style) {
-      return style.outerHTML;
-    }).join('');
-    printWindow.document.open();
-    printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dokumen Berita Acara Rekonsiliasi BMD</title>' +
-      styleLinks + inlineStyles +
-      '<style>body{display:block!important;background:#fff!important;margin:0!important;padding:12px!important}#print-area{display:block!important;width:100%!important;font:9.5pt Arial,Helvetica,sans-serif;color:#000;background:#fff}.print-actions{position:sticky;top:0;z-index:999;background:#eef4fb;padding:10px;text-align:center;border-bottom:1px solid #cbd5e1;margin:-12px -12px 12px}.print-actions button{padding:10px 18px;background:#1456a0;color:white;border:0;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer}.print-actions p{font:12px Arial,sans-serif;color:#334155;margin:7px 0 0}@media print{.print-actions{display:none!important}body{padding:0!important}#print-area{display:block!important}}</style>' +
-      '</head><body><div class="print-actions"><button type="button" onclick="window.focus();window.print();">Cetak / Simpan PDF</button><p>Tekan tombol ini, lalu pilih “Simpan sebagai PDF” pada menu cetak.</p></div><div id="print-area">' + h + footer + '</div></body></html>');
-    printWindow.document.close();
-  }
-
+  var area = document.getElementById('print-area');
+  if (!area) { alert('Area cetak tidak ditemukan. Muat ulang aplikasi.'); return; }
+  var footer = '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
+  area.innerHTML = h + footer;
   if (typeof window.EREKON_RECORD_PRINT === 'function') {
     window.EREKON_RECORD_PRINT('Paket Berita Acara Rekonsiliasi BMD');
   }
-    tampilkanCetak('Ujang');
+  // Cetak langsung dari halaman aplikasi yang sedang aktif; tidak membuka tab/jendela baru.
+  var cleanup = function() {
+    area.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.focus();
+  window.print();
+  // Sebagian browser tidak mengirim afterprint saat dialog dibatalkan.
+  window.setTimeout(function() {
+    if (area.innerHTML) cleanup();
+  }, 60000);
 };
 
 window.expJSON = function() { if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat menyimpan backup seluruh data.');return;} var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
