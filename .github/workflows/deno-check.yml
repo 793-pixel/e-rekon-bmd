@@ -54,3 +54,26 @@ jobs:
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
+      - name: Smoke test deployed Supabase preview and API CORS
+        run: |
+          set -euo pipefail
+          PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
+          API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
+          curl --fail --silent --show-error "$PREVIEW/" -o /tmp/erekon-preview.html
+          grep -q "Dashboard &amp; Identitas BMD V.2" /tmp/erekon-preview.html
+          for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png; do
+            curl --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
+          done
+          curl --fail --silent --show-error -D /tmp/erekon-cors-allowed.txt -o /dev/null \
+            -X OPTIONS "$API" \
+            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type"
+          grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
+          code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
+            -X POST "$API" \
+            -H "Origin: https://raw.githack.com" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"login","username":"audit-test","password":"invalid"}')
+          test "$code" = "403"
+          echo "Live preview assets and API origin restrictions passed."
