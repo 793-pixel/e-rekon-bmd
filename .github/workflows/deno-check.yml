@@ -70,6 +70,12 @@ jobs:
             -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: content-type"
           grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
+          allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
+            -X POST "$API" \
+            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"login","username":"x","password":"x"}')
+          test "$allowed_code" = "401"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
