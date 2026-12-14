@@ -402,7 +402,7 @@ function render() {
   if(view==='dashboard') { pt.innerText="Dashboard & Identitas BAR V.2"; el.innerHTML=vDash(); }
   else if(view==='saldo_awal') { pt.innerText="Lampiran 1: Saldo Awal BMD"; el.innerHTML=vAwal(); }
   else if(view==='saldo_akhir') { pt.innerText="Lampiran 2: Saldo Akhir & Rekon"; el.innerHTML=vAkhir(); }
-  else if(view==='saldo_simda') { pt.innerText="Lampiran 3: Saldo Akhir SIMDA"; el.innerHTML=vSaldoSimda(); }
+  else if(view==='saldo_simda') { pt.innerText="Saldo Akhir SIMDA"; el.innerHTML=vSaldoSimda(); }
   else if(view==='cetak') { pt.innerText="Cetak & Ekspor Paket BAR V.2"; el.innerHTML=vCetak(); }
   else if(view==='master_skpd') { pt.innerText="Master Data SKPD"; el.innerHTML=vSkpd(); }
   else if(view==='master_pejabat') { pt.innerText="Master Pejabat BKAD"; el.innerHTML=vPejabat(); }
