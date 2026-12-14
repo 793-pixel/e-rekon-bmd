@@ -98,4 +98,76 @@ function makeDb(simdaRow) {
   assert.equal(saldoSimda("aset_mp"), 6);
 }
 
-process.stdout.write("OK: saldoSimda and rekap accounting cases passed.\n");
+
+function buildRows(db) {
+  const akun = [
+    { k: "kib_a", nm: "Tanah (KIB A)" },
+    { k: "kib_b", nm: "Peralatan dan Mesin (KIB B)" },
+    { k: "kib_c", nm: "Gedung dan Bangunan (KIB C)" },
+    { k: "kib_d", nm: "Jalan, Irigasi dan Jaringan (KIB D)" },
+    { k: "kib_e", nm: "Aset Tetap Lainnya (KIB E)" },
+    { k: "kib_f", nm: "Konstruksi Dalam Pengerjaan (KIB F)" },
+    { k: "aset_tb", nm: "Aset Tidak Berwujud" },
+    { k: "aset_rb", nm: "Aset Rusak Berat" },
+    { k: "aset_mp", nm: "Aset Dimanfaatkan Pihak Lain" },
+  ];
+  const buildReklasifikasiKembali = () => "Reklasifikasi kembali (uji)";
+  return new Function("db", "AKUN", "buildReklasifikasiKembali",
+    extractFunction("getRows") + "\\n" + extractFunction("assetLabel") + "\\nreturn getRows;")(
+      db, akun, buildReklasifikasiKembali);
+}
+function emptyMutationDb() {
+  return { mut: {
+    kib_a: [], kib_b: [], kib_c: [], kib_d: [], kib_e: [], kib_f: [],
+    aset_tb: [], aset_rb: [], aset_mp: [],
+  }};
+}
+
+{
+  const db = emptyMutationDb();
+  db.mut.kib_b.push({ id: "transfer-in", paired: true, transferRole: "IN", t: 100, k: 0 });
+  const rows = buildRows(db)("kib_b");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].auto, true);
+  assert.equal(rows[0].t, 100);
+}
+
+{
+  const db = emptyMutationDb();
+  db.mut.kib_a.push({
+    id: "reclass-out", internalReclass: true, to: "kib_b",
+    ur: "Nama aset asal", namaTujuan: "Nama aset tujuan", t: 0, k: 200,
+  });
+  const rows = buildRows(db);
+  assert.equal(rows("kib_a")[0].k, 200);
+  const incoming = rows("kib_b").find((row) => row.auto);
+  assert.ok(incoming);
+  assert.equal(incoming.t, 200);
+  assert.equal(incoming.ur, "Nama aset tujuan");
+}
+
+{
+  const db = emptyMutationDb();
+  db.mut.kib_a.push({
+    id: "to-mp", to: "aset_mp", jns: "Reklasifikasi Keluar - Sewa",
+    pihakPemanfaat: "Penyewa Uji", t: 0, k: 300, desimal: 2,
+  });
+  const incoming = buildRows(db)("aset_mp").find((row) => row.auto);
+  assert.ok(incoming);
+  assert.equal(incoming.t, 300);
+  assert.equal(incoming.pihakPemanfaat, "Penyewa Uji");
+}
+
+{
+  const db = emptyMutationDb();
+  db.mut.aset_mp.push({
+    id: "return-mp", to: "kib_a", asal: "sewa", jns: "Pengembalian dari Sewa",
+    t: 0, k: 300, desimal: 2,
+  });
+  const incoming = buildRows(db)("kib_a").find((row) => row.auto);
+  assert.ok(incoming);
+  assert.equal(incoming.t, 300);
+  assert.equal(incoming.ur, "Reklasifikasi kembali (uji)");
+}
+
+process.stdout.write("OK: saldo, reconciliation, transfer, and reclassification cases passed.\\n");
