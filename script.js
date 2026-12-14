@@ -3,7 +3,7 @@ var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
   id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
-  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jl. Depati Parbo Kota Sungai Penuh - Jambi", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
+  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
   skpd: [],
   awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
   peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
@@ -2001,8 +2001,8 @@ function buildHalamanBA(s, p, ttd) {
       '<div class="kop-logo"><img src="'+logo+'" onerror="this.style.display=\'none\'"></div>' +
       '<div class="kop-txt">' +
         '<div class="kop-t1">PEMERINTAH KOTA SUNGAI PENUH</div>' +
-        '<div class="kop-t2">BADAN KEUANGAN DAN ASET DAERAH</div>' +
-        '<div class="kop-t3">Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114</div>' +
+        '<div class="kop-t2">'+escapeHtmlApp(p.inst || 'BADAN KEUANGAN DAN ASET DAERAH')+'</div>' +
+        '<div class="kop-t3">'+escapeHtmlApp(p.alm || 'Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114')+'</div>' +
         '<div class="kop-t4">Telp/Fax. (0748) 22928</div>' +
       '</div>' +
       '<div class="kop-email">e-mail: dppka@sungaipenuhkota.go.id</div>' +
