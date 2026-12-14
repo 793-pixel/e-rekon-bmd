@@ -60,7 +60,7 @@ jobs:
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
           curl --fail --silent --show-error "$PREVIEW/" -o /tmp/erekon-preview.html
-          grep -q "Dashboard &amp; Identitas BMD V.2" /tmp/erekon-preview.html
+          grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png; do
             curl --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
           done
