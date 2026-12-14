@@ -21,7 +21,9 @@ The Edge Function secret `APP_ORIGIN` must match the exact GitHub Pages origin: 
 - Operators cannot initialize the database and cannot enter until the administrator has prepared it.
 - Once initialized, the server snapshot is authoritative. Browser-local legacy data is not automatically substituted.
 - Master SKPD and operational data are entered through the application after initialization.
-- Normal saves use a server revision number. Server-side rules preserve fields that operators are not allowed to change.
+- Normal saves use a server revision number. The Edge Function checks the operator's proposed changes against the current server snapshot, and the database save RPC independently preserves protected master and opening-balance data.
+- Operators may work with operational mutation and manager-balance fields; they cannot change Master SKPD, pejabat, opening balances, SIMDA imports, or BAR identity settings.
+- Full-data backup, restore, and reset controls are administrator-only.
 
 The separate in-app backup/restore feature remains an application backup facility; it is not used to import the old sample file during first launch.
 
@@ -38,6 +40,7 @@ The legacy Apps Script deployment and Google Drive data file remain untouched. T
 - The load test returned `data: null` and revision `0`, confirming that no application snapshot had been initialized at that point.
 - Frontend JavaScript and inline authentication script pass syntax checks.
 - PDF upload/download to the private Storage bucket is not yet implemented.
+- Static audit has also corrected the save-queue overwrite race, protected administrator-only backup/restore/reset actions, synchronized manual Master SKPD identity edits with the SIMDA table, preserved manager-balance fallback for identity-only SIMDA rows, and cleaned paired transfers when SKPD are removed.
 - Full browser tests on PC and mobile, Excel import tests, CRUD tests, and final PDF layout acceptance remain outstanding.
 
 Do not merge to `main`, activate public hosting, or disable the old Apps Script deployment until the remaining acceptance tests pass and the administrator approves cutover.
