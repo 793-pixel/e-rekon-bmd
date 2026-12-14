@@ -46,3 +46,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check E-REKON API
         run: deno check supabase/functions/erekon-api/index.ts
+      - name: Test operator access and SKPD transfer rules
+        run: deno test supabase/functions/erekon-api/access-policy_test.ts
