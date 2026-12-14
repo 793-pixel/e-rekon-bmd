@@ -686,9 +686,10 @@ function vAwal() {
 
   var rows = skpdList.map(function(sk) {
     var awal = ensureSkpdData(sk.id).awal || {};
-    var sewaAda = Object.prototype.hasOwnProperty.call(awal, 'sewa') ||
-      Object.prototype.hasOwnProperty.call(awal, 'pinjam_pakai') ||
-      Object.prototype.hasOwnProperty.call(awal, 'pdam');
+    var rincianPemanfaatan = Number(awal.sewa || 0) +
+      Number(awal.pinjam_pakai || 0) + Number(awal.pdam || 0);
+    // Field default dapat sudah ditambahkan pada migrasi data lama; deteksi saldo gabungan dari nilainya.
+    var sewaAda = rincianPemanfaatan !== 0 || Number(awal.aset_mp || 0) === 0;
 
     var jumlah = Number(awal.kib_a || 0) +
       Number(awal.kib_b || 0) +
