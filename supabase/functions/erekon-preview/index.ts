@@ -1,15 +1,20 @@
 // E-REKON BMD preview host.
-// Serve the audited static app from the Supabase project origin instead of
-// redirecting to a shared CDN origin. This keeps sessionStorage and API CORS
-// scoped to this project origin.
-const SOURCE_BASE = "https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/";
+// Static files are published into a dedicated public Storage bucket so the
+// browser receives their real MIME types on the project-owned Supabase origin.
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SOURCE_SHA = "8880f5e434b9434ea28b817e8dc5599575cf39c4";
+const SOURCE_BASE = "https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/" + SOURCE_SHA + "/";
 const PREFIX = "/functions/v1/erekon-preview";
-const CONTENT_TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".png": "image/png",
-};
+const BUCKET = "erekon-preview-static";
+const ASSETS = [
+  { path: "index.html", mime: "text/html" },
+  { path: "script.js", mime: "text/javascript" },
+  { path: "style.css", mime: "text/css" },
+  { path: "supabase-api.js", mime: "text/javascript" },
+  { path: "supabase-config.js", mime: "text/javascript" },
+  { path: "assets/logo-spn.png", mime: "image/png" },
+];
 
 function assetPath(pathname: string): string | null {
   const suffix = pathname.startsWith(PREFIX) ? pathname.slice(PREFIX.length) : "/";
@@ -21,53 +26,69 @@ function assetPath(pathname: string): string | null {
   }
   const path = decoded.replace(/^\/+/, "") || "index.html";
   if (path.includes("\\") || path.split("/").some((part) => !part || part === "." || part === "..")) return null;
-  const allowed = new Set([
-    "index.html",
-    "script.js",
-    "style.css",
-    "supabase-api.js",
-    "supabase-config.js",
-    "assets/logo-spn.png",
-  ]);
+  const allowed = new Set([...ASSETS.map((asset) => asset.path), "version.txt"]);
   return allowed.has(path) ? path : null;
+}
+
+function publicObjectUrl(path: string): string {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + encoded;
+}
+
+async function uploadObject(path: string, mime: string, body: BodyInit): Promise<void> {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + encoded, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + SERVICE_KEY,
+      "apikey": SERVICE_KEY,
+      "Content-Type": mime,
+      "Cache-Control": path === "index.html" ? "no-store" : "public, max-age=300",
+      "x-upsert": "true",
+    },
+    body,
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Storage upload failed for " + path + ": " + response.status + " " + detail.slice(0, 300));
+  }
+}
+
+async function ensurePublished(): Promise<void> {
+  const marker = await fetch(publicObjectUrl("version.txt"), { cache: "no-store" });
+  if (marker.ok && (await marker.text()).trim() === SOURCE_SHA) return;
+
+  const csp = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+  for (const asset of ASSETS) {
+    const source = await fetch(SOURCE_BASE + asset.path);
+    if (!source.ok) throw new Error("Preview source missing: " + asset.path + " (" + source.status + ")");
+    if (asset.path === "index.html") {
+      let html = await source.text();
+      const securityMeta = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">';
+      html = html.replace("</head>", securityMeta + '\n</head>');
+      await uploadObject(asset.path, asset.mime, html);
+    } else {
+      await uploadObject(asset.path, asset.mime, await source.arrayBuffer());
+    }
+  }
+  await uploadObject("version.txt", "text/plain", SOURCE_SHA);
 }
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response("Method Not Allowed", {
-      status: 405,
-      headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" },
-    });
+    return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
   }
-
-  const requestUrl = new URL(req.url);
-  if (requestUrl.pathname === PREFIX) {
-    return Response.redirect(requestUrl.origin + PREFIX + "/" + requestUrl.search, 308);
+  const path = assetPath(new URL(req.url).pathname);
+  if (!path) return new Response("Not Found", { status: 404 });
+  if (!SUPABASE_URL || !SERVICE_KEY) {
+    return new Response("Preview storage is not configured.", { status: 503 });
   }
-  const path = assetPath(requestUrl.pathname);
-  if (!path) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
-
   try {
-    const upstream = await fetch(SOURCE_BASE + path, { method: req.method });
-    const contentType = CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream";
-    const isTextAsset = path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css");
-    const body = req.method === "HEAD"
-      ? null
-      : isTextAsset ? await upstream.text() : await upstream.arrayBuffer();
-    const typedBody = body === null ? null : new Blob([body], { type: contentType });
-    const response = new Response(typedBody, { status: upstream.status });
-    response.headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
-    response.headers.set("X-Content-Type-Options", "nosniff");
-    response.headers.set("X-Frame-Options", "DENY");
-    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    response.headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
-    response.headers.set("X-Preview-Mime", contentType);
-    const etag = upstream.headers.get("etag");
-    if (etag) response.headers.set("ETag", etag);
-    return response;
-  } catch {
-    return new Response("Preview source temporarily unavailable.", {
+    await ensurePublished();
+    return Response.redirect(publicObjectUrl(path) + "?v=" + SOURCE_SHA, 302);
+  } catch (error) {
+    console.error("E-REKON preview publish error:", error);
+    return new Response("Preview is temporarily unavailable.", {
       status: 502,
       headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
     });
