@@ -1,64 +1,69 @@
-# E-REKON BMD — Rencana Migrasi Supabase
+# E-REKON BMD — Supabase Migration
 
-## Status
+## Current status
 
-- Branch kerja: `migration/supabase-foundation`
-- Tahap: fondasi database dan keamanan (belum terhubung ke aplikasi).
-- Aplikasi lama tetap berjalan pada branch/deployment sebelumnya.
-- Tidak ada data Google Drive yang dibaca, dipindahkan, atau diubah oleh commit ini.
+- Working branch: `migration/supabase-foundation`.
+- Supabase project: created in the Singapore region.
+- SQL foundation: applied.
+- Edge Function `erekon-api`: deployed.
+- Administrator bootstrap: completed.
+- Administrator login: tested successfully.
+- `loadApplicationData`: tested successfully; it returned `data: null` and revision `0` because no application snapshot had been initialized.
+- Frontend: Supabase adapter and authentication flow are connected in the migration branch.
+- Public cutover: not approved and not performed.
 
-## Arsitektur sasaran
+## Data decision
 
-- GitHub Pages: frontend statis.
-- Supabase PostgreSQL: state aplikasi, akun, sesi, dan audit.
-- Supabase Storage: bucket privat `erekon-pdf`.
-- Supabase Edge Functions: satu-satunya jalur frontend ke data dan operasi akun.
-- Google Apps Script/Drive: dilepas setelah migrasi, verifikasi, dan cutover disetujui.
+The file `e-rekon-bmd-data.json` is sample/non-valid data and will **not** be imported. The new Supabase application will start with a blank application snapshot.
 
-## Temuan audit awal
+The administrator will initialize the empty database from the application's blank data structure, then enter the valid Master SKPD and operational data through the new application.
 
-1. Frontend utama berada pada `gas/Index.html` dan `script.js`; CSS berada di `style.css`.
-2. Frontend saat ini memanggil `google.script.run` dari `gas/Index.html`.
-3. Data aplikasi adalah satu snapshot JSON dengan struktur penting `id`, `pj`, `skpd`, `dataSkpd`, `simda`, serta kelompok `awal/peng/ket/mut/cat`.
-4. Backend lama menyimpan akun, sesi, audit, dan snapshot aplikasi dalam satu file JSON di Google Drive.
-5. Password lama memakai PBKDF2-HMAC-SHA256 120.000 iterasi dan salt per pengguna.
-6. Aturan operator di backend lama melindungi `skpd`, `pj`, `simda`, `awal`, serta saldo awal per-SKPD. Aturan ini harus tetap ditegakkan di server, bukan hanya menyembunyikan tombol.
-7. Penyimpanan lama memakai revision check dan menolak penggantian Master SKPD/SIMDA berisi data dengan snapshot kosong.
-8. PDF/cetak saat ini memakai alur browser. Penyimpanan otomatis ke Storage belum diimplementasikan.
+The original Google Drive file and the old Apps Script deployment must remain untouched as an archive/rollback reference. No automatic migration or import from that file is part of this cutover.
 
-## Keputusan desain awal
+## Architecture
 
-- Pertahankan payload aplikasi sebagai JSONB pada tahap pertama agar tidak mengubah kontrak data modul secara serentak.
-- Akun aplikasi menggunakan tabel sendiri agar username/password yang sekarang dapat dipertahankan; jangan memaksa operator membuat akun Google.
-- Hash password dihitung di Edge Function dengan Web Crypto PBKDF2-HMAC-SHA256; token sesi acak disimpan hanya sebagai SHA-256 hash.
-- Semua tabel privat dengan RLS aktif dan tanpa akses langsung anon/authenticated. Kunci service-role hanya boleh berada di Edge Function.
-- PDF disimpan pada bucket privat; akses unduh diberikan melalui URL bertanda tangan dengan masa berlaku pendek.
-- Simpan snapshot dengan revision check atomik di database. RPC awal sudah menjaga field admin-only ketika operator menyimpan.
+- GitHub Pages: static frontend.
+- Supabase PostgreSQL: application snapshot, accounts, sessions, and audit.
+- Supabase Storage: private bucket `erekon-pdf` reserved for PDF files.
+- Supabase Edge Function: privileged server-side API.
+- Legacy Apps Script/Google Drive: retained until the new application passes acceptance and cutover is explicitly approved.
 
-## Isi fondasi yang ditambahkan
+## Security foundation
 
-- `supabase/migrations/20261214000100_initial_erekon_schema.sql`: tabel pengguna, sesi, snapshot aplikasi, audit, bucket PDF privat, dan RPC simpan snapshot.
-- RPC menerima identitas pengguna yang telah diverifikasi Edge Function. Jangan memanggilnya langsung dari browser.
+- App accounts use username/password managed by the administrator; operators do not need Google accounts.
+- Password hashes use PBKDF2-HMAC-SHA256 with a unique salt and at least 120,000 iterations.
+- Random session tokens are stored in the database only as SHA-256 hashes.
+- Session idle timeout is 30 minutes.
+- Admin-only actions are checked server-side.
+- Operator-protected fields are preserved by the database save RPC.
+- Snapshot saves use an atomic revision check to prevent stale data overwrites.
+- Service-role credentials remain inside Supabase Edge Function secrets and are not exposed to browser code.
+- The PDF Storage bucket is private.
 
-## Belum dilakukan
+## Application features retained in the migration frontend
 
-- Belum ada proyek Supabase atau kredensial yang terhubung.
-- Belum ada Edge Function login/session/admin CRUD.
-- Belum ada frontend adapter pengganti `google.script.run`.
-- Belum ada impor akun/data dari Google Drive.
-- Belum ada PDF uploader.
-- Belum ada pengujian integrasi atau produksi.
+- Dashboard and BAR identity.
+- Persediaan and KIB A–F modules.
+- Aset Rusak Berat, Aset Tidak Berwujud, and Aset Dimanfaatkan Pihak Lain.
+- Saldo Awal, Saldo Akhir & Rekonsiliasi, and Saldo Akhir SIMDA.
+- Master SKPD and Master Pejabat.
+- Excel import/export workflows already present in the application.
+- BAR print/PDF generation, including the required footer `Dicetak oleh: Ujang` in Arial 7 pt.
+- Admin/operator user management and audit display.
 
-## Urutan pelaksanaan berikutnya
+The function `downloadSimdaTemplate()` must remain removed; the SIMDA Excel file is an output from SIMDA, not a template generated by this application.
 
-1. Buat proyek Supabase baru dan terapkan migrasi SQL ini di lingkungan kosong.
-2. Implementasikan Edge Function: login, keep-alive, logout, ganti password, admin buat/reset/nonaktifkan operator, load/save snapshot, audit, PDF upload/download.
-3. Uji fungsi server dengan data sintetis dan tes hak akses.
-4. Buat adapter frontend yang menggantikan pemanggilan `google.script.run`, tanpa mengubah modul UI.
-5. Buat ekspor cadangan dari sumber data lama, hitung checksum, dan impor hanya setelah salinan cadangan diverifikasi.
-6. Uji semua menu dan skenario PC/HP serta dua pengguna bersamaan.
-7. Cutover hanya setelah persetujuan administrator; jangan hapus Drive lama sebelum periode verifikasi selesai.
+## Remaining work before cutover
 
-## Catatan operasional
+1. Complete static and integration review of all frontend modules and Supabase actions.
+2. Test first-time empty database initialization from an administrator account.
+3. Test Master SKPD Excel import and per-SKPD data separation.
+4. Test SIMDA Excel import and reconciliation calculations.
+5. Test CRUD, operator restrictions, admin user management, password reset, session expiry, and simultaneous edits.
+6. Test PDF content and layout on PC and mobile. Implement private PDF upload/download only if required by the final workflow.
+7. Test backup/restore and confirm that no sample JSON is imported.
+8. Obtain explicit administrator approval before merge, public deployment, or retirement of the old Apps Script application.
 
-Jangan menaruh `SUPABASE_SERVICE_ROLE_KEY` di HTML, JavaScript browser, GitHub Pages, atau file konfigurasi publik. Simpan sebagai secret Edge Function. Jangan mengaktifkan akses publik pada bucket PDF.
+## Rollback
+
+Keep the existing Apps Script deployment and Google Drive contents unchanged until the new application has passed all tests and has been accepted. Do not delete or overwrite the old source or data during migration.
