@@ -175,7 +175,7 @@
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
         sc.src='./script.js';
-        sc.onerror=function(){say('Kode aplikasi gagal dimuat. Periksa koneksi internet.');document.getElementById('loginScreen').style.display='flex';};
+        sc.onerror=function(){document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           if(!data&&user.role==='admin'&&window.db){
             var host=document.getElementById('app');
