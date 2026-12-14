@@ -174,8 +174,6 @@
         dataRevision=Number(serverRevision)||0;
         window.EREKON_SUPABASE_MODE=true; window.EREKON_MIGRATION_PENDING=false;
         token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
-        document.body.classList.add('erekon-authenticated');
-        document.getElementById('loginScreen').style.display='none';
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
         if(bar){
@@ -206,6 +204,8 @@
         sc.src='./script.js';
         sc.onerror=function(){document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
+          document.body.classList.add('erekon-authenticated');
+          document.getElementById('loginScreen').style.display='none';
           if(!data&&user.role==='admin'&&window.db){
             var host=document.getElementById('app');
             if(!host)return;
