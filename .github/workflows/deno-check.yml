@@ -115,3 +115,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test live preview in Chromium
         run: node tests/browser-smoke.cjs
+
+# Re-run preview verification after the latest print-tab deployment.
