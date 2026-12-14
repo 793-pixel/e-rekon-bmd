@@ -1,4 +1,6 @@
-# E-REKON BMD — fondasi autentikasi dan penyimpanan
+# E-REKON BMD — fondasi autentikasi dan penyimpanan (arsip GAS)
+
+> **ARSIP / TIDAK BERLAKU UNTUK DEPLOYMENT SAAT INI.** Dokumen ini menjelaskan rancangan lama Google Apps Script + Google Drive. Proyek aktif telah beralih ke Supabase; jangan ikuti langkah setup/deploy di bawah untuk aplikasi baru. Gunakan `docs/SUPABASE_MIGRATION.md`, `docs/FRONTEND_SUPABASE_INTEGRATION.md`, dan `supabase/functions/erekon-api/README.md` sebagai panduan terkini. Folder `gas/` tetap dipertahankan sebagai arsip/rollback.
 
 ## Status
 
