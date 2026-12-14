@@ -1315,6 +1315,10 @@ window.importSimdaExcel = function(event) {
 // =====================================================
 
 window.hapusSimda = function() {
+  if (!window.EREKON_CURRENT_USER || window.EREKON_CURRENT_USER.role !== 'admin') {
+    alert('Hanya administrator yang dapat menghapus data Saldo Akhir SIMDA.');
+    return;
+  }
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
     : [];
@@ -1325,19 +1329,21 @@ window.hapusSimda = function() {
   }
 
   if (!confirm(
-    'Yakin ingin menghapus seluruh data Saldo Akhir SIMDA?'
+    'Yakin ingin menghapus seluruh data Saldo Akhir SIMDA? Tindakan ini akan disimpan langsung ke Supabase.'
   )) return;
 
-  db.simda = {
-    rows: [],
-    fileName: '',
-    importedAt: null
-  };
+  if (typeof window.EREKON_ADMIN_CLEAR_SIMDA !== 'function') {
+    alert('Fitur penghapusan SIMDA belum siap. Muat ulang aplikasi dan coba kembali.');
+    return;
+  }
 
-  sv();
-  render();
-
-  alert('Data Saldo Akhir SIMDA berhasil dihapus.');
+  window.EREKON_ADMIN_CLEAR_SIMDA(function() {
+    db.simda = { rows: [], fileName: '', importedAt: null };
+    render();
+    alert('Data Saldo Akhir SIMDA berhasil dihapus dan tersimpan di Supabase.');
+  }, function(err) {
+    alert('Data SIMDA tidak dihapus: ' + (err && err.message ? err.message : 'permintaan gagal.'));
+  });
 };
 
 
