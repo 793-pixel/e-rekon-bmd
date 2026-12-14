@@ -5,8 +5,8 @@ var DEF = {
   id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
   pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
   skpd: [],
-  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
-  peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
+  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
+  peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0 },
   ket: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" },
   mut: { persediaan:[], kib_a:[], kib_b:[], kib_c:[], kib_d:[], kib_e:[], kib_f:[], aset_rb:[], aset_tb:[], aset_mp:[] },
   cat: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" }
@@ -348,7 +348,9 @@ function saldoSimda(k) {
     kib_e: 'aset_tetap_lainnya',
     kib_f: 'konstruksi_dalam_pengerjaan',
     aset_rb: 'aset_rb',
-    aset_tb: 'aset_tb'
+    aset_tb: 'aset_tb',
+    akum_amortisasi_atb: 'akum_amortisasi_atb',
+    akum_penyusutan_aset_lainnya: 'akum_penyusutan_aset_lainnya'
   };
 
   if (k === 'aset_mp') {
@@ -2068,9 +2070,11 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     { no:'5.', lbl:'Aset Tetap Lainnya', k:'kib_e' }, { no:'6.', lbl:'Konstruksi Dalam Pengerjaan', k:'kib_f' },
     { no:'7.', lbl:'Akumulasi Penyusutan', k:null },
     { grp:'C.', lbl:'ASET LAINNYA' },
-    { no:'1.', lbl:'Aset Lain-lain (Rusak Berat)', k:'aset_rb' },
+    { no:'1.', lbl:'Aset Kondisi Rusak Berat', k:'aset_rb' },
     { no:'2.', lbl:'Aset Tidak Berwujud', k:'aset_tb' },
-    { no:'3.', lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp' }
+    { no:'3.', lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp' },
+    { no:'4.', lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:'akum_amortisasi_atb' },
+    { no:'5.', lbl:'Akumulasi Penyusutan Aset Lainnya', k:'akum_penyusutan_aset_lainnya' }
   ];
   var tbody = rowsDef.map(function(row) {
     if (row.grp) return '<tr><td class="ctr bld">'+row.grp+'</td><td class="bld">'+row.lbl+'</td><td class="num">'+(row.grp==='A.'?'-':'')+'</td><td></td><td></td><td></td></tr>';
