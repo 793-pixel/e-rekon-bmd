@@ -2377,3 +2377,4 @@ window.handleLogin = function(event) {
   }
   return false;
 };
+window.EREKON_APP_READY = true;
