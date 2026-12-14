@@ -1741,6 +1741,50 @@ window.importMasterSkpdExcel = function(ev) {
     // Ganti daftar Master SKPD
     db.skpd = baru;
 
+    // Sinkronkan identitas Kode dan Nama SKPD ke tabel Saldo Akhir SIMDA.
+    // Nilai SIMDA lama dipertahankan berdasarkan Kode Satker yang sama.
+    var simdaLama = db.simda && Array.isArray(db.simda.rows)
+      ? db.simda.rows
+      : [];
+    var simdaByKode = {};
+    simdaLama.forEach(function(row) {
+      var kode = String(row.kode == null ? '' : row.kode)
+        .trim()
+        .replace(/\\.0$/, '');
+      if (kode) simdaByKode[kode] = row;
+    });
+
+    db.simda = db.simda || {};
+    db.simda.rows = baru.map(function(sk) {
+      var kode = String(sk.kode == null ? '' : sk.kode)
+        .trim()
+        .replace(/\\.0$/, '');
+      var lamaSimda = simdaByKode[kode] || {};
+
+      return Object.assign({
+        kode: sk.kode,
+        nama_satker: sk.nama,
+        tanah: 0,
+        peralatan_mesin: 0,
+        gedung_bangunan: 0,
+        jalan_irigasi_jaringan: 0,
+        aset_tetap_lainnya: 0,
+        konstruksi_dalam_pengerjaan: 0,
+        jumlah: 0,
+        aset_rb: 0,
+        aset_tb: 0,
+        sewa: 0,
+        pinjam_pakai: 0,
+        pdam: 0,
+        jumlah_aset_lainnya: 0,
+        keterangan: ''
+      }, lamaSimda, {
+        // Master SKPD menjadi sumber utama identitas kedua kolom ini.
+        kode: sk.kode,
+        nama_satker: sk.nama
+      });
+    });
+
     // Pastikan data SKPD baru tersedia
     baru.forEach(function(sk) {
       ensureSkpdData(sk.id);
