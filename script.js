@@ -286,7 +286,10 @@ function tglIndo(s) {
   return d.getDate() + " " + b[d.getMonth()] + " " + d.getFullYear();
 }
 function getRows(k) {
-  var r = db.mut[k].map(function(x, i) { return Object.assign({}, x, { auto:!!x.paired, idx:i }); });
+  // Kelompok saldo non-mutasi (mis. akumulasi amortisasi/penyusutan) tidak memiliki daftar mutasi.
+  // Perlakukan daftar yang belum ada sebagai array kosong agar paket BAR tetap dapat dibentuk.
+  var sumberMutasi = db && db.mut && Array.isArray(db.mut[k]) ? db.mut[k] : [];
+  var r = sumberMutasi.map(function(x, i) { return Object.assign({}, x, { auto:!!x.paired, idx:i }); });
   var assetKeys = ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
   // Aset masuk otomatis ke Aset Rusak Berat / Dimanfaatkan Pihak Lain.
   if (k === 'aset_rb' || k === 'aset_mp') {
