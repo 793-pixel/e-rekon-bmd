@@ -2114,7 +2114,6 @@ window.cetakSemua = function() {
       function () {}, function (err) { console.warn('Audit cetak tidak tercatat:', err); });
   }
     tampilkanCetak('Ujang');
-  }
 };
 
 window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
