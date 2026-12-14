@@ -2160,8 +2160,9 @@ window.cetakSemua = function() {
     tampilkanCetak('Ujang');
 };
 
-window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
+window.expJSON = function() { if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat menyimpan backup seluruh data.');return;} var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
 window.impJSON = function(e) {
+  if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat memulihkan backup data.');if(e&&e.target)e.target.value='';return;}
   var file = e && e.target && e.target.files && e.target.files[0];
   if (!file) {
     alert('Pilih file backup JSON terlebih dahulu.');
@@ -2215,6 +2216,7 @@ window.impJSON = function(e) {
   r.readAsText(file);
 };
   window.resetData = function() {
+    if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat mereset seluruh data aplikasi.');return;}
     if (confirm("Reset data?")) {
       db = JSON.parse(JSON.stringify(DEF));
 
