@@ -2249,6 +2249,13 @@ window.cetakSemua = function() {
     alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
     return;
   }
+  // Buka tab dokumen langsung dari klik pengguna agar tidak bergantung pada dialog
+  // cetak dari halaman preview yang dapat diblokir/diabaikan browser.
+  var printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    alert('Tab cetak diblokir browser. Izinkan pop-up untuk alamat aplikasi E-REKON BMD, lalu klik Cetak Paket BAR kembali.');
+    return;
+  }
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0], p = db.pj;
   var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
@@ -2267,26 +2274,9 @@ window.cetakSemua = function() {
       ? '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</span>'
       : '';
 
-    // PC tetap memakai area cetak asli agar seluruh aturan layout dan page-break CSS aplikasi berlaku.
-    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-    if (!isMobile) {
-      var pa = document.getElementById('print-area');
-      if (!pa) {
-        alert('Area cetak tidak ditemukan. Silakan muat ulang aplikasi.');
-        return;
-      }
-      pa.innerHTML = h + footer;
-      window.onafterprint = function() { pa.innerHTML = ''; };
-      try { window.focus(); window.print(); } catch (printError) { alert('Dialog cetak tidak dapat dibuka. Pastikan browser mengizinkan pencetakan, lalu coba kembali.'); }
-      return;
-    }
-
-    // HP memakai tab dokumen terpisah agar tombol cetak dapat ditekan langsung oleh pengguna.
-    var printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      alert('Browser memblokir halaman dokumen. Izinkan pop-up untuk aplikasi E-REKON BMD, lalu tekan Cetak / PDF kembali.');
-      return;
-    }
+    // Semua perangkat menggunakan tab dokumen tersendiri. Tombol cetak di tab itu
+    // merupakan klik langsung pengguna, sehingga dialog PDF tidak bergantung pada
+    // user-activation halaman aplikasi setelah proses penyusunan lampiran.
     var styleLinks = Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'), function(link) {
       return '<link rel="stylesheet" href="' + escapeHtmlApp(link.href) + '">';
     }).join('');
@@ -2296,16 +2286,9 @@ window.cetakSemua = function() {
     printWindow.document.open();
     printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dokumen Berita Acara Rekonsiliasi BMD</title>' +
       styleLinks + inlineStyles +
-      '<style>body{display:block!important;background:#fff!important;margin:0!important;padding:12px!important}#print-area{display:block!important;width:100%!important;font:9.5pt Arial,Helvetica,sans-serif;color:#000;background:#fff}.print-actions{position:sticky;top:0;z-index:999;background:#eef4fb;padding:10px;text-align:center;border-bottom:1px solid #cbd5e1;margin:-12px -12px 12px}.print-actions button{padding:10px 18px;background:#1456a0;color:white;border:0;border-radius:6px;font-weight:bold;font-size:14px}.print-actions p{font:12px Arial,sans-serif;color:#334155;margin:7px 0 0}@media print{.print-actions{display:none!important}body{padding:0!important}#print-area{display:block!important}}</style>' +
-      '</head><body><div class="print-actions"><button type="button" id="printNow">Cetak / Simpan PDF</button><p>Tekan tombol ini, lalu pilih “Simpan sebagai PDF” pada menu cetak.</p></div><div id="print-area">' + h + footer + '</div></body></html>');
+      '<style>body{display:block!important;background:#fff!important;margin:0!important;padding:12px!important}#print-area{display:block!important;width:100%!important;font:9.5pt Arial,Helvetica,sans-serif;color:#000;background:#fff}.print-actions{position:sticky;top:0;z-index:999;background:#eef4fb;padding:10px;text-align:center;border-bottom:1px solid #cbd5e1;margin:-12px -12px 12px}.print-actions button{padding:10px 18px;background:#1456a0;color:white;border:0;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer}.print-actions p{font:12px Arial,sans-serif;color:#334155;margin:7px 0 0}@media print{.print-actions{display:none!important}body{padding:0!important}#print-area{display:block!important}}</style>' +
+      '</head><body><div class="print-actions"><button type="button" onclick="window.focus();window.print();">Cetak / Simpan PDF</button><p>Tekan tombol ini, lalu pilih “Simpan sebagai PDF” pada menu cetak.</p></div><div id="print-area">' + h + footer + '</div></body></html>');
     printWindow.document.close();
-    printWindow.onload = function() {
-      var btn = printWindow.document.getElementById('printNow');
-      if (btn) btn.onclick = function() {
-        try { printWindow.focus(); printWindow.print(); }
-        catch (err) { alert('Fitur cetak tidak tersedia pada browser ini. Buka dokumen melalui Chrome untuk menyimpan PDF.'); }
-      };
-    };
   }
 
   if (typeof window.EREKON_RECORD_PRINT === 'function') {
