@@ -53,8 +53,18 @@ export function validSnapshot(data: unknown): data is Record<string, unknown> {
   });
 }
 
+function stableJsonValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableJsonValue);
+  if (value && typeof value === "object") {
+    const source = value as Record<string, unknown>;
+    const result: Record<string, unknown> = {};
+    for (const key of Object.keys(source).sort()) result[key] = stableJsonValue(source[key]);
+    return result;
+  }
+  return value;
+}
 function sameJson(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return JSON.stringify(stableJsonValue(a)) === JSON.stringify(stableJsonValue(b));
 }
 function sameKeys(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const ak = Object.keys(a).sort();
