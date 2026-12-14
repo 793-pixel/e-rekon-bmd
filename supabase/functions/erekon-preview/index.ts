@@ -40,7 +40,11 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const path = assetPath(new URL(req.url).pathname);
+  const requestUrl = new URL(req.url);
+  if (requestUrl.pathname === PREFIX) {
+    return Response.redirect(requestUrl.origin + PREFIX + "/" + requestUrl.search, 308);
+  }
+  const path = assetPath(requestUrl.pathname);
   if (!path) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
   try {
