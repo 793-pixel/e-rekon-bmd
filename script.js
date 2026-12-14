@@ -2064,6 +2064,22 @@ window.cetakSemua = function() {
     var footer = namaPencetak
       ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</div>'
       : '';
+
+    // PC tetap memakai area cetak asli agar seluruh aturan layout dan page-break CSS aplikasi berlaku.
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (!isMobile) {
+      var pa = document.getElementById('print-area');
+      if (!pa) {
+        alert('Area cetak tidak ditemukan. Silakan muat ulang aplikasi.');
+        return;
+      }
+      pa.innerHTML = h + footer;
+      window.onafterprint = function() { pa.innerHTML = ''; };
+      setTimeout(function() { window.print(); }, 100);
+      return;
+    }
+
+    // HP memakai tab dokumen terpisah agar tombol cetak dapat ditekan langsung oleh pengguna.
     var printWindow = window.open('', '_blank');
     if (!printWindow) {
       alert('Browser memblokir halaman dokumen. Izinkan pop-up untuk aplikasi E-REKON BMD, lalu tekan Cetak / PDF kembali.');
