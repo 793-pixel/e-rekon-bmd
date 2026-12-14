@@ -34,7 +34,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_row public.erekon_login_attempts%rowtype;
 begin
@@ -55,14 +55,14 @@ begin
   return jsonb_build_object('blocked', v_row.blocked_until is not null and v_row.blocked_until > now(),
                             'blockedUntil', v_row.blocked_until);
 end;
-$;
+$$;
 
 create or replace function public.erekon_login_check(p_username_key text)
 returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_row public.erekon_login_attempts%rowtype;
 begin
   select * into v_row from public.erekon_login_attempts where username_key = left(p_username_key, 64);
@@ -74,16 +74,16 @@ begin
   return jsonb_build_object('blocked', v_row.blocked_until is not null and v_row.blocked_until > now(),
                             'blockedUntil', v_row.blocked_until);
 end;
-$;
+$$;
 
 create or replace function public.erekon_login_success(p_username_key text)
 returns void
 language sql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   delete from public.erekon_login_attempts where username_key = left(p_username_key, 64);
-$;
+$$;
 
 revoke all on function public.erekon_login_failure(text) from public, anon, authenticated;
 revoke all on function public.erekon_login_check(text) from public, anon, authenticated;
