@@ -1,4 +1,4 @@
-name: E-REKON Automated Audit Checks
+name: E-REKON Automated Audit Checks - CORS Isolation
 
 on:
   push:
