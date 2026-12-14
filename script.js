@@ -256,7 +256,7 @@ function buildReklasifikasiKembali(src, x) {
   if (src==='aset_rb' || asal==='rusak') {
     kalimat = 'Reklasifikasi dari Aset Rusak Berat – Pemulihan '+nama+' dari kondisi Rusak Berat setelah dilakukan perbaikan';
   } else if (asal==='pinjam') {
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai oleh Kejaksaan Negeri (Kejari)';
+    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai'+(pihak ? ' oleh '+pihak : ' oleh Kejaksaan Negeri (Kejari)');
   } else if (asal==='sewa') {
     // Kompatibilitas data lama: nama penyewa mungkin masih digabung dengan nama aset memakai pemisah "|".
     var bagian = nama.split('|');
@@ -607,7 +607,7 @@ window.addMut = function(k) {
   var existing=editIdx!==null?db.mut[k][editIdx]:null;
   var txId=isTransfer?(existing&&existing.transferId?existing.transferId:'TRF-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)):null;
   var pihakPemanfaat=document.getElementById('mpihak')?document.getElementById('mpihak').value.trim():(existing&&existing.pihakPemanfaat||'');
-  if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&/Sewa/i.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
+  if(k==='aset_mp'&&(j.asal==='sewa'||j.asal==='pinjam')&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),jenisPihak=j.asal==='sewa'?/Sewa/i:/Pinjam Pakai/i,kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&jenisPihak.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
   if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat)return alert('Nama penyewa wajib diisi untuk pengembalian aset dari Sewa.');
   var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:document.getElementById('mtgl').value,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
   if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(sid===db.id.skpd)return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
