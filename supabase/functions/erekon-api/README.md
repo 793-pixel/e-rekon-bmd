@@ -43,13 +43,15 @@ Login throttling is database-backed: five failed attempts within the 15-minute w
 3. Set the Edge Function secrets listed above.
 4. Deploy `erekon-api`.
 5. Call `bootstrapAdmin` once over HTTPS, then remove the bootstrap secret.
-6. Initialize the single application snapshot through the controlled migration/import step before enabling user access.
+6. The administrator logs in and uses **Siapkan database baru** in the frontend to create the blank application snapshot. Do not import `e-rekon-bmd-data.json` or sample data.
 7. Integrate the frontend API adapter and test login, session expiry, admin/operator permissions, concurrent saves, backup/restore, and PDF output before cutover.
 
-## Current limitations
+## Current status and limitations
 
-- The Edge Function has been committed to the migration branch but has not been deployed or tested against a real Supabase project.
-- The existing Apps Script frontend still calls `google.script.run`; it has not yet been switched to this API.
-- Initial administrator and application-data migration require a controlled one-time process. Do not manually paste production passwords or the legacy database into source code.
-- PDF Storage operations are the next backend increment; the private bucket is already defined by the SQL migration.
-- Do not cut over or disable Apps Script until the full acceptance checklist passes.
+- The Edge Function is deployed to the Supabase project and the administrator login plus `loadApplicationData` have been tested successfully.
+- The successful load test returned `data: null` and revision `0`; the application snapshot has deliberately not been initialized yet.
+- The migration frontend uses `supabase-api.js` and this Edge Function; it does not use `google.script.run` at runtime.
+- Operator snapshot changes are checked in the Edge Function against the previous server snapshot; the SQL save RPC additionally preserves protected fields and enforces revision checks.
+- PDF Storage upload/download operations are not implemented yet; the private bucket is already defined by the SQL migration.
+- Full browser, Excel, CRUD, multi-user, mobile, and PDF acceptance tests remain outstanding.
+- Do not merge to `main`, cut over, or disable Apps Script until the full acceptance checklist passes and the administrator explicitly approves.
