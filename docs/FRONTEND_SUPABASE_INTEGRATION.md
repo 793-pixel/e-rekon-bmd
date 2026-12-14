@@ -1,37 +1,43 @@
 # Frontend Supabase integration
 
-The static GitHub Pages entry point is now `index.html`. It preserves the current E-REKON BMD interface and loads:
+The static GitHub Pages entry point is `index.html`. It preserves the E-REKON BMD interface and loads:
 
 - `supabase-config.js` — public Supabase project URL only.
-- `supabase-api.js` — browser adapter that maps the existing UI calls to the Edge Function actions.
-- `script.js` — existing application modules and data calculations.
+- `supabase-api.js` — browser adapter mapping UI requests to Edge Function actions.
+- `script.js` — application modules, calculations, data entry, and PDF generation.
+- `style.css` and `assets/` — interface styling and local image assets.
 
-## Configuration required before the first live test
+## Supabase configuration
 
-Edit `supabase-config.js` and set the new project's public URL:
+The public project URL is configured in `supabase-config.js`. Never put the service-role key, database password, or bootstrap secret in this file or anywhere in the GitHub Pages repository.
 
-```js
-window.EREKON_SUPABASE_CONFIG = Object.freeze({
-  url: 'https://YOUR-PROJECT-REF.supabase.co'
-});
-```
-
-Do not put the service-role key, database password, or bootstrap secret in this file or anywhere in the GitHub Pages repository.
-
-Set the Edge Function secret `APP_ORIGIN` to the exact GitHub Pages origin, normally `https://793-pixel.github.io`. Deploy the function and SQL migration before attempting login.
+The Edge Function secret `APP_ORIGIN` must match the exact GitHub Pages origin: `https://793-pixel.github.io`.
 
 ## First launch behavior
 
-- Admin can log in after the one-time bootstrap action creates the first administrator.
-- If the application snapshot does not yet exist, admin receives a protected one-time import panel. The administrator can import the legacy JSON snapshot or explicitly choose to start with new default data. Existing server data cannot be overwritten.
-- Operators cannot initialize the database and cannot enter until the administrator has initialized it.
-- If the server already has a snapshot, it is loaded as the authoritative state. The browser's old `spn_bmd_v2` local snapshot is not automatically substituted or deleted.
-- Normal saves use the server revision and preserve protected master data for operators.
+- The administrator logs in using the account created by the one-time bootstrap process.
+- If no application snapshot exists, only the administrator sees the one-time **Siapkan database baru** action.
+- This action creates a fresh, empty application snapshot from the application's blank structure. It does not import `e-rekon-bmd-data.json` or any sample data.
+- Operators cannot initialize the database and cannot enter until the administrator has prepared it.
+- Once initialized, the server snapshot is authoritative. Browser-local legacy data is not automatically substituted.
+- Master SKPD and operational data are entered through the application after initialization.
+- Normal saves use a server revision number. Server-side rules preserve fields that operators are not allowed to change.
+
+The separate in-app backup/restore feature remains an application backup facility; it is not used to import the old sample file during first launch.
 
 ## Integration boundaries
 
-The frontend no longer calls `google.script.run`. The user-management actions, audit listing, and print audit now use the same Supabase API adapter. The legacy Apps Script project and Google Drive JSON file are not modified by these commits.
+The Supabase frontend does not call `google.script.run`. Login, session, password changes, application load/save, user management, audit listing, and print audit use the Supabase API adapter.
 
-## Not yet complete
+The legacy Apps Script deployment and Google Drive data file remain untouched. The archived source under `gas/` is retained as a reference; it is not the runtime backend for this frontend.
 
-This branch is an integration build, not a production cutover. The URL is still blank until a Supabase project exists. SQL and Edge Function must be deployed, then tested against that project. Data migration from the private Google Drive JSON snapshot, PDF Storage upload/download, real-browser PC/mobile tests, and final GitHub Pages activation remain separate acceptance steps. Do not disable the old Apps Script deployment before these checks pass.
+## Current verification status
+
+- Supabase Edge Function is deployed.
+- Administrator login and `loadApplicationData` were successfully tested against Supabase.
+- The load test returned `data: null` and revision `0`, confirming that no application snapshot had been initialized at that point.
+- Frontend JavaScript and inline authentication script pass syntax checks.
+- PDF upload/download to the private Storage bucket is not yet implemented.
+- Full browser tests on PC and mobile, Excel import tests, CRUD tests, and final PDF layout acceptance remain outstanding.
+
+Do not merge to `main`, activate public hosting, or disable the old Apps Script deployment until the remaining acceptance tests pass and the administrator approves cutover.
