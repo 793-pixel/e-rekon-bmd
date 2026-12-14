@@ -116,6 +116,61 @@ function validSnapshot(data: unknown): data is Record<string, unknown> {
     String((row as Record<string, unknown>).id ?? "").trim() !== "" &&
     typeof (row as Record<string, unknown>).nama === "string");
 }
+
+function sameJson(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+function sameKeys(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const ak = Object.keys(a).sort();
+  const bk = Object.keys(b).sort();
+  return sameJson(ak, bk);
+}
+// Operators may update operational mutations and the editable manager-balance fields,
+// but cannot change master data, opening balances, SIMDA imports, official identities,
+// or application-wide settings. The root legacy fields must remain aliases of the
+// currently selected SKPD to prevent bypassing this per-SKPD rule.
+function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown>): boolean {
+  if (!validSnapshot(previous)) return false;
+  const oldData = previous as Record<string, unknown>;
+  const oldId = oldData.id as Record<string, unknown>;
+  const newId = next.id as Record<string, unknown>;
+  const oldScoped = oldData.dataSkpd as Record<string, Record<string, unknown>> | undefined;
+  const newScoped = next.dataSkpd as Record<string, Record<string, unknown>> | undefined;
+  if (!oldScoped || !newScoped || !sameKeys(oldScoped, newScoped)) return false;
+  if (!oldId || !newId || !sameKeys(oldId, newId)) return false;
+
+  for (const key of Object.keys(oldId)) {
+    if (key !== "skpd" && !sameJson(oldId[key], newId[key])) return false;
+  }
+  const selectedId = String(newId.skpd ?? "");
+  const selectedExists = (next.skpd as Array<Record<string, unknown>>)
+    .some((row) => String(row.id) === selectedId);
+  if (selectedId && !selectedExists) return false;
+  if (!selectedId && (next.skpd as unknown[]).length > 0) return false;
+
+  const allowedTop = new Set(["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat"]);
+  if (!sameKeys(oldData, next)) return false;
+  for (const key of Object.keys(oldData)) {
+    if (!allowedTop.has(key) && !sameJson(oldData[key], next[key])) return false;
+  }
+
+  const allowedScoped = new Set(["mut", "peng", "cat"]);
+  for (const sid of Object.keys(oldScoped)) {
+    const before = oldScoped[sid];
+    const after = newScoped[sid];
+    if (!after || typeof after !== "object" || !sameKeys(before, after)) return false;
+    for (const key of Object.keys(before)) {
+      if (!allowedScoped.has(key) && !sameJson(before[key], after[key])) return false;
+    }
+  }
+
+  const active = newScoped[selectedId];
+  if (!active) return false;
+  for (const key of ["awal", "peng", "ket", "mut", "cat"]) {
+    if (!sameJson(next[key], active[key])) return false;
+  }
+  return true;
+}
 async function handle(action: string, input: Record<string, unknown>) {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
@@ -216,6 +271,14 @@ async function handle(action: string, input: Record<string, unknown>) {
       if (serialized.length > MAX_DATA_CHARS) fail("Ukuran data aplikasi melebihi batas 8 MB.");
       const expected = Number(input.expectedRevision);
       if (!Number.isSafeInteger(expected) || expected < 0) fail("Nomor revisi data tidak valid.");
+      if (user.role === "operator") {
+        const { data: current, error: currentError } = await db.from("erekon_application_state")
+          .select("data,revision").eq("singleton", true).maybeSingle();
+        if (currentError || !current) fail("Data aplikasi tidak dapat diperiksa sebelum penyimpanan.", 500);
+        if (!operatorSnapshotAllowed(current.data, input.data as Record<string, unknown>)) {
+          fail("Operator hanya dapat mengubah mutasi dan saldo akhir yang diizinkan. Master SKPD, saldo awal, SIMDA, identitas resmi, dan pengaturan aplikasi hanya dapat diubah administrator.", 403);
+        }
+      }
       const { data: result, error } = await db.rpc("erekon_save_application_data", {
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
       });
