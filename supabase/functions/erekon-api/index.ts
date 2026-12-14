@@ -327,9 +327,22 @@ async function handle(action: string, input: Record<string, unknown>) {
       const currentSimda = currentData.simda && typeof currentData.simda === "object"
         ? currentData.simda as Record<string, unknown>
         : {};
+      const masterSkpd = Array.isArray(currentData.skpd)
+        ? currentData.skpd as Array<Record<string, unknown>>
+        : [];
+      const identityRows = masterSkpd.map((skpd) => ({
+        masterOnly: true,
+        kode: skpd.kode,
+        nama_satker: skpd.nama,
+        tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+        jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+        konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+        aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+        jumlah_aset_lainnya: 0, keterangan: "",
+      }));
       const nextData = {
         ...currentData,
-        simda: { ...currentSimda, rows: [], fileName: "", importedAt: null },
+        simda: { ...currentSimda, rows: identityRows, fileName: "", importedAt: null },
       };
       const { data: updated, error: updateError } = await db.from("erekon_application_state")
         .update({
@@ -343,7 +356,7 @@ async function handle(action: string, input: Record<string, unknown>) {
       if (updateError) fail("Data Saldo Akhir SIMDA gagal dihapus.", 500);
       if (!updated) fail("Data aplikasi berubah saat proses berlangsung. Muat ulang sebelum mencoba kembali.", 409);
       await audit(admin, "simda_cleared", "simda", "Administrator menghapus seluruh data Saldo Akhir SIMDA");
-      return { ok: true, revision: Number(updated.revision) };
+      return { ok: true, revision: Number(updated.revision), rows: identityRows };
     }
     case "adminListUsers": {
       await requireAdmin(token);
