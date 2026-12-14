@@ -336,7 +336,7 @@ function saldoSimda(k) {
     return String(r.kode || '').trim() === String(skpd.kode || '').trim();
   });
 
-  if (!row) return null;
+  if (!row || row.masterOnly === true) return null;
 
   var mapping = {
     kib_a: 'tanah',
@@ -1774,6 +1774,9 @@ window.importMasterSkpdExcel = function(ev) {
       var lamaSimda = simdaByKode[kode] || {};
 
       return Object.assign({
+        // Baris identitas saja: belum merupakan saldo SIMDA hasil impor.
+        // Rekapitulasi tetap memakai nilai Pengelola sampai file SIMDA diimpor.
+        masterOnly: true,
         kode: sk.kode,
         nama_satker: sk.nama,
         tanah: 0,
