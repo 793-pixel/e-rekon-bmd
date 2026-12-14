@@ -667,6 +667,7 @@ function vAwal() {
   var kolom = [
     ['kode', 'KODE'],
     ['nama_satker', 'NAMA SATKER'],
+    ['persediaan', 'PERSEDIAAN'],
     ['tanah', 'TANAH'],
     ['peralatan_mesin', 'PERALATAN DAN MESIN'],
     ['gedung_bangunan', 'GEDUNG DAN BANGUNAN'],
@@ -703,6 +704,7 @@ function vAwal() {
     var nilai = {
       kode: sk.kode || '',
       nama_satker: sk.nama || '',
+      persediaan: awal.persediaan,
       tanah: awal.kib_a,
       peralatan_mesin: awal.kib_b,
       gedung_bangunan: awal.kib_c,
@@ -742,7 +744,7 @@ function vAwal() {
         '</label>' +
       '</div>' +
     '</div>' +
-    '<p class="hint">Data Saldo Awal seluruh SKPD menggunakan format kolom yang sama dengan Saldo Akhir SIMDA. Persediaan tidak ditampilkan di tabel ini karena dikelola melalui menu Aset Lancar.</p>' +
+    '<p class="hint">Data Saldo Awal seluruh SKPD. Saldo Persediaan ditampilkan di sini, sedangkan mutasi masuk dan keluar Persediaan dikelola melalui menu Aset Lancar.</p>' +
     '</div>' +
     '<div class="card">' +
       '<div class="ch"><h2>Tabel Saldo Awal Seluruh SKPD</h2></div>' +
@@ -1367,6 +1369,7 @@ window.downloadSaldoTemplate = function() {
     rows.push([
       String(sk.kode || ''),
       sk.nama || '',
+      0, // Persediaan
       0, // Tanah
       0, // Peralatan dan Mesin
       0, // Gedung dan Bangunan
@@ -1389,6 +1392,7 @@ window.downloadSaldoTemplate = function() {
     [
       'Kode',
       'NAMA SATKER',
+      'PERSEDIAAN',
       'TANAH',
       'PERALATAN DAN MESIN',
       'GEDUNG DAN BANGUNAN',
@@ -1540,6 +1544,9 @@ window.importSaldoAwalExcel = function(event) {
       }
 
       validasiKolom(data);
+      var adaKolomPersediaan = Object.keys(data[0] || {}).some(function(k) {
+        return normalisasi(k) === normalisasi('PERSEDIAAN');
+      });
 
       var kodeMaster = {};
       var kodeTerpakai = {};
@@ -1593,6 +1600,7 @@ window.importSaldoAwalExcel = function(event) {
 
         hasil.push({
           sid: sk.id,
+          persediaan: adaKolomPersediaan ? angkaExcel(ambil(r, ['PERSEDIAAN'])) : null,
 
           kib_a: angkaExcel(ambil(r, ['TANAH'])),
 
@@ -1663,6 +1671,7 @@ window.importSaldoAwalExcel = function(event) {
 
       hasil.forEach(function(x) {
         var awal = ensureSkpdData(x.sid).awal;
+        if (x.persediaan !== null) awal.persediaan = x.persediaan;
 
         awal.kib_a = x.kib_a;
         awal.kib_b = x.kib_b;
