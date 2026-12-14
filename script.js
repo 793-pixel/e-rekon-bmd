@@ -1666,7 +1666,7 @@ window.importSaldoAwalExcel = function(event) {
         'Impor ' + hasil.length +
         ' SKPD ke Saldo Awal?\n\n' +
         'Data Saldo Awal pada akun yang diimpor akan diganti.\n' +
-        'Persediaan tidak akan diubah.'
+        (adaKolomPersediaan ? 'Saldo Persediaan juga akan diperbarui.' : 'File tanpa kolom PERSEDIAAN tidak akan mengubah saldo Persediaan.')
       )) return;
 
       hasil.forEach(function(x) {
