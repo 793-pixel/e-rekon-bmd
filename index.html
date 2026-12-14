@@ -181,6 +181,15 @@
       try{if(window.EREKON_MIGRATION_PENDING){saveStatus('Menunggu konfirmasi migrasi data lokal',false);return;}pending=JSON.parse(JSON.stringify(data));flushSave();}
       catch(e){say('Data tidak dapat disiapkan untuk disimpan.');}
     };
+    window.EREKON_ADMIN_CLEAR_SIMDA=function(success,failure){
+      if(!token){if(failure)failure(new Error('Sesi administrator tidak tersedia.'));return;}
+      if(saving||pending){if(failure)failure(new Error('Tunggu sampai penyimpanan sebelumnya selesai sebelum menghapus SIMDA.'));return;}
+      call('apiAdminClearSimda',[token,dataRevision],function(result){
+        if(!result||!result.ok){if(failure)failure(new Error('Server tidak mengonfirmasi penghapusan SIMDA.'));return;}
+        dataRevision=Number(result.revision)||dataRevision;
+        if(success)success(result);
+      },function(err){if(failure)failure(err);});
+    };
     function startApp(data,user,serverRevision){
       try{
         dataRevision=Number(serverRevision)||0;
