@@ -1990,6 +1990,9 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("kontrak") >= 0 || j.indexOf("perjanjian") >= 0) return "1c";
   if (j.indexOf("penghapusan") >= 0 && j.indexOf("putusan") >= 0) return "7c";
   if (j.indexOf("putusan") >= 0) return "1e";
+  // Prioritaskan pemindahtanganan sebelum kata umum "penghapusan";
+  // opsi gabungan "Penghapusan / Pemindahtanganan" masuk kategori 7a.
+  if (j.indexOf("pemindahtanganan") >= 0) return "7a";
   if (j.indexOf("divestasi") >= 0) return "1f";
   if (j.indexOf("inventari") >= 0) return "1g";
   if (j.indexOf("tukar") >= 0) return "1h";
@@ -2000,7 +2003,6 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("pengeluaran internal") >= 0 || j.indexOf("pemakaian") >= 0 || j.indexOf("penyaluran") >= 0) return "4";
   if (j.indexOf("reklasifikasi") >= 0 || j.indexOf("pengembalian dari") >= 0 || j.indexOf("pemulihan dari rusak berat") >= 0) return "5";
   if (j.indexOf("koreksi") >= 0 || j.indexOf("kapitalisasi") >= 0) return "6";
-  if (j.indexOf("pemindahtanganan") >= 0) return "7a";
   if (j.indexOf("peraturan") >= 0) return "7d";
   if (j.indexOf("pemusnahan") >= 0) return "7e";
   if (j.indexOf("penghapusan") >= 0 || j.indexOf("rusak") >= 0) return "7f";
