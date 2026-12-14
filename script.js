@@ -876,8 +876,11 @@ function vSaldoSimda() {
 
 function vAkhir() {
   var t1=0,t2=0,t3=0,t4=0,t5=0,t6=0;
-  var simdaImported = !!(db.simda && Array.isArray(db.simda.rows) &&
-    db.simda.rows.some(function(row) { return row && row.masterOnly !== true; }));
+  var activeSkpd = (db.skpd || []).find(function(sk) { return String(sk.id) === String(db.id.skpd); });
+  var activeSimdaRow = activeSkpd && db.simda && Array.isArray(db.simda.rows)
+    ? db.simda.rows.find(function(row) { return String(row.kode || '').trim() === String(activeSkpd.kode || '').trim(); })
+    : null;
+  var simdaImported = !!activeSimdaRow && activeSimdaRow.masterOnly !== true;
   var trs = AKUN.map(function(a){
     var r=rekap(a.k);
     var simdaTersedia = saldoSimda(a.k) !== null;
