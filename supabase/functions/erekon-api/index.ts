@@ -198,20 +198,122 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
     if (!allowedTop.has(key) && !sameJson(oldData[key], next[key])) return false;
   }
 
-  const allowedScoped = new Set(["mut", "peng", "cat"]);
+  const oldActive = oldScoped[selectedId];
+  const newActive = newScoped[selectedId];
+  if (!oldActive || !newActive) return false;
+  for (const key of ["awal", "peng", "ket", "mut", "cat"]) {
+    if (!sameJson(next[key], newActive[key])) return false;
+  }
+
+  // A transfer is one source transaction plus exactly one generated paired row
+  // in its destination SKPD. Operators may change that counterpart, but nothing
+  // else in another SKPD's scoped data.
+  const transferIds = new Set<string>();
+  const collectTransferIds = (scope: Record<string, unknown>) => {
+    const mutations = scope.mut && typeof scope.mut === "object"
+      ? scope.mut as Record<string, unknown> : {};
+    for (const rows of Object.values(mutations)) {
+      if (!Array.isArray(rows)) return false;
+      for (const row of rows as Array<Record<string, unknown>>) {
+        if (row && typeof row === "object" && row.transferId) {
+          transferIds.add(String(row.transferId));
+        }
+      }
+    }
+    return true;
+  };
+  if (!collectTransferIds(oldActive) || !collectTransferIds(newActive)) return false;
+
+  const masterIds = new Set((next.skpd as Array<Record<string, unknown>>).map((row) => String(row.id)));
+  const expectedBySkpd: Record<string, Record<string, unknown>[]> = {};
+  const seenTransferIds = new Set<string>();
+  const activeMutations = newActive.mut as Record<string, unknown>;
+  if (!activeMutations || typeof activeMutations !== "object" || Array.isArray(activeMutations)) return false;
+  for (const [moduleKey, value] of Object.entries(activeMutations)) {
+    if (!Array.isArray(value)) return false;
+    for (const raw of value) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+      const tx = raw as Record<string, unknown>;
+      if (!tx.transferId) {
+        if (tx.transferRole === "OUT" || tx.transferRole === "IN") return false;
+        continue;
+      }
+      const txId = String(tx.transferId);
+      const destinationId = String(tx.toSkpdId ?? "");
+      if (seenTransferIds.has(txId) || tx.transferRole !== "OUT" ||
+          !destinationId || destinationId === selectedId || !masterIds.has(destinationId) ||
+          !(Number(tx.k) > 0) || Number(tx.t || 0) !== 0) return false;
+      seenTransferIds.add(txId);
+      const expected = {
+        id: String(tx.id ?? "") + "-IN",
+        transferId: txId,
+        transferRole: "IN",
+        fromSkpdId: selectedId,
+        tgl: tx.tgl,
+        dok: tx.dok,
+        ur: tx.ur,
+        jns: "Transfer Masuk (Mutasi Antar-SKPD)",
+        t: Number(tx.k),
+        k: 0,
+        desimal: tx.desimal,
+        nilRaw: tx.nilRaw,
+        paired: true,
+      };
+      if (!expectedBySkpd[destinationId]) expectedBySkpd[destinationId] = [];
+      expectedBySkpd[destinationId].push(expected);
+    }
+  }
+
+  const oldMut = oldActive.mut as Record<string, unknown>;
+  if (!oldMut || typeof oldMut !== "object" || Array.isArray(oldMut)) return false;
+  for (const key of Object.keys(oldData)) {
+    if (!["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat"].includes(key)) continue;
+    if (key !== "dataSkpd" && key !== "id" && key !== "mut" &&
+        !sameJson(oldData[key], next[key])) return false;
+  }
+
   for (const sid of Object.keys(oldScoped)) {
     const before = oldScoped[sid];
     const after = newScoped[sid];
     if (!after || typeof after !== "object" || !sameKeys(before, after)) return false;
-    for (const key of Object.keys(before)) {
-      if (!allowedScoped.has(key) && !sameJson(before[key], after[key])) return false;
+    if (sid === selectedId) {
+      for (const key of Object.keys(before)) {
+        if (!["mut", "peng", "cat"].includes(key) && !sameJson(before[key], after[key])) return false;
+      }
+      continue;
     }
-  }
 
-  const active = newScoped[selectedId];
-  if (!active) return false;
-  for (const key of ["awal", "peng", "ket", "mut", "cat"]) {
-    if (!sameJson(next[key], active[key])) return false;
+    for (const key of Object.keys(before)) {
+      if (key !== "mut") {
+        // Operators cannot edit another SKPD's balances or notes.
+        if (!sameJson(before[key], after[key])) return false;
+        continue;
+      }
+      const beforeMut = before.mut as Record<string, unknown>;
+      const afterMut = after.mut as Record<string, unknown>;
+      if (!beforeMut || !afterMut || typeof beforeMut !== "object" ||
+          typeof afterMut !== "object" || Array.isArray(beforeMut) || Array.isArray(afterMut) ||
+          !sameKeys(beforeMut, afterMut)) return false;
+      for (const moduleKey of Object.keys(beforeMut)) {
+        const beforeRows = beforeMut[moduleKey];
+        const afterRows = afterMut[moduleKey];
+        if (!Array.isArray(beforeRows) || !Array.isArray(afterRows)) return false;
+        const unchangedBefore = beforeRows.filter((row) =>
+          !row || typeof row !== "object" || !transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+        const unchangedAfter = afterRows.filter((row) =>
+          !row || typeof row !== "object" || !transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+        if (!sameJson(unchangedBefore, unchangedAfter)) return false;
+        const actualPairs = afterRows.filter((row) =>
+          !!row && typeof row === "object" && transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+        const expectedPairs = (expectedBySkpd[sid] || []).filter((row) =>
+          String(row.id).endsWith("-IN") && String(row.transferId) &&
+          String((activeMutations[moduleKey] as Array<Record<string, unknown>>)
+            .find((tx) => String(tx.transferId ?? "") === String(row.transferId))?.id ?? "") + "-IN" === String(row.id));
+        const sortPairs = (rows: unknown[]) => rows.slice().sort((a, b) =>
+          String((a as Record<string, unknown>).transferId).localeCompare(String((b as Record<string, unknown>).transferId)));
+        if (!sameJson(sortPairs(actualPairs), sortPairs(expectedPairs))) return false;
+      }
+    }
   }
   return true;
 }
