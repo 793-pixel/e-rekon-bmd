@@ -1997,8 +1997,8 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("status penggunaan") >= 0) return "7b";
   if (j.indexOf("transfer") >= 0 || j.indexOf("pengalihan") >= 0 || j.indexOf("penyerahan") >= 0) return "2a";
   if (j.indexOf("penerimaan internal") >= 0) return "3";
-  if (j.indexOf("pengeluaran internal") >= 0) return "4";
-  if (j.indexOf("reklasifikasi") >= 0) return "5";
+  if (j.indexOf("pengeluaran internal") >= 0 || j.indexOf("pemakaian") >= 0 || j.indexOf("penyaluran") >= 0) return "4";
+  if (j.indexOf("reklasifikasi") >= 0 || j.indexOf("pengembalian dari") >= 0 || j.indexOf("pemulihan dari rusak berat") >= 0) return "5";
   if (j.indexOf("koreksi") >= 0 || j.indexOf("kapitalisasi") >= 0) return "6";
   if (j.indexOf("pemindahtanganan") >= 0) return "7a";
   if (j.indexOf("peraturan") >= 0) return "7d";
@@ -2238,14 +2238,16 @@ window.cetakSemua = function() {
   var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
   [
-    { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
-    { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
-    { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
-    { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
-    { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
-    { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
-    { no:9, k:'aset_tb', nm:'Aset Tidak Berwujud', lra:'LRA Belanja Aset Tidak Berwujud' },
-    { no:10, keys:['aset_rb', 'aset_mp'], nm:'Aset Lain-lain', lra:'LRA Belanja Aset Lain-lain' }
+    { no:3, k:'persediaan', nm:'Persediaan', lra:'LRA Belanja Barang Persediaan' },
+    { no:4, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
+    { no:5, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
+    { no:6, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
+    { no:7, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
+    { no:8, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
+    { no:9, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
+    { no:10, k:'aset_mp', nm:'Aset Dimanfaatkan Pihak Lain', lra:'LRA Belanja Aset Dimanfaatkan Pihak Lain' },
+    { no:11, k:'aset_tb', nm:'Aset Tidak Berwujud', lra:'LRA Belanja Aset Tidak Berwujud' },
+    { no:12, k:'aset_rb', nm:'Aset Rusak Berat', lra:'LRA Belanja Aset Rusak Berat' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
 
   function tampilkanCetak(namaPencetak) {
