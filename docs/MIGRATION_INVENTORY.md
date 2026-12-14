@@ -59,6 +59,7 @@ Jangan mengubah struktur JSON atau menormalkan tabel modul sebelum proses ekspor
 - Template impor Saldo Awal memuat kolom `PERSEDIAAN`; kolom ini opsional untuk kompatibilitas dengan template lama. Jika tidak ada, nilai saldo awal Persediaan yang tersimpan tidak diubah.
 - Baris SIMDA yang hanya berasal dari Master SKPD ditandai sebagai identitas saja; tidak dianggap saldo hasil impor dan tidak menggantikan nilai Saldo Akhir Pengelola sebelum file SIMDA benar-benar diimpor.
 - Paket PDF BAR mencetak 10 rincian mutasi pada Lampiran 3–12 mengikuti 10 kelompok aset; Saldo Akhir SIMDA berfungsi sebagai data pembanding untuk Lampiran 2, bukan lampiran cetak terpisah.
+- Klasifikasi Lampiran 3–12 memprioritaskan pemindahtanganan (7a) sebelum kategori umum penghapusan (7f); penghapusan berdasarkan putusan pengadilan dipetakan ke 7c.
 - Impor SIMDA memakai nama SKPD dari Master sebagai nama kanonis; perubahan manual Kode/Nama SKPD juga menyinkronkan identitas pada tabel SIMDA.
 - Kode Satker wajib dan unik; impor Master SKPD, impor saldo, serta validasi snapshot server memeriksa kecocokan kode.
 - Penghapusan SKPD melalui penggantian Master juga membersihkan pasangan mutasi antar-SKPD agar tidak meninggalkan transaksi yatim.
