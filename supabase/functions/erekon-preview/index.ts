@@ -1,5 +1,5 @@
 // Preview entry point. Keep the frontend pinned to the audited commit.
-const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/0f6d199469145225149f90719de8bdd5d9a49501/";
+const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/ccf83e5767a4653375c22b0ca969c2c63cebcf08/";
 
 Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
