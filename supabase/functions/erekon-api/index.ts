@@ -313,6 +313,38 @@ async function handle(action: string, input: Record<string, unknown>) {
       if (error) fail(error.message || "Data gagal disimpan.", 409);
       return result;
     }
+    case "adminClearSimda": {
+      const { user: admin } = await requireAdmin(token);
+      const expected = Number(input.expectedRevision);
+      if (!Number.isSafeInteger(expected) || expected < 0) fail("Nomor revisi data tidak valid.");
+      const { data: state, error: readError } = await db.from("erekon_application_state")
+        .select("data,revision").eq("singleton", true).maybeSingle();
+      if (readError || !state) fail("Data aplikasi tidak dapat diperiksa sebelum menghapus SIMDA.", 500);
+      if (Number(state.revision) !== expected) {
+        fail("Data aplikasi telah diperbarui pengguna lain. Muat ulang sebelum menghapus SIMDA.", 409);
+      }
+      const currentData = state.data as Record<string, unknown>;
+      const currentSimda = currentData.simda && typeof currentData.simda === "object"
+        ? currentData.simda as Record<string, unknown>
+        : {};
+      const nextData = {
+        ...currentData,
+        simda: { ...currentSimda, rows: [], fileName: "", importedAt: null },
+      };
+      const { data: updated, error: updateError } = await db.from("erekon_application_state")
+        .update({
+          data: nextData,
+          revision: expected + 1,
+          updated_at: new Date().toISOString(),
+          updated_by: admin.id,
+        })
+        .eq("singleton", true).eq("revision", expected)
+        .select("revision").maybeSingle();
+      if (updateError) fail("Data Saldo Akhir SIMDA gagal dihapus.", 500);
+      if (!updated) fail("Data aplikasi berubah saat proses berlangsung. Muat ulang sebelum mencoba kembali.", 409);
+      await audit(admin, "simda_cleared", "simda", "Administrator menghapus seluruh data Saldo Akhir SIMDA");
+      return { ok: true, revision: Number(updated.revision) };
+    }
     case "adminListUsers": {
       await requireAdmin(token);
       const { data, error } = await db.from("erekon_users")
