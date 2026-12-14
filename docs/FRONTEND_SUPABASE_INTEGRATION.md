@@ -35,7 +35,7 @@ The legacy Apps Script deployment and Google Drive data file remain untouched. T
 
 ## Current verification status
 
-- Supabase Edge Function is deployed.
+- Supabase Edge Function is deployed. The latest operator-permission and logout-audit changes exist in the GitHub branch and are not live until the function is redeployed.
 - Administrator login and `loadApplicationData` were successfully tested against Supabase.
 - The load test returned `data: null` and revision `0`, confirming that no application snapshot had been initialized at that point.
 - Frontend JavaScript and inline authentication script pass syntax checks.
