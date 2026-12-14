@@ -63,6 +63,11 @@ jobs:
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
           curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/" -o /tmp/erekon-preview.html
+          echo "Preview response headers:"
+          cat /tmp/erekon-preview.headers
+          echo "Preview HTML prefix:"
+          head -c 300 /tmp/erekon-preview.html
+          echo
           grep -qi "content-type: text/html" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png; do
