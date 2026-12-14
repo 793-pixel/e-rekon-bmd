@@ -2242,6 +2242,11 @@ window.impJSON = function(e) {
     alert('Pilih file backup JSON terlebih dahulu.');
     return;
   }
+  if (String(file.name || '').toLowerCase() === 'e-rekon-bmd-data.json') {
+    alert('File e-rekon-bmd-data.json adalah data contoh/non-valid dan tidak boleh diimpor. Gunakan backup aplikasi yang dibuat melalui menu Simpan Draf.');
+    e.target.value = '';
+    return;
+  }
 
   var r = new FileReader();
   r.onload = function(ev) {
