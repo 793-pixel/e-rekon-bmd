@@ -143,9 +143,9 @@
     var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
     // Keep the bearer token only in this page's private closure. Never persist it
     // on raw.githack's shared origin, where unrelated repositories share storage.
-    function readStoredToken(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return null;}
-    function storeToken(value){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
-    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
+    function readStoredToken(){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){return null;}}
+    function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){say('Sesi tidak dapat disimpan oleh browser. Pastikan penyimpanan situs diizinkan.');}}
+    function clearStoredToken(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     token=readStoredToken();
     var unsafeContext=window.top!==window.self;
     try{if(window.opener&&window.opener.location.origin===window.location.origin)unsafeContext=true;}catch(e){}
