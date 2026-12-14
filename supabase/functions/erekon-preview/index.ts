@@ -16,7 +16,7 @@ Deno.serve((req: Request) => {
   const path = url.pathname.startsWith(prefix)
     ? url.pathname.slice(prefix.length)
     : "/";
-  const assetPath = !path || path === "/" ? "index.html" : path.replace(/^\\/+/, "");
+  const assetPath = !path || path === "/" ? "index.html" : path.replace(/^\/+/, "");
   const target = CDN_BASE + assetPath;
 
   return new Response(null, {
