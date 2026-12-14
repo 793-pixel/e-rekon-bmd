@@ -594,8 +594,9 @@ window.batalEdit = function() {
 };
 
 window.addMut = function(k) {
-  var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), desimal=((nilRaw.split('.')[1]||'').length===4?4:2);
-  if(!ur||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi!');
+  var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
+  if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
+  if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
   var j=jList[document.getElementById('mjns').value];
   if(!j)return alert('Pilih jenis mutasi yang valid.');
   var isTransfer=isTransferOut(k,j.l), destId=isTransfer&&document.getElementById('mto')?document.getElementById('mto').value:null;
