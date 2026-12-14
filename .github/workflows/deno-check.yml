@@ -52,7 +52,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check E-REKON API
         run: deno check supabase/functions/erekon-api/index.ts
-      - name: Type-check preview redirect
+      - name: Type-check first-party preview proxy
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
@@ -68,7 +68,8 @@ jobs:
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
-          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/e64785a030937b0c3c94ae88a2f8d1f9f06bc1ea/" /tmp/erekon-preview.headers
+          grep -qi "content-type: text/html" /tmp/erekon-preview.headers
+          grep -q "base href=\"https://raw.githack.com/793-pixel/e-rekon-bmd/d3313570f95e9186ef14d51bd5006f4546e14626/\"" /tmp/erekon-preview.html
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg; do
             curl --location --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
@@ -116,4 +117,4 @@ jobs:
       - name: Test live preview in Chromium
         run: node tests/browser-smoke.cjs
 
-# Re-run preview verification after the latest print-tab deployment.
+# Re-run preview verification after the same-window print and session-persistence updates.
