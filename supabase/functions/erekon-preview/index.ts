@@ -49,24 +49,20 @@ Deno.serve(async (req: Request) => {
 
   try {
     const upstream = await fetch(SOURCE_BASE + path, { method: req.method });
-    const headers = new Headers({
-      "Cache-Control": path === "index.html" ? "no-store" : "public, max-age=300",
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
-      "Content-Type": CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream",
-    });
-    const etag = upstream.headers.get("etag");
-    if (etag) headers.set("ETag", etag);
-    // Buffer the small, allowlisted static assets so the explicitly selected
-    // MIME type is preserved by the Edge Runtime response.
+    const contentType = CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream";
     const body = req.method === "HEAD" ? null : await upstream.arrayBuffer();
-    return new Response(body, {
-      status: upstream.status,
-      headers,
-    });
+    const response = new Response(body, { status: upstream.status });
+    response.headers.set("Content-Type", contentType);
+    response.headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    response.headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+    response.headers.set("X-Preview-Mime", contentType);
+    const etag = upstream.headers.get("etag");
+    if (etag) response.headers.set("ETag", etag);
+    return response;
   } catch {
     return new Response("Preview source temporarily unavailable.", {
       status: 502,
