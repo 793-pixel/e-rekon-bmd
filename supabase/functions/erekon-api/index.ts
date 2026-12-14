@@ -111,10 +111,21 @@ function validSnapshot(data: unknown): data is Record<string, unknown> {
   if (d.dataSkpd !== undefined && (!d.dataSkpd || typeof d.dataSkpd !== "object" || Array.isArray(d.dataSkpd))) return false;
   if (d.simda !== undefined && (!d.simda || typeof d.simda !== "object" || Array.isArray(d.simda) ||
       ((d.simda as Record<string, unknown>).rows !== undefined && !Array.isArray((d.simda as Record<string, unknown>).rows)))) return false;
-  return (d.skpd as unknown[]).every((row) => !!row && typeof row === "object" &&
-    !Array.isArray(row) && ["string", "number"].includes(typeof (row as Record<string, unknown>).id) &&
-    String((row as Record<string, unknown>).id ?? "").trim() !== "" &&
-    typeof (row as Record<string, unknown>).nama === "string");
+  const ids = new Set<string>();
+  const codes = new Set<string>();
+  return (d.skpd as unknown[]).every((row) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+    const skpd = row as Record<string, unknown>;
+    if (!["string", "number"].includes(typeof skpd.id) ||
+        String(skpd.id ?? "").trim() === "" ||
+        typeof skpd.nama !== "string" || !String(skpd.nama).trim()) return false;
+    const id = String(skpd.id).trim();
+    const code = String(skpd.kode ?? "").trim();
+    if (!code || ids.has(id) || codes.has(code)) return false;
+    ids.add(id);
+    codes.add(code);
+    return true;
+  });
 }
 
 function sameJson(a: unknown, b: unknown): boolean {
