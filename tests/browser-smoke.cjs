@@ -31,14 +31,24 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
     await page.waitForTimeout(4000);
-    const logoStates = await page.evaluate(() => [" .login-brand img", "#sbLogo"].map((selector) => {
-      const image = document.querySelector(selector.trim());
-      return image ? { selector, src: image.src, complete: image.complete, width: image.naturalWidth, height: image.naturalHeight } : { selector, missing: true };
-    }));
-    process.stdout.write("Logo states: " + JSON.stringify(logoStates) + "\\n");
+    const logoState = await page.evaluate(() => {
+      const image = document.querySelector(".login-brand img");
+      return image ? { src: image.src, complete: image.complete, width: image.naturalWidth, height: image.naturalHeight } : null;
+    });
+    process.stdout.write("Login logo state: " + JSON.stringify(logoState) + "\\n");
     process.stdout.write("Failed requests: " + JSON.stringify(failedRequests) + "\\n");
     process.stdout.write("Console errors: " + JSON.stringify(browserConsoleErrors) + "\\n");
-    assert.ok(logoStates.every((item) => item.complete && item.width > 0), "both login and sidebar logos must load");
+    assert.ok(logoState && logoState.complete && logoState.width > 0, "login logo image must load");
+    const logoAsset = await page.evaluate(async (url) => {
+      const image = new Image();
+      image.src = url;
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Sidebar logo asset failed to load: " + image.src));
+      });
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    }, logoState.src);
+    assert.ok(logoAsset.width > 0 && logoAsset.height > 0, "shared sidebar/PDF logo asset should load");
     const styleSource = fs.readFileSync("style.css", "utf8");
     const backgroundUrl = styleSource.match(/url\("(https:\/\/raw\.githubusercontent\.com\/[^"]+\/assets\/bukit\.jpg)"\)/)?.[1];
     assert.ok(backgroundUrl, "login/dashboard background image should use an explicit asset URL");
@@ -53,6 +63,7 @@ const { chromium } = require("playwright");
     }, backgroundUrl);
     assert.ok(imageAssets.width > 0 && imageAssets.height > 0, "login/dashboard background photo should load");
     const appSource = fs.readFileSync("script.js", "utf8");
+    assert.match(appSource, /var LOGO_SPN = 'https:\\/\\/raw\\.githubusercontent\\.com\\/793-pixel\\/e-rekon-bmd\\//, "sidebar and PDF should use the verified logo asset URL");
     const appendixBlock = appSource.match(/var h = buildHalamanBA[\s\S]*?\]\.forEach\(function\(la\)/);
     assert.ok(appendixBlock, "BAR appendix definition should exist");
     assert.equal((appendixBlock[0].match(/\{ no:/g) || []).length, 7, "BAR must contain exactly seven asset appendices after the two balance appendices");
