@@ -147,7 +147,7 @@
     try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     function say(t){msg.textContent=t||'';}
-    function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}}
+    function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}var retry=document.getElementById('cloudSaveRetry');if(retry){retry.style.display=!ok&&pending?'inline-block':'none';retry.disabled=false;}}
     function call(name,args,ok,fail){
       if(!window.EREKON_API||typeof window.EREKON_API.call!=='function'){
         var unavailable=new Error('Penghubung ke server belum termuat. Periksa koneksi lalu muat ulang halaman.');
@@ -182,7 +182,7 @@
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
         if(bar){
-          var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);
+          var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);var retry=document.createElement('button');retry.id='cloudSaveRetry';retry.className='btn';retry.textContent='Coba Simpan';retry.style.display='none';retry.onclick=function(){retry.disabled=true;flushSave();};bar.prepend(retry);
           var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
           var changePassword=document.createElement('button');changePassword.className='btn';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
             var oldPassword=prompt('Masukkan password saat ini:');
