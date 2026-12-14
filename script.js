@@ -754,6 +754,7 @@ function vSaldoSimda() {
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
     : [];
+  var rowsMasterOnly = rows.filter(function(row) { return row && row.masterOnly === true; }).length;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
@@ -809,6 +810,7 @@ function vSaldoSimda() {
       <p class="hint">
         Data saldo akhir dari SIMDA untuk seluruh SKPD.
         Data ini disimpan secara global dan tidak mengikuti pilihan SKPD aktif.
+        ${rowsMasterOnly ? rowsMasterOnly + ' baris baru hanya memuat identitas dari Master SKPD; nilainya belum dianggap sebagai hasil impor SIMDA.' : ''}
       </p>
 
           <div class="import-tools" style="margin:14px 0">
