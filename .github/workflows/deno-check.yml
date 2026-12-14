@@ -1,4 +1,4 @@
-name: E-REKON Automated Audit Checks - Shared Origin Isolation
+name: E-REKON Automated Audit Checks - Browser Preview Confirmation
 
 on:
   push:
