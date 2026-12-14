@@ -44,9 +44,10 @@
         if (failure) failure(err);
         return;
       }
-      window.EREKON_API.request(map(args || []) .action, (function (payload) {
-        var copy = Object.assign({}, payload); delete copy.action; return copy;
-      })(map(args || [])))
+      var payload = map(args || []);
+      var action = payload.action;
+      delete payload.action;
+      window.EREKON_API.request(action, payload)
         .then(function (value) { if (success) success(value); })
         .catch(function (err) { if (failure) failure(err); else console.error(err); });
     }
