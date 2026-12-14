@@ -48,7 +48,7 @@ Login throttling is database-backed: five failed attempts within the 15-minute w
 
 ## Current status and limitations
 
-- The Edge Function is deployed to the Supabase project and the administrator login plus `loadApplicationData` have been tested successfully.
+- The Edge Function is deployed to the Supabase project and the administrator login plus `loadApplicationData` have been tested successfully. Recent branch-side operator permission and logout-audit changes have not yet been redeployed to the live function.
 - The successful load test returned `data: null` and revision `0`; the application snapshot has deliberately not been initialized yet.
 - The migration frontend uses `supabase-api.js` and this Edge Function; it does not use `google.script.run` at runtime.
 - Operator snapshot changes are checked in the Edge Function against the previous server snapshot; the SQL save RPC additionally preserves protected fields and enforces revision checks.
