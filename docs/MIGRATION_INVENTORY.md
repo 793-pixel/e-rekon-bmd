@@ -56,6 +56,7 @@ Jangan mengubah struktur JSON atau menormalkan tabel modul sebelum proses ekspor
 ## Catatan alur data dan izin pada branch migrasi
 
 - Impor Master SKPD mengisi Kode dan Nama SKPD pada tabel Saldo Awal serta menyiapkan baris identitas pada Saldo Akhir SIMDA.
+- Template impor Saldo Awal memuat kolom `PERSEDIAAN`; kolom ini opsional untuk kompatibilitas dengan template lama. Jika tidak ada, nilai saldo awal Persediaan yang tersimpan tidak diubah.
 - Baris SIMDA yang hanya berasal dari Master SKPD ditandai sebagai identitas saja; tidak dianggap saldo hasil impor dan tidak menggantikan nilai Saldo Akhir Pengelola sebelum file SIMDA benar-benar diimpor.
 - Impor SIMDA memakai nama SKPD dari Master sebagai nama kanonis; perubahan manual Kode/Nama SKPD juga menyinkronkan identitas pada tabel SIMDA.
 - Kode Satker wajib dan unik; impor Master SKPD, impor saldo, serta validasi snapshot server memeriksa kecocokan kode.
