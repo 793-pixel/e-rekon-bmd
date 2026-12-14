@@ -23,6 +23,7 @@ The Edge Function secret `APP_ORIGIN` must match the exact GitHub Pages origin: 
 - Master SKPD and operational data are entered through the application after initialization.
 - Normal saves use a server revision number. The Edge Function checks the operator's proposed changes against the current server snapshot, and the database save RPC independently preserves protected master and opening-balance data.
 - Operators may work with operational mutation and manager-balance fields; they cannot change Master SKPD, pejabat, opening balances, SIMDA imports, or BAR identity settings.
+- Users can change their own password after login; reset passwords issued by the administrator force a password change at next login.
 - Full-data backup, restore, and reset controls are administrator-only.
 
 The separate in-app backup/restore feature remains an application backup facility; it is not used to import the old sample file during first launch.
