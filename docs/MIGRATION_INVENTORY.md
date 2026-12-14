@@ -53,6 +53,17 @@ Jangan mengubah struktur JSON atau menormalkan tabel modul sebelum proses ekspor
 - Log aktivitas login, logout, perubahan password, manajemen pengguna, penyimpanan, dan cetak tetap tersedia.
 - Bucket PDF harus privat; file tidak boleh dapat dibaca publik.
 
+## Catatan alur data dan izin pada branch migrasi
+
+- Impor Master SKPD mengisi Kode dan Nama SKPD pada tabel Saldo Awal serta menyiapkan baris identitas pada Saldo Akhir SIMDA.
+- Baris SIMDA yang hanya berasal dari Master SKPD ditandai sebagai identitas saja; tidak dianggap saldo hasil impor dan tidak menggantikan nilai Saldo Akhir Pengelola sebelum file SIMDA benar-benar diimpor.
+- Impor SIMDA memakai nama SKPD dari Master sebagai nama kanonis; perubahan manual Kode/Nama SKPD juga menyinkronkan identitas pada tabel SIMDA.
+- Kode Satker wajib dan unik; impor Master SKPD, impor saldo, serta validasi snapshot server memeriksa kecocokan kode.
+- Penghapusan SKPD melalui penggantian Master juga membersihkan pasangan mutasi antar-SKPD agar tidak meninggalkan transaksi yatim.
+- Tidak ada pembersihan otomatis berdasarkan nama SKPD. File e-rekon-bmd-data.json dan salinannya diblokir dari pemulihan; template Master SKPD tidak memuat baris contoh.
+- Operator dapat mengubah data operasional yang diizinkan, tetapi tidak dapat mengubah Saldo Awal, Saldo Akhir SIMDA, Master SKPD, atau Master Pejabat. Pemeriksaan dilakukan pada Edge Function dan diperkuat oleh SQL save RPC.
+- Backup, pemulihan, dan reset data penuh hanya untuk administrator; reset yang akan mengosongkan Master SKPD/SIMDA diblokir agar tidak menimbulkan ketidaksinkronan dengan server.
+
 ## Matriks uji sebelum cutover
 
 | Area | Skenario wajib |
