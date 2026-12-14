@@ -85,3 +85,18 @@ jobs:
             --data '{"action":"login","username":"audit-test","password":"invalid"}')
           test "$code" = "403"
           echo "Live preview assets and API origin restrictions passed."
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test live preview in Chromium
+        run: node tests/browser-smoke.cjs
