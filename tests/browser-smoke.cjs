@@ -12,6 +12,9 @@ const { chromium } = require("playwright");
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
+    const responseHeaders = await response.allHeaders();
+    process.stdout.write("Preview content-type: " + responseHeaders["content-type"] + "; declared MIME: " + responseHeaders["x-preview-mime"] + "\n");
+    assert.match(responseHeaders["content-type"] || "", /text\/html/i, "preview must be served as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
