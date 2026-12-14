@@ -264,8 +264,6 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
     }
   }
 
-  const oldMut = oldActive.mut as Record<string, unknown>;
-  if (!oldMut || typeof oldMut !== "object" || Array.isArray(oldMut)) return false;
   for (const key of Object.keys(oldData)) {
     if (!["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat"].includes(key)) continue;
     if (key !== "dataSkpd" && key !== "id" && key !== "mut" &&
@@ -279,6 +277,25 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
     if (sid === selectedId) {
       for (const key of Object.keys(before)) {
         if (!["mut", "peng", "cat"].includes(key) && !sameJson(before[key], after[key])) return false;
+      }
+      const beforeActiveMut = before.mut as Record<string, unknown>;
+      const afterActiveMut = after.mut as Record<string, unknown>;
+      if (!beforeActiveMut || !afterActiveMut || typeof beforeActiveMut !== "object" ||
+          typeof afterActiveMut !== "object" || Array.isArray(beforeActiveMut) ||
+          Array.isArray(afterActiveMut) || !sameKeys(beforeActiveMut, afterActiveMut)) return false;
+      for (const moduleKey of Object.keys(beforeActiveMut)) {
+        const beforeRows = beforeActiveMut[moduleKey];
+        const afterRows = afterActiveMut[moduleKey];
+        if (!Array.isArray(beforeRows) || !Array.isArray(afterRows)) return false;
+        const beforeIncoming = beforeRows.filter((row) =>
+          !!row && typeof row === "object" &&
+          ((row as Record<string, unknown>).paired === true ||
+           (row as Record<string, unknown>).transferRole === "IN"));
+        const afterIncoming = afterRows.filter((row) =>
+          !!row && typeof row === "object" &&
+          ((row as Record<string, unknown>).paired === true ||
+           (row as Record<string, unknown>).transferRole === "IN"));
+        if (!sameJson(beforeIncoming, afterIncoming)) return false;
       }
       continue;
     }
