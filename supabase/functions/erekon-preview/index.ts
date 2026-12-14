@@ -8,5 +8,5 @@ Deno.serve((req: Request) => {
       headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" },
     });
   }
-  return Response.redirect(PREVIEW_URL, 302);
+  return new Response(null, { status: 302, headers: { "Location": PREVIEW_URL, "Cache-Control": "no-store" } });
 });

@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const response = await page.goto(
-      "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/",
+      "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/?v=20261214-2",
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");

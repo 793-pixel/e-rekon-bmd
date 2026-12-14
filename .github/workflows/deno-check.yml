@@ -62,7 +62,7 @@ jobs:
           set -x
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
-          curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/" -o /tmp/erekon-preview.html
+          curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261214-2" -o /tmp/erekon-preview.html
           echo "Preview response headers:"
           cat /tmp/erekon-preview.headers
           echo "Preview HTML prefix:"
