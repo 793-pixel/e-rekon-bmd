@@ -140,7 +140,7 @@ function attachScopeGetters() {
   db.dataSkpd = db.dataSkpd || {};
   (db.skpd || DEF.skpd).forEach(function(s) { if (!db.dataSkpd[s.id]) db.dataSkpd[s.id] = blankDataSkpd(); });
   var activeId = db.id && db.id.skpd ? db.id.skpd : (db.skpd[0] && db.skpd[0].id);
-  if (db.awal && db.mut && !db._migratedPerSkpd) {
+  if (activeId !== undefined && activeId !== null && String(activeId).trim() !== '' && db.awal && db.mut && !db._migratedPerSkpd) {
     db.dataSkpd[activeId] = { awal:db.awal, peng:db.peng || blankDataSkpd().peng, ket:db.ket || blankDataSkpd().ket, mut:db.mut, cat:db.cat || blankDataSkpd().cat };
     db._migratedPerSkpd = true;
   }
