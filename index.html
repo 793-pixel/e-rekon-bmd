@@ -174,12 +174,6 @@
       try{if(window.EREKON_MIGRATION_PENDING){saveStatus('Menunggu konfirmasi migrasi data lokal',false);return;}pending=JSON.parse(JSON.stringify(data));flushSave();}
       catch(e){say('Data tidak dapat disiapkan untuk disimpan.');}
     };
-    window.addEventListener('beforeunload',function(event){
-      if(saving||pending){
-        event.preventDefault();
-        event.returnValue='';
-      }
-    });
     function startApp(data,user,serverRevision){
       try{
         dataRevision=Number(serverRevision)||0;
