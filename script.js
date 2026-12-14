@@ -1,4 +1,4 @@
-var LOGO_SPN = 'https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/logo-spn.png';
+var LOGO_SPN = './assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
@@ -2068,11 +2068,13 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     { no:'5.', lbl:'Aset Tetap Lainnya', k:'kib_e' }, { no:'6.', lbl:'Konstruksi Dalam Pengerjaan', k:'kib_f' },
     { no:'7.', lbl:'Akumulasi Penyusutan', k:null },
     { grp:'C.', lbl:'ASET LAINNYA' },
-    { no:'1.', lbl:'Aset Lainnya', keys:['aset_rb','aset_tb','aset_mp'] }
+    { no:'1.', lbl:'Aset Lain-lain (Rusak Berat)', k:'aset_rb' },
+    { no:'2.', lbl:'Aset Tidak Berwujud', k:'aset_tb' },
+    { no:'3.', lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp' }
   ];
   var tbody = rowsDef.map(function(row) {
     if (row.grp) return '<tr><td class="ctr bld">'+row.grp+'</td><td class="bld">'+row.lbl+'</td><td class="num">'+(row.grp==='A.'?'-':'')+'</td><td></td><td></td><td></td></tr>';
-    if (!row.k) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
+    if (!row.k && !row.keys) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
     var keys = row.keys || [row.k];
     var parts = keys.map(function(k) { return rekap(k); });
     var val = round4(parts.reduce(function(total, r) { return total + (isAkhir ? r.ap : r.aw); }, 0));
