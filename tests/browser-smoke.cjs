@@ -12,9 +12,12 @@ const { chromium } = require("playwright");
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
+    const finalUrl = page.url();
+    const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
-    process.stdout.write("Preview content-type: " + responseHeaders["content-type"] + "; declared MIME: " + responseHeaders["x-preview-mime"] + "\n");
-    assert.match(responseHeaders["content-type"] || "", /text\/html/i, "preview must be served as HTML");
+    process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\\n");
+    assert.match(finalUrl, /storage\\/v1\\/object\\/public\\/erekon-preview-static\\/index\\.html/);
+    assert.match(documentType || "", /text\\/html/i, "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
