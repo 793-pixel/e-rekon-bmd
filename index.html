@@ -166,8 +166,15 @@
         saveStatus('Tersimpan di Supabase',true);if(pending)flushSave();
       },function(e){
         saving=false;if(!pending)pending=snapshot;
+        var message=e&&e.message||'periksa koneksi';
+        if(message.indexOf('diperbarui pengguna lain')!==-1){
+          saveStatus('Konflik data — muat ulang aplikasi',false);
+          var retry=document.getElementById('cloudSaveRetry');if(retry)retry.style.display='none';
+          say('Data di server telah berubah sejak aplikasi ini dimuat. Perubahan lokal belum tersimpan. Muat ulang aplikasi untuk mengambil data terbaru sebelum melanjutkan.');
+          return;
+        }
         saveStatus('Gagal menyimpan ke Supabase — perubahan belum tersimpan',false);
-        say('Penyimpanan ke Supabase gagal: '+(e&&e.message||'periksa koneksi'));
+        say('Penyimpanan ke Supabase gagal: '+message);
       });
     }
     window.EREKON_REMOTE_SAVE=function(data){
