@@ -50,7 +50,10 @@ Deno.serve(async (req: Request) => {
   try {
     const upstream = await fetch(SOURCE_BASE + path, { method: req.method });
     const contentType = CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream";
-    const body = req.method === "HEAD" ? null : await upstream.arrayBuffer();
+    const isTextAsset = path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css");
+    const body = req.method === "HEAD"
+      ? null
+      : isTextAsset ? await upstream.text() : await upstream.arrayBuffer();
     const response = new Response(body, { status: upstream.status });
     response.headers.set("Content-Type", contentType);
     response.headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
