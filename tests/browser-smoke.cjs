@@ -7,6 +7,10 @@ const { chromium } = require("playwright");
   try {
     const page = await browser.newPage();
     const pageErrors = [];
+    const failedRequests = [];
+    const browserConsoleErrors = [];
+    page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+    page.on("console", (message) => { if (message.type() === "error") browserConsoleErrors.push(message.text()); });
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const response = await page.goto(
       "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/?v=20261214-2",
@@ -26,12 +30,15 @@ const { chromium } = require("playwright");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
-    await page.waitForFunction(() => {
-      const loginLogo = document.querySelector(".login-brand img");
-      const sidebarLogo = document.querySelector("#sbLogo");
-      return loginLogo && sidebarLogo && loginLogo.complete && sidebarLogo.complete &&
-        loginLogo.naturalWidth > 0 && sidebarLogo.naturalWidth > 0;
-    }, null, { timeout: 20000 });
+    await page.waitForTimeout(4000);
+    const logoStates = await page.evaluate(() => [" .login-brand img", "#sbLogo"].map((selector) => {
+      const image = document.querySelector(selector.trim());
+      return image ? { selector, src: image.src, complete: image.complete, width: image.naturalWidth, height: image.naturalHeight } : { selector, missing: true };
+    }));
+    process.stdout.write("Logo states: " + JSON.stringify(logoStates) + "\\n");
+    process.stdout.write("Failed requests: " + JSON.stringify(failedRequests) + "\\n");
+    process.stdout.write("Console errors: " + JSON.stringify(browserConsoleErrors) + "\\n");
+    assert.ok(logoStates.every((item) => item.complete && item.width > 0), "both login and sidebar logos must load");
     const styleSource = fs.readFileSync("style.css", "utf8");
     const backgroundUrl = styleSource.match(/url\("(https:\/\/raw\.githubusercontent\.com\/[^"]+\/assets\/bukit\.jpg)"\)/)?.[1];
     assert.ok(backgroundUrl, "login/dashboard background image should use an explicit asset URL");
