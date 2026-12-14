@@ -1,3 +1,11 @@
+
+const SHARED_PREVIEW_CDN_ORIGIN = "https://raw.githack.com";
+
+export function isAllowedOrigin(origin: string | null, appOrigin: string, previewOrigin: string): boolean {
+  if (!origin || origin === SHARED_PREVIEW_CDN_ORIGIN) return false;
+  return origin === previewOrigin || (!!appOrigin && origin === appOrigin);
+}
+
 export function validSnapshot(data: unknown): data is Record<string, unknown> {
   if (!data || typeof data !== "object" || Array.isArray(data)) return false;
   const d = data as Record<string, unknown>;
