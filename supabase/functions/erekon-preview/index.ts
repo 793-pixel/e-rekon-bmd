@@ -1,5 +1,5 @@
 // Preview entry point. The application source is pinned to the audited commit.
-const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/ee4964c18f7cdc6ac3feee60fd4fd97f08f79b7e/";
+const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/9bd585aa5cb17d51550f3ca83ea816c095005b6a/";
 
 Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
