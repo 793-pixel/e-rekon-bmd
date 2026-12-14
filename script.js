@@ -2369,12 +2369,4 @@ if (logoEl) logoEl.src = LOGO_SPN;
 
 
 // ==================== HALAMAN LOGIN E-REKON BMD ====================
-window.handleLogin = function(event) {
-  if (event) event.preventDefault();
-  var pesan = document.getElementById('loginMessage');
-  if (pesan) {
-    pesan.textContent = 'Tampilan login sudah terpasang. Verifikasi akun perlu dihubungkan ke sistem autentikasi sebelum digunakan.';
-  }
-  return false;
-};
 window.EREKON_APP_READY = true;
