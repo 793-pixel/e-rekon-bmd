@@ -199,13 +199,22 @@
         };
         document.body.appendChild(sc);
         resetIdle();
-        window.setInterval(function(){if(token)call('apiKeepAlive',[token],function(){},function(){location.reload();});},5*60*1000);
+        window.setInterval(function(){
+          if(!token)return;
+          if(Date.now()-lastActivityAt>=30*60*1000){endIdleSession();return;}
+          call('apiKeepAlive',[token],function(){},function(){clearStoredToken();token=null;location.reload();});
+        },5*60*1000);
       }catch(e){say('Gagal membuka aplikasi: '+e.message);}
     }
+    var lastActivityAt=Date.now();
+    function endIdleSession(){
+      if(!token)return;
+      var expiredToken=token;token=null;clearStoredToken();clearTimeout(idleTimer);
+      call('apiLogout',[expiredToken],function(){location.reload();},function(){location.reload();});
+    }
     function resetIdle(){
-      clearTimeout(idleTimer);idleTimer=setTimeout(function(){
-        if(token)call('apiLogout',[token],function(){clearStoredToken();location.reload();},function(){clearStoredToken();location.reload();});
-      },30*60*1000);
+      lastActivityAt=Date.now();
+      clearTimeout(idleTimer);idleTimer=setTimeout(endIdleSession,30*60*1000);
     }
     ['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(token)resetIdle();},{passive:true});});
     form.addEventListener('submit',function(e){
