@@ -186,7 +186,7 @@
             },function(err){changePassword.disabled=false;alert(err&&err.message||'Password gagal diganti.');});
           };
           bar.appendChild(changePassword);
-          var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
+          var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};bar.appendChild(out);
         }
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
