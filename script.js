@@ -2262,25 +2262,29 @@ window.cetakSemua = function() {
     { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
 
-  var area = document.getElementById('print-area');
-  if (!area) { alert('Area cetak tidak ditemukan. Muat ulang aplikasi.'); return; }
-  var footer = '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
-  area.innerHTML = h + footer;
   if (typeof window.EREKON_RECORD_PRINT === 'function') {
     window.EREKON_RECORD_PRINT('Paket Berita Acara Rekonsiliasi BMD');
   }
-  // Cetak langsung dari halaman aplikasi yang sedang aktif; tidak membuka tab/jendela baru.
-  var cleanup = function() {
+  var area = document.getElementById('print-area');
+  if (!area) {
+    alert('Area cetak tidak ditemukan. Silakan muat ulang aplikasi.');
+    return;
+  }
+  area.innerHTML = h + '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
+  // Kembalikan mekanisme PC yang sebelumnya digunakan: cetak area #print-area
+  // di tab yang sama, dengan aturan layout dan pemisah halaman dari style.css.
+  window.onafterprint = function() {
     area.innerHTML = '';
-    window.removeEventListener('afterprint', cleanup);
+    window.onafterprint = null;
   };
-  window.addEventListener('afterprint', cleanup);
-  window.focus();
-  window.print();
-  // Sebagian browser tidak mengirim afterprint saat dialog dibatalkan.
-  window.setTimeout(function() {
-    if (area.innerHTML) cleanup();
-  }, 60000);
+  try {
+    window.focus();
+    window.print();
+  } catch (printError) {
+    area.innerHTML = '';
+    window.onafterprint = null;
+    alert('Dialog cetak tidak dapat dibuka. Pastikan browser mengizinkan pencetakan, lalu coba kembali.');
+  }
 };
 
 window.expJSON = function() { if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat menyimpan backup seluruh data.');return;} var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
