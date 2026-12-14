@@ -1,4 +1,4 @@
-name: E-REKON Automated Audit Checks - Preview Security Headers
+name: E-REKON Automated Audit Checks - MIME Fix
 
 on:
   push:
