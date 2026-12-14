@@ -23,7 +23,7 @@ Set the Edge Function secret `APP_ORIGIN` to the exact GitHub Pages origin, norm
 ## First launch behavior
 
 - Admin can log in after the one-time bootstrap action creates the first administrator.
-- If the application snapshot does not yet exist, admin receives the existing default application data and the frontend submits it once through the admin-only initialization action.
+- If the application snapshot does not yet exist, admin receives a protected one-time import panel. The administrator can import the legacy JSON snapshot or explicitly choose to start with new default data. Existing server data cannot be overwritten.
 - Operators cannot initialize the database and cannot enter until the administrator has initialized it.
 - If the server already has a snapshot, it is loaded as the authoritative state. The browser's old `spn_bmd_v2` local snapshot is not automatically substituted or deleted.
 - Normal saves use the server revision and preserve protected master data for operators.
