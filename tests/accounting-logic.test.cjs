@@ -113,7 +113,7 @@ function buildRows(db) {
   ];
   const buildReklasifikasiKembali = () => "Reklasifikasi kembali (uji)";
   return new Function("db", "AKUN", "buildReklasifikasiKembali",
-    extractFunction("getRows") + "\\n" + extractFunction("assetLabel") + "\\nreturn getRows;")(
+    extractFunction("getRows") + "\n" + extractFunction("assetLabel") + "\nreturn getRows;")(
       db, akun, buildReklasifikasiKembali);
 }
 function emptyMutationDb() {
@@ -170,4 +170,4 @@ function emptyMutationDb() {
   assert.equal(incoming.ur, "Reklasifikasi kembali (uji)");
 }
 
-process.stdout.write("OK: saldo, reconciliation, transfer, and reclassification cases passed.\\n");
+process.stdout.write("OK: saldo, reconciliation, transfer, and reclassification cases passed.\n");
