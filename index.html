@@ -22,7 +22,7 @@
     <div class="login-card">
       <section class="login-intro">
         <div class="login-brand">
-          <img src="https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/assets/logo-spn.png" alt="Lambang Kota Sungai Penuh">
+          <img src="./assets/logo-spn.png" alt="Lambang Kota Sungai Penuh">
           <div><h1>E-REKON BMD</h1><p>PENGELOLAAN BARANG MILIK DAERAH</p><span class="login-brand-line"></span></div>
         </div>
         <p class="login-description">Sistem informasi untuk mendukung rekonsiliasi dan pengelolaan Barang Milik Daerah secara akurat, transparan dan akuntabel.</p>
@@ -213,26 +213,32 @@
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
         if(bar){
-          var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);var retry=document.createElement('button');retry.id='cloudSaveRetry';retry.className='btn';retry.textContent='Coba Simpan';retry.style.display='none';retry.onclick=function(){retry.disabled=true;flushSave();};bar.prepend(retry);
-          var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
-          var changePassword=document.createElement('button');changePassword.className='btn';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
-            var oldPassword=prompt('Masukkan password saat ini:');
-            if(oldPassword===null)return;
-            var newPassword=prompt('Password baru (minimal 12 karakter):');
-            if(newPassword===null)return;
+          var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.className='cloud-save-status';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);
+          var retry=document.createElement('button');retry.id='cloudSaveRetry';retry.className='btn';retry.textContent='Coba Simpan';retry.style.display='none';retry.onclick=function(){retry.disabled=true;flushSave();};bar.prepend(retry);
+          var menuWrap=document.createElement('div');menuWrap.className='account-menu-wrap';
+          var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.7 1.1-1.7 2.6M12 17h.01"></path></svg>';
+          var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
+          var who=document.createElement('div');who.className='account-menu-user';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');menu.appendChild(who);
+          var reset=document.querySelector('.bar-actions [onclick="resetData()"]');
+          var load=document.querySelector('.bar-actions .optional-action label, .bar-actions label.optional-action');
+          var save=document.querySelector('.bar-actions [onclick="expJSON()"]');
+          [reset,load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
+          var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
+            menu.hidden=true;menuButton.setAttribute('aria-expanded','false');
+            var oldPassword=prompt('Masukkan password saat ini:');if(oldPassword===null)return;
+            var newPassword=prompt('Password baru (minimal 12 karakter):');if(newPassword===null)return;
             if(newPassword.length<12||newPassword.length>256){alert('Password baru harus 12–256 karakter.');return;}
-            var confirmPassword=prompt('Ulangi password baru:');
-            if(confirmPassword===null)return;
+            var confirmPassword=prompt('Ulangi password baru:');if(confirmPassword===null)return;
             if(confirmPassword!==newPassword){alert('Konfirmasi password baru tidak sama.');return;}
             changePassword.disabled=true;
-            call('apiChangeOwnPassword',[token,oldPassword,newPassword],function(result){
-              changePassword.disabled=false;
-              if(result&&result.ok)alert('Password berhasil diganti.');
-              else alert(result&&result.message||'Password gagal diganti.');
-            },function(err){changePassword.disabled=false;alert(err&&err.message||'Password gagal diganti.');});
-          };
-          bar.appendChild(changePassword);
-          var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};bar.appendChild(out);
+            call('apiChangeOwnPassword',[token,oldPassword,newPassword],function(result){changePassword.disabled=false;if(result&&result.ok)alert('Password berhasil diganti.');else alert(result&&result.message||'Password gagal diganti.');},function(err){changePassword.disabled=false;alert(err&&err.message||'Password gagal diganti.');});
+          };menu.appendChild(changePassword);
+          var out=document.createElement('button');out.type='button';out.className='btn account-menu-item account-logout';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};menu.appendChild(out);
+          menuWrap.appendChild(menuButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
+          menuButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
+          menu.addEventListener('click',function(event){event.stopPropagation();});
+          document.addEventListener('click',function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');});
+          document.addEventListener('keydown',function(event){if(event.key==='Escape'){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}});
         }
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
