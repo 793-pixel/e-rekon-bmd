@@ -1,9 +1,28 @@
 
 const SHARED_PREVIEW_CDN_ORIGIN = "https://raw.githack.com";
+const AUDITED_PREVIEW_PATH = "/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/";
 
 export function isAllowedOrigin(origin: string | null, appOrigin: string, previewOrigin: string): boolean {
-  if (!origin || origin === SHARED_PREVIEW_CDN_ORIGIN) return false;
-  return origin === previewOrigin || (!!appOrigin && origin === appOrigin);
+  if (!origin) return false;
+  return origin === previewOrigin || (!!appOrigin && origin === appOrigin) || origin === SHARED_PREVIEW_CDN_ORIGIN;
+}
+
+export function isAllowedRequestOrigin(
+  origin: string | null,
+  referer: string | null,
+  appOrigin: string,
+  previewOrigin: string,
+): boolean {
+  if (origin === SHARED_PREVIEW_CDN_ORIGIN) {
+    if (!referer) return false;
+    try {
+      const ref = new URL(referer);
+      return ref.origin === SHARED_PREVIEW_CDN_ORIGIN && ref.pathname.startsWith(AUDITED_PREVIEW_PATH);
+    } catch {
+      return false;
+    }
+  }
+  return isAllowedOrigin(origin, appOrigin, previewOrigin);
 }
 
 export function validSnapshot(data: unknown): data is Record<string, unknown> {
