@@ -2047,7 +2047,7 @@ function buildLampMatriks(la, ttd) {
 
 window.cetakSemua = function() {
   var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0], p = db.pj;
-    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
+  var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
   [
     { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
@@ -2059,23 +2059,45 @@ window.cetakSemua = function() {
     { no:9, k:'aset_tb', nm:'Aset Tidak Berwujud', lra:'LRA Belanja Aset Tidak Berwujud' },
     { no:10, keys:['aset_rb', 'aset_mp'], nm:'Aset Lain-lain', lra:'LRA Belanja Aset Lain-lain' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
-    var pa = document.getElementById('print-area');
-    function tampilkanCetak(namaPencetak) {
-      var footer = namaPencetak
-        ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</div>'
-        : '';
-      pa.innerHTML = h + footer;
-      window.onafterprint = function() { pa.innerHTML = ''; };
-      setTimeout(function() { window.print(); }, 100);
+
+  function tampilkanCetak(namaPencetak) {
+    var footer = namaPencetak
+      ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</div>'
+      : '';
+    var printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Browser memblokir halaman dokumen. Izinkan pop-up untuk aplikasi E-REKON BMD, lalu tekan Cetak / PDF kembali.');
+      return;
     }
-    if (window.EREKON_SESSION_TOKEN && typeof google !== 'undefined' && google.script && google.script.run) {
-      var runner = google.script.run
-        .withSuccessHandler(function(result) { tampilkanCetak(result && result.printedBy ? result.printedBy : ''); })
-        .withFailureHandler(function(error) { alert('Pencetakan dibatalkan karena audit gagal: ' + (error && error.message ? error.message : 'kesalahan server')); });
-      runner.apiRecordPrint(window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD');
-    } else {
-      tampilkanCetak('');
-    }
+    var styleLinks = Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'), function(link) {
+      return '<link rel="stylesheet" href="' + escapeHtmlApp(link.href) + '">';
+    }).join('');
+    var inlineStyles = Array.prototype.map.call(document.querySelectorAll('style'), function(style) {
+      return style.outerHTML;
+    }).join('');
+    printWindow.document.open();
+    printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dokumen Berita Acara Rekonsiliasi BMD</title>' +
+      styleLinks + inlineStyles +
+      '<style>body{display:block!important;background:#fff!important;margin:0!important;padding:12px!important}#print-area{display:block!important;width:100%!important;font:9.5pt Arial,Helvetica,sans-serif;color:#000;background:#fff}.print-actions{position:sticky;top:0;z-index:999;background:#eef4fb;padding:10px;text-align:center;border-bottom:1px solid #cbd5e1;margin:-12px -12px 12px}.print-actions button{padding:10px 18px;background:#1456a0;color:white;border:0;border-radius:6px;font-weight:bold;font-size:14px}.print-actions p{font:12px Arial,sans-serif;color:#334155;margin:7px 0 0}@media print{.print-actions{display:none!important}body{padding:0!important}#print-area{display:block!important}}</style>' +
+      '</head><body><div class="print-actions"><button type="button" id="printNow">Cetak / Simpan PDF</button><p>Tekan tombol ini, lalu pilih “Simpan sebagai PDF” pada menu cetak.</p></div><div id="print-area">' + h + footer + '</div></body></html>');
+    printWindow.document.close();
+    printWindow.onload = function() {
+      var btn = printWindow.document.getElementById('printNow');
+      if (btn) btn.onclick = function() {
+        try { printWindow.focus(); printWindow.print(); }
+        catch (err) { alert('Fitur cetak tidak tersedia pada browser ini. Buka dokumen melalui Chrome untuk menyimpan PDF.'); }
+      };
+    };
+  }
+
+  if (window.EREKON_SESSION_TOKEN && typeof google !== 'undefined' && google.script && google.script.run) {
+    var runner = google.script.run
+      .withSuccessHandler(function(result) { tampilkanCetak(result && result.printedBy ? result.printedBy : ''); })
+      .withFailureHandler(function(error) { alert('Pencetakan dibatalkan karena audit gagal: ' + (error && error.message ? error.message : 'kesalahan server')); });
+    runner.apiRecordPrint(window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD');
+  } else {
+    tampilkanCetak('');
+  }
 };
 
 window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
