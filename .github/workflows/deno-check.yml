@@ -1,4 +1,4 @@
-name: E-REKON Automated Audit Checks - MIME Fix
+name: E-REKON Automated Audit Checks - Typed Preview MIME
 
 on:
   push:
