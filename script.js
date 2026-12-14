@@ -1750,7 +1750,7 @@ window.importMasterSkpdExcel = function(ev) {
     simdaLama.forEach(function(row) {
       var kode = String(row.kode == null ? '' : row.kode)
         .trim()
-        .replace(/\\.0$/, '');
+        .replace(/\.0$/, '');
       if (kode) simdaByKode[kode] = row;
     });
 
@@ -1758,7 +1758,7 @@ window.importMasterSkpdExcel = function(ev) {
     db.simda.rows = baru.map(function(sk) {
       var kode = String(sk.kode == null ? '' : sk.kode)
         .trim()
-        .replace(/\\.0$/, '');
+        .replace(/\.0$/, '');
       var lamaSimda = simdaByKode[kode] || {};
 
       return Object.assign({
