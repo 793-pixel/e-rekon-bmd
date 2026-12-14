@@ -115,6 +115,7 @@ function validSnapshot(data: unknown): data is Record<string, unknown> {
   const scoped = d.dataSkpd as Record<string, unknown> | undefined;
   if (skpdRows.length && !scoped) return false;
   if (scoped && !skpdRows.every((row) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return false;
     const entry = scoped[String(row.id)];
     return !!entry && typeof entry === "object" && !Array.isArray(entry);
   })) return false;
