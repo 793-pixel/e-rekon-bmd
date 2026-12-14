@@ -169,6 +169,23 @@
         if(bar){
           var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.style.cssText='font-size:11px;color:#64748b;margin-right:6px';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);
           var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
+          var changePassword=document.createElement('button');changePassword.className='btn';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
+            var oldPassword=prompt('Masukkan password saat ini:');
+            if(oldPassword===null)return;
+            var newPassword=prompt('Password baru (minimal 12 karakter):');
+            if(newPassword===null)return;
+            if(newPassword.length<12||newPassword.length>256){alert('Password baru harus 12–256 karakter.');return;}
+            var confirmPassword=prompt('Ulangi password baru:');
+            if(confirmPassword===null)return;
+            if(confirmPassword!==newPassword){alert('Konfirmasi password baru tidak sama.');return;}
+            changePassword.disabled=true;
+            call('apiChangeOwnPassword',[token,oldPassword,newPassword],function(result){
+              changePassword.disabled=false;
+              if(result&&result.ok)alert('Password berhasil diganti.');
+              else alert(result&&result.message||'Password gagal diganti.');
+            },function(err){changePassword.disabled=false;alert(err&&err.message||'Password gagal diganti.');});
+          };
+          bar.appendChild(changePassword);
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
         }
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
