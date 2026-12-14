@@ -52,6 +52,10 @@ Deno.serve(async (req: Request) => {
     const headers = new Headers({
       "Cache-Control": path === "index.html" ? "no-store" : "public, max-age=300",
       "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
       "Content-Type": CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream",
     });
     const etag = upstream.headers.get("etag");
