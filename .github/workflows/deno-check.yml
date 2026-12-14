@@ -1,4 +1,4 @@
-name: E-REKON Automated Audit Checks - Browser Preview Confirmation
+name: E-REKON Automated Audit Checks - Browser Preview Confirmation v2
 
 on:
   push:
