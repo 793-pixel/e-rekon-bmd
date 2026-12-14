@@ -64,11 +64,13 @@ var db;
 var peringatanDataLokal = '';
 var dataLokalMentah = null;
 try {
-  // Authenticated Google Drive data is authoritative; never fall back to an empty browser copy.
+  // Authenticated Supabase data is authoritative; never fall back to an unrelated browser copy.
   var dataServer = window.EREKON_INITIAL_DATA;
   if (dataServer !== null && dataServer !== undefined) {
     if (!validasiStrukturDb(dataServer)) throw new Error('Struktur data dari Google Drive tidak valid.');
     db = JSON.parse(JSON.stringify(dataServer));
+  } else if (window.EREKON_SUPABASE_MODE) {
+    db = JSON.parse(JSON.stringify(DEF));
   } else {
     dataLokalMentah = localStorage.getItem('spn_bmd_v2');
     if (dataLokalMentah) {
@@ -1765,7 +1767,7 @@ window.importMasterSkpdExcel = function(ev) {
 
 
 function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function adminCall(name,args,success){var r=google.script.run.withSuccessHandler(success).withFailureHandler(function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});r[name].apply(r,args);}
+function adminCall(name,args,success){if(!window.EREKON_API){alert('Penghubung server belum siap.');return;}window.EREKON_API.call(name,args,success,function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});}
 function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Tambah Akun Operator</h2></div><div class="g3"><div class="fg"><label>Nama Operator</label><input id="userNewName" maxlength="100"></div><div class="fg"><label>Username</label><input id="userNewUsername" maxlength="40"></div><div class="fg"><label>Password sementara</label><input id="userNewPassword" type="password" placeholder="Minimal 12 karakter"></div></div><button class="btn btn-p" onclick="buatAkunOperator()">Buat Akun</button><p style="font-size:11px;color:#64748b">Operator wajib mengganti password sementara saat login pertama.</p></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
 window.muatDaftarPengguna=function(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;adminCall('apiAdminListUsers',[window.EREKON_SESSION_TOKEN],function(users){var el=document.getElementById('daftarPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login Terakhir</th><th>Tindakan</th></tr></thead><tbody>'+(users||[]).map(function(u){var dt=u.lastLoginAt?new Date(u.lastLoginAt).toLocaleString('id-ID'):'Belum pernah';var safeId=/^[0-9a-f-]{36}$/i.test(String(u.id||''))?String(u.id):'';var a=u.role==='operator'&&safeId?'<button class="btn" onclick="resetPasswordOperator(\''+safeId+'\')">Reset Password</button> <button class="btn" onclick="ubahStatusOperator(\''+safeId+'\','+(!u.active)+')">'+(u.active?'Nonaktifkan':'Aktifkan')+'</button>':'Administrator';return '<tr><td>'+escapeHtmlApp(u.name)+'</td><td>'+escapeHtmlApp(u.username)+'</td><td>'+(u.active?'Aktif':'Nonaktif')+'</td><td>'+escapeHtmlApp(dt)+'</td><td>'+a+'</td></tr>';}).join('')+'</tbody></table></div>';});};
 window.buatAkunOperator=function(){var n=document.getElementById('userNewName'),u=document.getElementById('userNewUsername'),p=document.getElementById('userNewPassword');if(!n||!u||!p||!n.value.trim()||!u.value.trim()||p.value.length<12){alert('Lengkapi nama, username, dan password sementara minimal 12 karakter.');return;}adminCall('apiAdminCreateOperator',[window.EREKON_SESSION_TOKEN,n.value,u.value,p.value],function(){alert('Akun operator berhasil dibuat.');n.value='';u.value='';p.value='';muatDaftarPengguna();});};
@@ -2106,12 +2108,11 @@ window.cetakSemua = function() {
     };
   }
 
-  if (window.EREKON_SESSION_TOKEN && typeof google !== 'undefined' && google.script && google.script.run) {
-    var runner = google.script.run
-      .withSuccessHandler(function(result) { tampilkanCetak(result && result.printedBy ? result.printedBy : ''); })
-      .withFailureHandler(function(error) { alert('Pencetakan dibatalkan karena audit gagal: ' + (error && error.message ? error.message : 'kesalahan server')); });
-    runner.apiRecordPrint(window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD');
-  } else {
+  if (window.EREKON_SESSION_TOKEN && window.EREKON_API) {
+    window.EREKON_API.call('apiRecordPrint',
+      [window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD'],
+      function () {}, function (err) { console.warn('Audit cetak tidak tercatat:', err); });
+  }
     tampilkanCetak('');
   }
 };
