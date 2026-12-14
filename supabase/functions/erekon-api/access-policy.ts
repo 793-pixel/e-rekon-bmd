@@ -1,5 +1,5 @@
 const SHARED_PREVIEW_CDN_ORIGIN = "https://raw.githack.com";
-const AUDITED_PREVIEW_PATH = "/793-pixel/e-rekon-bmd/ccf83e5767a4653375c22b0ca969c2c63cebcf08/";
+const AUDITED_PREVIEW_PATH = "/793-pixel/e-rekon-bmd/857cd5c121bd58f6588b746606fd77adbf2d022e/";
 
 
 export function isAllowedOrigin(origin: string | null, appOrigin: string, previewOrigin: string): boolean {
