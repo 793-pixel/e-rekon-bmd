@@ -2334,13 +2334,14 @@ window.impJSON = function(e) {
     var simdaAktif = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
     var simdaAktifTerimpor = simdaAktif.some(function(row) { return row && row.masterOnly !== true; });
     var simdaBackup = dataBaru.simda && Array.isArray(dataBaru.simda.rows) ? dataBaru.simda.rows : [];
+    var simdaBackupTerimpor = simdaBackup.some(function(row) { return row && row.masterOnly !== true; });
     if ((db.skpd || []).length && !(dataBaru.skpd || []).length) {
       alert('Pemulihan dibatalkan. Backup ini tidak memiliki Master SKPD, sedangkan data aktif memilikinya.');
       e.target.value = '';
       return;
     }
-    if (simdaAktifTerimpor && !simdaBackup.length) {
-      alert('Pemulihan dibatalkan. Backup ini tidak memiliki data Saldo Akhir SIMDA, sedangkan data aktif memilikinya.');
+    if (simdaAktifTerimpor && !simdaBackupTerimpor) {
+      alert('Pemulihan dibatalkan. Backup ini tidak memiliki saldo SIMDA hasil impor, sedangkan data aktif memilikinya.');
       e.target.value = '';
       return;
     }
