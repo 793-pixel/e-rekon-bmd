@@ -31,6 +31,7 @@
       var res = await fetch(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        referrerPolicy: 'unsafe-url',
         body: JSON.stringify(Object.assign({ action: action }, payload || {}))
       });
       var result;
