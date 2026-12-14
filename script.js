@@ -1974,13 +1974,14 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("inventari") >= 0) return "1g";
   if (j.indexOf("tukar") >= 0) return "1h";
   if (j.indexOf("pembatalan") >= 0) return "1i";
+  if (j.indexOf("status penggunaan") >= 0) return "7b";
+  if (j.indexOf("penghapusan") >= 0 && j.indexOf("putusan") >= 0) return "7c";
   if (j.indexOf("transfer") >= 0 || j.indexOf("pengalihan") >= 0 || j.indexOf("penyerahan") >= 0) return "2a";
   if (j.indexOf("penerimaan internal") >= 0) return "3";
   if (j.indexOf("pengeluaran internal") >= 0) return "4";
   if (j.indexOf("reklasifikasi") >= 0) return "5";
   if (j.indexOf("koreksi") >= 0 || j.indexOf("kapitalisasi") >= 0) return "6";
   if (j.indexOf("pemindahtanganan") >= 0) return "7a";
-  if (j.indexOf("status penggunaan") >= 0) return "7b";
   if (j.indexOf("peraturan") >= 0) return "7d";
   if (j.indexOf("pemusnahan") >= 0) return "7e";
   if (j.indexOf("penghapusan") >= 0 || j.indexOf("rusak") >= 0) return "7f";
