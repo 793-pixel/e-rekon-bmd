@@ -36,6 +36,8 @@ jobs:
               open(f"/tmp/inline-{i}.js", "w", encoding="utf-8").write(source)
           PY
           for file in /tmp/inline-*.js; do node --check "$file"; done
+      - name: Test BAR mutation classification
+        run: node tests/map-barang.test.cjs
 
   edge-function-types:
     runs-on: ubuntu-latest
