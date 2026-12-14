@@ -21,6 +21,7 @@ The Edge Function secret `APP_ORIGIN` must match the exact GitHub Pages origin: 
 - Operators cannot initialize the database and cannot enter until the administrator has prepared it.
 - Once initialized, the server snapshot is authoritative. Browser-local legacy data is not automatically substituted.
 - Master SKPD and operational data are entered through the application after initialization.
+- The opening-balance Excel template includes `PERSEDIAAN`. That column is optional when importing older templates; if absent, the existing opening inventory balance is preserved.
 - Normal saves use a server revision number. The Edge Function checks the operator's proposed changes against the current server snapshot, and the database save RPC independently preserves protected master and opening-balance data.
 - Operators may work with operational mutation and manager-balance fields; they cannot change Master SKPD, pejabat, opening balances, SIMDA imports, or BAR identity settings.
 - Users can change their own password after login; reset passwords issued by the administrator force a password change at next login.
