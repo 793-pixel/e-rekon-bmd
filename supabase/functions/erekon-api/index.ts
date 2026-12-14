@@ -1,8 +1,7 @@
 // E-REKON BMD — Supabase Edge API
 // All privileged database access stays server-side. Never expose SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
-import { isAllowedOrigin } from "./cors-policy.ts";
+import { isAllowedOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
