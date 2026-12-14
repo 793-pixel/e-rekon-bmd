@@ -68,7 +68,7 @@ jobs:
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
-          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/857cd5c121bd58f6588b746606fd77adbf2d022e/" /tmp/erekon-preview.headers
+          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/67f3ed845b890a76c62f940ec2ec13167bc783bc/" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg; do
             curl --location --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
@@ -88,7 +88,7 @@ jobs:
           code=$(curl --silent --show-error -o /tmp/erekon-cors-allowed.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
-            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/857cd5c121bd58f6588b746606fd77adbf2d022e/index.html" \
+            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/67f3ed845b890a76c62f940ec2ec13167bc783bc/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"x","password":"invalid"}')
           test "$code" = "401"
