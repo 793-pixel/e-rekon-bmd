@@ -30,6 +30,7 @@ All requests are JSON POST requests to the deployed `erekon-api` function.
 - `adminCreateOperator`: `{ action, token, displayName, username, temporaryPassword }`
 - `adminResetOperatorPassword`: `{ action, token, userId, temporaryPassword }`
 - `adminSetOperatorActive`: `{ action, token, userId, active }`
+- `adminClearSimda`: `{ action, token, expectedRevision }` (administrator only; clears imported balances while preserving Master SKPD identity rows)
 - `bootstrapAdmin`: `{ action, bootstrapSecret, displayName, username, password }`
 
 Passwords must be at least 12 characters. Hashes use PBKDF2-HMAC-SHA256 with at least 120,000 iterations, compatible with the legacy Apps Script password hash format. Session tokens are random opaque values; only SHA-256 token hashes are stored in PostgreSQL. Sessions have a 30-minute sliding idle timeout.
