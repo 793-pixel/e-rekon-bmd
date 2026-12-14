@@ -2313,13 +2313,14 @@ window.impJSON = function(e) {
     }
 
     var simdaAktif = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+    var simdaAktifTerimpor = simdaAktif.some(function(row) { return row && row.masterOnly !== true; });
     var simdaBackup = dataBaru.simda && Array.isArray(dataBaru.simda.rows) ? dataBaru.simda.rows : [];
     if ((db.skpd || []).length && !(dataBaru.skpd || []).length) {
       alert('Pemulihan dibatalkan. Backup ini tidak memiliki Master SKPD, sedangkan data aktif memilikinya.');
       e.target.value = '';
       return;
     }
-    if (simdaAktif.length && !simdaBackup.length) {
+    if (simdaAktifTerimpor && !simdaBackup.length) {
       alert('Pemulihan dibatalkan. Backup ini tidak memiliki data Saldo Akhir SIMDA, sedangkan data aktif memilikinya.');
       e.target.value = '';
       return;
@@ -2335,6 +2336,18 @@ window.impJSON = function(e) {
       db = dataBaru;
       db.simda = db.simda || { rows: [], fileName: '', importedAt: null };
       if (!Array.isArray(db.simda.rows)) db.simda.rows = [];
+      if (!db.simda.rows.length && (db.skpd || []).length) {
+        db.simda.rows = db.skpd.map(function(sk) {
+          return {
+            masterOnly: true, kode: sk.kode, nama_satker: sk.nama,
+            tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+            jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+            konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+            aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+            jumlah_aset_lainnya: 0, keterangan: ''
+          };
+        });
+      }
       attachScopeGetters();
       sv();
       render();
