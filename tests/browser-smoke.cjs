@@ -17,7 +17,7 @@ const { chromium } = require("playwright");
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\\n");
     assert.ok(finalUrl.includes("/storage/v1/object/public/erekon-preview-static/index.html"), "preview should finish at the project-owned Storage page");
-    assert.match(documentType || "", /text\\/html/i, "browser document must be parsed as HTML");
+    assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
