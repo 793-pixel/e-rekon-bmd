@@ -319,9 +319,15 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
         const afterRows = afterMut[moduleKey];
         if (!Array.isArray(beforeRows) || !Array.isArray(afterRows)) return false;
         const unchangedBefore = beforeRows.filter((row) =>
-          !row || typeof row !== "object" || !transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+          !row || typeof row !== "object" ||
+          !(((row as Record<string, unknown>).paired === true ||
+             (row as Record<string, unknown>).transferRole === "IN") &&
+            transferIds.has(String((row as Record<string, unknown>).transferId ?? ""))));
         const unchangedAfter = afterRows.filter((row) =>
-          !row || typeof row !== "object" || !transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+          !row || typeof row !== "object" ||
+          !(((row as Record<string, unknown>).paired === true ||
+             (row as Record<string, unknown>).transferRole === "IN") &&
+            transferIds.has(String((row as Record<string, unknown>).transferId ?? ""))));
         if (!sameJson(unchangedBefore, unchangedAfter)) return false;
         const actualPairs = afterRows.filter((row) =>
           !!row && typeof row === "object" &&
