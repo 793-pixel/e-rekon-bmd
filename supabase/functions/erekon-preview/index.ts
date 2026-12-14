@@ -60,7 +60,10 @@ Deno.serve(async (req: Request) => {
     });
     const etag = upstream.headers.get("etag");
     if (etag) headers.set("ETag", etag);
-    return new Response(req.method === "HEAD" ? null : upstream.body, {
+    // Buffer the small, allowlisted static assets so the explicitly selected
+    // MIME type is preserved by the Edge Runtime response.
+    const body = req.method === "HEAD" ? null : await upstream.arrayBuffer();
+    return new Response(body, {
       status: upstream.status,
       headers,
     });
