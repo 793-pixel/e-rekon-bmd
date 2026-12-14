@@ -300,6 +300,9 @@ async function handle(action: string, input: Record<string, unknown>) {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
         if (currentError || !current) fail("Data aplikasi tidak dapat diperiksa sebelum penyimpanan.", 500);
+        if (Number(current.revision) !== expected) {
+          fail("Data aplikasi telah diperbarui pengguna lain. Muat ulang sebelum menyimpan.", 409);
+        }
         if (!operatorSnapshotAllowed(current.data, input.data as Record<string, unknown>)) {
           fail("Operator hanya dapat mengubah mutasi dan saldo akhir yang diizinkan. Master SKPD, saldo awal, SIMDA, identitas resmi, dan pengaturan aplikasi hanya dapat diubah administrator.", 403);
         }
