@@ -2277,7 +2277,7 @@ window.cetakSemua = function() {
       }
       pa.innerHTML = h + footer;
       window.onafterprint = function() { pa.innerHTML = ''; };
-      setTimeout(function() { window.print(); }, 100);
+      try { window.focus(); window.print(); } catch (printError) { alert('Dialog cetak tidak dapat dibuka. Pastikan browser mengizinkan pencetakan, lalu coba kembali.'); }
       return;
     }
 
