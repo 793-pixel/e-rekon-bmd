@@ -68,7 +68,9 @@ jobs:
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
-          grep -qi "content-type: text/html" /tmp/erekon-preview.headers
+          grep -qi "location: https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview-static/index.html" /tmp/erekon-preview.headers
+          curl --fail --silent --show-error -D /tmp/erekon-storage.headers -o /dev/null "https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview-static/index.html"
+          grep -qi "content-type: text/html" /tmp/erekon-storage.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png; do
             curl --location --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
