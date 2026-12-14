@@ -329,6 +329,28 @@ async function handle(action: string, input: Record<string, unknown>) {
       if (serialized.length > MAX_DATA_CHARS) fail("Ukuran data aplikasi melebihi batas 8 MB.");
       const expected = Number(input.expectedRevision);
       if (!Number.isSafeInteger(expected) || expected < 0) fail("Nomor revisi data tidak valid.");
+      // The first administrator save may create the singleton state directly from
+      // the complete snapshot currently held by the app. Never initialize from a
+      // blank/default payload and never overwrite an existing state.
+      if (user.role === "admin" && expected === 0) {
+        const { data: existing, error: readError } = await db.from("erekon_application_state")
+          .select("revision").eq("singleton", true).maybeSingle();
+        if (readError) fail("Status data aplikasi tidak dapat diperiksa sebelum penyimpanan.", 500);
+        if (!existing) {
+          const { data: created, error: insertError } = await db.from("erekon_application_state")
+            .insert({ singleton: true, data: input.data, revision: 1, updated_by: user.id })
+            .select("revision,updated_at").single();
+          if (!insertError && created) {
+            await audit(user, "application_initialize", "application", "Snapshot awal aplikasi dibuat melalui penyimpanan administrator");
+            return { ok: true, revision: Number(created.revision), savedAt: created.updated_at, initialized: true };
+          }
+          // A concurrent first save may win the singleton insert. Let the normal
+          // revision check below report the conflict; do not replace that snapshot.
+          if (insertError?.code !== "23505") {
+            fail(insertError?.message || "Snapshot awal aplikasi gagal disimpan.", 409);
+          }
+        }
+      }
       if (user.role === "operator") {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
