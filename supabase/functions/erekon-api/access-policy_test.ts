@@ -1,4 +1,4 @@
-import { operatorSnapshotAllowed } from "./access-policy.ts";
+import { isAllowedOrigin, operatorSnapshotAllowed } from "./access-policy.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -196,4 +196,19 @@ Deno.test("operator can move a transfer to a different destination with one matc
   (scopes.C.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
   syncRoot(next);
   assert(operatorSnapshotAllowed(before, next), "transfer destination change should preserve a single pair");
+});
+
+
+Deno.test("API CORS allows the dedicated Supabase preview origin", () => {
+  assert(isAllowedOrigin("https://cdctygruztogbklmjtne.supabase.co", "", "https://cdctygruztogbklmjtne.supabase.co"), "project preview origin should be allowed");
+});
+Deno.test("API CORS allows a configured dedicated app origin", () => {
+  assert(isAllowedOrigin("https://bmd.example.go.id", "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "configured app origin should be allowed");
+});
+Deno.test("API CORS rejects the shared raw.githack origin even if configured", () => {
+  assert(!isAllowedOrigin("https://raw.githack.com", "https://raw.githack.com", "https://cdctygruztogbklmjtne.supabase.co"), "shared CDN origin must be rejected");
+});
+Deno.test("API CORS rejects unrelated and missing origins", () => {
+  assert(!isAllowedOrigin("https://attacker.example", "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "unrelated origin must be rejected");
+  assert(!isAllowedOrigin(null, "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "missing origin must be rejected");
 });
