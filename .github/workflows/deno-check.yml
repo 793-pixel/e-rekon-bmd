@@ -68,9 +68,7 @@ jobs:
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
-          grep -qi "location: https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview-static/index.html" /tmp/erekon-preview.headers
-          curl --fail --silent --show-error -D /tmp/erekon-storage.headers -o /dev/null "https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview-static/index.html"
-          grep -qi "content-type: text/html" /tmp/erekon-storage.headers
+          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png; do
             curl --location --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
@@ -87,9 +85,17 @@ jobs:
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"x","password":"x"}')
           test "$allowed_code" = "401"
+          code=$(curl --silent --show-error -o /tmp/erekon-cors-allowed.json -w "%{http_code}" \
+            -X POST "$API" \
+            -H "Origin: https://raw.githack.com" \
+            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/index.html" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"login","username":"x","password":"invalid"}')
+          test "$code" = "401"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
+            -H "Referer: https://raw.githack.com/attacker/other-repo/main/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"audit-test","password":"invalid"}')
           test "$code" = "403"
