@@ -2087,7 +2087,7 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     var val = round4(parts.reduce(function(total, r) { return total + (isAkhir ? r.ap : r.aw); }, 0));
     var sel = round4(parts.reduce(function(total, r) { return total + r.sel; }, 0));
     var sesuai = isAkhir ? (sel === 0) : true;
-    var tanpaCentang = (k === 'akum_amortisasi_atb' || k === 'akum_penyusutan_aset_lainnya');
+    var tanpaCentang = keys.some(function(key) { return key === 'akum_amortisasi_atb' || key === 'akum_penyusutan_aset_lainnya'; });
     return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(val===0?'':rp2(val))+'</td>' +
       '<td class="ctr">'+(!tanpaCentang && sesuai?'√':'')+'</td><td class="ctr">'+(!tanpaCentang && !sesuai?'√':'')+'</td><td>'+(isAkhir&&sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
