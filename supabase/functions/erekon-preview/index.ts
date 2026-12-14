@@ -19,11 +19,15 @@ Deno.serve((req: Request) => {
   }
   const asset = ASSETS[path] || (path === "/" ? ASSETS["/index.html"] : undefined);
   if (!asset) return new Response("Not Found", { status: 404 });
-  const headers = new Headers({
-    "Content-Type": (path === "/" || path === "/index.html") ? "text/html; charset=utf-8" : asset.type,
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Cache-Control": "no-store"
+  const isHtml = path === "/" || path === "/index.html";
+  const contentType = isHtml ? "text/html; charset=utf-8" : asset.type;
+  return new Response(req.method === "HEAD" ? null : asset.body, {
+    status: 200,
+    headers: {
+      "content-type": contentType,
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "cache-control": "no-store"
+    }
   });
-  return new Response(req.method === "HEAD" ? null : asset.body, { status: 200, headers });
 });
