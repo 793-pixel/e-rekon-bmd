@@ -6,7 +6,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "";
 const PREVIEW_ORIGIN = "https://cdctygruztogbklmjtne.supabase.co";
-const CDN_ORIGIN = "https://cdn.jsdelivr.net";
+const CDN_ORIGIN = "https://raw.githack.com";
 const isAllowedOrigin = (origin: string | null) => !!origin && (origin === APP_ORIGIN || origin === PREVIEW_ORIGIN || origin === CDN_ORIGIN);
 const SESSION_MINUTES = 30;
 const PASSWORD_ITERATIONS = 120000;
