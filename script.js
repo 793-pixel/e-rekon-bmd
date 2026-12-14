@@ -1149,7 +1149,7 @@ window.importSimdaExcel = function(event) {
 
       (db.skpd || []).forEach(function(s) {
         var kode = normalisasiKode(s.kode);
-        if (kode) kodeMaster[kode] = true;
+        if (kode) kodeMaster[kode] = s;
       });
 
       var kodeTidakDikenal = [];
@@ -1183,7 +1183,8 @@ window.importSimdaExcel = function(event) {
 
         hasil.push({
           kode: kode,
-          nama_satker: nama,
+          // Nama SKPD mengikuti Master SKPD agar kedua tabel selalu konsisten.
+          nama_satker: kodeMaster[kode].nama,
 
           tanah: angkaExcel(
             ambil(r, ['TANAH'])
