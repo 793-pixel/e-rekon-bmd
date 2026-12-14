@@ -525,7 +525,7 @@ window.toggleTransferField = function() {
   if(tw)tw.style.display=j&&j.dynamicTarget?'block':'none';
   if(nw)nw.style.display=j&&j.internalReclass?'block':'none';
   var pw=document.getElementById('pemanfaatan-party-wrap'), kibKeys=['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
-  var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&j.asal==='sewa'));
+  var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&(j.asal==='sewa'||j.asal==='pinjam')));
   if(pw)pw.style.display=perluPihak?'block':'none';
 };
 
