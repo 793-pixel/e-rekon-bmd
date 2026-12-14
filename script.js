@@ -276,6 +276,7 @@ function buildReklasifikasiKembali(src, x) {
 
 function sv() { if (!window.EREKON_CURRENT_USER && typeof window.EREKON_REMOTE_SAVE !== 'function') localStorage.setItem('spn_bmd_v2', JSON.stringify(db)); if (typeof window.EREKON_REMOTE_SAVE === 'function') window.EREKON_REMOTE_SAVE(db); }
 function rp(n) { return new Intl.NumberFormat('id-ID').format(Math.round(n||0)); }
+function round4(n) { return Number(Number(n || 0).toFixed(4)); }
 function rpMutasi(n, digits) { var d = digits === 4 ? 4 : 2; return new Intl.NumberFormat('id-ID', { minimumFractionDigits:d, maximumFractionDigits:d }).format(Number(n||0)); }
 function digitMutasi(rows, field) { return (rows||[]).some(function(x){ return Number(x[field]||0)!==0 && x.desimal===4; }) ? 4 : 2; }
 function tglIndo(s) {
@@ -361,7 +362,7 @@ function saldoSimda(k) {
   return kolom ? Number(row[kolom] || 0) : null;
 }
 function rekap(k) {
-  var aw = Number(db.awal[k] || 0);
+  var aw = round4(db.awal[k] || 0);
   var rows = getRows(k);
   var t = 0, kr = 0;
 
@@ -369,10 +370,12 @@ function rekap(k) {
     t += Number(x.t || 0);
     kr += Number(x.k || 0);
   });
+  t = round4(t);
+  kr = round4(kr);
 
-  var ap = aw + t - kr;
+  var ap = round4(aw + t - kr);
   var simda = saldoSimda(k);
-  var ag = simda === null ? Number(db.peng[k] || 0) : simda;
+  var ag = round4(simda === null ? Number(db.peng[k] || 0) : simda);
 
   return {
     aw: aw,
@@ -380,7 +383,7 @@ function rekap(k) {
     k: kr,
     ap: ap,
     ag: ag,
-    sel: ap - ag,
+    sel: round4(ap - ag),
     rows: rows
   };
 }
