@@ -158,7 +158,7 @@
     }
     function flushSave(){
       if(saving||!pending||!token)return;
-      saving=true;var snapshot=pending;pending=null;
+      saving=true;var snapshot=pending;pending=null;saveStatus('Menyimpan ke Supabase...',true);
       call('apiSaveApplicationData',[token,snapshot,dataRevision],function(result){
         saving=false;
         if(!result||!result.ok){if(!pending)pending=snapshot;saveStatus('Penyimpanan belum dikonfirmasi',false);say('Server tidak mengonfirmasi penyimpanan. Muat ulang aplikasi dan periksa koneksi dan status data di Supabase.');return;}
