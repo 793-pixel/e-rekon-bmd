@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cdctygruztogbklmjtne.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <title>Dashboard & Identitas BMD V.2</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./supabase-config.js"></script>
@@ -140,12 +141,17 @@
       }
     };
     var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
-    function readStoredToken(){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){return null;}}
-    function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
-    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
+    // Keep the bearer token only in this page's private closure. Never persist it
+    // on raw.githack's shared origin, where unrelated repositories share storage.
+    function readStoredToken(){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}return null;}
+    function storeToken(value){try{sessionStorage.removeItem('EREKON_SESSION_TOKEN');localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
+    function clearStoredToken(){try{localStorage.removeItem('EREKON_SESSION_TOKEN');sessionStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
     token=readStoredToken();
-    try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}
+    var unsafeContext=window.top!==window.self;
+    try{if(window.opener&&window.opener.location.origin===window.location.origin)unsafeContext=true;}catch(e){}
+    try{if(window.opener)window.opener=null;}catch(e){}
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
+    if(unsafeContext){say('Demi keamanan, buka aplikasi langsung di tab browser, bukan melalui jendela atau iframe dari situs lain.');form.querySelector('button[type="submit"]').disabled=true;}
     function say(t){msg.textContent=t||'';}
     function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}var retry=document.getElementById('cloudSaveRetry');if(retry){retry.style.display=!ok&&pending?'inline-block':'none';retry.disabled=false;}}
     function call(name,args,ok,fail){
@@ -226,6 +232,7 @@
         sc.src='./script.js';
         sc.onerror=function(){document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
+          window.EREKON_INITIAL_DATA = null;
           if(!window.EREKON_APP_READY){
             say('Aplikasi gagal diinisialisasi. Muat ulang halaman; sesi login tetap aman.');
             return;
@@ -274,7 +281,9 @@
     }
     ['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(token)resetIdle();},{passive:true});});
     form.addEventListener('submit',function(e){
-      e.preventDefault();var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='MEMERIKSA...';say('');
+      e.preventDefault();
+      if(unsafeContext){say('Demi keamanan, buka aplikasi langsung di tab browser.');return;}
+      var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='MEMERIKSA...';say('');
       call('apiLogin',[document.getElementById('authUsername').value,document.getElementById('authPassword').value],function(result){
         btn.disabled=false;btn.textContent='MASUK';
         if(!result||!result.ok){say(result&&result.message||'Login gagal.');return;}
