@@ -170,7 +170,7 @@
           var who=document.createElement('span');who.className='auth-userbar';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');bar.prepend(who);
           var out=document.createElement('button');out.className='btn';out.textContent='Keluar';out.onclick=function(){call('apiLogout',[token],function(){clearStoredToken();location.reload();});};bar.appendChild(out);
         }
-        // Pass the authenticated Drive snapshot into the app before script.js initializes its database.
+        // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
         sc.src='./script.js';
@@ -186,11 +186,14 @@
             host.prepend(panel);
             var note=document.getElementById('supabaseImportMessage');
             document.getElementById('supabaseStartFresh').onclick=function(){
-              if(!confirm('Mulai dengan data baru? Pilih ini hanya jika data lama sudah diamankan dan memang tidak akan diimpor.'))return;
-              note.textContent='Membuat data awal...';
+              if(!confirm('Siapkan database E-REKON BMD yang benar-benar kosong? Tidak ada data contoh yang akan diimpor.'))return;
+              var setupButton=this;
+              setupButton.disabled=true;
+              note.textContent='Menyiapkan database kosong...';
               call('apiInitializeApplicationData',[token,window.db],function(result){
-                if(result&&result.ok){note.textContent='Data awal berhasil dibuat. Aplikasi akan dimuat ulang.';setTimeout(function(){location.reload();},700);}
-              },function(err){note.textContent=err&&err.message||'Inisialisasi gagal.';});
+                if(result&&result.ok){note.textContent='Database kosong berhasil disiapkan. Aplikasi akan dimuat ulang.';setTimeout(function(){location.reload();},700);}
+                else{setupButton.disabled=false;note.textContent='Server belum mengonfirmasi inisialisasi. Silakan periksa kembali.';}
+              },function(err){setupButton.disabled=false;note.textContent=err&&err.message||'Inisialisasi gagal.';});
             };
           }
         };
