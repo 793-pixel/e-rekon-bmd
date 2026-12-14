@@ -93,34 +93,7 @@ try {
   peringatanDataLokal = 'Data tersimpan di browser tidak dapat dibaca atau strukturnya tidak sesuai. Aplikasi dibuka dengan data kosong. Salinan data bermasalah dipertahankan bila browser mengizinkan. Jangan simpan data baru sebelum memeriksa atau memulihkan backup.';
 }
 
-// Bersihkan dua SKPD uji coba yang tidak digunakan.
-(function() {
-  var namaUjiCoba = [
-    'Dinas Pendidikan Kota Sungai Penuh',
-    'Dinas Kesehatan Kota Sungai Penuh'
-  ];
-  var idDihapus = [];
-  [DEF.skpd, db.skpd].forEach(function(daftar) {
-    if (!Array.isArray(daftar)) return;
-    daftar.forEach(function(sk) {
-      if (namaUjiCoba.indexOf(String(sk.nama || '').trim()) !== -1) {
-        idDihapus.push(sk.id);
-      }
-    });
-    for (var i = daftar.length - 1; i >= 0; i--) {
-      if (namaUjiCoba.indexOf(String(daftar[i].nama || '').trim()) !== -1) {
-        daftar.splice(i, 1);
-      }
-    }
-  });
-  if (db.dataSkpd) {
-    idDihapus.forEach(function(id) { delete db.dataSkpd[id]; });
-  }
-  if (db.id && idDihapus.indexOf(db.id.skpd) !== -1) {
-    db.id.skpd = db.skpd && db.skpd.length ? db.skpd[0].id : '';
-  }
-  if (idDihapus.length) sv();
-})();
+// Tidak ada penghapusan otomatis berdasarkan nama SKPD; Master SKPD berasal dari data administrator.
 // DATA SALDO AKHIR SIMDA - DISIMPAN GLOBAL, TIDAK TERIKAT SKPD
 db.simda = db.simda || {
   rows: [],
