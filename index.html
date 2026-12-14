@@ -149,6 +149,11 @@
     function say(t){msg.textContent=t||'';}
     function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}}
     function call(name,args,ok,fail){
+      if(!window.EREKON_API||typeof window.EREKON_API.call!=='function'){
+        var unavailable=new Error('Penghubung ke server belum termuat. Periksa koneksi lalu muat ulang halaman.');
+        if(fail)fail(unavailable);else say(unavailable.message);
+        return;
+      }
       window.EREKON_API.call(name,args,ok,function(e){if(fail)fail(e);else say(e&&e.message||'Terjadi kesalahan server.');});
     }
     function flushSave(){
