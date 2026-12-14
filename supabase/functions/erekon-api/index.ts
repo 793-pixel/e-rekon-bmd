@@ -189,18 +189,21 @@ async function handle(action: string, input: Record<string, unknown>) {
       const username = String(input.username || "").trim().toLowerCase();
       const password = typeof input.password === "string" ? input.password : "";
       if (!/^[a-z0-9._-]{4,40}$/.test(username) || password.length > 256) fail("Username atau password tidak sesuai.", 401);
-      const { data: throttle } = await db.rpc("erekon_login_check", { p_username_key: username });
+      const { data: throttle, error: throttleError } = await db.rpc("erekon_login_check", { p_username_key: username });
+      if (throttleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
       if (throttle?.blocked) fail("Terlalu banyak percobaan login. Coba kembali setelah 15 menit.", 429);
       const { data: user } = await db.from("erekon_users").select("*").eq("username", username).maybeSingle();
       const candidate = user
         ? await passwordHash(password, user.password_salt, user.password_iterations)
         : await passwordHash(password || "invalid-password-placeholder", "erekon-invalid-user-salt");
       if (!user || !user.active || !equalConstantTime(candidate, user.password_hash)) {
-        await db.rpc("erekon_login_failure", { p_username_key: username });
+        const { error: failureError } = await db.rpc("erekon_login_failure", { p_username_key: username });
         await audit(user || null, "login_failed", "auth", "Percobaan login gagal");
+        if (failureError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
         fail("Username atau password tidak sesuai.", 401);
       }
-      await db.rpc("erekon_login_success", { p_username_key: username });
+      const { error: successError } = await db.rpc("erekon_login_success", { p_username_key: username });
+      if (successError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
       const rawToken = hex(crypto.getRandomValues(new Uint8Array(32)).buffer) + hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
       const tokenHash = await sha256(rawToken);
       const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60000).toISOString();
@@ -232,6 +235,7 @@ async function handle(action: string, input: Record<string, unknown>) {
       const { user } = await session(token, true);
       const oldPassword = typeof input.oldPassword === "string" ? input.oldPassword : "";
       const newPassword = input.newPassword;
+      if (oldPassword.length > 256) fail("Password lama tidak sesuai.");
       const oldHash = await passwordHash(oldPassword, user.password_salt, user.password_iterations);
       if (!equalConstantTime(oldHash, user.password_hash)) fail("Password lama tidak sesuai.", 400);
       validatePassword(newPassword);
