@@ -201,7 +201,7 @@
       try{
         dataRevision=Number(serverRevision)||0;
         window.EREKON_SUPABASE_MODE=true; window.EREKON_MIGRATION_PENDING=false;
-        token=window.EREKON_SESSION_TOKEN=token; window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
+        window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
         if(bar){
