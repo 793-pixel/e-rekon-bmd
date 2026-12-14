@@ -165,6 +165,40 @@ async function handle(action: string, input: Record<string, unknown>) {
       await audit(user, "password_changed", "account", "Pengguna mengganti password sendiri");
       return { ok: true, tokenHash };
     }
+    case "initializeApplicationData": {
+      const { user: admin } = await requireAdmin(token);
+      if (!validSnapshot(input.data)) fail("Struktur data awal aplikasi tidak valid.");
+      const serialized = JSON.stringify(input.data);
+      if (serialized.length > MAX_DATA_CHARS) fail("Ukuran data aplikasi melebihi batas 8 MB.");
+      const { data: existing, error: readError } = await db.from("erekon_application_state")
+        .select("revision").eq("singleton", true).maybeSingle();
+      if (readError) fail("Status data aplikasi tidak dapat diperiksa.", 500);
+      if (existing) fail("Data aplikasi sudah diinisialisasi. Penyimpanan awal ditolak agar data tidak tertimpa.", 409);
+      const { error } = await db.from("erekon_application_state").insert({
+        singleton: true, data: input.data, revision: 1, updated_by: admin.id,
+      });
+      if (error) fail("Data awal gagal disimpan. Periksa apakah administrator lain sudah menginisialisasi aplikasi.", 409);
+      await audit(admin, "application_initialize", "application", "Snapshot awal aplikasi dibuat");
+      return { ok: true, revision: 1 };
+    }
+    case "adminGetAuditLog": {
+      await requireAdmin(token);
+      const limit = Math.max(1, Math.min(Number(input.limit) || 100, 500));
+      const { data, error } = await db.from("erekon_audit_logs")
+        .select("occurred_at,display_name,username,action,module,detail")
+        .order("occurred_at", { ascending: false }).limit(limit);
+      if (error) fail("Audit aktivitas gagal dimuat.", 500);
+      return (data || []).map((row) => ({
+        at: row.occurred_at, name: row.display_name, username: row.username,
+        action: row.action, module: row.module, detail: row.detail,
+      }));
+    }
+    case "recordPrint": {
+      const { user } = await session(token);
+      const reportName = String(input.reportName || "Laporan").slice(0, 150);
+      await audit(user, "print", "reports", "Mencetak: " + reportName);
+      return { ok: true, printedBy: user.display_name };
+    }
     case "loadApplicationData": {
       const { user } = await session(token);
       const { data: state, error } = await db.from("erekon_application_state").select("data,revision").eq("singleton", true).maybeSingle();
