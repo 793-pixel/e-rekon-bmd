@@ -2279,6 +2279,19 @@ window.impJSON = function(e) {
       return;
     }
 
+    var simdaAktif = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+    var simdaBackup = dataBaru.simda && Array.isArray(dataBaru.simda.rows) ? dataBaru.simda.rows : [];
+    if ((db.skpd || []).length && !(dataBaru.skpd || []).length) {
+      alert('Pemulihan dibatalkan. Backup ini tidak memiliki Master SKPD, sedangkan data aktif memilikinya.');
+      e.target.value = '';
+      return;
+    }
+    if (simdaAktif.length && !simdaBackup.length) {
+      alert('Pemulihan dibatalkan. Backup ini tidak memiliki data Saldo Akhir SIMDA, sedangkan data aktif memilikinya.');
+      e.target.value = '';
+      return;
+    }
+
     if (!confirm('Muat backup ini dan ganti seluruh data yang sedang terbuka? Pastikan backup data saat ini sudah disimpan.')) {
       e.target.value = '';
       return;
@@ -2310,6 +2323,10 @@ window.impJSON = function(e) {
 };
   window.resetData = function() {
     if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat mereset seluruh data aplikasi.');return;}
+    if ((db.skpd || []).length || (db.simda && db.simda.rows && db.simda.rows.length)) {
+      alert('Reset penuh diblokir untuk melindungi Master SKPD dan data Saldo Akhir SIMDA. Gunakan pemulihan dari backup yang lengkap bila perlu mengganti data.');
+      return;
+    }
     if (confirm("Reset data?")) {
       db = JSON.parse(JSON.stringify(DEF));
 
