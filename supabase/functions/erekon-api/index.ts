@@ -203,7 +203,10 @@ async function handle(action: string, input: Record<string, unknown>) {
       const { user } = await session(token);
       const { data: state, error } = await db.from("erekon_application_state").select("data,revision").eq("singleton", true).maybeSingle();
       if (error) fail("Data aplikasi gagal dimuat.", 500);
-      if (!state) fail("Data aplikasi belum diinisialisasi oleh administrator.", 404);
+      if (!state) {
+        if (user.role === "admin") return { data: null, revision: 0, user: publicUser(user) };
+        fail("Data aplikasi belum diinisialisasi oleh administrator.", 404);
+      }
       return { data: state.data, revision: Number(state.revision) || 0, user: publicUser(user) };
     }
     case "saveApplicationData": {
