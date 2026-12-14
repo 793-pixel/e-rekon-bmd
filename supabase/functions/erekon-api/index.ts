@@ -204,7 +204,17 @@ async function handle(action: string, input: Record<string, unknown>) {
       return { ok: true, user: publicUser(user) };
     }
     case "logout": {
-      if (token) await db.from("erekon_sessions").delete().eq("token_hash", await sha256(token));
+      if (token) {
+        const tokenHash = await sha256(token);
+        const { data: activeSession } = await db.from("erekon_sessions")
+          .select("user_id").eq("token_hash", tokenHash).maybeSingle();
+        if (activeSession) {
+          const { data: logoutUser } = await db.from("erekon_users")
+            .select("id,display_name,username").eq("id", activeSession.user_id).maybeSingle();
+          await audit(logoutUser || null, "logout", "auth", "Logout berhasil");
+        }
+        await db.from("erekon_sessions").delete().eq("token_hash", tokenHash);
+      }
       return { ok: true };
     }
     case "changeOwnPassword": {
