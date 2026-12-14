@@ -1163,7 +1163,7 @@ window.importSimdaExcel = function(event) {
           ambil(r, ['NAMA SATKER', 'Nama Satker']) || ''
         ).trim();
 
-        if (!kode || !nama) return;
+        if (!kode) return;
 
         // Abaikan baris JUMLAH / TOTAL
         if (/^(jumlah|total)$/i.test(nama)) return;
