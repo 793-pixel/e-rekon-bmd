@@ -37,14 +37,16 @@ Deno.serve(async (req: Request) => {
     html = html.replace(/<head([^>]*)>/i, (head) =>
       head + `<base href="${FRONTEND_BASE}"><meta http-equiv="Content-Security-Policy" content="${CSP}">`
     );
-    const headers = new Headers({
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Content-Security-Policy": CSP,
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
+    return new Response(req.method === "HEAD" ? null : html, {
+      status: 200,
+      headers: {
+        "content-type": "text/html",
+        "cache-control": "no-store",
+        "content-security-policy": CSP,
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+      },
     });
-    return new Response(req.method === "HEAD" ? null : html, { status: 200, headers });
   } catch (_error) {
     return new Response("Gagal menghubungi sumber frontend preview.", {
       status: 502,
