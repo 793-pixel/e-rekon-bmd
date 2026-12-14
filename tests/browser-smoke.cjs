@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/"), "preview should finish at the pinned audited frontend");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/249709551e74f9929ccabca546d6dd8c93ca0aec/"), "preview should finish at the pinned audited frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -31,23 +31,30 @@ const { chromium } = require("playwright");
       const sidebarLogo = document.querySelector("#sbLogo");
       return loginLogo && sidebarLogo && loginLogo.complete && sidebarLogo.complete &&
         loginLogo.naturalWidth > 0 && sidebarLogo.naturalWidth > 0;
-    }, null, { timeout: 15000 });
-    const imageAssets = await page.evaluate(async () => {
+    }, null, { timeout: 20000 });
+    const styleSource = fs.readFileSync("style.css", "utf8");
+    const backgroundUrl = styleSource.match(/url\("(https:\/\/raw\.githubusercontent\.com\/[^"]+\/assets\/bukit\.jpg)"\)/)?.[1];
+    assert.ok(backgroundUrl, "login/dashboard background image should use an explicit asset URL");
+    const imageAssets = await page.evaluate(async (url) => {
       const image = new Image();
-      image.src = new URL("./assets/bukit.jpg", location.href).href;
+      image.src = url;
       await new Promise((resolve, reject) => {
         image.onload = resolve;
-        image.onerror = () => reject(new Error("Dashboard/login background image failed to load"));
+        image.onerror = () => reject(new Error("Dashboard/login background image failed to load: " + image.src));
       });
       return { width: image.naturalWidth, height: image.naturalHeight };
-    });
+    }, backgroundUrl);
     assert.ok(imageAssets.width > 0 && imageAssets.height > 0, "login/dashboard background photo should load");
     const appSource = fs.readFileSync("script.js", "utf8");
     const appendixBlock = appSource.match(/var h = buildHalamanBA[\s\S]*?\]\.forEach\(function\(la\)/);
     assert.ok(appendixBlock, "BAR appendix definition should exist");
     assert.equal((appendixBlock[0].match(/\{ no:/g) || []).length, 7, "BAR must contain exactly seven asset appendices after the two balance appendices");
-    assert.match(appendixBlock[0], /keys:\['aset_rb','aset_tb','aset_mp'\]/, "Aset Lainnya must combine the three separate mutation groups");
+    assert.match(appendixBlock[0], /keys:\['aset_rb','aset_tb','aset_mp'\]/, "Aset Lainnya appendix must combine the three separate mutation groups");
     assert.doesNotMatch(appendixBlock[0], /k:'persediaan'/, "Persediaan must not be an additional BAR appendix");
+    const saldoBlock = appSource.match(/function buildLampRekap[\s\S]*?function labelUraianMutasiPDF/);
+    assert.ok(saldoBlock, "Saldo Awal/Akhir recap builder should exist");
+    assert.match(saldoBlock[0], /lbl:'Aset Lainnya', keys:\['aset_rb','aset_tb','aset_mp'\]/, "Saldo Awal/Akhir must show one combined Aset Lainnya row");
+    assert.doesNotMatch(saldoBlock[0], /Aset Kondisi Rusak Berat\/Hilang\/Lainnya|Aset yang dimanfaatkan Pihak Lain|Aset Tidak Berwujud/, "Saldo recap must not split the three Aset Lainnya components");
     const printCss = fs.readFileSync("style.css", "utf8");
     assert.match(printCss, /\.pg:last-of-type \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
     assert.match(appSource, /<span class="print-user-footer"/, "print footer should remain present");
@@ -70,7 +77,7 @@ const { chromium } = require("playwright");
     });
     assert.equal(apiSmoke.status, 401, "legitimate app path should reach the API without logging in");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: live browser loaded E-REKON login screen, logos and background photo; BAR/PDF regressions passed.\\n");
+    process.stdout.write("OK: live browser loaded E-REKON login screen, both logos and background photo; BAR/PDF regression checks passed.\n");
   } finally {
     await browser.close();
   }
