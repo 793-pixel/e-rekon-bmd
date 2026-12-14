@@ -1683,7 +1683,7 @@ window.downloadSkpdTemplate = function() {
   downloadWorkbook(
     'Template_Master_SKPD.xlsx',
     ['Kode Satker', 'Nama SKPD', 'Kepala SKPD', 'NIP Kepala', 'Pengurus Barang', 'NIP Pengurus'],
-    [['0101', 'Dinas Contoh', 'Nama Kepala', '19700101 200001 1 001', 'Nama Pengurus', '19800101 200501 1 001']],
+    [],
     'Master SKPD'
   );
 };
