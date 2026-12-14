@@ -1732,7 +1732,9 @@ window.importMasterSkpdExcel = function(ev) {
       'Lanjutkan?'
     )) return;
 
-    // Hapus data SKPD yang tidak lagi ada dalam daftar baru
+    // Hapus data SKPD yang tidak lagi ada dalam daftar baru.
+    // Pasangan mutasi antar-SKPD ikut dibersihkan agar tidak menyisakan
+    // transaksi masuk/keluar yatim pada SKPD yang masih dipertahankan.
     var idAktifLama = db.id.skpd;
 
     var idValid = {};
@@ -1740,14 +1742,30 @@ window.importMasterSkpdExcel = function(ev) {
       idValid[sk.id] = true;
     });
 
+    var transferTerhapus = {};
     Object.keys(db.dataSkpd || {}).forEach(function(id) {
-      var masihAda = baru.some(function(sk) {
-        return sk.id === id;
+      if (idValid[id]) return;
+      var dataLama = db.dataSkpd[id] || {};
+      Object.keys(dataLama.mut || {}).forEach(function(k) {
+        (dataLama.mut[k] || []).forEach(function(row) {
+          if (row && row.transferId) transferTerhapus[row.transferId] = true;
+        });
       });
+    });
 
-      if (!masihAda) {
-        delete db.dataSkpd[id];
-      }
+    if (Object.keys(transferTerhapus).length) {
+      Object.keys(db.dataSkpd || {}).forEach(function(id) {
+        var scoped = db.dataSkpd[id];
+        Object.keys(scoped.mut || {}).forEach(function(k) {
+          scoped.mut[k] = (scoped.mut[k] || []).filter(function(row) {
+            return !row || !row.transferId || !transferTerhapus[row.transferId];
+          });
+        });
+      });
+    }
+
+    Object.keys(db.dataSkpd || {}).forEach(function(id) {
+      if (!idValid[id]) delete db.dataSkpd[id];
     });
 
     // Ganti daftar Master SKPD
@@ -2107,6 +2125,10 @@ function buildLampMatriks(la, ttd) {
 
 
 window.cetakSemua = function() {
+  if (!db.skpd || !db.skpd.length) {
+    alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
+    return;
+  }
   var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0], p = db.pj;
   var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
