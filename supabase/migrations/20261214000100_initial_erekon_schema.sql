@@ -84,9 +84,7 @@ declare
   v_user public.erekon_users%rowtype;
   v_state public.erekon_application_state%rowtype;
   v_safe jsonb;
-  v_item jsonb;
   v_skpd jsonb;
-  v_old_skpd jsonb;
   v_key text;
   v_old_value jsonb;
   v_new_value jsonb;
@@ -105,19 +103,31 @@ begin
     raise exception 'Password sementara wajib diganti sebelum menyimpan data.';
   end if;
 
-  if p_next_data is null or jsonb_typeof(p_next_data) <> 'object'
-     or jsonb_typeof(p_next_data->'id') <> 'object'
-     or jsonb_typeof(p_next_data->'pj') <> 'object'
-     or jsonb_typeof(p_next_data->'skpd') <> 'array' then
+  if p_next_data is null or jsonb_typeof(p_next_data) is distinct from 'object'
+     or jsonb_typeof(p_next_data->'id') is distinct from 'object'
+     or jsonb_typeof(p_next_data->'pj') is distinct from 'object'
+     or jsonb_typeof(p_next_data->'skpd') is distinct from 'array' then
     raise exception 'Struktur data aplikasi tidak lengkap atau tidak valid.';
+  end if;
+
+  if p_next_data ? 'dataSkpd'
+     and jsonb_typeof(p_next_data->'dataSkpd') is distinct from 'object' then
+    raise exception 'Struktur data per SKPD tidak valid.';
+  end if;
+  if p_next_data ? 'simda' and (
+       jsonb_typeof(p_next_data->'simda') is distinct from 'object'
+       or (p_next_data#>'{simda,rows}' is not null
+           and jsonb_typeof(p_next_data#>'{simda,rows}') is distinct from 'array')
+     ) then
+    raise exception 'Struktur Saldo Akhir SIMDA tidak valid.';
   end if;
 
   for v_skpd in select value from jsonb_array_elements(p_next_data->'skpd')
   loop
-    if jsonb_typeof(v_skpd) <> 'object'
-       or jsonb_typeof(v_skpd->'id') not in ('string','number')
+    if jsonb_typeof(v_skpd) is distinct from 'object'
+       or not coalesce(jsonb_typeof(v_skpd->'id') = any(array['string','number']), false)
        or coalesce(v_skpd->>'id','') = ''
-       or jsonb_typeof(v_skpd->'nama') <> 'string' then
+       or jsonb_typeof(v_skpd->'nama') is distinct from 'string' then
       raise exception 'Daftar Master SKPD tidak valid. Data tidak disimpan.';
     end if;
   end loop;
@@ -141,12 +151,12 @@ begin
     raise exception 'Penyimpanan ditolak: Master SKPD di server tidak boleh ditimpa daftar kosong.';
   end if;
 
-  if jsonb_typeof(v_state.data->'simda') = 'object'
-     and jsonb_typeof(v_state.data#>'{simda,rows}') = 'array'
-     and jsonb_array_length(v_state.data#>'{simda,rows}') > 0
-     and (jsonb_typeof(p_next_data#>'{simda,rows}') <> 'array'
-          or jsonb_array_length(p_next_data#>'{simda,rows}') = 0) then
-    raise exception 'Penyimpanan ditolak: data Saldo Akhir SIMDA tidak boleh ditimpa data kosong.';
+  if jsonb_typeof(v_state.data#>'{simda,rows}') = 'array'
+     and jsonb_array_length(v_state.data#>'{simda,rows}') > 0 then
+    if jsonb_typeof(p_next_data#>'{simda,rows}') is distinct from 'array'
+       or jsonb_array_length(p_next_data#>'{simda,rows}') = 0 then
+      raise exception 'Penyimpanan ditolak: data Saldo Akhir SIMDA tidak boleh ditimpa data kosong.';
+    end if;
   end if;
 
   v_safe := p_next_data;
