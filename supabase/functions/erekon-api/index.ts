@@ -153,7 +153,7 @@ async function handle(action: string, input: Record<string, unknown>) {
       return { ok: true };
     }
     case "changeOwnPassword": {
-      const { user, tokenHash } = await session(token, true);
+      const { user } = await session(token, true);
       const oldPassword = typeof input.oldPassword === "string" ? input.oldPassword : "";
       const newPassword = input.newPassword;
       const oldHash = await passwordHash(oldPassword, user.password_salt, user.password_iterations);
