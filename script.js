@@ -2247,21 +2247,18 @@ window.cetakSemua = function() {
   var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
   var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
   [
-    { no:3, k:'persediaan', nm:'Persediaan', lra:'LRA Belanja Barang Persediaan' },
-    { no:4, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
-    { no:5, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
-    { no:6, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
-    { no:7, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
-    { no:8, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
-    { no:9, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
-    { no:10, k:'aset_mp', nm:'Aset Dimanfaatkan Pihak Lain', lra:'LRA Belanja Aset Dimanfaatkan Pihak Lain' },
-    { no:11, k:'aset_tb', nm:'Aset Tidak Berwujud', lra:'LRA Belanja Aset Tidak Berwujud' },
-    { no:12, k:'aset_rb', nm:'Aset Rusak Berat', lra:'LRA Belanja Aset Rusak Berat' }
+    { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
+    { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
+    { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
+    { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
+    { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
+    { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
+    { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
   ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
 
   function tampilkanCetak(namaPencetak) {
     var footer = namaPencetak
-      ? '<div class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</div>'
+      ? '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: ' + escapeHtmlApp(namaPencetak) + '</span>'
       : '';
 
     // PC tetap memakai area cetak asli agar seluruh aturan layout dan page-break CSS aplikasi berlaku.

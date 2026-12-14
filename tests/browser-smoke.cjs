@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 (async () => {
@@ -20,11 +21,36 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/195a8b8eceee63416c6e8603ba12aa46440f7122/"), "preview should finish at the pinned audited frontend");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/COMMIT_SHA_PLACEHOLDER/"), "preview should finish at the pinned audited frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
+    await page.waitForFunction(() => {
+      const loginLogo = document.querySelector(".login-brand img");
+      const sidebarLogo = document.querySelector("#sbLogo");
+      return loginLogo && sidebarLogo && loginLogo.complete && sidebarLogo.complete &&
+        loginLogo.naturalWidth > 0 && sidebarLogo.naturalWidth > 0;
+    }, null, { timeout: 15000 });
+    const imageAssets = await page.evaluate(async () => {
+      const image = new Image();
+      image.src = new URL("./assets/bukit.jpg", location.href).href;
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Dashboard/login background image failed to load"));
+      });
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    });
+    assert.ok(imageAssets.width > 0 && imageAssets.height > 0, "login/dashboard background photo should load");
+    const appSource = fs.readFileSync("script.js", "utf8");
+    const appendixBlock = appSource.match(/var h = buildHalamanBA[\\s\\S]*?\\]\\.forEach\\(function\\(la\\)/);
+    assert.ok(appendixBlock, "BAR appendix definition should exist");
+    assert.equal((appendixBlock[0].match(/\\{ no:/g) || []).length, 7, "BAR must contain exactly seven asset appendices after the two balance appendices");
+    assert.match(appendixBlock[0], /keys:\\['aset_rb','aset_tb','aset_mp'\\]/, "Aset Lainnya must combine the three separate mutation groups");
+    assert.doesNotMatch(appendixBlock[0], /k:'persediaan'/, "Persediaan must not be an additional BAR appendix");
+    const printCss = fs.readFileSync("style.css", "utf8");
+    assert.match(printCss, /\\.pg:last-of-type \\{ page-break-after:auto; break-after:auto; \\}/, "the final PDF page must not force an extra blank page");
+    assert.match(appSource, /class="print-user-footer"[^>]*>Dicetak oleh:/, "print footer should remain present");
     assert.equal(await page.locator("#authForm input[type=password]").count(), 1, "password field should be present");
     assert.equal(await page.locator("#authForm button[type=submit]").count(), 1, "login submit button should be present");
     const tokenState = await page.evaluate(() => ({
