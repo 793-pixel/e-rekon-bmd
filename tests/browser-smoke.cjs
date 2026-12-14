@@ -78,6 +78,8 @@ const { chromium } = require("playwright");
     assert.match(saldoBlock[0], /lbl:'Aset Lain-lain \(Rusak Berat\)', k:'aset_rb'/, "Saldo recap must show Aset Lain-lain separately");
     assert.match(saldoBlock[0], /lbl:'Aset Tidak Berwujud', k:'aset_tb'/, "Saldo recap must show Aset Tidak Berwujud separately");
     assert.match(saldoBlock[0], /lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp'/, "Saldo recap must show Aset Dimanfaatkan Pihak Lain separately");
+    assert.match(saldoBlock[0], /lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:'akum_amortisasi_atb'/, "Saldo recap must include intangible amortization");
+    assert.match(saldoBlock[0], /lbl:'Akumulasi Penyusutan Aset Lainnya', k:'akum_penyusutan_aset_lainnya'/, "Saldo recap must include other-asset depreciation");
     assert.doesNotMatch(saldoBlock[0], /lbl:'Aset Lainnya', keys:\['aset_rb','aset_tb','aset_mp'\]/, "Saldo recap must not combine the three Aset Lainnya components");
     const printCss = fs.readFileSync("style.css", "utf8");
     assert.match(printCss, /\.pg:last-of-type \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
