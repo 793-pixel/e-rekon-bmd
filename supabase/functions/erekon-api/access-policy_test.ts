@@ -207,7 +207,7 @@ Deno.test("API CORS allows a configured dedicated app origin", () => {
 });
 Deno.test("API CORS permits raw.githack preflight but request path is separately restricted", () => {
   const origin = "https://raw.githack.com";
-  const appPath = "https://raw.githack.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/index.html";
+  const appPath = "https://raw.githack.com/793-pixel/e-rekon-bmd/ee4964c18f7cdc6ac3feee60fd4fd97f08f79b7e/index.html";
   assert(isAllowedOrigin(origin, origin, "https://cdctygruztogbklmjtne.supabase.co"), "shared origin must pass preflight");
   assert(isAllowedRequestOrigin(origin, appPath, origin, "https://cdctygruztogbklmjtne.supabase.co"), "audited app path should be allowed");
 });
