@@ -111,6 +111,14 @@ function validSnapshot(data: unknown): data is Record<string, unknown> {
   if (d.dataSkpd !== undefined && (!d.dataSkpd || typeof d.dataSkpd !== "object" || Array.isArray(d.dataSkpd))) return false;
   if (d.simda !== undefined && (!d.simda || typeof d.simda !== "object" || Array.isArray(d.simda) ||
       ((d.simda as Record<string, unknown>).rows !== undefined && !Array.isArray((d.simda as Record<string, unknown>).rows)))) return false;
+  const skpdRows = d.skpd as Array<Record<string, unknown>>;
+  const scoped = d.dataSkpd as Record<string, unknown> | undefined;
+  if (skpdRows.length && !scoped) return false;
+  if (scoped && !skpdRows.every((row) => {
+    const entry = scoped[String(row.id)];
+    return !!entry && typeof entry === "object" && !Array.isArray(entry);
+  })) return false;
+
   const ids = new Set<string>();
   const codes = new Set<string>();
   return (d.skpd as unknown[]).every((row) => {
