@@ -4,7 +4,7 @@
 
 - Working branch: `migration/supabase-foundation`.
 - Supabase project: created in the Singapore region.
-- SQL foundation: initial schema applied; a follow-up idempotent grant for the audit identity sequence is prepared in the branch and still needs to be applied to the live project.
+- SQL foundation: initial schema applied; a follow-up idempotent grant for the four server-accessed tables and audit identity sequence is prepared in the branch and still needs to be applied to the live project.
 - Edge Function `erekon-api`: deployed; recent branch-side permission and audit improvements have not yet been redeployed to the live function.
 - Administrator bootstrap: completed.
 - Administrator login: tested successfully.
