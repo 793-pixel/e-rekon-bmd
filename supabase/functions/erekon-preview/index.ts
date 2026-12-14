@@ -54,8 +54,8 @@ Deno.serve(async (req: Request) => {
     const body = req.method === "HEAD"
       ? null
       : isTextAsset ? await upstream.text() : await upstream.arrayBuffer();
-    const response = new Response(body, { status: upstream.status });
-    response.headers.set("Content-Type", contentType);
+    const typedBody = body === null ? null : new Blob([body], { type: contentType });
+    const response = new Response(typedBody, { status: upstream.status });
     response.headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("X-Frame-Options", "DENY");
