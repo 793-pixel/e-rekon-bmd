@@ -2,7 +2,7 @@ var LOGO_SPN = './assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
-  id: { skpd:"", no:"", tgl:"2026-12-31", per:"Semester II Tahun Anggaran 2026", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
+  id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
   pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jl. Depati Parbo Kota Sungai Penuh - Jambi", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
   skpd: [],
   awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
