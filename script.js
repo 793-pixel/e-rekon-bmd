@@ -2245,45 +2245,62 @@ function buildLampMatriks(la, ttd) {
 
 
 window.cetakSemua = function() {
-  if (!db.skpd || !db.skpd.length) {
-    alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
-    return;
-  }
-  var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0], p = db.pj;
-  var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama)+'</b><br>NIP. '+escapeHtmlApp(p.kbNip)+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka)+'</b><br>NIP. '+escapeHtmlApp(s.kaNip)+'</td></tr></table></div>';
-  var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
-  [
-    { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
-    { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
-    { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
-    { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
-    { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
-    { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
-    { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
-  ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
-
-  if (typeof window.EREKON_RECORD_PRINT === 'function') {
-    window.EREKON_RECORD_PRINT('Paket Berita Acara Rekonsiliasi BMD');
-  }
   var area = document.getElementById('print-area');
   if (!area) {
-    alert('Area cetak tidak ditemukan. Silakan muat ulang aplikasi.');
+    alert('Area cetak tidak ditemukan. Muat ulang aplikasi dan coba kembali.');
     return;
   }
-  area.innerHTML = h + '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
-  // Kembalikan mekanisme PC yang sebelumnya digunakan: cetak area #print-area
-  // di tab yang sama, dengan aturan layout dan pemisah halaman dari style.css.
-  window.onafterprint = function() {
-    area.innerHTML = '';
-    window.onafterprint = null;
-  };
   try {
-    window.focus();
-    window.print();
-  } catch (printError) {
+    if (!db || !db.skpd || !db.skpd.length) {
+      alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
+      return;
+    }
+    var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0];
+    var p = db.pj || {};
+    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama || '')+'</b><br>NIP. '+escapeHtmlApp(p.kbNip || '')+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka || '')+'</b><br>NIP. '+escapeHtmlApp(s.kaNip || '')+'</td></tr></table></div>';
+    var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
+    [
+      { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
+      { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
+      { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
+      { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
+      { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
+      { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
+      { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
+    ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
+    if (!h || !h.replace(/\\s/g, '').length) {
+      throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
+    }
+    area.innerHTML = h + '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
+    if (!area.innerHTML || !area.children.length) {
+      throw new Error('Konten dokumen tidak berhasil dimuat ke area cetak.');
+    }
+    window.onafterprint = function() {
+      area.innerHTML = '';
+      window.onafterprint = null;
+    };
+    // Beri browser satu kesempatan menyelesaikan layout sebelum dialog cetak dibuka.
+    window.requestAnimationFrame(function() {
+      window.requestAnimationFrame(function() {
+        try {
+          window.focus();
+          window.print();
+        } catch (printError) {
+          area.innerHTML = '';
+          window.onafterprint = null;
+          alert('Gagal membuka dialog cetak: ' + (printError && printError.message ? printError.message : printError));
+        }
+      });
+    });
+    if (typeof window.EREKON_RECORD_PRINT === 'function') {
+      try { window.EREKON_RECORD_PRINT('Paket Berita Acara Rekonsiliasi BMD'); }
+      catch (auditError) { console.warn('Audit cetak tidak tercatat:', auditError); }
+    }
+  } catch (err) {
     area.innerHTML = '';
     window.onafterprint = null;
-    alert('Dialog cetak tidak dapat dibuka. Pastikan browser mengizinkan pencetakan, lalu coba kembali.');
+    console.error('Gagal menyiapkan Paket BAR:', err);
+    alert('Paket BAR belum dapat dicetak. Penyebab: ' + (err && err.message ? err.message : String(err)));
   }
 };
 
