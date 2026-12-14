@@ -12,6 +12,10 @@ const { chromium } = require("playwright");
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
+    if ((await page.title()) === "External Content Notice | rawgit.hack") {
+      await page.getByRole("button", { name: "Open the page", exact: true }).click();
+      await page.waitForLoadState("load");
+    }
     const finalUrl = page.url();
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
