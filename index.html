@@ -187,6 +187,7 @@
       call('apiAdminClearSimda',[token,dataRevision],function(result){
         if(!result||!result.ok){if(failure)failure(new Error('Server tidak mengonfirmasi penghapusan SIMDA.'));return;}
         dataRevision=Number(result.revision)||dataRevision;
+        saveStatus('Tersimpan di Supabase',true);
         if(success)success(result);
       },function(err){if(failure)failure(err);});
     };
