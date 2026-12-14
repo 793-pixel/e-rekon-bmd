@@ -875,9 +875,11 @@ function vSaldoSimda() {
 function vAkhir() {
   var t1=0,t2=0,t3=0,t4=0,t5=0,t6=0;
   var trs = AKUN.map(function(a){
-    var r=rekap(a.k); t1+=r.aw; t2+=r.t; t3+=r.k; t4+=r.ap; t5+=r.ag; t6+=r.sel;
+    var r=rekap(a.k);
+    var simdaTersedia = saldoSimda(a.k) !== null;
+    t1+=r.aw; t2+=r.t; t3+=r.k; t4+=r.ap; t5+=r.ag; t6+=r.sel;
     return '<tr><td class="ctr"><b>'+a.kd+'</b></td><td>'+a.nm+'</td><td class="num">'+rp(r.aw)+'</td><td class="num">'+rp(r.t)+'</td><td class="num">'+rp(r.k)+'</td><td class="num"><b>'+rp(r.ap)+'</b></td>' +
-      '<td><input type="number" class="num" value="'+r.ag+'" onchange="db.peng[\''+a.k+'\']=Number(this.value||0);sv();render();"></td>' +
+      '<td><input type="number" class="num" value="'+r.ag+'" '+(simdaTersedia?'readonly title="Nilai mengikuti data impor SIMDA"':'onchange="db.peng[\''+a.k+'\']=Number(this.value||0);sv();render();"')+'></td>' +
       '<td class="num" style="color:'+(r.sel===0?'var(--ok)':'var(--er)')+'"><b>'+rp(r.sel)+'</b></td>' +
       '<td>'+(r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
