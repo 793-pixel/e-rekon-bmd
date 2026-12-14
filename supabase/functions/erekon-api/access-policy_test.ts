@@ -1,0 +1,181 @@
+import { operatorSnapshotAllowed } from "./access-policy.ts";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+function baseSnapshot(selected = "A") {
+  const ids = ["A", "B", "C"];
+  const dataSkpd: Record<string, Record<string, unknown>> = {};
+  for (const id of ids) {
+    dataSkpd[id] = {
+      awal: { kib_a: 0 },
+      peng: { kib_a: 0 },
+      ket: { kib_a: "" },
+      mut: { kib_a: [] },
+      cat: { kib_a: "" },
+    };
+  }
+  const snapshot: Record<string, unknown> = {
+    id: { skpd: selected, no: "", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
+    pj: { inst: "BKAD", kaNama: "", kaNip: "", kbNama: "", kbNip: "" },
+    skpd: ids.map((id, index) => ({ id, kode: "00" + (index + 1), nama: "SKPD " + id })),
+    awal: { kib_a: 0 },
+    peng: { kib_a: 0 },
+    ket: { kib_a: "" },
+    mut: { kib_a: [] },
+    cat: { kib_a: "" },
+    simda: { rows: [] },
+    dataSkpd,
+  };
+  syncRoot(snapshot);
+  return snapshot;
+}
+function syncRoot(snapshot: Record<string, unknown>) {
+  const id = String((snapshot.id as Record<string, unknown>).skpd);
+  const active = (snapshot.dataSkpd as Record<string, Record<string, unknown>>)[id];
+  for (const key of ["awal", "peng", "ket", "mut", "cat"]) {
+    snapshot[key] = clone(active[key]);
+  }
+}
+function transferOut(destination = "B") {
+  return {
+    id: "tx-1",
+    transferId: "TRF-1",
+    transferRole: "OUT",
+    tgl: "2026-12-01",
+    dok: "BAST-1",
+    ur: "Aset uji",
+    jns: "Transfer Keluar (Mutasi Antar-SKPD)",
+    t: 0,
+    k: 500,
+    desimal: 2,
+    nilRaw: "500",
+    toSkpdId: destination,
+  };
+}
+function transferIn(source = "A") {
+  return {
+    id: "tx-1-IN",
+    transferId: "TRF-1",
+    transferRole: "IN",
+    fromSkpdId: source,
+    tgl: "2026-12-01",
+    dok: "BAST-1",
+    ur: "Aset uji",
+    jns: "Transfer Masuk (Mutasi Antar-SKPD)",
+    t: 500,
+    k: 0,
+    desimal: 2,
+    nilRaw: "500",
+    paired: true,
+  };
+}
+
+Deno.test("operator can save a mutation in the selected SKPD", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a.push({
+    id: "m-1", tgl: "2026-12-01", dok: "BAST-2", ur: "Aset baru", jns: "Pengadaan Baru", t: 100, k: 0,
+  });
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "selected-SKPD mutation should be allowed");
+});
+
+Deno.test("operator cannot change another SKPD balance or note", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.B.peng as Record<string, number>).kib_a = 900;
+  assert(!operatorSnapshotAllowed(before, next), "another SKPD balance change must be rejected");
+});
+
+Deno.test("operator cannot add an unrelated mutation to another SKPD", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.B.mut as Record<string, unknown[]>).kib_a.push({ id: "foreign", t: 10, k: 0 });
+  assert(!operatorSnapshotAllowed(before, next), "unrelated cross-SKPD mutation must be rejected");
+});
+
+Deno.test("operator can create a transfer with its exact automatic destination pair", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  (scopes.B.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "valid paired transfer should be allowed");
+});
+
+Deno.test("operator cannot save a transfer with a mismatched destination amount", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  const pair = transferIn("A");
+  pair.t = 499;
+  (scopes.B.mut as Record<string, unknown[]>).kib_a.push(pair);
+  syncRoot(next);
+  assert(!operatorSnapshotAllowed(before, next), "mismatched pair must be rejected");
+});
+
+Deno.test("destination operator can edit its own mutation without changing the incoming pair", () => {
+  const before = baseSnapshot("B");
+  const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
+  (oldScopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  (oldScopes.B.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(before);
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.B.mut as Record<string, unknown[]>).kib_a.push({
+    id: "m-2", tgl: "2026-12-02", dok: "BAST-3", ur: "Aset baru", jns: "Pengadaan Baru", t: 200, k: 0,
+  });
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "destination operator's own mutation should be allowed");
+});
+
+Deno.test("destination operator cannot edit or delete an automatic incoming transfer row", () => {
+  const before = baseSnapshot("B");
+  const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
+  (oldScopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  (oldScopes.B.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(before);
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.B.mut as Record<string, unknown[]>).kib_a[0] = { ...transferIn("A"), t: 1 };
+  syncRoot(next);
+  assert(!operatorSnapshotAllowed(before, next), "incoming paired row must be immutable at destination");
+});
+
+Deno.test("operator can delete a source transfer only when its destination pair is also removed", () => {
+  const before = baseSnapshot("A");
+  const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
+  (oldScopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  (oldScopes.B.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(before);
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a = [];
+  (scopes.B.mut as Record<string, unknown[]>).kib_a = [];
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "source and counterpart deletion should be allowed together");
+});
+
+Deno.test("operator can move a transfer to a different destination with one matching pair", () => {
+  const before = baseSnapshot("A");
+  const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
+  (oldScopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  (oldScopes.B.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(before);
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a[0] = transferOut("C");
+  (scopes.B.mut as Record<string, unknown[]>).kib_a = [];
+  (scopes.C.mut as Record<string, unknown[]>).kib_a.push(transferIn("A"));
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "transfer destination change should preserve a single pair");
+});
