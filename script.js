@@ -959,7 +959,13 @@ window.ubahKodeSkpd = function(index, value) {
 window.ubahNamaSkpd = function(index, value) {
   var sk = db.skpd[index];
   if (!sk) return;
-  sk.nama = String(value == null ? '' : value).trim();
+  var nama = String(value == null ? '' : value).trim();
+  if (!nama) {
+    alert('Nama SKPD wajib diisi.');
+    render();
+    return;
+  }
+  sk.nama = nama;
   var kode = String(sk.kode || '').trim();
   var rows = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
   var row = rows.find(function(item) {
