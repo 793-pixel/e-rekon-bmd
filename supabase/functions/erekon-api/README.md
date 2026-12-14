@@ -22,6 +22,9 @@ All requests are JSON POST requests to the deployed `erekon-api` function.
 - `logout`: `{ action, token }`
 - `changeOwnPassword`: `{ action, token, oldPassword, newPassword }`
 - `loadApplicationData`: `{ action, token }`
+- `initializeApplicationData`: `{ action, token, data }` (administrator only; one-time, refuses to overwrite existing state)
+- `adminGetAuditLog`: `{ action, token, limit }`
+- `recordPrint`: `{ action, token, reportName }`
 - `saveApplicationData`: `{ action, token, data, expectedRevision }`
 - `adminListUsers`: `{ action, token }`
 - `adminCreateOperator`: `{ action, token, displayName, username, temporaryPassword }`
