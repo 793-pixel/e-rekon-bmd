@@ -2113,7 +2113,7 @@ window.cetakSemua = function() {
       [window.EREKON_SESSION_TOKEN, 'Paket Berita Acara Rekonsiliasi BMD'],
       function () {}, function (err) { console.warn('Audit cetak tidak tercatat:', err); });
   }
-    tampilkanCetak('');
+    tampilkanCetak('Ujang');
   }
 };
 
