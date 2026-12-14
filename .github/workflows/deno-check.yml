@@ -54,3 +54,5 @@ jobs:
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
+      - name: Test API CORS origin policy
+        run: deno test supabase/functions/erekon-api/cors-policy_test.ts
