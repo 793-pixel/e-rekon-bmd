@@ -1016,7 +1016,10 @@ window.ubahNamaSkpd = function(index, value) {
 function normHeader(v){return String(v||'').toLowerCase().replace(/[\s_\-().]/g,'').replace(/nip/g,'nip');}
 function excelRows(file, callback){
   if(typeof XLSX==='undefined')return alert('Komponen pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
-  var reader=new FileReader(); reader.onload=function(e){try{var wb=XLSX.read(e.target.result,{type:'array'});var sh=wb.Sheets[wb.SheetNames[0]];callback(XLSX.utils.sheet_to_json(sh,{defval:''}));}catch(err){alert('File Excel tidak dapat dibaca: '+err.message);}}; reader.readAsArrayBuffer(file);
+  var reader=new FileReader();
+  reader.onload=function(e){try{var wb=XLSX.read(e.target.result,{type:'array'});var sh=wb.Sheets[wb.SheetNames[0]];callback(XLSX.utils.sheet_to_json(sh,{defval:''}));}catch(err){alert('File Excel tidak dapat dibaca: '+err.message);}};
+  reader.onerror=function(){alert('File Excel gagal dibaca.');};
+  reader.readAsArrayBuffer(file);
 }
 function downloadWorkbook(name, headers, rows, sheetName){
   if(typeof XLSX==='undefined')return alert('Komponen Excel belum termuat.');
@@ -1726,6 +1729,7 @@ window.downloadSkpdTemplate = function() {
 window.importMasterSkpdExcel = function(ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
+  ev.target.value = '';
 
   excelRows(f, function(rows) {
     if (!rows.length) {
