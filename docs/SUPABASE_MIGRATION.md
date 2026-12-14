@@ -35,7 +35,8 @@ The original Google Drive file and the old Apps Script deployment must remain un
 - Random session tokens are stored in the database only as SHA-256 hashes.
 - Session idle timeout is 30 minutes.
 - Admin-only actions are checked server-side.
-- Operator-protected fields are preserved by the database save RPC.
+- The Edge Function validates operator snapshot changes against the previous server snapshot; operators cannot alter Master SKPD, pejabat, opening balances, SIMDA imports, BAR identity settings, or application-wide settings.
+- The database save RPC independently preserves protected master and opening-balance fields and applies an atomic revision check.
 - Snapshot saves use an atomic revision check to prevent stale data overwrites.
 - Service-role credentials remain inside Supabase Edge Function secrets and are not exposed to browser code.
 - The PDF Storage bucket is private.
@@ -55,11 +56,11 @@ The function `downloadSimdaTemplate()` must remain removed; the SIMDA Excel file
 
 ## Remaining work before cutover
 
-1. Complete static and integration review of all frontend modules and Supabase actions.
+1. Finish static review of remaining frontend workflows, data integrity, and Supabase actions; the current audit has added server-side operator checks and several data-consistency safeguards.
 2. Test first-time empty database initialization from an administrator account.
 3. Test Master SKPD Excel import and per-SKPD data separation.
 4. Test SIMDA Excel import and reconciliation calculations.
-5. Test CRUD, operator restrictions, admin user management, password reset, session expiry, and simultaneous edits.
+5. Test CRUD, server-enforced operator restrictions, admin user management, password reset, session expiry, and simultaneous edits.
 6. Test PDF content and layout on PC and mobile. Implement private PDF upload/download only if required by the final workflow.
 7. Test backup/restore and confirm that no sample JSON is imported.
 8. Obtain explicit administrator approval before merge, public deployment, or retirement of the old Apps Script application.
