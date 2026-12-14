@@ -165,6 +165,24 @@ Deno.test("operator can delete a source transfer only when its destination pair 
   assert(operatorSnapshotAllowed(before, next), "source and counterpart deletion should be allowed together");
 });
 
+
+Deno.test("existing transfer pairs remain valid after JSONB key reordering", () => {
+  const before = baseSnapshot("A");
+  const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
+  (oldScopes.A.mut as Record<string, unknown[]>).kib_a.push(transferOut("B"));
+  const pair = transferIn("A");
+  const reorderedPair = Object.fromEntries(Object.entries(pair).sort(([a], [b]) => a.localeCompare(b)));
+  (oldScopes.B.mut as Record<string, unknown[]>).kib_a.push(reorderedPair);
+  syncRoot(before);
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).kib_a.push({
+    id: "m-3", tgl: "2026-12-03", dok: "BAST-4", ur: "Aset lain", jns: "Pengadaan Baru", t: 300, k: 0,
+  });
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "existing transfer pair should survive key reordering");
+});
+
 Deno.test("operator can move a transfer to a different destination with one matching pair", () => {
   const before = baseSnapshot("A");
   const oldScopes = before.dataSkpd as Record<string, Record<string, unknown>>;
