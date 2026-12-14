@@ -903,8 +903,8 @@ function vSkpd() {
     s.kode = s.kode || '';
 
     return '<tr>' +
-      '<td style="width:90px;min-width:90px"><input style="width:75px;text-align:center;padding:6px 4px" value="' + esc(s.kode) + '" onchange="db.skpd[' + i + '].kode=this.value.trim();sv();render();"></td>' +
-      '<td><input value="' + esc(s.nama) + '" onchange="db.skpd[' + i + '].nama=this.value;sv();"></td>' +
+      '<td style="width:90px;min-width:90px"><input style="width:75px;text-align:center;padding:6px 4px" value="' + esc(s.kode) + '" onchange="ubahKodeSkpd(' + i + ',this.value)"></td>' +
+      '<td><input value="' + esc(s.nama) + '" onchange="ubahNamaSkpd(' + i + ',this.value)"></td>' +
       '<td><input value="' + esc(s.ka) + '" onchange="db.skpd[' + i + '].ka=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.kaNip) + '" onchange="db.skpd[' + i + '].kaNip=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.pb) + '" onchange="db.skpd[' + i + '].pb=this.value;sv();"></td>' +
@@ -933,6 +933,62 @@ function vSkpd() {
     '</tr></thead><tbody>' + trs + '</tbody></table>' +
   '</div>';
 }
+
+window.ubahKodeSkpd = function(index, value) {
+  var sk = db.skpd[index];
+  if (!sk) return;
+  var kode = String(value == null ? '' : value).trim();
+  if (!kode) {
+    alert('Kode Satker wajib diisi.');
+    render();
+    return;
+  }
+  var duplikat = db.skpd.some(function(item, i) {
+    return i !== index && String(item.kode || '').trim() === kode;
+  });
+  if (duplikat) {
+    alert('Kode Satker ' + kode + ' sudah digunakan SKPD lain.');
+    render();
+    return;
+  }
+
+  var kodeLama = String(sk.kode || '').trim();
+  sk.kode = kode;
+  var rows = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+  var row = rows.find(function(item) {
+    return String(item.kode || '').trim() === kodeLama;
+  });
+  if (row) {
+    row.kode = kode;
+    row.nama_satker = sk.nama;
+  } else {
+    rows.push({
+      masterOnly: true, kode: kode, nama_satker: sk.nama,
+      tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+      jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+      konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+      aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+      jumlah_aset_lainnya: 0, keterangan: ''
+    });
+  }
+  db.simda.rows = rows;
+  sv();
+  render();
+};
+
+window.ubahNamaSkpd = function(index, value) {
+  var sk = db.skpd[index];
+  if (!sk) return;
+  sk.nama = String(value == null ? '' : value).trim();
+  var kode = String(sk.kode || '').trim();
+  var rows = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+  var row = rows.find(function(item) {
+    return String(item.kode || '').trim() === kode;
+  });
+  if (row) row.nama_satker = sk.nama;
+  sv();
+  render();
+};
 
 function normHeader(v){return String(v||'').toLowerCase().replace(/[\s_\-().]/g,'').replace(/nip/g,'nip');}
 function excelRows(file, callback){
