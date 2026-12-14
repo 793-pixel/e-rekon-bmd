@@ -120,6 +120,27 @@ function validSnapshot(data: unknown): data is Record<string, unknown> {
     return !!entry && typeof entry === "object" && !Array.isArray(entry);
   })) return false;
 
+  const simdaObject = d.simda as Record<string, unknown> | undefined;
+  const simdaRows = simdaObject && Array.isArray(simdaObject.rows)
+    ? simdaObject.rows as Array<Record<string, unknown>>
+    : [];
+  if (simdaRows.length) {
+    if (!skpdRows.length || simdaRows.length !== skpdRows.length) return false;
+    const masterByCode = new Map<string, string>();
+    for (const row of skpdRows) {
+      if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+      masterByCode.set(String(row.kode ?? "").trim(), String(row.nama ?? "").trim());
+    }
+    const seenSimdaCodes = new Set<string>();
+    for (const row of simdaRows) {
+      if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+      const code = String(row.kode ?? "").trim();
+      if (!code || seenSimdaCodes.has(code) || !masterByCode.has(code)) return false;
+      if (String(row.nama_satker ?? "").trim() !== masterByCode.get(code)) return false;
+      seenSimdaCodes.add(code);
+    }
+  }
+
   const ids = new Set<string>();
   const codes = new Set<string>();
   return (d.skpd as unknown[]).every((row) => {
