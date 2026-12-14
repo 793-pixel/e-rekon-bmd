@@ -163,7 +163,7 @@ async function handle(action: string, input: Record<string, unknown>) {
       const { error } = await db.from("erekon_users").update({ ...fields, must_change_password: false }).eq("id", user.id);
       if (error) fail("Password gagal diperbarui.", 500);
       await audit(user, "password_changed", "account", "Pengguna mengganti password sendiri");
-      return { ok: true, tokenHash };
+      return { ok: true, user: publicUser({ ...user, must_change_password: false }) };
     }
     case "initializeApplicationData": {
       const { user: admin } = await requireAdmin(token);
