@@ -215,8 +215,10 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
     for (const rows of Object.values(mutations)) {
       if (!Array.isArray(rows)) return false;
       for (const row of rows as Array<Record<string, unknown>>) {
-        if (row && typeof row === "object" && row.transferId) {
-          transferIds.add(String(row.transferId));
+        if (row && typeof row === "object" &&
+            (row as Record<string, unknown>).transferRole === "OUT" &&
+            (row as Record<string, unknown>).transferId) {
+          transferIds.add(String((row as Record<string, unknown>).transferId));
         }
       }
     }
@@ -234,6 +236,7 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
     for (const raw of value) {
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
       const tx = raw as Record<string, unknown>;
+      if (tx.paired === true && tx.transferRole === "IN") continue;
       if (!tx.transferId) {
         if (tx.transferRole === "OUT" || tx.transferRole === "IN") return false;
         continue;
@@ -321,7 +324,10 @@ function operatorSnapshotAllowed(previous: unknown, next: Record<string, unknown
           !row || typeof row !== "object" || !transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
         if (!sameJson(unchangedBefore, unchangedAfter)) return false;
         const actualPairs = afterRows.filter((row) =>
-          !!row && typeof row === "object" && transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
+          !!row && typeof row === "object" &&
+          ((row as Record<string, unknown>).paired === true ||
+           (row as Record<string, unknown>).transferRole === "IN") &&
+          transferIds.has(String((row as Record<string, unknown>).transferId ?? "")));
         const expectedPairs = (expectedBySkpd[sid] || []).filter((row) =>
           String(row.id).endsWith("-IN") && String(row.transferId) &&
           String((activeMutations[moduleKey] as Array<Record<string, unknown>>)
