@@ -127,6 +127,18 @@
   </style>
   <script>
   (function(){
+    window.toggleLoginPassword=function(){
+      var field=document.getElementById('authPassword');
+      var button=document.querySelector('.password-toggle');
+      if(!field)return;
+      var visible=field.type==='password';
+      field.type=visible?'text':'password';
+      if(button){
+        button.classList.toggle('is-visible',visible);
+        button.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');
+        button.title=visible?'Sembunyikan password':'Tampilkan password';
+      }
+    };
     var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
     function readStoredToken(){try{return sessionStorage.getItem('EREKON_SESSION_TOKEN')||null;}catch(e){return null;}}
     function storeToken(value){try{sessionStorage.setItem('EREKON_SESSION_TOKEN',value);}catch(e){}try{localStorage.removeItem('EREKON_SESSION_TOKEN');}catch(e){}}
