@@ -1,21 +1,65 @@
-// E-REKON BMD preview redirector.
-// Serve the actual HTML document from GitHub's raw preview host, which renders
-// HTML as a document; Supabase remains the API and database host.
-const PREVIEW_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/15c60ec51bdecb6ae38015970e6a0ffa5f7e584f/";
+// E-REKON BMD preview host.
+// Serve the audited static app from the Supabase project origin instead of
+// redirecting to a shared CDN origin. This keeps sessionStorage and API CORS
+// scoped to this project origin.
+const SOURCE_BASE = "https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/8880f5e434b9434ea28b817e8dc5599575cf39c4/";
+const PREFIX = "/functions/v1/erekon-preview";
+const CONTENT_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".png": "image/png",
+};
 
-Deno.serve((req: Request) => {
+function assetPath(pathname: string): string | null {
+  const suffix = pathname.startsWith(PREFIX) ? pathname.slice(PREFIX.length) : "/";
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(suffix || "/");
+  } catch {
+    return null;
+  }
+  const path = decoded.replace(/^\/+/, "") || "index.html";
+  if (path.includes("\\") || path.split("/").some((part) => !part || part === "." || part === "..")) return null;
+  const allowed = new Set([
+    "index.html",
+    "script.js",
+    "style.css",
+    "supabase-api.js",
+    "supabase-config.js",
+    "assets/logo-spn.png",
+  ]);
+  return allowed.has(path) ? path : null;
+}
+
+Deno.serve(async (req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return new Response("Method Not Allowed", {
       status: 405,
-      headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" }
+      headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" },
     });
   }
 
-  const url = new URL(req.url);
-  const prefix = "/functions/v1/erekon-preview";
-  const path = url.pathname.startsWith(prefix)
-    ? url.pathname.slice(prefix.length)
-    : "/";
-  const assetPath = !path || path === "/" ? "index.html" : path.replace(/^\/+/, "");
-  return Response.redirect(PREVIEW_BASE + assetPath, 302);
+  const path = assetPath(new URL(req.url).pathname);
+  if (!path) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+
+  try {
+    const upstream = await fetch(SOURCE_BASE + path, { method: req.method });
+    const headers = new Headers({
+      "Cache-Control": path === "index.html" ? "no-store" : "public, max-age=300",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Type": CONTENT_TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream",
+    });
+    const etag = upstream.headers.get("etag");
+    if (etag) headers.set("ETag", etag);
+    return new Response(req.method === "HEAD" ? null : upstream.body, {
+      status: upstream.status,
+      headers,
+    });
+  } catch {
+    return new Response("Preview source temporarily unavailable.", {
+      status: 502,
+      headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
 });
