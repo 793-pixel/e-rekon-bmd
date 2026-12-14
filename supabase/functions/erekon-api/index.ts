@@ -2,13 +2,13 @@
 // All privileged database access stays server-side. Never expose SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
+import { isAllowedOrigin } from "./cors-policy.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "";
 const PREVIEW_ORIGIN = "https://cdctygruztogbklmjtne.supabase.co";
-const CDN_ORIGIN = "https://raw.githack.com";
-const isAllowedOrigin = (origin: string | null) => !!origin && (origin === APP_ORIGIN || origin === PREVIEW_ORIGIN || origin === CDN_ORIGIN);
+const isAllowedOriginForApp = (origin: string | null) => isAllowedOrigin(origin, APP_ORIGIN, PREVIEW_ORIGIN);
 const SESSION_MINUTES = 30;
 const PASSWORD_ITERATIONS = 120000;
 const MAX_DATA_CHARS = 8 * 1024 * 1024;
@@ -17,7 +17,7 @@ const db = createClient(SUPABASE_URL, SERVICE_KEY, {
 });
 
 const corsHeaders = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin! : "null",
+  "Access-Control-Allow-Origin": isAllowedOriginForApp(origin) ? origin! : "null",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
