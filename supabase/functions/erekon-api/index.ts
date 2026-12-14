@@ -377,7 +377,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return response({ ok: false, message: "Metode tidak diizinkan." }, 405, origin);
-  if (!isAllowedOrigin(origin)) return response({ ok: false, message: "Asal permintaan tidak diizinkan." }, 403, origin);
+  if (!isAllowedOriginForApp(origin)) return response({ ok: false, message: "Asal permintaan tidak diizinkan." }, 403, origin);
   try {
     if (!SUPABASE_URL || !SERVICE_KEY) fail("Konfigurasi backend belum lengkap.", 500);
     const body = await req.json();
