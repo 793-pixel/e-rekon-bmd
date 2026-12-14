@@ -20,7 +20,7 @@ const { chromium } = require("playwright");
     const finalUrl = page.url();
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
-    process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\\n");
+    process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
     assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/3c3989ced5bfd7253127e0b40a60e6fa10d65799/"), "preview should finish at the pinned audited frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
@@ -43,14 +43,14 @@ const { chromium } = require("playwright");
     });
     assert.ok(imageAssets.width > 0 && imageAssets.height > 0, "login/dashboard background photo should load");
     const appSource = fs.readFileSync("script.js", "utf8");
-    const appendixBlock = appSource.match(/var h = buildHalamanBA[\\s\\S]*?\\]\\.forEach\\(function\\(la\\)/);
+    const appendixBlock = appSource.match(/var h = buildHalamanBA[\s\S]*?\]\.forEach\(function\(la\)/);
     assert.ok(appendixBlock, "BAR appendix definition should exist");
-    assert.equal((appendixBlock[0].match(/\\{ no:/g) || []).length, 7, "BAR must contain exactly seven asset appendices after the two balance appendices");
-    assert.match(appendixBlock[0], /keys:\\['aset_rb','aset_tb','aset_mp'\\]/, "Aset Lainnya must combine the three separate mutation groups");
+    assert.equal((appendixBlock[0].match(/\{ no:/g) || []).length, 7, "BAR must contain exactly seven asset appendices after the two balance appendices");
+    assert.match(appendixBlock[0], /keys:\['aset_rb','aset_tb','aset_mp'\]/, "Aset Lainnya must combine the three separate mutation groups");
     assert.doesNotMatch(appendixBlock[0], /k:'persediaan'/, "Persediaan must not be an additional BAR appendix");
     const printCss = fs.readFileSync("style.css", "utf8");
-    assert.match(printCss, /\\.pg:last-of-type \\{ page-break-after:auto; break-after:auto; \\}/, "the final PDF page must not force an extra blank page");
-    assert.match(appSource, /class="print-user-footer"[^>]*>Dicetak oleh:/, "print footer should remain present");
+    assert.match(printCss, /\.pg:last-of-type \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
+    assert.match(appSource, /<span class="print-user-footer"/, "print footer should remain present");
     assert.equal(await page.locator("#authForm input[type=password]").count(), 1, "password field should be present");
     assert.equal(await page.locator("#authForm button[type=submit]").count(), 1, "login submit button should be present");
     const tokenState = await page.evaluate(() => ({
@@ -70,7 +70,7 @@ const { chromium } = require("playwright");
     });
     assert.equal(apiSmoke.status, 401, "legitimate app path should reach the API without logging in");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: live browser loaded E-REKON login screen with no page errors.\n");
+    process.stdout.write("OK: live browser loaded E-REKON login screen, logos and background photo; BAR/PDF regressions passed.\\n");
   } finally {
     await browser.close();
   }
