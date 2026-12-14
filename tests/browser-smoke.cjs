@@ -25,7 +25,7 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/e64785a030937b0c3c94ae88a2f8d1f9f06bc1ea/"), "preview should finish at the pinned audited frontend");
+    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"), "preview should remain on the first-party Supabase origin");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -64,8 +64,8 @@ const { chromium } = require("playwright");
     assert.ok(imageAssets.width > 0 && imageAssets.height > 0, "login/dashboard background photo should load");
     const appSource = fs.readFileSync("script.js", "utf8");
     assert.ok(appSource.includes("var LOGO_SPN = './assets/logo-spn.png';"), "sidebar and PDF should use the local shared logo asset");
-    assert.ok(appSource.includes("var printWindow = window.open('', '_blank');"), "BAR printing must open a dedicated document tab directly from the user click");
-    assert.ok(appSource.includes('onclick="window.focus();window.print();"'), "the document tab must expose a direct user-triggered print action");
+    assert.ok(appSource.includes("window.print();"), "BAR printing must invoke the browser print dialog in the current tab");
+    assert.ok(!appSource.includes("window.open("), "BAR printing must not open a new tab or window");
     assert.ok(appSource.includes("if (sbImg) { sbImg.src = LOGO_SPN;"), "sidebar logo should be assigned from the shared logo asset");
     const indexSource = fs.readFileSync("index.html", "utf8");
     assert.ok(indexSource.includes("className='account-menu-toggle'"), "account actions should be grouped under one icon menu");
@@ -92,7 +92,7 @@ const { chromium } = require("playwright");
       stored: sessionStorage.getItem("EREKON_SESSION_TOKEN"),
       global: window.EREKON_SESSION_TOKEN,
     }));
-    assert.equal(tokenState.stored, null, "session token must not be persisted on the shared CDN origin");
+    assert.equal(tokenState.stored, null, "session token must not be present before login");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
       const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
