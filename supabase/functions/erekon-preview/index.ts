@@ -11,6 +11,7 @@ const ASSETS: Record<string, { body: BodyInit; type: string }> = {
 Deno.serve((req: Request) => {
   const url = new URL(req.url);
   const prefix = "/functions/v1/erekon-preview";
+  if (url.pathname === prefix) return Response.redirect(url.origin + prefix + "/", 308);
   let path = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "/";
   if (!path || path === "/") path = "/";
   if (req.method !== "GET" && req.method !== "HEAD") {
