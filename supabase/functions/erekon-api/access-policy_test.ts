@@ -1,4 +1,4 @@
-import { isAllowedOrigin, operatorSnapshotAllowed } from "./access-policy.ts";
+import { isAllowedOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -211,4 +211,44 @@ Deno.test("API CORS rejects the shared raw.githack origin even if configured", (
 Deno.test("API CORS rejects unrelated and missing origins", () => {
   assert(!isAllowedOrigin("https://attacker.example", "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "unrelated origin must be rejected");
   assert(!isAllowedOrigin(null, "https://bmd.example.go.id", "https://cdctygruztogbklmjtne.supabase.co"), "missing origin must be rejected");
+});
+
+
+Deno.test("validSnapshot accepts the current complete SKPD and SIMDA identity structure", () => {
+  const snapshot = baseSnapshot();
+  const skpd = snapshot.skpd as Array<Record<string, unknown>>;
+  (snapshot.simda as Record<string, unknown>).rows = skpd.map((row) => ({
+    masterOnly: true,
+    kode: row.kode,
+    nama_satker: row.nama,
+    tanah: 0,
+  }));
+  assert(validSnapshot(snapshot), "complete master-only identity snapshot should be valid");
+});
+Deno.test("validSnapshot rejects missing per-SKPD scope", () => {
+  const snapshot = baseSnapshot();
+  delete (snapshot.dataSkpd as Record<string, unknown>).B;
+  assert(!validSnapshot(snapshot), "every master SKPD must have a scoped data object");
+});
+Deno.test("validSnapshot rejects duplicate SKPD codes", () => {
+  const snapshot = baseSnapshot();
+  (snapshot.skpd as Array<Record<string, unknown>>)[1].kode = "001";
+  assert(!validSnapshot(snapshot), "duplicate master codes must be rejected");
+});
+Deno.test("validSnapshot rejects SIMDA identity mismatch", () => {
+  const snapshot = baseSnapshot();
+  const skpd = snapshot.skpd as Array<Record<string, unknown>>;
+  (snapshot.simda as Record<string, unknown>).rows = skpd.map((row) => ({
+    masterOnly: true, kode: row.kode, nama_satker: row.nama, tanah: 0,
+  }));
+  ((snapshot.simda as Record<string, unknown>).rows as Array<Record<string, unknown>>)[0].nama_satker = "Nama berbeda";
+  assert(!validSnapshot(snapshot), "SIMDA identity must match master SKPD by code and name");
+});
+Deno.test("validSnapshot rejects incomplete SIMDA coverage", () => {
+  const snapshot = baseSnapshot();
+  const first = (snapshot.skpd as Array<Record<string, unknown>>)[0];
+  (snapshot.simda as Record<string, unknown>).rows = [{
+    masterOnly: true, kode: first.kode, nama_satker: first.nama, tanah: 0,
+  }];
+  assert(!validSnapshot(snapshot), "SIMDA rows must cover all SKPD when populated");
 });
