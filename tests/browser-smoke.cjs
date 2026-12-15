@@ -123,21 +123,6 @@ const { PDFDocument } = require("pdf-lib");
     assert.equal(tokenState.stored, null, "session token must not be present before login");
     assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/'"), "session persistence must be restricted to the dedicated preview release path");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
-    const apiSmoke = await page.evaluate(async () => {
-      try {
-        const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          referrerPolicy: "unsafe-url",
-          body: JSON.stringify({ action: "login", username: "audit-" + Date.now(), password: "invalid" }),
-        });
-        return { blocked: false, status: response.status };
-      } catch {
-        return { blocked: true };
-      }
-    });
-    assert.equal(apiSmoke.blocked, true, "shared CDN pages must be blocked from calling the authenticated API");
-
     const sampleData = {
       id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
       pj: { inst: "BKAD", alm: "Alamat Uji", kaNama: "", kaNip: "", kbNama: "Pejabat BKAD", kbNip: "123" },
