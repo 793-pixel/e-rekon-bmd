@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
   const requestUrl = new URL(req.url);
   const origin = requestUrl.origin;
   const suffix = requestUrl.pathname.startsWith(ROUTE_PREFIX)
-    ? requestUrl.pathname.slice(ROUTE_PREFIX.length).replace(/^\\/+/, "")
+    ? requestUrl.pathname.slice(ROUTE_PREFIX.length).replace(/^\/+/, "")
     : "";
 
   if (suffix === "__api") {
