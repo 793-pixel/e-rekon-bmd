@@ -2306,7 +2306,21 @@ window.cetakSemua = function() {
   }
 };
 
-window.expJSON = function() { if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat menyimpan backup seluruh data.');return;} var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
+window.expJSON = function() {
+  if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat membuat backup seluruh data.');return;}
+  if(typeof window.EREKON_WAIT_FOR_SAVE!=='function'){alert('Status penyimpanan Supabase belum dapat diperiksa. Muat ulang aplikasi lalu coba kembali.');return;}
+  var button=document.querySelector('.bar-actions button[onclick="expJSON()"]');
+  if(button){button.disabled=true;button.textContent='Menyiapkan backup...';}
+  window.EREKON_WAIT_FOR_SAVE(function(ok,error){
+    if(button){button.disabled=false;button.textContent='Backup dBase';}
+    if(!ok){alert('Backup dibatalkan karena data terakhir belum terkonfirmasi tersimpan di Supabase. Periksa indikator penyimpanan, lalu coba lagi.'+(error&&error.message?'\\n'+error.message:''));return;}
+    try{
+      var now=new Date();var stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0');
+      var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='E-REKON-BMD-Backup-'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      alert('Backup dBase berhasil dibuat. Simpan file ini di tempat aman di luar komputer ini.');
+    }catch(err){alert('Backup gagal dibuat: '+(err&&err.message||err));}
+  });
+};
 window.impJSON = function(e) {
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat memulihkan backup data.');if(e&&e.target)e.target.value='';return;}
   var file = e && e.target && e.target.files && e.target.files[0];
@@ -2377,7 +2391,12 @@ window.impJSON = function(e) {
       attachScopeGetters();
       sv();
       render();
-      alert('Draf berhasil dimuat ke aplikasi. Periksa indikator penyimpanan Supabase di bagian atas sebelum menutup atau memuat ulang aplikasi.');
+      if(typeof window.EREKON_WAIT_FOR_SAVE!=='function')throw new Error('Konfirmasi penyimpanan Supabase tidak tersedia.');
+      window.EREKON_WAIT_FOR_SAVE(function(ok,error){
+        if(ok){alert('Import dBase berhasil. Seluruh data hasil pemulihan telah dikonfirmasi tersimpan di Supabase.');return;}
+        db=dbSebelumnya;attachScopeGetters();sv();render();
+        alert('Import dBase belum berhasil disimpan ke Supabase. Data sebelumnya dipulihkan di aplikasi. Periksa koneksi dan indikator penyimpanan. '+(error&&error.message?error.message:''));
+      });
     } catch (err) {
       db = dbSebelumnya;
       attachScopeGetters();
