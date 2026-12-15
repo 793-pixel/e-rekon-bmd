@@ -1,0 +1,22 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const api = fs.readFileSync("supabase/functions/erekon-api/index.ts", "utf8");
+const migration = fs.readFileSync("supabase/migrations/20261215080000_security_hardening.sql", "utf8");
+
+for (const [label, pattern] of [
+  ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\s*=\s*12/],
+  ["session creation timestamp validation", /created_at.*SESSION_MAX_AGE_HOURS/s],
+  ["password change revokes every session", /delete\(\)\.eq\("user_id", user\.id\)/],
+  ["PBKDF2 work factor 600,000", /PASSWORD_ITERATIONS\s*=\s*600000/],
+  ["legacy password hash upgrade", /Upgrade legacy password hashes after successful verification/],
+  ["request size checked before JSON parsing", /MAX_REQUEST_BYTES[\s\S]*?reader\.read\(\)[\s\S]*?JSON\.parse/],
+  ["trusted edge IP is hashed before storage", /sha256\("erekon-login-ip:" \+ ipAddress\)/],
+  ["IP rate-limit RPCs", /erekon_login_ip_check[\s\S]*?erekon_login_ip_failure[\s\S]*?erekon_login_ip_success/],
+]) assert.match(api, pattern, label + " must be implemented");
+
+assert.match(migration, /erekon_login_ip_attempts/);
+assert.match(migration, /attempts \+ 1 >= 30/);
+assert.match(migration, /password_iterations between 120000 and 600000/);
+assert.match(migration, /revoke all on function public\.erekon_login_ip_failure\(text\) from public, anon, authenticated/);
+process.stdout.write("OK: session lifetime, session revocation, password hash upgrade, request-size guard and database IP throttling checks passed.\\n");
