@@ -88,3 +88,50 @@ alter table public.erekon_users
   check (password_iterations >= 120000) not valid;
 alter table public.erekon_users
   validate constraint erekon_users_password_iterations_bound;
+
+-- Change the password and revoke other sessions atomically.
+create or replace function public.erekon_change_password(
+  p_user_id uuid,
+  p_current_token_hash text,
+  p_password_salt text,
+  p_password_hash text,
+  p_password_iterations integer
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if p_password_iterations <> 600000
+     or p_password_salt !~ '^[a-f0-9]{64}$'
+     or p_password_hash !~ '^[a-f0-9]{64}$'
+     or p_current_token_hash !~ '^[a-f0-9]{64}$' then
+    raise exception 'Password fields are invalid.';
+  end if;
+
+  if not exists (
+    select 1 from public.erekon_sessions
+    where token_hash = p_current_token_hash and user_id = p_user_id
+  ) then
+    raise exception 'Current session is no longer valid.';
+  end if;
+
+  update public.erekon_users
+  set password_salt = p_password_salt,
+      password_hash = p_password_hash,
+      password_iterations = p_password_iterations,
+      must_change_password = false
+  where id = p_user_id and active = true;
+
+  if not found then
+    raise exception 'Active user account was not found.';
+  end if;
+
+  delete from public.erekon_sessions
+  where user_id = p_user_id and token_hash <> p_current_token_hash;
+end;
+$$;
+
+revoke all on function public.erekon_change_password(uuid, text, text, text, integer) from public, anon, authenticated;
+grant execute on function public.erekon_change_password(uuid, text, text, text, integer) to service_role;
