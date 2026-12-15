@@ -40,6 +40,13 @@ function hex(bytes: ArrayBuffer): string {
 async function sha256(value: string): Promise<string> {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 }
+async function keyedIpHash(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(SERVICE_KEY),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
 function equalConstantTime(a: string, b: string): boolean {
   let diff = a.length ^ b.length;
   const n = Math.max(a.length, b.length);
@@ -435,7 +442,7 @@ Deno.serve(async (req) => {
     catch (_) { fail("Format JSON permintaan tidak valid.", 400); }
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
     const ipAddress = trustedClientIp(req.headers);
-    const clientIpKey = ipAddress ? await sha256("erekon-login-ip:" + ipAddress) : "";
+    const clientIpKey = ipAddress ? await keyedIpHash("erekon-login-ip:" + ipAddress) : "";
     const result = await handle(body.action, body, clientIpKey);
     return response(result, 200, origin);
   } catch (error) {
