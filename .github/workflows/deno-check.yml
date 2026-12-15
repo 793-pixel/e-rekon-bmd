@@ -46,6 +46,8 @@ jobs:
         run: node tests/import-logic.test.cjs
       - name: Test operator interface permissions
         run: node tests/operator-ui.test.cjs
+      - name: Test Restore dBase failure safety
+        run: node tests/restore-safety.test.cjs
 
   edge-function-types:
     runs-on: ubuntu-latest
