@@ -209,7 +209,7 @@ const { PDFDocument } = require("pdf-lib");
     sessionPage.on("pageerror", (error) => sessionPageErrors.push(error.message));
     const sessionHtml = fs.readFileSync("index.html", "utf8")
       .replace("var SESSION_STORAGE_ORIGIN='https://793-pixel.github.io';", "var SESSION_STORAGE_ORIGIN='https://app.test';")
-      .replace("var SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview';", "var SESSION_STORAGE_PATH_PREFIX='/';");
+      .replace("var SESSION_STORAGE_PATH_PREFIX='/e-rekon-bmd/';", "var SESSION_STORAGE_PATH_PREFIX='/';");
     await sessionPage.route("https://app.test/**", async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       const relative = pathname.replace(/^\/+/, "") || "index.html";
