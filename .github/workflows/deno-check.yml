@@ -85,6 +85,12 @@ jobs:
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"x","password":"x"}')
           test "$allowed_code" = "401"
+          proxy_code=$(curl --silent --show-error -o /tmp/erekon-api-proxy.json -w "%{http_code}" \\
+            -X POST "$PREVIEW/__api" \\
+            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \\
+            -H "Content-Type: application/json" \\
+            --data '{"action":"login","username":"x","password":"x"}')
+          test "$proxy_code" = "401"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-allowed.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
