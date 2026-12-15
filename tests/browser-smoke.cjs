@@ -25,7 +25,7 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"), "preview should stay on the dedicated project origin");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/"), "preview should finish at the exact pinned frontend commit");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -96,7 +96,7 @@ const { chromium } = require("playwright");
     assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\.setItem\('EREKON_SESSION_TOKEN',value\)/, "same-origin session storage should preserve the token across refreshes");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
-      const response = await fetch("/functions/v1/erekon-preview/__api", {
+      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         referrerPolicy: "unsafe-url",
@@ -104,7 +104,7 @@ const { chromium } = require("playwright");
       });
       return { status: response.status, body: await response.json() };
     });
-    assert.equal(apiSmoke.status, 401, "same-origin preview API proxy should reach the backend without logging in");
+    assert.equal(apiSmoke.status, 401, "the pinned preview origin should reach the backend without logging in");
 
     const sampleData = {
       id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
@@ -126,7 +126,7 @@ const { chromium } = require("playwright");
     };
     const mockUser = { id: "00000000-0000-4000-8000-000000000001", name: "Admin Uji", username: "auditadmin", role: "admin", active: true, mustChangePassword: false };
     const mockToken = "a".repeat(64);
-    await page.route("**/functions/v1/erekon-preview/__api", async (route) => {
+    await page.route("**/functions/v1/erekon-api", async (route) => {
       const body = route.request().postDataJSON();
       let result;
       if (body.action === "login") result = { ok: true, token: mockToken, user: mockUser, mustChangePassword: false };
@@ -142,7 +142,7 @@ const { chromium } = require("playwright");
     await page.locator("#authPassword").fill("password-uji");
     await page.locator("#authSubmit").click();
     await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "login token should be stored only in the tab session");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "login token must remain memory-only on the shared CDN origin");
     await page.evaluate(() => window.go("cetak", null));
     await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
     await page.waitForFunction(() => window.__printCalled === true);
@@ -157,11 +157,11 @@ const { chromium } = require("playwright");
     }
     assert.equal(printState.footer, true, "print footer should be present in the generated package");
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "refresh should preserve the tab session token");
-    assert.equal(await page.locator("#loginScreen").isVisible(), false, "refresh should restore the authenticated app without another login");
+    await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "refresh must not leave a token on the shared CDN origin");
+    assert.equal(await page.locator("#loginScreen").isVisible(), true, "refresh requires a new login while the app uses the shared CDN origin");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: same-origin app, login-session refresh, assets, and nine-appendix BAR composition passed.\n");
+    process.stdout.write("OK: pinned preview, API path restriction, safe memory-only session, and nine-appendix BAR composition passed.\n");
   } finally {
     await browser.close();
   }
