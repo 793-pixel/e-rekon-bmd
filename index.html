@@ -4,6 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/ data: blob:; connect-src 'self' https://cdctygruztogbklmjtne.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <style>
+    html.erekon-session-restoring body .login-screen{display:none!important}
+    html.erekon-session-restoring body::before{
+      content:"Memulihkan sesi login...";
+      position:fixed;inset:0;z-index:20000;display:grid;place-items:center;
+      padding:24px;background:#f3f7fc;color:#1456a0;
+      font:600 15px Roboto,Arial,sans-serif;
+    }
+    html.erekon-session-restoring body::after{
+      content:"";position:fixed;z-index:20001;left:calc(50% - 13px);top:calc(50% - 48px);
+      width:26px;height:26px;border:3px solid #c8ddf2;border-top-color:#1456a0;
+      border-radius:50%;animation:erekon-session-spin .8s linear infinite;
+    }
+    @keyframes erekon-session-spin{to{transform:rotate(360deg)}}
+  </style>
+  <script>
+    (function(){
+      try{
+        if(window.location.origin==='https://793-pixel.github.io' &&
+           window.location.pathname.indexOf('/e-rekon-bmd/')===0 &&
+           window.top===window.self &&
+           sessionStorage.getItem('EREKON_SESSION_TOKEN')){
+          document.documentElement.classList.add('erekon-session-restoring');
+        }
+      }catch(e){}
+    })();
+  </script>
   <title>Dashboard & Identitas BMD V.2</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./supabase-config.js"></script>
@@ -141,6 +168,7 @@
       }
     };
     var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
+    function finishSessionRestore(){document.documentElement.classList.remove('erekon-session-restoring');}
     // Session tokens are persisted only in this project's dedicated origin.
     // sessionStorage survives refresh in the same tab and is cleared when that tab closes.
     var SESSION_STORAGE_KEY='EREKON_SESSION_TOKEN';
@@ -252,13 +280,15 @@
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
         sc.src='./script.js';
-        sc.onerror=function(){document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
+        sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
           if(!window.EREKON_APP_READY){
+            finishSessionRestore();
             say('Aplikasi gagal diinisialisasi. Muat ulang halaman; sesi login tetap aman.');
             return;
           }
+          finishSessionRestore();
           document.body.classList.add('erekon-authenticated');
           document.getElementById('loginScreen').style.display='none';
           if(!data&&user.role==='admin'&&window.db){
@@ -289,7 +319,7 @@
           if(Date.now()-lastActivityAt>=30*60*1000){endIdleSession();return;}
           call('apiKeepAlive',[token],function(){},function(){clearStoredToken();token=null;location.reload();});
         },5*60*1000);
-      }catch(e){say('Gagal membuka aplikasi: '+e.message);}
+      }catch(e){finishSessionRestore();say('Gagal membuka aplikasi: '+e.message);}
     }
     var lastActivityAt=Date.now();
     function endIdleSession(){
@@ -326,9 +356,9 @@
       call('apiLoadApplicationData',[token],function(payload){
         var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
         var revision=payload&&Number(payload.revision)||0;
-        if(!data&&user.role!=='admin'){say('Administrator belum menyiapkan data aplikasi di Supabase. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
+        if(!data&&user.role!=='admin'){finishSessionRestore();say('Administrator belum menyiapkan data aplikasi di Supabase. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
         startApp(data,user,revision);
-      },function(err){say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
+      },function(err){finishSessionRestore();say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
     }
     // Restore the authenticated session after a page refresh in the same browser tab.
     if(token){
@@ -336,9 +366,9 @@
       say('Memulihkan sesi login...');
       call('apiKeepAlive',[token],function(result){
         if(result&&result.ok&&result.user){loadData(result.user);}
-        else{token=null;clearStoredToken();say('Sesi tidak berlaku. Silakan login kembali.');}
+        else{finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak berlaku. Silakan login kembali.');}
         form.querySelector('button[type="submit"]').disabled=false;
-      },function(){token=null;clearStoredToken();say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
+      },function(){finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
     }
   })();
   </script>
