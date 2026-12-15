@@ -62,16 +62,18 @@ jobs:
           set -x
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
-          curl --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-proxy" -o /tmp/erekon-preview.html
+          curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-pinned" -o /tmp/erekon-preview.html
           echo "Preview response headers:"
           cat /tmp/erekon-preview.headers
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
+          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/" /tmp/erekon-preview.headers
           grep -qi "content-type: text/html" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
-          for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg; do
-            curl --fail --silent --show-error "$PREVIEW/$asset" -o /dev/null
+          FRONTEND="https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/"
+          for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
+            curl --fail --silent --show-error "$FRONTEND/$asset" -o /dev/null
           done
           curl --fail --silent --show-error -D /tmp/erekon-cors-allowed.txt -o /dev/null \
             -X OPTIONS "$API" \
@@ -81,16 +83,11 @@ jobs:
           grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Origin: https://raw.githack.com" \
+            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"x","password":"x"}')
           test "$allowed_code" = "401"
-          proxy_code=$(curl --silent --show-error -o /tmp/erekon-api-proxy.json -w "%{http_code}" \
-            -X POST "$PREVIEW/__api" \
-            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
-            -H "Content-Type: application/json" \
-            --data '{"action":"login","username":"x","password":"x"}')
-          test "$proxy_code" = "401"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-allowed.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
