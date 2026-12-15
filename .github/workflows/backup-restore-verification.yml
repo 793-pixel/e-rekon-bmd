@@ -1,0 +1,79 @@
+name: E-REKON Encrypted Backup Restore Verification
+
+on:
+  push:
+    branches:
+      - preview
+    paths:
+      - ".github/workflows/backup-restore-verification.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  restore-into-disposable-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: verifier
+          POSTGRES_PASSWORD: disposable-only-password
+          POSTGRES_DB: restore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U verifier -d restore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: disposable-only-password
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+    steps:
+      - name: Check backup decryption secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BACKUP_ENCRYPTION_PASSPHRASE" || ${#BACKUP_ENCRYPTION_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::BACKUP_ENCRYPTION_PASSPHRASE is missing or too short."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client and GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+
+      - name: Download existing encrypted backup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: erekon-encrypted-db-backup-49518380172
+          repository: 793-pixel/e-rekon-bmd
+          run-id: 49518380172
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Decrypt backup and restore into disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          encrypted="$(find . -type f -name '*.dump.gpg' -print -quit)"
+          test -n "$encrypted"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file <(printf "%s" "$BACKUP_ENCRYPTION_PASSPHRASE") \
+            --output /tmp/erekon-restore-test.dump --decrypt "$encrypted"
+          test -s /tmp/erekon-restore-test.dump
+          pg_restore --list /tmp/erekon-restore-test.dump > /tmp/restore.list
+          grep -q "erekon_application_state" /tmp/restore.list
+          grep -q "erekon_users" /tmp/restore.list
+          pg_restore --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --no-owner --no-acl --exit-on-error \
+            /tmp/erekon-restore-test.dump
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 --tuples-only \
+            --command="SELECT 'restored_public_tables=' || count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';"
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 \
+            --command="SELECT to_regclass('public.erekon_application_state') IS NOT NULL AS application_state_restored, to_regclass('public.erekon_users') IS NOT NULL AS users_table_restored;"
+          rm -f /tmp/erekon-restore-test.dump
