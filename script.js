@@ -1,12 +1,12 @@
-var LOGO_SPN = 'assets/logo-spn.png';
+var LOGO_SPN = './assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
-  id: { skpd:"s1", no:"028/      /BAR-BMD/BKAD/2026", tgl:"2026-12-31", per:"Semester II Tahun Anggaran 2026", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
-  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jl. Depati Parbo Kota Sungai Penuh - Jambi", kaNama:"Nama Kepala BKAD, S.E., M.Si.", kaNip:"19700101 199503 1 001", kbNama:"Nama Kabid Aset, S.E.", kbNip:"19800202 200501 1 002" },
+  id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
+  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
   skpd: [],
-  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
-  peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0 },
+  awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
+  peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0 },
   ket: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" },
   mut: { persediaan:[], kib_a:[], kib_b:[], kib_c:[], kib_d:[], kib_e:[], kib_f:[], aset_rb:[], aset_tb:[], aset_mp:[] },
   cat: { persediaan:"", kib_a:"", kib_b:"", kib_c:"", kib_d:"", kib_e:"", kib_f:"", aset_rb:"", aset_tb:"", aset_mp:"" }
@@ -64,50 +64,36 @@ var db;
 var peringatanDataLokal = '';
 var dataLokalMentah = null;
 try {
-  dataLokalMentah = localStorage.getItem('spn_bmd_v2');
-  if (dataLokalMentah) {
-    var dataLokal = JSON.parse(dataLokalMentah);
-    if (!validasiStrukturDb(dataLokal)) throw new Error('Struktur data tidak sesuai.');
-    db = dataLokal;
-  } else {
+  // Authenticated Supabase data is authoritative; never fall back to an unrelated browser copy.
+  var dataServer = window.EREKON_INITIAL_DATA;
+  if (dataServer !== null && dataServer !== undefined) {
+    if (!validasiStrukturDb(dataServer)) throw new Error('Struktur data aplikasi dari server tidak valid.');
+    db = JSON.parse(JSON.stringify(dataServer));
+  } else if (window.EREKON_SUPABASE_MODE) {
     db = JSON.parse(JSON.stringify(DEF));
+  } else {
+    dataLokalMentah = localStorage.getItem('spn_bmd_v2');
+    if (dataLokalMentah) {
+      var dataLokal = JSON.parse(dataLokalMentah);
+      if (!validasiStrukturDb(dataLokal)) throw new Error('Struktur data tidak sesuai.');
+      db = dataLokal;
+    } else {
+      db = JSON.parse(JSON.stringify(DEF));
+    }
   }
 } catch (err) {
   if (dataLokalMentah) {
     try { localStorage.setItem('spn_bmd_v2_corrupt_backup', dataLokalMentah); } catch (e) {}
   }
+  // Do not silently initialize an authenticated session with blank data after a server-data error.
+  if (window.EREKON_INITIAL_DATA !== null && window.EREKON_INITIAL_DATA !== undefined) {
+    throw err;
+  }
   db = JSON.parse(JSON.stringify(DEF));
   peringatanDataLokal = 'Data tersimpan di browser tidak dapat dibaca atau strukturnya tidak sesuai. Aplikasi dibuka dengan data kosong. Salinan data bermasalah dipertahankan bila browser mengizinkan. Jangan simpan data baru sebelum memeriksa atau memulihkan backup.';
 }
 
-// Bersihkan dua SKPD uji coba yang tidak digunakan.
-(function() {
-  var namaUjiCoba = [
-    'Dinas Pendidikan Kota Sungai Penuh',
-    'Dinas Kesehatan Kota Sungai Penuh'
-  ];
-  var idDihapus = [];
-  [DEF.skpd, db.skpd].forEach(function(daftar) {
-    if (!Array.isArray(daftar)) return;
-    daftar.forEach(function(sk) {
-      if (namaUjiCoba.indexOf(String(sk.nama || '').trim()) !== -1) {
-        idDihapus.push(sk.id);
-      }
-    });
-    for (var i = daftar.length - 1; i >= 0; i--) {
-      if (namaUjiCoba.indexOf(String(daftar[i].nama || '').trim()) !== -1) {
-        daftar.splice(i, 1);
-      }
-    }
-  });
-  if (db.dataSkpd) {
-    idDihapus.forEach(function(id) { delete db.dataSkpd[id]; });
-  }
-  if (db.id && idDihapus.indexOf(db.id.skpd) !== -1) {
-    db.id.skpd = db.skpd && db.skpd.length ? db.skpd[0].id : '';
-  }
-  if (idDihapus.length) sv();
-})();
+// Tidak ada penghapusan otomatis berdasarkan nama SKPD; Master SKPD berasal dari data administrator.
 // DATA SALDO AKHIR SIMDA - DISIMPAN GLOBAL, TIDAK TERIKAT SKPD
 db.simda = db.simda || {
   rows: [],
@@ -122,12 +108,40 @@ if (!Array.isArray(db.simda.rows)) {
 function blankDataSkpd() {
   return { awal:JSON.parse(JSON.stringify(DEF.awal)), peng:JSON.parse(JSON.stringify(DEF.peng)), ket:JSON.parse(JSON.stringify(DEF.ket)), mut:JSON.parse(JSON.stringify(DEF.mut)), cat:JSON.parse(JSON.stringify(DEF.cat)) };
 }
-function ensureSkpdData(id) { if (!db.dataSkpd[id]) db.dataSkpd[id] = blankDataSkpd(); return db.dataSkpd[id]; }
+function ensureSkpdData(id) {
+  var base = blankDataSkpd();
+  var current = db.dataSkpd[id];
+  if (!current || typeof current !== 'object' || Array.isArray(current)) {
+    db.dataSkpd[id] = base;
+    return db.dataSkpd[id];
+  }
+  ['awal','peng','ket','mut','cat'].forEach(function(key) {
+    if (!current[key] || typeof current[key] !== 'object' || Array.isArray(current[key])) {
+      current[key] = base[key];
+      return;
+    }
+    Object.keys(base[key]).forEach(function(field) {
+      if (key === 'mut') {
+        if (!Array.isArray(current[key][field])) current[key][field] = [];
+      } else if (!Object.prototype.hasOwnProperty.call(current[key], field)) {
+        current[key][field] = base[key][field];
+      }
+    });
+  });
+  return current;
+}
 function attachScopeGetters() {
   db.dataSkpd = db.dataSkpd || {};
   (db.skpd || DEF.skpd).forEach(function(s) { if (!db.dataSkpd[s.id]) db.dataSkpd[s.id] = blankDataSkpd(); });
-  var activeId = db.id && db.id.skpd ? db.id.skpd : (db.skpd[0] && db.skpd[0].id);
-  if (db.awal && db.mut && !db._migratedPerSkpd) {
+  var activeId = db.id && db.id.skpd;
+  var activeExists = activeId !== undefined && activeId !== null &&
+    String(activeId).trim() !== '' &&
+    (db.skpd || []).some(function(sk) { return String(sk.id) === String(activeId); });
+  if (!activeExists) {
+    activeId = db.skpd && db.skpd[0] ? db.skpd[0].id : '';
+    if (db.id) db.id.skpd = activeId;
+  }
+  if (activeId !== undefined && activeId !== null && String(activeId).trim() !== '' && db.awal && db.mut && !db._migratedPerSkpd) {
     db.dataSkpd[activeId] = { awal:db.awal, peng:db.peng || blankDataSkpd().peng, ket:db.ket || blankDataSkpd().ket, mut:db.mut, cat:db.cat || blankDataSkpd().cat };
     db._migratedPerSkpd = true;
   }
@@ -242,7 +256,7 @@ function buildReklasifikasiKembali(src, x) {
   if (src==='aset_rb' || asal==='rusak') {
     kalimat = 'Reklasifikasi dari Aset Rusak Berat – Pemulihan '+nama+' dari kondisi Rusak Berat setelah dilakukan perbaikan';
   } else if (asal==='pinjam') {
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai oleh Kejaksaan Negeri (Kejari)';
+    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai'+(pihak ? ' oleh '+pihak : ' oleh Kejaksaan Negeri (Kejari)');
   } else if (asal==='sewa') {
     // Kompatibilitas data lama: nama penyewa mungkin masih digabung dengan nama aset memakai pemisah "|".
     var bagian = nama.split('|');
@@ -260,8 +274,9 @@ function buildReklasifikasiKembali(src, x) {
   return kalimat + '.';
 }
 
-function sv() { localStorage.setItem('spn_bmd_v2', JSON.stringify(db)); }
+function sv() { if (!window.EREKON_CURRENT_USER && typeof window.EREKON_REMOTE_SAVE !== 'function') localStorage.setItem('spn_bmd_v2', JSON.stringify(db)); if (typeof window.EREKON_REMOTE_SAVE === 'function') window.EREKON_REMOTE_SAVE(db); }
 function rp(n) { return new Intl.NumberFormat('id-ID').format(Math.round(n||0)); }
+function round4(n) { return Number(Number(n || 0).toFixed(4)); }
 function rpMutasi(n, digits) { var d = digits === 4 ? 4 : 2; return new Intl.NumberFormat('id-ID', { minimumFractionDigits:d, maximumFractionDigits:d }).format(Number(n||0)); }
 function digitMutasi(rows, field) { return (rows||[]).some(function(x){ return Number(x[field]||0)!==0 && x.desimal===4; }) ? 4 : 2; }
 function tglIndo(s) {
@@ -271,7 +286,10 @@ function tglIndo(s) {
   return d.getDate() + " " + b[d.getMonth()] + " " + d.getFullYear();
 }
 function getRows(k) {
-  var r = db.mut[k].map(function(x, i) { return Object.assign({}, x, { auto:!!x.paired, idx:i }); });
+  // Kelompok saldo non-mutasi (mis. akumulasi amortisasi/penyusutan) tidak memiliki daftar mutasi.
+  // Perlakukan daftar yang belum ada sebagai array kosong agar paket BAR tetap dapat dibentuk.
+  var sumberMutasi = db && db.mut && Array.isArray(db.mut[k]) ? db.mut[k] : [];
+  var r = sumberMutasi.map(function(x, i) { return Object.assign({}, x, { auto:!!x.paired, idx:i }); });
   var assetKeys = ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
   // Aset masuk otomatis ke Aset Rusak Berat / Dimanfaatkan Pihak Lain.
   if (k === 'aset_rb' || k === 'aset_mp') {
@@ -323,7 +341,7 @@ function saldoSimda(k) {
     return String(r.kode || '').trim() === String(skpd.kode || '').trim();
   });
 
-  if (!row) return null;
+  if (!row || row.masterOnly === true) return null;
 
   var mapping = {
     kib_a: 'tanah',
@@ -333,7 +351,9 @@ function saldoSimda(k) {
     kib_e: 'aset_tetap_lainnya',
     kib_f: 'konstruksi_dalam_pengerjaan',
     aset_rb: 'aset_rb',
-    aset_tb: 'aset_tb'
+    aset_tb: 'aset_tb',
+    akum_amortisasi_atb: 'akum_amortisasi_atb',
+    akum_penyusutan_aset_lainnya: 'akum_penyusutan_aset_lainnya'
   };
 
   if (k === 'aset_mp') {
@@ -347,7 +367,7 @@ function saldoSimda(k) {
   return kolom ? Number(row[kolom] || 0) : null;
 }
 function rekap(k) {
-  var aw = Number(db.awal[k] || 0);
+  var aw = round4(db.awal[k] || 0);
   var rows = getRows(k);
   var t = 0, kr = 0;
 
@@ -355,10 +375,12 @@ function rekap(k) {
     t += Number(x.t || 0);
     kr += Number(x.k || 0);
   });
+  t = round4(t);
+  kr = round4(kr);
 
-  var ap = aw + t - kr;
+  var ap = round4(aw + t - kr);
   var simda = saldoSimda(k);
-  var ag = simda === null ? Number(db.peng[k] || 0) : simda;
+  var ag = round4(simda === null ? Number(db.peng[k] || 0) : simda);
 
   return {
     aw: aw,
@@ -366,11 +388,18 @@ function rekap(k) {
     k: kr,
     ap: ap,
     ag: ag,
-    sel: ap - ag,
+    sel: round4(ap - ag),
     rows: rows
   };
 }
 window.go = function(v, el) {
+  var currentUser = window.EREKON_CURRENT_USER;
+  if (currentUser && currentUser.role === 'operator' && ['master_skpd','master_pejabat','users'].indexOf(v) !== -1) {
+    v = 'dashboard';
+    el = null;
+  }
+  // Do not carry an edit index into a different module.
+  editIdx = null;
   view = v;
   document.querySelectorAll('.nav-link').forEach(function(n){ n.classList.remove('active'); });
   if(el) el.classList.add('active');
@@ -385,14 +414,27 @@ function render() {
   if(view==='dashboard') { pt.innerText="Dashboard & Identitas BAR V.2"; el.innerHTML=vDash(); }
   else if(view==='saldo_awal') { pt.innerText="Lampiran 1: Saldo Awal BMD"; el.innerHTML=vAwal(); }
   else if(view==='saldo_akhir') { pt.innerText="Lampiran 2: Saldo Akhir & Rekon"; el.innerHTML=vAkhir(); }
-  else if(view==='saldo_simda') { pt.innerText="Lampiran 3: Saldo Akhir SIMDA"; el.innerHTML=vSaldoSimda(); }
+  else if(view==='saldo_simda') { pt.innerText="Saldo Akhir SIMDA"; el.innerHTML=vSaldoSimda(); }
   else if(view==='cetak') { pt.innerText="Cetak & Ekspor Paket BAR V.2"; el.innerHTML=vCetak(); }
   else if(view==='master_skpd') { pt.innerText="Master Data SKPD"; el.innerHTML=vSkpd(); }
   else if(view==='master_pejabat') { pt.innerText="Master Pejabat BKAD"; el.innerHTML=vPejabat(); }
+  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); }
   else {
     var m = AKUN.find(function(a){ return a.k===view; });
     pt.innerText = "Mutasi " + m.gol + " - " + m.nm;
     el.innerHTML = vMutasi(m);
+  }
+  var user = window.EREKON_CURRENT_USER;
+  var viewReadOnly = ['saldo_awal','saldo_simda','master_skpd','master_pejabat'];
+  // Operator boleh mengubah nomor, tanggal, dan periode BAR dari kartu identitas.
+  // Kontrol administrasi pejabat/master tetap berada di modul khusus administrator.
+  if (user && user.role === 'operator' && viewReadOnly.indexOf(view) !== -1) {
+    // Tampilan operator tetap bersih; kontrol modul baca-saja tetap dinonaktifkan.
+    el.querySelectorAll('input,select,textarea,button').forEach(function(control) { control.disabled = true; });
+  }
+  if (user && user.role === 'operator') {
+    var masterShortcut = el.querySelector('.quick[onclick*="master_skpd"]');
+    if (masterShortcut) masterShortcut.remove();
   }
   initSaldoScroll();
 }
@@ -458,24 +500,28 @@ function initSaldoScroll() {
 }
 
 function vDash() {
-  var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0];
-  var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0;
-  AKUN.forEach(function(a){var r=rekap(a.k);totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
-  var opts=db.skpd.map(function(x){return '<option value="'+x.id+'" '+(x.id===s.id?'selected':'')+'>'+x.nama+'</option>';}).join('');
+  var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
+  var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0,rekaps={};
+  // Hitung rekap tiap akun sekali; gunakan kembali hasilnya untuk KPI, KIB, dan grafik.
+  AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
+  var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var kib=AKUN.filter(function(a){return a.k.indexOf('kib_')===0;});
-  var kibHtml=kib.map(function(a,i){var r=rekap(a.k);var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+a.nm.replace(/ \(KIB [A-F]\)/,'')+'</span><b>Rp '+rp(r.ap)+'</b></div>';}).join('');
-  var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];var mv=months.map(function(m,i){var t=0,k=0;AKUN.forEach(function(a){rekap(a.k).rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(d.getMonth()===i){t+=Number(x.t||0);k+=Number(x.k||0);}}});});return {m:m,t:t,k:k};});var max=Math.max.apply(null,mv.map(function(x){return Math.max(x.t,x.k)}).concat([1]));
+  var kibHtml=kib.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm.replace(/ \(KIB [A-F]\)/,''))+'</span><b>Rp '+rp(r.ap)+'</b></div>';}).join('');
+  var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var mv=months.map(function(m){return {m:m,t:0,k:0};});
+  AKUN.forEach(function(a){rekaps[a.k].rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(!isNaN(d.getTime())){var month=d.getMonth();mv[month].t+=Number(x.t||0);mv[month].k+=Number(x.k||0);}}});});
+  var max=Math.max.apply(null,mv.map(function(x){return Math.max(x.t,x.k)}).concat([1]));
   var bars=mv.map(function(x){return '<div class="chart-col" title="'+x.m+' | Tambah Rp '+rp(x.t)+' | Kurang Rp '+rp(x.k)+'"><div style="display:flex;align-items:end;gap:2px;height:100%;width:100%;justify-content:center"><div class="chart-bar" style="height:'+Math.max(3,x.t/max*100)+'%"></div><div class="chart-bar" style="height:'+Math.max(3,x.k/max*100)+'%;background:linear-gradient(180deg,#ffc45a,#e99a16)"></div></div><small>'+x.m+'</small></div>';}).join('');
   var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
-  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+z.a+'</b><div>'+z.x.ur+'</div><small style="color:#8393a8">'+(z.x.tgl||'-')+' · Rp '+rp(Number(z.x.t||0)+Number(z.x.k||0))+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
+  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rp(Number(z.x.t||0)+Number(z.x.k||0))+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
   var balance=totalSel===0;
   return '<section class="hero"><h2>Selamat Datang di E-REKON BMD V.2</h2><p>Dashboard Pengelolaan Barang Milik Daerah · Pemerintah Kota Sungai Penuh</p><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
   '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rp(totalAkhir)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rp(totalTambah)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rp(totalKurang)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rp(totalSel))+'</div></div></div>'+
   '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo per KIB</h2><span class="bdg">KIB A–F</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+
   '<div class="card"><div class="ch"><h2>Tren Mutasi Bulanan</h2><span style="font-size:10px;color:#8293a8">Tahun '+(db.id.tgl||'').slice(0,4)+'</span></div><div style="display:flex;gap:14px;font-size:10px;color:#70839b"><span><i class="dot" style="background:#2676c9"></i>Tambah</span><span><i class="dot" style="background:#f1a72b"></i>Kurang</span></div><div class="chart-bars">'+bars+'</div><p style="font-size:10px;color:#8393a8;margin:8px 0 0">Arahkan kursor ke batang grafik untuk melihat nilai mutasi.</p></div>'+
   '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi BMD</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rp(totalAwal)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rp(totalAkhir)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rp(totalSel)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>'+
-  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="db.id.skpd=this.value;sv();render();">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+db.id.no+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+db.id.tgl+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div><div class="card quick-card"><div class="ch"><h2>Menu Cepat</h2></div><div class="quick-grid"><div class="quick" onclick="go(\'kib_a\')"><span>＋</span>Input Tanah</div><div class="quick" onclick="go(\'kib_b\')"><span>▣</span>Input KIB B</div><div class="quick" onclick="go(\'saldo_akhir\')"><span>⇄</span>Rekonsiliasi</div><div class="quick" onclick="go(\'saldo_awal\')"><span>▤</span>Saldo Awal</div><div class="quick" onclick="go(\'cetak\')"><span>▧</span>Cetak BAR</div><div class="quick" onclick="go(\'master_skpd\')"><span>♙</span>Master SKPD</div></div></div></div>'+
-  '<div class="card identity-card"><div class="ch"><h2>Identitas Para Pihak</h2><span style="font-size:10px;color:#8393a8">Data digunakan pada dokumen BAR</span></div><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+s.ka+' (NIP. '+s.kaNip+')"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+s.pb+' (NIP. '+s.pbNip+')"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+db.pj.kbNama+' (NIP. '+db.pj.kbNip+')"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+db.pj.kaNama+' (NIP. '+db.pj.kaNip+')"></div></div></div><button class="btn" onclick="go(\'master_pejabat\')">Kelola Data Pejabat</button></div>';
+  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="editIdx=null;db.id.skpd=this.value;sv();render();">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div><div class="card quick-card"><div class="ch"><h2>Menu Cepat</h2></div><div class="quick-grid"><div class="quick" onclick="go(\'kib_a\')"><span>＋</span>Input Tanah</div><div class="quick" onclick="go(\'kib_b\')"><span>▣</span>Input KIB B</div><div class="quick" onclick="go(\'saldo_akhir\')"><span>⇄</span>Rekonsiliasi</div><div class="quick" onclick="go(\'saldo_awal\')"><span>▤</span>Saldo Awal</div><div class="quick" onclick="go(\'cetak\')"><span>▧</span>Cetak BAR</div><div class="quick" onclick="go(\'master_skpd\')"><span>♙</span>Master SKPD</div></div></div></div>'+
+  '<div class="card identity-card"><div class="ch"><h2>Identitas Para Pihak</h2><span style="font-size:10px;color:#8393a8">Data digunakan pada dokumen BAR</span></div><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(s.ka)+' (NIP. '+escapeHtmlApp(s.kaNip)+')"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(s.pb)+' (NIP. '+escapeHtmlApp(s.pbNip)+')"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+' (NIP. '+escapeHtmlApp(db.pj.kbNip)+')"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+' (NIP. '+escapeHtmlApp(db.pj.kaNip)+')"></div></div></div><button class="btn" onclick="go(\'master_pejabat\')">Kelola Data Pejabat</button></div>';
 }
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
@@ -488,14 +534,14 @@ window.toggleTransferField = function() {
   if(tw)tw.style.display=j&&j.dynamicTarget?'block':'none';
   if(nw)nw.style.display=j&&j.internalReclass?'block':'none';
   var pw=document.getElementById('pemanfaatan-party-wrap'), kibKeys=['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
-  var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&j.asal==='sewa'));
+  var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&(j.asal==='sewa'||j.asal==='pinjam')));
   if(pw)pw.style.display=perluPihak?'block':'none';
 };
 
 function vMutasi(m) {
   var r = rekap(m.k);
   var jList = getJnsList(m.k);
-  var jOpts = jList.map(function(j,i){ return '<option value="'+i+'">'+j.l+' ('+(j.a==='t'?'TAMBAH':'KURANG')+')</option>'; }).join('');
+  var jOpts = jList.map(function(j,i){ return '<option value="'+i+'">'+escapeHtmlApp(j.l)+' ('+(j.a==='t'?'TAMBAH':'KURANG')+')</option>'; }).join('');
   var trs = r.rows.length===0 ? '<tr><td colspan="8" class="ctr">Belum ada mutasi</td></tr>' : r.rows.map(function(x,i){
     var btn = x.auto
       ? '<span class="bdg" style="color:#fff;">Auto</span>'
@@ -504,7 +550,7 @@ function vMutasi(m) {
           '<button class="btn btn-er" onclick="delMut(\''+m.k+'\','+x.idx+')">Hapus</button>' +
         '</div>';
     var uraianTabel=x.internalReclass?(x.sourceKey?(x.namaTujuan+' ← '+x.namaAsal):(x.ur+' → '+x.namaTujuan)):x.ur;
-    return '<tr class="'+(x.auto?'auto':'')+'"><td class="ctr">'+(i+1)+'</td><td class="ctr">'+x.tgl+'</td><td>'+(x.dok||'-')+'</td><td>'+uraianTabel+'</td><td>'+x.jns+'</td><td class="num">'+(x.t>0?rpMutasi(x.t,x.desimal):'-')+'</td><td class="num">'+(x.k>0?rpMutasi(x.k,x.desimal):'-')+'</td><td class="ctr">'+btn+'</td></tr>';
+    return '<tr class="'+(x.auto?'auto':'')+'"><td class="ctr">'+(i+1)+'</td><td class="ctr">'+escapeHtmlApp(x.tgl)+'</td><td>'+escapeHtmlApp(x.dok||'-')+'</td><td>'+escapeHtmlApp(uraianTabel)+'</td><td>'+escapeHtmlApp(x.jns)+'</td><td class="num">'+(x.t>0?rpMutasi(x.t,x.desimal):'-')+'</td><td class="num">'+(x.k>0?rpMutasi(x.k,x.desimal):'-')+'</td><td class="ctr">'+btn+'</td></tr>';
   }).join('');
 
   var btnForm = editIdx !== null
@@ -512,11 +558,11 @@ function vMutasi(m) {
     : '<button class="btn btn-p" onclick="addMut(\''+m.k+'\')">+ Tambahkan Mutasi</button>';
 
   var formHtml = '<div class="card"><div class="ch"><h2>'+(editIdx!==null?'Edit Mutasi - ':'Input Mutasi - ')+m.nm+'</h2></div><div class="g3">' +
-    '<div class="fg"><label>Tanggal</label><input type="date" id="mtgl" value="'+db.id.tgl+'"></div>' +
+    '<div class="fg"><label>Tanggal</label><input type="date" id="mtgl" value="'+escapeHtmlApp(db.id.tgl)+'"></div>' +
     '<div class="fg"><label>No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
     '<div class="fg"><label>Jenis Mutasi</label><select id="mjns" onchange="toggleTransferField()">'+jOpts+'</select></div></div>' +
-    '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return s.id!==db.id.skpd;}).map(function(s){return '<option value="'+s.id+'">'+s.nama+'</option>';}).join('')+'</select></div>' +
-    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+t.k+'">'+assetLabel(t.k)+'</option>';}).join('')+'</select></div>' +
+    '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return String(s.id)!==String(db.id.skpd);}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
+    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
     '<div class="g2">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
@@ -525,7 +571,7 @@ function vMutasi(m) {
     btnForm + '</div>';
   setTimeout(function(){ window.toggleTransferField(); },0);
   return formHtml +
-    '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span>Awal: Rp '+rp(r.aw)+' | Akhir: Rp '+rp(r.ap)+'</span></div>' +
+    '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span class="mutation-balance"><span>Awal: Rp '+rp(r.aw)+'</span><span>Akhir: Rp '+rp(r.ap)+'</span></span></div>' +
     '<table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
 
     '<tfoot><tr style="font-weight:bold;background:#f8fafc;"><td colspan="5" class="num">TOTAL</td><td class="num">Rp '+rpMutasi(r.t,digitMutasi(r.rows,'t'))+'</td><td class="num">Rp '+rpMutasi(r.k,digitMutasi(r.rows,'k'))+'</td><td></td></tr></tfoot></table>' +
@@ -557,8 +603,11 @@ window.batalEdit = function() {
 };
 
 window.addMut = function(k) {
-  var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), desimal=((nilRaw.split('.')[1]||'').length===4?4:2);
-  if(!ur||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi!');
+  var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
+  if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
+  if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
+  var tanggalMutasi=document.getElementById('mtgl').value;
+  if(!tanggalMutasi)return alert('Tanggal mutasi wajib diisi.');
   var j=jList[document.getElementById('mjns').value];
   if(!j)return alert('Pilih jenis mutasi yang valid.');
   var isTransfer=isTransferOut(k,j.l), destId=isTransfer&&document.getElementById('mto')?document.getElementById('mto').value:null;
@@ -570,10 +619,10 @@ window.addMut = function(k) {
   var existing=editIdx!==null?db.mut[k][editIdx]:null;
   var txId=isTransfer?(existing&&existing.transferId?existing.transferId:'TRF-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)):null;
   var pihakPemanfaat=document.getElementById('mpihak')?document.getElementById('mpihak').value.trim():(existing&&existing.pihakPemanfaat||'');
-  if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&/Sewa/i.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
+  if(k==='aset_mp'&&(j.asal==='sewa'||j.asal==='pinjam')&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),jenisPihak=j.asal==='sewa'?/Sewa/i:/Pinjam Pakai/i,kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&jenisPihak.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
   if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat)return alert('Nama penyewa wajib diisi untuk pengembalian aset dari Sewa.');
-  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:document.getElementById('mtgl').value,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
-  if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(sid===db.id.skpd)return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
+  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:tanggalMutasi,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
+  if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(String(sid)===String(db.id.skpd))return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
   if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
   if(isTransfer){var dest=ensureSkpdData(destId);dest.mut[k].push({id:obj.id+'-IN',transferId:txId,transferRole:'IN',fromSkpdId:db.id.skpd,tgl:obj.tgl,dok:obj.dok,ur:obj.ur,jns:'Transfer Masuk (Mutasi Antar-SKPD)',t:nil,k:0,desimal:desimal,nilRaw:nilRaw,paired:true});obj.transferRole='OUT';}
   editIdx=null;sv();render();
@@ -593,14 +642,15 @@ window.delMut = function(k, i) {
 function catBox(m, r) {
   var gt={}, gk={};
   r.rows.forEach(function(x){ if(x.t>0) gt[x.jns]=(gt[x.jns]||0)+Number(x.t); if(x.k>0) gk[x.jns]=(gk[x.jns]||0)+Number(x.k); });
-  var lt = Object.keys(gt).length ? '<ul>'+Object.keys(gt).map(function(k){return '<li>'+k+': Rp '+rp(gt[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
-  var lk = Object.keys(gk).length ? '<ul>'+Object.keys(gk).map(function(k){return '<li>'+k+': Rp '+rp(gk[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
+  var lt = Object.keys(gt).length ? '<ul>'+Object.keys(gt).map(function(k){return '<li>'+escapeHtmlApp(k)+': Rp '+rp(gt[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
+  var lk = Object.keys(gk).length ? '<ul>'+Object.keys(gk).map(function(k){return '<li>'+escapeHtmlApp(k)+': Rp '+rp(gk[k])+'</li>';}).join('')+'</ul>' : ' (Nihil)<br>';
   return '<div class="cat"><b>CATATAN MUTASI '+m.nm.toUpperCase()+' (OTOMATIS):</b><br>1. Mutasi Tambah Rp '+rp(r.t)+':'+lt+'2. Mutasi Kurang Rp '+rp(r.k)+':'+lk+
-    '<div class="fg" style="margin-top:6px;"><label>Catatan Tambahan (Opsional):</label><input value="'+(db.cat[m.k]||'')+'" onchange="db.cat[\''+m.k+'\']=this.value;sv();"></div></div>';
+    '<div class="fg" style="margin-top:6px;"><label>Catatan Tambahan (Opsional):</label><input value="'+escapeHtmlApp(db.cat[m.k]||'')+'" onchange="db.cat[\''+m.k+'\']=this.value;sv();"></div></div>';
 }
 
 function vAwal() {
   var skpdList = db.skpd || [];
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
@@ -626,6 +676,7 @@ function vAwal() {
   var kolom = [
     ['kode', 'KODE'],
     ['nama_satker', 'NAMA SATKER'],
+    ['persediaan', 'PERSEDIAAN'],
     ['tanah', 'TANAH'],
     ['peralatan_mesin', 'PERALATAN DAN MESIN'],
     ['gedung_bangunan', 'GEDUNG DAN BANGUNAN'],
@@ -644,9 +695,10 @@ function vAwal() {
 
   var rows = skpdList.map(function(sk) {
     var awal = ensureSkpdData(sk.id).awal || {};
-    var sewaAda = Object.prototype.hasOwnProperty.call(awal, 'sewa') ||
-      Object.prototype.hasOwnProperty.call(awal, 'pinjam_pakai') ||
-      Object.prototype.hasOwnProperty.call(awal, 'pdam');
+    var rincianPemanfaatan = Number(awal.sewa || 0) +
+      Number(awal.pinjam_pakai || 0) + Number(awal.pdam || 0);
+    // Field default dapat sudah ditambahkan pada migrasi data lama; deteksi saldo gabungan dari nilainya.
+    var sewaAda = rincianPemanfaatan !== 0 || Number(awal.aset_mp || 0) === 0;
 
     var jumlah = Number(awal.kib_a || 0) +
       Number(awal.kib_b || 0) +
@@ -662,6 +714,7 @@ function vAwal() {
     var nilai = {
       kode: sk.kode || '',
       nama_satker: sk.nama || '',
+      persediaan: awal.persediaan,
       tanah: awal.kib_a,
       peralatan_mesin: awal.kib_b,
       gedung_bangunan: awal.kib_c,
@@ -694,14 +747,14 @@ function vAwal() {
     '<div class="ch">' +
       '<h2>Lampiran 1: Saldo Awal BMD</h2>' +
       '<span class="bdg">' + skpdList.length + ' SKPD</span>' +
-      '<div class="import-tools">' +
+      (isAdmin ? '<div class="import-tools">' +
         '<button class="btn" onclick="downloadSaldoTemplate()">Unduh Template Excel</button>' +
         '<label class="btn btn-p">Impor Saldo Awal (.xlsx)' +
           '<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importSaldoAwalExcel(event)">' +
         '</label>' +
-      '</div>' +
+      '</div>' : '') +
     '</div>' +
-    '<p class="hint">Data Saldo Awal seluruh SKPD menggunakan format kolom yang sama dengan Saldo Akhir SIMDA. Persediaan tidak ditampilkan di tabel ini karena dikelola melalui menu Aset Lancar.</p>' +
+    '<p class="hint">Data Saldo Awal seluruh SKPD. Saldo Persediaan ditampilkan di sini, sedangkan mutasi masuk dan keluar Persediaan dikelola melalui menu Aset Lancar.</p>' +
     '</div>' +
     '<div class="card">' +
       '<div class="ch"><h2>Tabel Saldo Awal Seluruh SKPD</h2></div>' +
@@ -714,9 +767,11 @@ function vAwal() {
     '</div>';
 }
 function vSaldoSimda() {
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
     : [];
+  var rowsMasterOnly = rows.filter(function(row) { return row && row.masterOnly === true; }).length;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
@@ -772,9 +827,10 @@ function vSaldoSimda() {
       <p class="hint">
         Data saldo akhir dari SIMDA untuk seluruh SKPD.
         Data ini disimpan secara global dan tidak mengikuti pilihan SKPD aktif.
+        ${rowsMasterOnly ? rowsMasterOnly + ' baris baru hanya memuat identitas dari Master SKPD; nilainya belum dianggap sebagai hasil impor SIMDA.' : ''}
       </p>
 
-          <div class="import-tools" style="margin:14px 0">
+          ${isAdmin ? `<div class="import-tools" style="margin:14px 0">
       <label class="btn btn-ok">
         Impor Excel SIMDA
         <input type="file" accept=".xlsx,.xls"
@@ -785,7 +841,7 @@ function vSaldoSimda() {
   <button class="btn btn-er" onclick="hapusSimda()">
     Hapus Data SIMDA
   </button>
-</div>
+</div>` : ''}
 
       <p class="hint">
         Nama file: ${esc(db.simda.fileName || 'Belum ada file')}
@@ -837,14 +893,22 @@ function vSaldoSimda() {
 
 function vAkhir() {
   var t1=0,t2=0,t3=0,t4=0,t5=0,t6=0;
+  var activeSkpd = (db.skpd || []).find(function(sk) { return String(sk.id) === String(db.id.skpd); });
+  var activeSimdaRow = activeSkpd && db.simda && Array.isArray(db.simda.rows)
+    ? db.simda.rows.find(function(row) { return String(row.kode || '').trim() === String(activeSkpd.kode || '').trim(); })
+    : null;
+  var simdaImported = !!activeSimdaRow && activeSimdaRow.masterOnly !== true;
   var trs = AKUN.map(function(a){
-    var r=rekap(a.k); t1+=r.aw; t2+=r.t; t3+=r.k; t4+=r.ap; t5+=r.ag; t6+=r.sel;
+    var r=rekap(a.k);
+    var simdaTersedia = saldoSimda(a.k) !== null;
+    t1+=r.aw; t2+=r.t; t3+=r.k; t4+=r.ap; t5+=r.ag; t6+=r.sel;
     return '<tr><td class="ctr"><b>'+a.kd+'</b></td><td>'+a.nm+'</td><td class="num">'+rp(r.aw)+'</td><td class="num">'+rp(r.t)+'</td><td class="num">'+rp(r.k)+'</td><td class="num"><b>'+rp(r.ap)+'</b></td>' +
-      '<td><input type="number" class="num" value="'+r.ag+'" onchange="db.peng[\''+a.k+'\']=Number(this.value||0);sv();render();"></td>' +
+      '<td><input type="number" class="num" value="'+r.ag+'" '+(simdaTersedia?'readonly title="Nilai mengikuti data impor SIMDA"':'onchange="db.peng[\''+a.k+'\']=Number(this.value||0);sv();render();"')+'></td>' +
       '<td class="num" style="color:'+(r.sel===0?'var(--ok)':'var(--er)')+'"><b>'+rp(r.sel)+'</b></td>' +
       '<td>'+(r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
-  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2><button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button></div>' +
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
+  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(isAdmin && !simdaImported?'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>':'')+'</div>' +
     '<table class="saldo-table"><thead><tr><th>Kode</th><th>Akun</th><th>Awal</th><th>Tambah</th><th>Kurang</th><th>Akhir Pengguna</th><th>Akhir Pengelola</th><th>Selisih</th><th>Ket</th></tr></thead><tbody>'+trs+'</tbody>' +
     '<tfoot><tr style="font-weight:bold;"><td colspan="2" class="num">TOTAL</td><td class="num">'+rp(t1)+'</td><td class="num">'+rp(t2)+'</td><td class="num">'+rp(t3)+'</td><td class="num">'+rp(t4)+'</td><td class="num">'+rp(t5)+'</td><td class="num">'+rp(t6)+'</td><td></td></tr></tfoot></table></div>';
 }
@@ -867,8 +931,8 @@ function vSkpd() {
     s.kode = s.kode || '';
 
     return '<tr>' +
-      '<td style="width:90px;min-width:90px"><input style="width:75px;text-align:center;padding:6px 4px" value="' + esc(s.kode) + '" onchange="db.skpd[' + i + '].kode=this.value.trim();sv();render();"></td>' +
-      '<td><input value="' + esc(s.nama) + '" onchange="db.skpd[' + i + '].nama=this.value;sv();"></td>' +
+      '<td style="width:90px;min-width:90px"><input style="width:75px;text-align:center;padding:6px 4px" value="' + esc(s.kode) + '" onchange="ubahKodeSkpd(' + i + ',this.value)"></td>' +
+      '<td><input value="' + esc(s.nama) + '" onchange="ubahNamaSkpd(' + i + ',this.value)"></td>' +
       '<td><input value="' + esc(s.ka) + '" onchange="db.skpd[' + i + '].ka=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.kaNip) + '" onchange="db.skpd[' + i + '].kaNip=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.pb) + '" onchange="db.skpd[' + i + '].pb=this.value;sv();"></td>' +
@@ -898,10 +962,75 @@ function vSkpd() {
   '</div>';
 }
 
+window.ubahKodeSkpd = function(index, value) {
+  var sk = db.skpd[index];
+  if (!sk) return;
+  var kode = String(value == null ? '' : value).trim();
+  if (!kode) {
+    alert('Kode Satker wajib diisi.');
+    render();
+    return;
+  }
+  var duplikat = db.skpd.some(function(item, i) {
+    return i !== index && String(item.kode || '').trim() === kode;
+  });
+  if (duplikat) {
+    alert('Kode Satker ' + kode + ' sudah digunakan SKPD lain.');
+    render();
+    return;
+  }
+
+  var kodeLama = String(sk.kode || '').trim();
+  sk.kode = kode;
+  var rows = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+  var row = rows.find(function(item) {
+    return String(item.kode || '').trim() === kodeLama;
+  });
+  if (row) {
+    row.kode = kode;
+    row.nama_satker = sk.nama;
+  } else {
+    rows.push({
+      masterOnly: true, kode: kode, nama_satker: sk.nama,
+      tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+      jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+      konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+      aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+      jumlah_aset_lainnya: 0, keterangan: ''
+    });
+  }
+  db.simda.rows = rows;
+  sv();
+  render();
+};
+
+window.ubahNamaSkpd = function(index, value) {
+  var sk = db.skpd[index];
+  if (!sk) return;
+  var nama = String(value == null ? '' : value).trim();
+  if (!nama) {
+    alert('Nama SKPD wajib diisi.');
+    render();
+    return;
+  }
+  sk.nama = nama;
+  var kode = String(sk.kode || '').trim();
+  var rows = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+  var row = rows.find(function(item) {
+    return String(item.kode || '').trim() === kode;
+  });
+  if (row) row.nama_satker = sk.nama;
+  sv();
+  render();
+};
+
 function normHeader(v){return String(v||'').toLowerCase().replace(/[\s_\-().]/g,'').replace(/nip/g,'nip');}
 function excelRows(file, callback){
   if(typeof XLSX==='undefined')return alert('Komponen pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
-  var reader=new FileReader(); reader.onload=function(e){try{var wb=XLSX.read(e.target.result,{type:'array'});var sh=wb.Sheets[wb.SheetNames[0]];callback(XLSX.utils.sheet_to_json(sh,{defval:''}));}catch(err){alert('File Excel tidak dapat dibaca: '+err.message);}}; reader.readAsArrayBuffer(file);
+  var reader=new FileReader();
+  reader.onload=function(e){try{var wb=XLSX.read(e.target.result,{type:'array'});var sh=wb.Sheets[wb.SheetNames[0]];callback(XLSX.utils.sheet_to_json(sh,{defval:''}));}catch(err){alert('File Excel tidak dapat dibaca: '+err.message);}};
+  reader.onerror=function(){alert('File Excel gagal dibaca.');};
+  reader.readAsArrayBuffer(file);
 }
 function downloadWorkbook(name, headers, rows, sheetName){
   if(typeof XLSX==='undefined')return alert('Komponen Excel belum termuat.');
@@ -1050,7 +1179,7 @@ window.importSimdaExcel = function(event) {
 
       (db.skpd || []).forEach(function(s) {
         var kode = normalisasiKode(s.kode);
-        if (kode) kodeMaster[kode] = true;
+        if (kode) kodeMaster[kode] = s;
       });
 
       var kodeTidakDikenal = [];
@@ -1064,7 +1193,7 @@ window.importSimdaExcel = function(event) {
           ambil(r, ['NAMA SATKER', 'Nama Satker']) || ''
         ).trim();
 
-        if (!kode || !nama) return;
+        if (!kode) return;
 
         // Abaikan baris JUMLAH / TOTAL
         if (/^(jumlah|total)$/i.test(nama)) return;
@@ -1084,7 +1213,8 @@ window.importSimdaExcel = function(event) {
 
         hasil.push({
           kode: kode,
-          nama_satker: nama,
+          // Nama SKPD mengikuti Master SKPD agar kedua tabel selalu konsisten.
+          nama_satker: kodeMaster[kode].nama,
 
           tanah: angkaExcel(
             ambil(r, ['TANAH'])
@@ -1209,29 +1339,40 @@ window.importSimdaExcel = function(event) {
 // =====================================================
 
 window.hapusSimda = function() {
+  if (!window.EREKON_CURRENT_USER || window.EREKON_CURRENT_USER.role !== 'admin') {
+    alert('Hanya administrator yang dapat menghapus data Saldo Akhir SIMDA.');
+    return;
+  }
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
     : [];
 
-  if (!rows.length) {
-    alert('Belum ada data SIMDA yang tersimpan.');
+  var adaSaldoImpor = rows.some(function(row) { return row && row.masterOnly !== true; });
+  if (!adaSaldoImpor) {
+    alert('Belum ada saldo SIMDA hasil impor. Identitas Kode dan Nama SKPD tetap ditampilkan dari Master SKPD.');
     return;
   }
 
   if (!confirm(
-    'Yakin ingin menghapus seluruh data Saldo Akhir SIMDA?'
+    'Yakin ingin menghapus seluruh saldo hasil impor SIMDA? Baris identitas Kode dan Nama SKPD dari Master tetap dipertahankan.'
   )) return;
 
-  db.simda = {
-    rows: [],
-    fileName: '',
-    importedAt: null
-  };
+  if (typeof window.EREKON_ADMIN_CLEAR_SIMDA !== 'function') {
+    alert('Fitur penghapusan SIMDA belum siap. Muat ulang aplikasi dan coba kembali.');
+    return;
+  }
 
-  sv();
-  render();
-
-  alert('Data Saldo Akhir SIMDA berhasil dihapus.');
+  window.EREKON_ADMIN_CLEAR_SIMDA(function(result) {
+    db.simda = {
+      rows: result && Array.isArray(result.rows) ? result.rows : [],
+      fileName: '',
+      importedAt: null
+    };
+    render();
+    alert('Saldo hasil impor SIMDA berhasil dihapus. Baris Kode dan Nama SKPD tetap tersedia.');
+  }, function(err) {
+    alert('Data SIMDA tidak dihapus: ' + (err && err.message ? err.message : 'permintaan gagal.'));
+  });
 };
 
 
@@ -1243,6 +1384,7 @@ window.downloadSaldoTemplate = function() {
     rows.push([
       String(sk.kode || ''),
       sk.nama || '',
+      0, // Persediaan
       0, // Tanah
       0, // Peralatan dan Mesin
       0, // Gedung dan Bangunan
@@ -1265,6 +1407,7 @@ window.downloadSaldoTemplate = function() {
     [
       'Kode',
       'NAMA SATKER',
+      'PERSEDIAAN',
       'TANAH',
       'PERALATAN DAN MESIN',
       'GEDUNG DAN BANGUNAN',
@@ -1416,6 +1559,9 @@ window.importSaldoAwalExcel = function(event) {
       }
 
       validasiKolom(data);
+      var adaKolomPersediaan = Object.keys(data[0] || {}).some(function(k) {
+        return normalisasi(k) === normalisasi('PERSEDIAAN');
+      });
 
       var kodeMaster = {};
       var kodeTerpakai = {};
@@ -1469,6 +1615,7 @@ window.importSaldoAwalExcel = function(event) {
 
         hasil.push({
           sid: sk.id,
+          persediaan: adaKolomPersediaan ? angkaExcel(ambil(r, ['PERSEDIAAN'])) : null,
 
           kib_a: angkaExcel(ambil(r, ['TANAH'])),
 
@@ -1534,11 +1681,12 @@ window.importSaldoAwalExcel = function(event) {
         'Impor ' + hasil.length +
         ' SKPD ke Saldo Awal?\n\n' +
         'Data Saldo Awal pada akun yang diimpor akan diganti.\n' +
-        'Persediaan tidak akan diubah.'
+        (adaKolomPersediaan ? 'Saldo Persediaan juga akan diperbarui.' : 'File tanpa kolom PERSEDIAAN tidak akan mengubah saldo Persediaan.')
       )) return;
 
       hasil.forEach(function(x) {
         var awal = ensureSkpdData(x.sid).awal;
+        if (x.persediaan !== null) awal.persediaan = x.persediaan;
 
         awal.kib_a = x.kib_a;
         awal.kib_b = x.kib_b;
@@ -1583,7 +1731,7 @@ window.downloadSkpdTemplate = function() {
   downloadWorkbook(
     'Template_Master_SKPD.xlsx',
     ['Kode Satker', 'Nama SKPD', 'Kepala SKPD', 'NIP Kepala', 'Pengurus Barang', 'NIP Pengurus'],
-    [['0101', 'Dinas Contoh', 'Nama Kepala', '19700101 200001 1 001', 'Nama Pengurus', '19800101 200501 1 001']],
+    [],
     'Master SKPD'
   );
 };
@@ -1592,6 +1740,7 @@ window.downloadSkpdTemplate = function() {
 window.importMasterSkpdExcel = function(ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
+  ev.target.value = '';
 
   excelRows(f, function(rows) {
     if (!rows.length) {
@@ -1696,7 +1845,9 @@ window.importMasterSkpdExcel = function(ev) {
       'Lanjutkan?'
     )) return;
 
-    // Hapus data SKPD yang tidak lagi ada dalam daftar baru
+    // Hapus data SKPD yang tidak lagi ada dalam daftar baru.
+    // Pasangan mutasi antar-SKPD ikut dibersihkan agar tidak menyisakan
+    // transaksi masuk/keluar yatim pada SKPD yang masih dipertahankan.
     var idAktifLama = db.id.skpd;
 
     var idValid = {};
@@ -1704,18 +1855,82 @@ window.importMasterSkpdExcel = function(ev) {
       idValid[sk.id] = true;
     });
 
+    var transferTerhapus = {};
     Object.keys(db.dataSkpd || {}).forEach(function(id) {
-      var masihAda = baru.some(function(sk) {
-        return sk.id === id;
+      if (idValid[id]) return;
+      var dataLama = db.dataSkpd[id] || {};
+      Object.keys(dataLama.mut || {}).forEach(function(k) {
+        (dataLama.mut[k] || []).forEach(function(row) {
+          if (row && row.transferId) transferTerhapus[row.transferId] = true;
+        });
       });
-
-      if (!masihAda) {
-        delete db.dataSkpd[id];
-      }
     });
 
-    // Ganti daftar Master SKPD
+    if (Object.keys(transferTerhapus).length) {
+      Object.keys(db.dataSkpd || {}).forEach(function(id) {
+        var scoped = db.dataSkpd[id];
+        Object.keys(scoped.mut || {}).forEach(function(k) {
+          scoped.mut[k] = (scoped.mut[k] || []).filter(function(row) {
+            return !row || !row.transferId || !transferTerhapus[row.transferId];
+          });
+        });
+      });
+    }
+
+    Object.keys(db.dataSkpd || {}).forEach(function(id) {
+      if (!idValid[id]) delete db.dataSkpd[id];
+    });
+
+    // Ganti daftar Master SKPD dan batalkan mode edit mutasi yang mungkin masih terbuka.
+    editIdx = null;
     db.skpd = baru;
+
+    // Sinkronkan identitas Kode dan Nama SKPD ke tabel Saldo Akhir SIMDA.
+    // Nilai SIMDA lama dipertahankan berdasarkan Kode Satker yang sama.
+    var simdaLama = db.simda && Array.isArray(db.simda.rows)
+      ? db.simda.rows
+      : [];
+    var simdaByKode = {};
+    simdaLama.forEach(function(row) {
+      var kode = String(row.kode == null ? '' : row.kode)
+        .trim()
+        .replace(/\.0$/, '');
+      if (kode) simdaByKode[kode] = row;
+    });
+
+    db.simda = db.simda || {};
+    db.simda.rows = baru.map(function(sk) {
+      var kode = String(sk.kode == null ? '' : sk.kode)
+        .trim()
+        .replace(/\.0$/, '');
+      var lamaSimda = simdaByKode[kode] || {};
+
+      return Object.assign({
+        // Baris identitas saja: belum merupakan saldo SIMDA hasil impor.
+        // Rekapitulasi tetap memakai nilai Pengelola sampai file SIMDA diimpor.
+        masterOnly: true,
+        kode: sk.kode,
+        nama_satker: sk.nama,
+        tanah: 0,
+        peralatan_mesin: 0,
+        gedung_bangunan: 0,
+        jalan_irigasi_jaringan: 0,
+        aset_tetap_lainnya: 0,
+        konstruksi_dalam_pengerjaan: 0,
+        jumlah: 0,
+        aset_rb: 0,
+        aset_tb: 0,
+        sewa: 0,
+        pinjam_pakai: 0,
+        pdam: 0,
+        jumlah_aset_lainnya: 0,
+        keterangan: ''
+      }, lamaSimda, {
+        // Master SKPD menjadi sumber utama identitas kedua kolom ini.
+        kode: sk.kode,
+        nama_satker: sk.nama
+      });
+    });
 
     // Pastikan data SKPD baru tersedia
     baru.forEach(function(sk) {
@@ -1741,19 +1956,29 @@ window.importMasterSkpdExcel = function(ev) {
 };
 
 
+
+function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function adminCall(name,args,success){if(!window.EREKON_ADMIN_CALL){alert('Sesi administrator belum siap.');return;}window.EREKON_ADMIN_CALL(name,args,success,function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});}
+function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Tambah Akun Operator</h2></div><div class="g3"><div class="fg"><label>Nama Operator</label><input id="userNewName" maxlength="100"></div><div class="fg"><label>Username</label><input id="userNewUsername" maxlength="40"></div><div class="fg"><label>Password sementara</label><input id="userNewPassword" type="password" placeholder="Minimal 12 karakter"></div></div><button class="btn btn-p" onclick="buatAkunOperator()">Buat Akun</button><p style="font-size:11px;color:#64748b">Operator wajib mengganti password sementara saat login pertama.</p></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+window.muatDaftarPengguna=function(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;adminCall('apiAdminListUsers',[],function(users){var el=document.getElementById('daftarPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login Terakhir</th><th>Tindakan</th></tr></thead><tbody>'+(users||[]).map(function(u){var dt=u.lastLoginAt?new Date(u.lastLoginAt).toLocaleString('id-ID'):'Belum pernah';var safeId=/^[0-9a-f-]{36}$/i.test(String(u.id||''))?String(u.id):'';var a=u.role==='operator'&&safeId?'<button class="btn" onclick="resetPasswordOperator(\''+safeId+'\')">Reset Password</button> <button class="btn" onclick="ubahStatusOperator(\''+safeId+'\','+(!u.active)+')">'+(u.active?'Nonaktifkan':'Aktifkan')+'</button>':'Administrator';return '<tr><td>'+escapeHtmlApp(u.name)+'</td><td>'+escapeHtmlApp(u.username)+'</td><td>'+(u.active?'Aktif':'Nonaktif')+'</td><td>'+escapeHtmlApp(dt)+'</td><td>'+a+'</td></tr>';}).join('')+'</tbody></table></div>';});};
+window.buatAkunOperator=function(){var n=document.getElementById('userNewName'),u=document.getElementById('userNewUsername'),p=document.getElementById('userNewPassword');if(!n||!u||!p||!n.value.trim()||!u.value.trim()||p.value.length<12){alert('Lengkapi nama, username, dan password sementara minimal 12 karakter.');return;}adminCall('apiAdminCreateOperator',[n.value,u.value,p.value],function(){alert('Akun operator berhasil dibuat.');n.value='';u.value='';p.value='';muatDaftarPengguna();});};
+window.resetPasswordOperator=function(id){var p=prompt('Password sementara baru (minimal 12 karakter):');if(p===null)return;if(p.length<12){alert('Password minimal 12 karakter.');return;}adminCall('apiAdminResetOperatorPassword',[id,p],function(){alert('Password direset. Operator wajib menggantinya saat login.');muatDaftarPengguna();});};
+window.ubahStatusOperator=function(id,active){if(!confirm(active?'Aktifkan akun operator?':'Nonaktifkan akun operator?'))return;adminCall('apiAdminSetOperatorActive',[id,active],function(){muatDaftarPengguna();});};
+window.muatAuditPengguna=function(){adminCall('apiGetAuditLog',[100],function(rows){var el=document.getElementById('auditPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+(rows||[]).map(function(x){return '<tr><td>'+escapeHtmlApp(new Date(x.at).toLocaleString('id-ID'))+'</td><td>'+escapeHtmlApp(x.name||'Sistem')+'</td><td>'+escapeHtmlApp(x.action)+'</td><td>'+escapeHtmlApp(x.module)+'</td><td>'+escapeHtmlApp(x.detail)+'</td></tr>';}).join('')+'</tbody></table></div>';});};
+
 function vPejabat() {
   var p=db.pj;
   return '<div class="card"><div class="ch"><h2>Master Pejabat BKAD Kota Sungai Penuh</h2></div><div class="g2">' +
-    '<div class="fg"><label>Instansi</label><input value="'+p.inst+'" onchange="db.pj.inst=this.value;sv();"></div>' +
-    '<div class="fg"><label>Alamat Kop Surat</label><input value="'+p.alm+'" onchange="db.pj.alm=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+p.kbNama+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kabid Aset</label><input value="'+p.kbNip+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+p.kaNama+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+p.kaNip+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>Instansi</label><input value="'+escapeHtmlApp(p.inst)+'" onchange="db.pj.inst=this.value;sv();"></div>' +
+    '<div class="fg"><label>Alamat Kop Surat</label><input value="'+escapeHtmlApp(p.alm)+'" onchange="db.pj.alm=this.value;sv();"></div>' +
+    '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+escapeHtmlApp(p.kbNama)+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
+    '<div class="fg"><label>NIP Kabid Aset</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+escapeHtmlApp(p.kaNama)+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
+    '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNip)+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
   '</div></div>';
 }
 function vCetak() {
-  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak sekaligus Halaman Utama BA V.2, Lampiran 1 (Saldo Awal), Lampiran 2 (Saldo Akhir), dan Lampiran 3-12 (Rincian Mutasi + Catatan Otomatis).</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
+  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak Halaman Utama BA V.2 dan tepat 9 lampiran: Saldo Awal, Saldo Akhir, serta 7 lampiran rincian aset.</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
 }
 function hariIndo(s) {
   if (!s) return "-";
@@ -1773,18 +1998,21 @@ function mapBarisMutasi(jns) {
   if (j.indexOf("pengadaan") >= 0 || j.indexOf("belanja modal") >= 0) return "1a_lra";
   if (j.indexOf("hibah") >= 0) return "1b";
   if (j.indexOf("kontrak") >= 0 || j.indexOf("perjanjian") >= 0) return "1c";
+  if (j.indexOf("penghapusan") >= 0 && j.indexOf("putusan") >= 0) return "7c";
   if (j.indexOf("putusan") >= 0) return "1e";
+  // Prioritaskan pemindahtanganan sebelum kata umum "penghapusan";
+  // opsi gabungan "Penghapusan / Pemindahtanganan" masuk kategori 7a.
+  if (j.indexOf("pemindahtanganan") >= 0) return "7a";
   if (j.indexOf("divestasi") >= 0) return "1f";
   if (j.indexOf("inventari") >= 0) return "1g";
   if (j.indexOf("tukar") >= 0) return "1h";
   if (j.indexOf("pembatalan") >= 0) return "1i";
+  if (j.indexOf("status penggunaan") >= 0) return "7b";
   if (j.indexOf("transfer") >= 0 || j.indexOf("pengalihan") >= 0 || j.indexOf("penyerahan") >= 0) return "2a";
   if (j.indexOf("penerimaan internal") >= 0) return "3";
-  if (j.indexOf("pengeluaran internal") >= 0) return "4";
-  if (j.indexOf("reklasifikasi") >= 0) return "5";
+  if (j.indexOf("pengeluaran internal") >= 0 || j.indexOf("pemakaian") >= 0 || j.indexOf("penyaluran") >= 0) return "4";
+  if (j.indexOf("reklasifikasi") >= 0 || j.indexOf("pengembalian dari") >= 0 || j.indexOf("pemulihan dari rusak berat") >= 0) return "5";
   if (j.indexOf("koreksi") >= 0 || j.indexOf("kapitalisasi") >= 0) return "6";
-  if (j.indexOf("pemindahtanganan") >= 0) return "7a";
-  if (j.indexOf("status penggunaan") >= 0) return "7b";
   if (j.indexOf("peraturan") >= 0) return "7d";
   if (j.indexOf("pemusnahan") >= 0) return "7e";
   if (j.indexOf("penghapusan") >= 0 || j.indexOf("rusak") >= 0) return "7f";
@@ -1809,26 +2037,26 @@ function buildHalamanBA(s, p, ttd) {
       '<div class="kop-logo"><img src="'+logo+'" onerror="this.style.display=\'none\'"></div>' +
       '<div class="kop-txt">' +
         '<div class="kop-t1">PEMERINTAH KOTA SUNGAI PENUH</div>' +
-        '<div class="kop-t2">BADAN KEUANGAN DAN ASET DAERAH</div>' +
-        '<div class="kop-t3">Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114</div>' +
+        '<div class="kop-t2">'+escapeHtmlApp(p.inst || 'BADAN KEUANGAN DAN ASET DAERAH')+'</div>' +
+        '<div class="kop-t3">'+escapeHtmlApp(p.alm || 'Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114')+'</div>' +
         '<div class="kop-t4">Telp/Fax. (0748) 22928</div>' +
       '</div>' +
       '<div class="kop-email">e-mail: dppka@sungaipenuhkota.go.id</div>' +
     '</div>' +
     '<div class="kop-line2"></div>' +
-    '<div class="ba-hdr"><div class="ba-main-title">BERITA ACARA REKONSILIASI BARANG MILIK DAERAH (BMD)</div><div class="ba-skpd">'+s.nama.toUpperCase()+'</div><div class="ba-period">'+db.id.per.toUpperCase()+'</div><div class="ba-no">NOMOR : '+db.id.no+'</div></div>' +
+    '<div class="ba-hdr"><div class="ba-main-title">BERITA ACARA REKONSILIASI BARANG MILIK DAERAH (BMD)</div><div class="ba-skpd">'+escapeHtmlApp(s.nama).toUpperCase()+'</div><div class="ba-period">'+escapeHtmlApp(db.id.per).toUpperCase()+'</div><div class="ba-no">NOMOR : '+escapeHtmlApp(db.id.no)+'</div></div>' +
     '<div class="ba-body">' +
     '<p class="ba-p">Pada hari ini <b>'+td.hari+'</b> Tanggal <b>'+td.tgl+'</b> Bulan <b>'+td.bln+'</b> Tahun <b>'+td.thn+'</b> Bertempat di Badan Keuangan dan Aset Daerah, yang bertandatangan di bawah ini :</p>' +
         '<table class="pihak-tbl">' +
-      '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+s.ka+'</b></td></tr>' +
-      '<tr><td></td><td>NIP</td><td>:</td><td>'+s.kaNip+'</td></tr>' +
-      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+(s.kaGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+s.nama+'</td></tr>' +
+      '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+escapeHtmlApp(s.ka)+'</b></td></tr>' +
+      '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(s.kaNip)+'</td></tr>' +
+      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(s.kaGol||'-')+'</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+escapeHtmlApp(s.nama)+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengguna Barang, selanjutnya sebagai PIHAK PERTAMA.</td></tr>' +
       '<tr><td colspan="4" style="height:10px;"></td></tr>' +
-      '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+p.kbNama+'</b></td></tr>' +
-      '<tr><td></td><td>NIP</td><td>:</td><td>'+p.kbNip+'</td></tr>' +
-      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+(p.kbGol||'-')+'</td></tr>' +
+      '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
+      '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(p.kbNip)+'</td></tr>' +
+      '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(p.kbGol||'-')+'</td></tr>' +
       '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala Bidang Pengelolaan BMD</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pembantu Pengurus Barang Pengelola, selanjutnya sebagai PIHAK KEDUA.</td></tr>' +
     '</table>' +
@@ -1843,20 +2071,25 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     { no:'5.', lbl:'Aset Tetap Lainnya', k:'kib_e' }, { no:'6.', lbl:'Konstruksi Dalam Pengerjaan', k:'kib_f' },
     { no:'7.', lbl:'Akumulasi Penyusutan', k:null },
     { grp:'C.', lbl:'ASET LAINNYA' },
-    { no:'1.', lbl:'Aset Kondisi Rusak Berat/Hilang/Lainnya', k:'aset_rb' },
-    { no:'2.', lbl:'Aset yang dimanfaatkan Pihak Lain', k:'aset_mp' },
-    { no:'3.', lbl:'Aset Tidak Berwujud', k:'aset_tb' },
-    { no:'4.', lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:null },
-    { no:'5.', lbl:'Akumulasi Penyusutan Aset Lainnya', k:null }
+    { no:'1.', lbl:'Aset Kondisi Rusak Berat', k:'aset_rb' },
+    { no:'2.', lbl:'Aset Tidak Berwujud', k:'aset_tb' },
+    { no:'3.', lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp' },
+    { no:'4.', lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:'akum_amortisasi_atb' },
+    { no:'5.', lbl:'Akumulasi Penyusutan Aset Lainnya', k:'akum_penyusutan_aset_lainnya' }
   ];
   var tbody = rowsDef.map(function(row) {
     if (row.grp) return '<tr><td class="ctr bld">'+row.grp+'</td><td class="bld">'+row.lbl+'</td><td class="num">'+(row.grp==='A.'?'-':'')+'</td><td></td><td></td><td></td></tr>';
-    if (!row.k) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
-    var r = rekap(row.k), val = isAkhir ? r.ap : r.aw, sesuai = isAkhir ? (r.sel === 0) : true;
-    return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(row.k==='persediaan'&&val===0?'':rp2(val))+'</td>' +
-      '<td class="ctr">'+(sesuai?'√':'')+'</td><td class="ctr">'+(!sesuai?'√':'')+'</td><td>'+(isAkhir&&r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
+    if (!row.k && !row.keys) return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td></td><td></td><td></td><td></td></tr>';
+    var keys = row.keys || [row.k];
+    var parts = keys.map(function(k) { return rekap(k); });
+    var val = round4(parts.reduce(function(total, r) { return total + (isAkhir ? r.ap : r.aw); }, 0));
+    var sel = round4(parts.reduce(function(total, r) { return total + r.sel; }, 0));
+    var sesuai = isAkhir ? (sel === 0) : true;
+    var tanpaCentang = keys.some(function(key) { return key === 'akum_amortisasi_atb' || key === 'akum_penyusutan_aset_lainnya'; });
+    return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(val===0?'':rp2(val))+'</td>' +
+      '<td class="ctr">'+(!tanpaCentang && sesuai?'√':'')+'</td><td class="ctr">'+(!tanpaCentang && !sesuai?'√':'')+'</td><td>'+(isAkhir&&sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
-  var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+db.id.no+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
+  var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+escapeHtmlApp(db.id.no)+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
   return '<div class="pg">'+meta+'<div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+noLamp+' &nbsp;&nbsp; '+judul+'</div>' +
     '<table class="pgrid rekap-grid"><thead><tr><th width="50">No</th><th>Uraian</th><th width="145">Laporan BMD<br>Pengguna Barang (Rp)</th><th width="50">Sesuai (√)</th><th width="50">Tidak Sesuai<br>(√)</th><th width="50">Ket.</th></tr>' +
     '<tr class="col-num"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>'+tbody+'</tbody></table>'+ttd+'</div>';
@@ -1945,7 +2178,7 @@ function buildLampMatriks(la, ttd) {
   var mRows =
     '<tr><td class="ctr">1.</td><td colspan="6">Cara Perolehan</td></tr>' +
     '<tr><td rowspan="10"></td><td>a. &nbsp;Pengadaan dari APBD</td><td></td><td></td><td></td><td></td><td></td></tr>' +
-    '<tr><td style="padding-left:18px;">'+la.lra+'</td>'+cn('1a_lra')+'<td></td><td></td><td></td></tr>' +
+    '<tr><td style="padding-left:18px;">'+escapeHtmlApp(la.lra)+'</td>'+cn('1a_lra')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>b. &nbsp;Hibah</td>'+cn('1b')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>c. &nbsp;Pelaksanaan Dan Perjanjian / Kontrak</td>'+cn('1c')+'<td></td><td></td><td></td></tr>' +
     '<tr><td>e. &nbsp;Putusan Pengadilan</td>'+cn('1e')+'<td></td><td></td><td></td></tr>' +
@@ -1970,7 +2203,7 @@ function buildLampMatriks(la, ttd) {
     '<tr class="tot-row"><td colspan="2" class="ctr">TOTAL</td><td class="num">'+rp2(totT,digitMutasi(allRows,'t'))+'</td><td class="num">'+rp2(totK,digitMutasi(allRows,'k'))+'</td><td></td><td></td><td></td></tr>';
 
     var cgCat = '<colgroup><col style="width:28px;"><col style="width:auto;"><col style="width:125px;"></colgroup>';
-  var catGab = keys.map(function(k) { return db.cat[k]; }).filter(Boolean).join(' | ');
+  var catGab = escapeHtmlApp(keys.map(function(k) { return db.cat[k]; }).filter(Boolean).join(' | '));
   var cat = '<div class="cat-wrap" style="margin-top:10px;font-size:8.5pt;"><div style="margin-bottom:6px;">Catatan Hasil Rekonsiliasi :</div>';
   var ttdSudahGabung = false;
 
@@ -1978,24 +2211,24 @@ function buildLampMatriks(la, ttd) {
     var headT = lT.slice(0, -1), lastT = lT[lT.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      headT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
+      headT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lT.length + '</td><td style="padding:2px 6px;vertical-align:top;">' + lastT.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(lastT.nil,lastT.desimal) + '</td></tr></table>' +
+      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lT.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastT.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastT.nil,lastT.desimal) + '</td></tr></table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   } else if (lT.length) {
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      lT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') + '</table>';
+      lT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') + '</table>';
   }
 
   if (lK.length) {
     var headK = lK.slice(0, -1), lastK = lK[lK.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI KURANG</td><td align="right">' + rp2(totK,digitMutasi(allRows,'k')) + '</td></tr>' +
-      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + it.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
+      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lK.length + '</td><td style="padding:2px 6px;vertical-align:top;">' + lastK.ur + '</td><td align="right" style="vertical-align:top;">' + rp2(lastK.nil,lastK.desimal) + '</td></tr></table>' +
+      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lK.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastK.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastK.nil,lastK.desimal) + '</td></tr></table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   }
@@ -2006,7 +2239,7 @@ function buildLampMatriks(la, ttd) {
 
   cat += '</div>';
 
-  return '<div class="pg"><div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+la.no+' &nbsp;&nbsp; '+la.nm+'</div>' +
+  return '<div class="pg"><div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+escapeHtmlApp(la.no)+' &nbsp;&nbsp; '+escapeHtmlApp(la.nm)+'</div>' +
     '<table class="pgrid"><thead><tr><th rowspan="2" width="28">No</th><th rowspan="2">Uraian</th><th colspan="2">Nilai Perolehan (Rp)</th><th colspan="2">Hasil Rekonsiliasi</th><th rowspan="2" width="55">Ket.</th></tr>' +
     '<tr><th width="95">Tambah</th><th width="95">Kurang</th><th width="58">Disetujui<br>[√]</th><th width="58">Perbaikan<br>[√]</th></tr>' +
     '<tr class="col-num"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody>'+mRows+'</tbody></table>'+cat+'</div>';
@@ -2014,30 +2247,76 @@ function buildLampMatriks(la, ttd) {
 
 
 window.cetakSemua = function() {
-  var s = db.skpd.find(function(x){ return x.id===db.id.skpd; }) || db.skpd[0], p = db.pj;
-    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+p.kbNama+'</b><br>NIP. '+p.kbNip+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+s.ka+'</b><br>NIP. '+s.kaNip+'</td></tr></table></div>';
-  var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
-  [
-    { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
-    { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
-    { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
-    { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
-    { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
-    { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
-    { no:9, k:'aset_tb', nm:'Aset Tidak Berwujud', lra:'LRA Belanja Aset Tidak Berwujud' },
-    { no:10, keys:['aset_rb', 'aset_mp'], nm:'Aset Lain-lain', lra:'LRA Belanja Aset Lain-lain' }
-  ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
-    var pa = document.getElementById('print-area');
-    pa.innerHTML = h;
-    window.onafterprint = function() { pa.innerHTML = ''; };
-    setTimeout(function() { window.print(); }, 100);
+  var area = document.getElementById('print-area');
+  if (!area) {
+    alert('Area cetak tidak ditemukan. Muat ulang aplikasi dan coba kembali.');
+    return;
+  }
+  try {
+    if (!db || !db.skpd || !db.skpd.length) {
+      alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
+      return;
+    }
+    var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0];
+    var p = db.pj || {};
+    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama || '')+'</b><br>NIP. '+escapeHtmlApp(p.kbNip || '')+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka || '')+'</b><br>NIP. '+escapeHtmlApp(s.kaNip || '')+'</td></tr></table></div>';
+    var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
+    [
+      { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
+      { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
+      { no:5, k:'kib_c', nm:'Gedung dan Bangunan', lra:'LRA Belanja Gedung dan Bangunan' },
+      { no:6, k:'kib_d', nm:'Jalan, Irigasi dan Jaringan', lra:'LRA Belanja Jalan, Irigasi dan Jaringan' },
+      { no:7, k:'kib_e', nm:'Aset Tetap Lainnya', lra:'LRA Belanja Aset Tetap Lainnya' },
+      { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
+      { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
+    ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
+    if (!h || !h.replace(/\\s/g, '').length) {
+      throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
+    }
+    area.innerHTML = h + '<span class="print-user-footer" style="position:fixed;left:0;bottom:0;font:7pt Arial,Helvetica,sans-serif;color:#333;">Dicetak oleh: Ujang</span>';
+    if (!area.innerHTML || !area.children.length) {
+      throw new Error('Konten dokumen tidak berhasil dimuat ke area cetak.');
+    }
+    window.onafterprint = function() {
+      area.innerHTML = '';
+      window.onafterprint = null;
+    };
+    // Beri browser satu kesempatan menyelesaikan layout sebelum dialog cetak dibuka.
+    window.requestAnimationFrame(function() {
+      window.requestAnimationFrame(function() {
+        try {
+          window.focus();
+          window.print();
+        } catch (printError) {
+          area.innerHTML = '';
+          window.onafterprint = null;
+          alert('Gagal membuka dialog cetak: ' + (printError && printError.message ? printError.message : printError));
+        }
+      });
+    });
+    if (typeof window.EREKON_RECORD_PRINT === 'function') {
+      try { window.EREKON_RECORD_PRINT('Paket Berita Acara Rekonsiliasi BMD'); }
+      catch (auditError) { console.warn('Audit cetak tidak tercatat:', auditError); }
+    }
+  } catch (err) {
+    area.innerHTML = '';
+    window.onafterprint = null;
+    console.error('Gagal menyiapkan Paket BAR:', err);
+    alert('Paket BAR belum dapat dicetak. Penyebab: ' + (err && err.message ? err.message : String(err)));
+  }
 };
 
-window.expJSON = function() { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
+window.expJSON = function() { if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat menyimpan backup seluruh data.');return;} var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download="BAR_BMD_SungaiPenuh.json"; a.click(); };
 window.impJSON = function(e) {
+  if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat memulihkan backup data.');if(e&&e.target)e.target.value='';return;}
   var file = e && e.target && e.target.files && e.target.files[0];
   if (!file) {
     alert('Pilih file backup JSON terlebih dahulu.');
+    return;
+  }
+  if (String(file.name || '').toLowerCase().indexOf('e-rekon-bmd-data') === 0) {
+    alert('File e-rekon-bmd-data.json adalah data contoh/non-valid dan tidak boleh diimpor. Gunakan backup aplikasi yang dibuat melalui menu Simpan Draf.');
+    e.target.value = '';
     return;
   }
 
@@ -2058,6 +2337,21 @@ window.impJSON = function(e) {
       return;
     }
 
+    var simdaAktif = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
+    var simdaAktifTerimpor = simdaAktif.some(function(row) { return row && row.masterOnly !== true; });
+    var simdaBackup = dataBaru.simda && Array.isArray(dataBaru.simda.rows) ? dataBaru.simda.rows : [];
+    var simdaBackupTerimpor = simdaBackup.some(function(row) { return row && row.masterOnly !== true; });
+    if ((db.skpd || []).length && !(dataBaru.skpd || []).length) {
+      alert('Pemulihan dibatalkan. Backup ini tidak memiliki Master SKPD, sedangkan data aktif memilikinya.');
+      e.target.value = '';
+      return;
+    }
+    if (simdaAktifTerimpor && !simdaBackupTerimpor) {
+      alert('Pemulihan dibatalkan. Backup ini tidak memiliki saldo SIMDA hasil impor, sedangkan data aktif memilikinya.');
+      e.target.value = '';
+      return;
+    }
+
     if (!confirm('Muat backup ini dan ganti seluruh data yang sedang terbuka? Pastikan backup data saat ini sudah disimpan.')) {
       e.target.value = '';
       return;
@@ -2068,10 +2362,22 @@ window.impJSON = function(e) {
       db = dataBaru;
       db.simda = db.simda || { rows: [], fileName: '', importedAt: null };
       if (!Array.isArray(db.simda.rows)) db.simda.rows = [];
+      if (!db.simda.rows.length && (db.skpd || []).length) {
+        db.simda.rows = db.skpd.map(function(sk) {
+          return {
+            masterOnly: true, kode: sk.kode, nama_satker: sk.nama,
+            tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+            jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+            konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+            aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+            jumlah_aset_lainnya: 0, keterangan: ''
+          };
+        });
+      }
       attachScopeGetters();
       sv();
       render();
-      alert('Draf berhasil dimuat.');
+      alert('Draf berhasil dimuat ke aplikasi. Periksa indikator penyimpanan Supabase di bagian atas sebelum menutup atau memuat ulang aplikasi.');
     } catch (err) {
       db = dbSebelumnya;
       attachScopeGetters();
@@ -2088,6 +2394,11 @@ window.impJSON = function(e) {
   r.readAsText(file);
 };
   window.resetData = function() {
+    if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat mereset seluruh data aplikasi.');return;}
+    if ((db.skpd || []).length || (db.simda && db.simda.rows && db.simda.rows.length)) {
+      alert('Reset penuh diblokir untuk melindungi Master SKPD dan data Saldo Akhir SIMDA. Gunakan pemulihan dari backup yang lengkap bila perlu mengganti data.');
+      return;
+    }
     if (confirm("Reset data?")) {
       db = JSON.parse(JSON.stringify(DEF));
 
@@ -2111,24 +2422,4 @@ if (logoEl) logoEl.src = LOGO_SPN;
 
 
 // ==================== HALAMAN LOGIN E-REKON BMD ====================
-window.toggleLoginPassword = function() {
-  var field = document.getElementById('loginPassword');
-  var button = document.querySelector('.password-toggle');
-  if (!field) return;
-  var tampil = field.type === 'password';
-  field.type = tampil ? 'text' : 'password';
-  if (button) {
-    button.classList.toggle('is-visible', tampil);
-    button.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
-    button.title = tampil ? 'Sembunyikan password' : 'Tampilkan password';
-  }
-};
-
-window.handleLogin = function(event) {
-  if (event) event.preventDefault();
-  var pesan = document.getElementById('loginMessage');
-  if (pesan) {
-    pesan.textContent = 'Tampilan login sudah terpasang. Verifikasi akun perlu dihubungkan ke sistem autentikasi sebelum digunakan.';
-  }
-  return false;
-};
+window.EREKON_APP_READY = true;

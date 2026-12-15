@@ -1,6 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root { --p:#1e3a8a; --pd:#172554; --bg:#f1f5f9; --bd:#cbd5e1; --tx:#1e293b; --ok:#16a34a; --er:#dc2626; }
+:root {
+  --p:#1456a0;
+  --pd:#092b55;
+  --bg:#f3f7fc;
+  --bd:#dbe5f1;
+  --tx:#172b4d;
+  --ok:#0eaa78;
+  --warn:#f0a51b;
+  --er:#dc4b4b;
+  --soft:#eaf2fc;
+  --login-photo-position:5% center;
+  --login-photo-size:auto 110%;
+}
 * { box-sizing:border-box; font-family:'Roboto', sans-serif; }
 body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
 
@@ -72,7 +84,7 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
     background: #fff;
   }
   .pg { page-break-after:always; break-after:page; position:relative; }
-  .pg:last-child { page-break-after:auto; break-after:auto; }
+  .pg:last-of-type { page-break-after:auto; break-after:auto; }
 
   /* RESET GARIS BAWAAN LAYAR */
   #print-area table, #print-area th, #print-area td {
@@ -230,12 +242,10 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
 
 
 /* ===== E-REKON RESPONSIVE UI REFRESH ===== */
-:root{--p:#1456a0;--pd:#092b55;--bg:#f3f7fc;--bd:#dbe5f1;--tx:#172b4d;--ok:#0eaa78;--warn:#f0a51b;--er:#dc4b4b;--soft:#eaf2fc}
-body{background:var(--bg);color:var(--tx)}
 .sb{width:258px;background:linear-gradient(180deg,#092b55,#0b3970);height:100vh;position:sticky;top:0;overflow-y:auto;box-shadow:4px 0 22px #0b2c5018;z-index:40}
 .brand{background:linear-gradient(145deg,#0b2c59,#1558a1);padding:20px 16px 18px;border-bottom:1px solid #ffffff20}
 .brand img{width:66px;max-height:82px;filter:drop-shadow(0 3px 5px #0004)}
-.brand h1{font-size:16px;letter-spacing:.3px}.brand p{font-size:10px;line-height:1.5}
+.brand h1{letter-spacing:.3px}.brand p{font-size:10px;line-height:1.5}
 .grp{padding:17px 18px 6px;font-size:10px;letter-spacing:1px;color:#9bb8d8}
 .nav{margin:2px 10px;padding:10px 12px;border-radius:8px;border-left:0;font-size:12px;gap:8px;align-items:center}
 .nav:hover{background:#ffffff15}.nav.active{background:linear-gradient(90deg,#2479d5,#1761b6);box-shadow:0 5px 14px #001d4438}
@@ -243,7 +253,7 @@ body{background:var(--bg);color:var(--tx)}
 .bar-left{display:flex;align-items:center;gap:12px}.bar-sub{font-size:11px;color:#7b8da5;font-weight:400;margin-top:3px}
 .bar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.menu-toggle{display:none;border:0;background:#eaf2fc;color:#1456a0;border-radius:9px;padding:9px 11px;font-size:18px;cursor:pointer}
 .box{max-width:1500px;padding:24px 26px 38px}
-.card{border:1px solid #e2eaf4;border-radius:13px;padding:17px;margin-bottom:16px;box-shadow:0 4px 14px #183a5c08}
+.card{border:1px solid #e2eaf4;border-radius:13px;padding:17px;box-shadow:0 4px 14px #183a5c08}
 .ch{border-bottom-color:#edf1f7}.ch h2{font-size:14px;color:#173d6b}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .kpi{border:0;border-radius:13px;padding:17px;color:#fff;min-height:112px;position:relative;overflow:hidden;box-shadow:0 8px 18px #183a5c16}
@@ -298,7 +308,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .nav-ico { width:18px; text-align:center; opacity:.95; flex-shrink:0; }
   .import-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
-  @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px}.saldo-table th,.saldo-table td{padding-top:12px;padding-bottom:12px} }
+  @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px} }
 
 /* SCROLLBAR HORIZONTAL SALDO */
 .saldo-scroll {
@@ -409,27 +419,14 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-screen::before { right:-22vw; top:-25vw; }
 .login-screen::after { left:-29vw; bottom:-34vw; }
 .login-card {
-  position:relative; z-index:1; display:grid; grid-template-columns:57.5% 42.5%;
-  width:min(1516px,100%); min-height:min(770px,calc(100vh - 64px)); background:#fff;
+  position:relative; z-index:1; display:grid;
+  background:#fff;
   border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(25,75,135,.16);
 }
 .login-intro {
   position:relative; isolation:isolate; display:flex; flex-direction:column; padding:clamp(30px,4vw,66px);
-  color:#fff; background:linear-gradient(115deg,rgba(16,75,151,.97),rgba(22,112,205,.78)),url("assets/bukit.jpg") center 58%/cover no-repeat;
-}
-.login-intro::before {
-  content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:22%;
-  background-color:#edf6ff;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='none'%3E%3Cpath fill='%23d8edff' d='M0 38 C135 30 220 58 350 105 C500 160 650 190 805 150 C900 125 960 78 1000 60 L1000 220 L0 220Z'/%3E%3Cpath fill='%23f4f9ff' d='M0 65 C145 55 230 83 365 128 C520 180 675 205 830 165 C915 142 965 103 1000 88 L1000 220 L0 220Z'/%3E%3Cpath fill='%231b75c7' d='M0 105 C145 100 245 128 380 163 C540 205 690 215 840 180 C925 160 970 126 1000 112 L1000 139 C960 155 920 184 835 202 C680 235 520 222 370 183 C235 148 140 124 0 132Z'/%3E%3Cpath fill='%23ffffff' d='M0 133 C140 126 235 151 370 184 C520 222 680 235 835 202 C920 184 960 155 1000 139 L1000 220 L0 220Z'/%3E%3C/svg%3E");
-  background-size:100% 100%; background-position:center bottom; background-repeat:no-repeat;
-  pointer-events:none;
-}
-.login-intro::after {
-  content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:22%;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='none'%3E%3Cpath fill='%238fc9f5' opacity='.8' d='M0 38 C135 30 220 58 350 105 C500 160 650 190 805 150 C900 125 960 78 1000 60 L1000 88 C960 108 910 148 815 174 C655 214 500 180 350 132 C220 86 135 58 0 66Z'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;
-  pointer-events:none;
-}
-.login-brand { display:flex; align-items:center; gap:clamp(20px,3vw,44px); }
+  color:#fff;
+}.login-brand { display:flex; align-items:center; gap:clamp(20px,3vw,44px); }
 .login-brand img { width:clamp(100px,10vw,154px); max-height:180px; object-fit:contain; }
 .login-brand h1 { margin:0 0 7px; color:#fff; font-size:clamp(30px,3.5vw,56px); line-height:1.05; font-weight:800; letter-spacing:.2px; }
 .login-brand p { margin:0; font-size:clamp(13px,1.65vw,25px); font-weight:500; }
@@ -466,8 +463,8 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .login-brand h1 { font-size:32px; }
   .login-brand p { font-size:13px; }
   .login-description { max-width:520px; margin:20px 0; font-size:15px; }
-  .login-features { grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 80px; }
-  .login-feature { align-items:flex-start; flex-direction:column; gap:7px; font-size:12px; }
+  .login-features { grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 80px; }
+  .login-feature { align-items:center; flex-direction:column; gap:7px; font-size:12px; text-align:center; }
   .feature-icon { width:40px; height:40px; flex-basis:40px; font-size:20px; }
   .login-office { bottom:18px; left:30px; font-size:13px; }
   .login-panel { padding:34px 30px; }
@@ -503,11 +500,9 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-intro {
   background:
     linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 55%,rgba(18,91,166,.34) 100%),
-    url("assets/bukit.jpg") right center / auto 108% no-repeat,
+    url("./assets/bukit.jpg") right center / auto 108% no-repeat,
     linear-gradient(115deg,#15539d,#237bc9);
-}
-.login-intro::before,.login-intro::after { content:none; }
-.login-wave {
+}.login-wave {
   position:absolute;
   z-index:0;
   left:0;
@@ -521,42 +516,29 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-office { z-index:2; }
 .login-brand,.login-description,.login-features { position:relative; z-index:1; }
 @media (max-width:900px) {
-  .login-card { height:auto; min-height:0; grid-template-columns:1fr; }
-  .login-intro { background-size:auto 108%; background-position:right center; }
+  .login-card { height:auto; min-height:0; }
 }
 
 
-/* PENGATURAN FOTO LOGIN — ubah angka posisi sesuai bagian foto yang ingin ditampilkan */
-/* Posisi: 50% center = tengah; 70% center = lebih ke kanan.
-   Ukuran: cover = memenuhi panel; auto 108% = foto sedikit diperbesar. */
-:root {
-  --login-photo-position: 65% center;
-  --login-photo-size: cover;
-}
+/* Pengaturan foto login disatukan pada :root di bagian awal file. */
 .login-intro {
-  background-position: var(--login-photo-position);
-  background-size: var(--login-photo-size);
+  background-position:
+    left top,
+    var(--login-photo-position),
+    left top;
+  background-size:
+    100% 100%,
+    var(--login-photo-size),
+    100% 100%;
 }
-@media (max-width:900px) {
-  .login-intro {
-    background-position: var(--login-photo-position);
-    background-size: var(--login-photo-size);
-  }
-}
-
-
-/* FONT HALAMAN LOGIN — uji coba Inter, tanpa mengubah font aplikasi utama */
-.login-screen,
-.login-screen * {
-  font-family: 'Inter', sans-serif;
-}
+/* Posisi dan ukuran foto login berlaku konsisten di semua breakpoint. */
 
 
 /* PENYEMPURNAAN VISUAL LOGIN */
 .login-intro {
   background-image:
-    linear-gradient(110deg,rgba(16,75,151,.78) 0%,rgba(20,101,184,.42) 55%,rgba(18,91,166,.12) 100%),
-    url("assets/bukit.jpg"),
+    linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 35%,rgba(18,91,166,.0) 100%),
+    url("./assets/bukit.jpg"),
     linear-gradient(115deg,#15539d,#237bc9);
 }
 .login-screen,
@@ -653,7 +635,6 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   opacity:1;
 }
 .login-input-wrap input:focus {
-  border-color:#2875c5;
   background:#fff;
   box-shadow:0 0 0 3px rgba(40,117,197,.14);
 }
@@ -724,22 +705,6 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   font-size:12px;
   letter-spacing:.025em;
 }
-@media (max-width:900px) {
-  .login-intro {
-    background-image:
-      linear-gradient(110deg,rgba(16,75,151,.78) 0%,rgba(20,101,184,.42) 55%,rgba(18,91,166,.12) 100%),
-      url("assets/bukit.jpg"),
-      linear-gradient(115deg,#15539d,#237bc9);
-  }
-  .login-features {
-    gap:10px;
-  }
-  .login-feature {
-    align-items:center;
-    flex-direction:column;
-    text-align:center;
-  }
-}
 @media (max-width:520px) {
   .login-feature {
     align-items:flex-start;
@@ -750,7 +715,108 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     width:38px;
     height:38px;
   }
-  .login-office {
-    font-size:12px;
+}
+
+
+/* HILANGKAN SEMUA SCROLLBAR SAAT CETAK PDF */
+@media print {
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
+  *, *::before, *::after {
+    scrollbar-width: none !important;
+  }
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
+     Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
+  .saldo-fixed-scrollbar {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .saldo-scroll {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  #print-area, #print-area * {
+    scrollbar-width: none !important;
+  }
+}
+
+
+/* Dashboard hero memakai foto Bukit Khayangan yang sama dengan halaman login */
+.hero {
+  background:
+    linear-gradient(110deg, rgba(12, 55, 108, .88), rgba(23, 105, 181, .58)),
+    url("./assets/bukit.jpg") 65% 48% / cover no-repeat;
+  color: #fff;
+}
+.hero h2,
+.hero p,
+.hero .hero-tag {
+  color: #fff;
+}
+
+
+/* Menu akun ringkas pada sudut kanan header */
+.bar-actions{display:flex;align-items:center;gap:8px;min-width:0}
+.cloud-save-status{font-size:10px;color:#64748b;margin-right:2px;white-space:nowrap}
+.account-menu-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
+.account-menu-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d7e2ef;border-radius:11px;background:#fff;color:#175da8;cursor:pointer;box-shadow:0 2px 7px #17385b0d}
+.account-menu-toggle:hover,.account-menu-toggle[aria-expanded="true"]{background:#edf5ff;border-color:#9fc5ed}
+.account-menu-toggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.account-menu{position:absolute;z-index:1001;right:0;top:calc(100% + 9px);width:220px;padding:8px;background:#fff;border:1px solid #dbe5f1;border-radius:12px;box-shadow:0 14px 35px #102f5030;display:flex;flex-direction:column;gap:4px}
+.account-menu[hidden]{display:none!important}
+.account-menu-user{padding:9px 10px 11px;margin-bottom:3px;border-bottom:1px solid #e8eef5;color:#52657d;font-size:11px;font-weight:700;line-height:1.4}
+.account-menu .account-menu-item{display:flex!important;width:100%;justify-content:flex-start;align-items:center;text-align:left;margin:0;padding:10px 11px;border:0;border-radius:8px;background:#fff;color:#263b55;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.account-menu .account-menu-item:hover{background:#edf5ff;color:#1456a0}
+.account-menu .account-logout{color:#b42318}
+.account-menu .account-logout:hover{background:#fff1f0;color:#b42318}
+@media(max-width:760px){
+ .bar{align-items:center}
+ .bar-actions{gap:6px}
+ .cloud-save-status{max-width:112px;white-space:normal;text-align:right;font-size:9px;line-height:1.2}
+ .account-menu-toggle{width:36px;height:36px}
+ .account-menu{right:0;top:calc(100% + 7px)}
+}
+
+/* RINGKASAN SALDO AWAL DAN AKHIR PADA SETIAP RINCIAN MUTASI */
+.ch .mutation-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 2px solid #94a3b8;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .ch .mutation-balance {
+    margin-left: 0;
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .ch:has(.mutation-balance) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+
+/* Pastikan layout login bertumpuk pada tablet dan ponsel. */
+@media (max-width: 900px) {
+  .login-card { grid-template-columns: 1fr; }
 }
