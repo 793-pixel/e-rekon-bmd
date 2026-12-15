@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"), "visual smoke should use the exact pinned preview frontend");
+    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"), "visual smoke should use the exact pinned same-origin Supabase preview frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -146,7 +146,7 @@ const { PDFDocument } = require("pdf-lib");
     await page.route("**/functions/v1/erekon-api", async (route) => {
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({ status: 200, headers: {
-          "Access-Control-Allow-Origin": "https://raw.githack.com",
+          "Access-Control-Allow-Origin": "https://cdctygruztogbklmjtne.supabase.co",
           "Access-Control-Allow-Methods": "POST, OPTIONS",
           "Access-Control-Allow-Headers": "content-type",
         }, body: "ok" });
@@ -167,7 +167,7 @@ const { PDFDocument } = require("pdf-lib");
     await page.locator("#authPassword").fill("password-uji");
     await page.locator("#authSubmit").click();
     await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "shared CDN origin must not persist the login token");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "dedicated Supabase preview origin must persist the login token in this tab");
     await page.evaluate(() => window.go("cetak", null));
     await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
     await page.waitForFunction(() => window.__printCalled === true);
@@ -200,9 +200,9 @@ const { PDFDocument } = require("pdf-lib");
       fs.readFileSync("script.js", "utf8").includes("key === 'akum_penyusutan_aset_lainnya'"),
       "both accumulated asset keys must suppress checkmarks in the recap builder");
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "shared CDN refresh must not persist a login token");
-    assert.equal(await page.locator("#loginScreen").isVisible(), true, "shared CDN refresh must require a new login");
+    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"), { timeout: 15000 });
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "refresh on the dedicated Supabase preview origin must preserve the login token");
+    assert.equal(await page.locator("#loginScreen").isVisible(), false, "refresh on the dedicated Supabase preview origin must restore the authenticated app");
 
     const sessionPage = await browser.newPage();
     const sessionPageErrors = [];
