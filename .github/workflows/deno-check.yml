@@ -6,9 +6,11 @@ on:
       - main
       - preview
       - migration/supabase-foundation
+      - security-hardening
   pull_request:
     branches:
       - main
+      - preview
 
 permissions:
   contents: read
@@ -38,6 +40,8 @@ jobs:
               open(f"/tmp/inline-{i}.js", "w", encoding="utf-8").write(source)
           PY
           for file in /tmp/inline-*.js; do node --check "$file"; done
+      - name: Validate Render and backup workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); YAML.parse_file(".github/workflows/database-backup.yml")'
       - name: Test BAR mutation classification
         run: node tests/map-barang.test.cjs
       - name: Test saldo and reconciliation calculations
@@ -48,6 +52,8 @@ jobs:
         run: node tests/operator-ui.test.cjs
       - name: Test Restore dBase failure safety
         run: node tests/restore-safety.test.cjs
+      - name: Test security hardening regression guards
+        run: node tests/security-hardening.test.cjs
 
   edge-function-types:
     runs-on: ubuntu-latest
@@ -62,6 +68,8 @@ jobs:
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
+      - name: Test trusted client IP extraction
+        run: deno test supabase/functions/erekon-api/client-ip_test.ts
       - name: Test live API authentication guards
         run: node tests/api-unauthenticated.test.cjs
       - name: Smoke test pinned preview and API origin restrictions
@@ -98,6 +106,52 @@ jobs:
             --data '{"action":"login","username":"audit-test","password":"invalid"}')
           test "$code" = "403"
           echo "Pinned preview redirect, static assets, and API origin restrictions passed."
+
+  database-migration-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: erekon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d erekon_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/erekon_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Prepare Supabase-compatible local roles and storage schema
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS;
+          CREATE SCHEMA storage;
+          CREATE TABLE storage.buckets (
+            id text PRIMARY KEY,
+            name text NOT NULL,
+            public boolean NOT NULL DEFAULT false,
+            file_size_limit bigint,
+            allowed_mime_types text[]
+          );
+          SQL
+      - name: Apply every database migration to disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Test security migration privileges and login throttle behavior
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/security-hardening-db.test.sql
 
   browser-smoke:
     needs: edge-function-types

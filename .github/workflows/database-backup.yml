@@ -1,0 +1,87 @@
+name: E-REKON Encrypted Database Backup
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - security-hardening
+    paths:
+      - ".github/workflows/database-backup.yml"
+  schedule:
+    # Midnight WIB (UTC+7)
+    - cron: "0 17 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erekon-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      # Keep the raw database password separate from the connection parameters.
+      # This avoids URI parsing failures when the password contains reserved characters.
+      PGHOST: aws-1-ap-south-1.pooler.supabase.com
+      PGPORT: "5432"
+      PGUSER: postgres.cdctygruztogbklmjtne
+      PGDATABASE: postgres
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+      PGSSLMODE: require
+    steps:
+      - name: Check required encrypted-backup secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$PGPASSWORD" ]]; then
+            echo "::error::Repository secret SUPABASE_DB_PASSWORD has not been configured."
+            exit 1
+          fi
+          if [[ -z "$BACKUP_ENCRYPTION_PASSPHRASE" || ${#BACKUP_ENCRYPTION_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::Set BACKUP_ENCRYPTION_PASSPHRASE to a strong passphrase of at least 24 characters."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client and GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+
+      - name: Create and verify public-schema database dump
+        shell: bash
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          dump="erekon-db-${stamp}.dump"
+          listing="erekon-db-${stamp}.list"
+          pg_dump --host="$PGHOST" --port="$PGPORT" --username="$PGUSER" --dbname="$PGDATABASE" --no-password --format=custom --schema=public --no-owner --no-acl --file="$dump"
+          test -s "$dump"
+          pg_restore --list "$dump" > "$listing"
+          grep -q "erekon_application_state" "$listing"
+          grep -q "erekon_users" "$listing"
+          echo "BACKUP_STAMP=$stamp" >> "$GITHUB_ENV"
+          echo "BACKUP_DUMP=$dump" >> "$GITHUB_ENV"
+
+      - name: Encrypt backup before it leaves the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          encrypted="erekon-db-${BACKUP_STAMP}.dump.gpg"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file <(printf "%s" "$BACKUP_ENCRYPTION_PASSPHRASE") \
+            --symmetric --cipher-algo AES256 \
+            --output "$encrypted" "$BACKUP_DUMP"
+          test -s "$encrypted"
+          rm -f "$BACKUP_DUMP"
+          echo "BACKUP_ENCRYPTED=$encrypted" >> "$GITHUB_ENV"
+
+      - name: Store encrypted backup artifact for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: erekon-encrypted-db-backup-${{ github.run_id }}
+          path: ${{ env.BACKUP_ENCRYPTED }}
+          if-no-files-found: error
+          retention-days: 90
