@@ -85,6 +85,23 @@ Deno.test("operator can save a mutation in the selected SKPD", () => {
   assert(operatorSnapshotAllowed(before, next), "selected-SKPD mutation should be allowed");
 });
 
+Deno.test("operator can update BAR number, date, and period", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const identity = next.id as Record<string, unknown>;
+  identity.no = "BAR-OP-001";
+  identity.tgl = "2026-12-15";
+  identity.per = "TAHUNAN";
+  assert(operatorSnapshotAllowed(before, next), "operator BAR identity fields should be editable");
+});
+
+Deno.test("operator cannot change official institution identity", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  (next.id as Record<string, unknown>).tmp = "Institusi lain";
+  assert(!operatorSnapshotAllowed(before, next), "official institution identity must remain admin-only");
+});
+
 Deno.test("operator cannot change another SKPD balance or note", () => {
   const before = baseSnapshot("A");
   const next = clone(before);
