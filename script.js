@@ -572,9 +572,9 @@ function vMutasi(m) {
   setTimeout(function(){ window.toggleTransferField(); },0);
   return formHtml +
     '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span class="mutation-balance"><span>Awal: Rp '+rp(r.aw)+'</span><span>Akhir: Rp '+rp(r.ap)+'</span></span></div>' +
-    '<table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
+    '<div class="mutation-table-scroll"><table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
 
-    '<tfoot><tr style="font-weight:bold;background:#f8fafc;"><td colspan="5" class="num">TOTAL</td><td class="num">Rp '+rpMutasi(r.t,digitMutasi(r.rows,'t'))+'</td><td class="num">Rp '+rpMutasi(r.k,digitMutasi(r.rows,'k'))+'</td><td></td></tr></tfoot></table>' +
+    '<tfoot><tr style="font-weight:bold;background:#f8fafc;"><td colspan="5" class="num">TOTAL</td><td class="num">Rp '+rpMutasi(r.t,digitMutasi(r.rows,'t'))+'</td><td class="num">Rp '+rpMutasi(r.k,digitMutasi(r.rows,'k'))+'</td><td></td></tr></tfoot></table></div>' +
     catBox(m, r) + '</div>';
 }
 window.editMut = function(k, i) {
@@ -951,14 +951,14 @@ function vSkpd() {
       '</div>' +
     '</div>' +
     '<p class="hint">Kode Satker wajib diisi dan harus unik. Kode ini digunakan untuk menghubungkan Master SKPD, Saldo Awal, dan Saldo Akhir SIMDA.</p>' +
-    '<table><thead><tr>' +
+    '<div class="table-scroll"><table><thead><tr>' +
       '<th>Kode Satker</th>' +
       '<th>Nama SKPD</th>' +
       '<th>Kepala SKPD</th>' +
       '<th>NIP Kepala</th>' +
       '<th>Pengurus Barang</th>' +
       '<th>NIP Pengurus</th>' +
-    '</tr></thead><tbody>' + trs + '</tbody></table>' +
+    '</tr></thead><tbody>' + trs + '</tbody></table></div>' +
   '</div>';
 }
 
