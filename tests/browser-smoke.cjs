@@ -127,6 +127,14 @@ const { chromium } = require("playwright");
     const mockUser = { id: "00000000-0000-4000-8000-000000000001", name: "Admin Uji", username: "auditadmin", role: "admin", active: true, mustChangePassword: false };
     const mockToken = "a".repeat(64);
     await page.route("**/functions/v1/erekon-api", async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({ status: 200, headers: {
+          "Access-Control-Allow-Origin": "https://raw.githack.com",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "content-type",
+        }, body: "ok" });
+        return;
+      }
       const body = route.request().postDataJSON();
       let result;
       if (body.action === "login") result = { ok: true, token: mockToken, user: mockUser, mustChangePassword: false };
