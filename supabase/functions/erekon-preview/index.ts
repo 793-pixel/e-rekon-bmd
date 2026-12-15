@@ -50,8 +50,6 @@ Deno.serve(async (req: Request) => {
   target.search = requestUrl.search;
   try {
     const upstream = await fetch(target, { method: req.method, headers: { "Accept": req.headers.get("accept") || "*/*" } });
-    const headers = new Headers(upstream.headers);
-    headers.delete("content-security-policy");
     const extension = path.split(".").pop()?.toLowerCase() || "";
     const contentTypes: Record<string, string> = {
       html: "text/html; charset=utf-8",
@@ -64,10 +62,12 @@ Deno.serve(async (req: Request) => {
       svg: "image/svg+xml",
       ico: "image/x-icon",
     };
+    const headers = new Headers();
     headers.set("Content-Type", contentTypes[extension] || "application/octet-stream");
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
-    return new Response(req.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers });
+    const body = req.method === "HEAD" ? null : await upstream.arrayBuffer();
+    return new Response(body, { status: upstream.status, headers });
   } catch {
     return errorResponse("Aset aplikasi gagal dimuat. Silakan muat ulang halaman.", 502);
   }
