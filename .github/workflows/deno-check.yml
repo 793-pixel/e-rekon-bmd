@@ -60,22 +60,19 @@ jobs:
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
       - name: Test live API authentication guards
         run: node tests/api-unauthenticated.test.cjs
-      - name: Smoke test deployed Supabase preview and API CORS
+      - name: Publish and smoke test isolated Supabase Storage preview and API CORS
         run: |
           set -euo pipefail
           set -x
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
-          curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-pinned" -o /tmp/erekon-preview.html
-          echo "Preview response headers:"
-          cat /tmp/erekon-preview.headers
-          echo "Preview HTML prefix:"
-          head -c 300 /tmp/erekon-preview.html
-          echo
-          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/86885ac7de891ecb3a68b837ad2a9a19e837c2cf/" /tmp/erekon-preview.headers
-          grep -qi "content-type: text/html" /tmp/erekon-preview.headers
+          FRONTEND="https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc"
+          curl --fail --silent --show-error "$PREVIEW/?publish=1" -o /tmp/erekon-publish.json
+          cat /tmp/erekon-publish.json
+          grep -q '"ok":true' /tmp/erekon-publish.json
+          curl --fail --silent --show-error -D /tmp/erekon-index.headers "$FRONTEND/index.html" -o /tmp/erekon-preview.html
+          grep -qi "content-type: text/html" /tmp/erekon-index.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
-          FRONTEND="https://raw.githack.com/793-pixel/e-rekon-bmd/86885ac7de891ecb3a68b837ad2a9a19e837c2cf/"
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
             curl --fail --silent --show-error "$FRONTEND/$asset" -o /dev/null
           done
@@ -87,26 +84,22 @@ jobs:
           grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://raw.githack.com" \
-            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/86885ac7de891ecb3a68b837ad2a9a19e837c2cf/index.html" \
+            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Referer: $FRONTEND/index.html" \
             -H "Content-Type: application/json" \
             --data "{\"action\":\"login\",\"username\":\"audit-check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\",\"password\":\"x\"}")
           test "$allowed_code" = "401"
-          code=$(curl --silent --show-error -o /tmp/erekon-cors-allowed.json -w "%{http_code}" \
-            -X POST "$API" \
-            -H "Origin: https://raw.githack.com" \
-            -H "Referer: https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/" \
-            -H "Content-Type: application/json" \
-            --data '{"action":"login","username":"x","password":"invalid"}')
-          test "$code" = "403"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
-            -H "Referer: https://raw.githack.com/attacker/other-repo/main/index.html" \
+            -H "Referer: $FRONTEND/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"audit-test","password":"invalid"}')
           test "$code" = "403"
-          echo "Live preview assets and API origin restrictions passed."
+          echo "Isolated preview assets, refresh-capable origin, and API origin restrictions passed."
+
+  browser-smoke:
+    needs: edge-function-types
 
   browser-smoke:
     runs-on: ubuntu-latest
