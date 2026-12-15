@@ -3,6 +3,7 @@ name: E-REKON Automated Audit Checks - Browser Preview Confirmation v2
 on:
   push:
     branches:
+      - main
       - migration/supabase-foundation
   pull_request:
     branches:
