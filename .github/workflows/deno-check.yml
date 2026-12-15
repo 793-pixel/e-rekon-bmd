@@ -91,13 +91,10 @@ jobs:
             -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: content-type"
           grep -qi "access-control-allow-origin: https://793-pixel.github.io" /tmp/erekon-cors-allowed.txt
-          allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
-            -X POST "$API" \
-            -H "Origin: https://793-pixel.github.io" \
-            -H "Referer: ${FRONTEND}" \
-            -H "Content-Type: application/json" \
-            --data "{\"action\":\"login\",\"username\":\"audit-check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\",\"password\":\"x\"}")
-          test "$allowed_code" = "401"
+          # Do not submit a deliberately invalid login to the production API:
+          # failed login attempts are correctly written to the real activity audit.
+          # The disallowed-origin request below verifies rejection without creating
+          # a login_failed activity record.
           code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://attacker.example" \
