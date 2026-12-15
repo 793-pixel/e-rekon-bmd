@@ -1,6 +1,6 @@
 # E-REKON BMD — Automated encrypted database backup
 
-This workflow creates a daily logical dump of the Supabase `public` schema at 00:00 WIB and stores only an AES-256-encrypted GitHub Actions artifact for up to 90 days. It can also be started manually with **Actions → E-REKON Encrypted Database Backup → Run workflow**.
+This workflow creates a daily logical dump of the Supabase `public` schema at 00:00 WIB and stores only an AES-256-encrypted GitHub Actions artifact for up to 90 days. It can also be started manually with **Actions → E-REKON Encrypted Database Backup → Run workflow**. GitHub only activates scheduled workflows from the repository's default branch; the daily schedule therefore starts after this workflow is merged to the default branch. Until then, it can be run manually from this branch.
 
 ## One-time setup (no paid service)
 
