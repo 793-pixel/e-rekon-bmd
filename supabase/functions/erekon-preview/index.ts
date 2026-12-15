@@ -24,13 +24,11 @@ Deno.serve(async (_req: Request) => {
   }
   html = html.replace("</head>", '<base href="' + STORAGE_BASE_URL + '">\n</head>');
 
-  return new Response(html, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store, max-age=0",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-    },
-  });
+  const headers = new Headers();
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "no-store, max-age=0");
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("x-erekon-preview", "html-proxy-v1");
+  return new Response(html, { status: 200, headers });
 });
