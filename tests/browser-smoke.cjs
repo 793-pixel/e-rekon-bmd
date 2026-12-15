@@ -16,7 +16,7 @@ const { PDFDocument } = require("pdf-lib");
     page.on("console", (message) => { if (message.type() === "error") browserConsoleErrors.push(message.text()); });
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const response = await page.goto(
-      "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/?v=20261214-2",
+      "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/?v=20261215-mutasi-vertical-fix2",
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/6473ac77115ea8dfdc7f00c367215fbcefc090f5/"), "preview should finish at the exact pinned frontend commit");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/e489d8be89cfb8f9101895cd8080fa885590081e/"), "preview should finish at the exact pinned frontend commit");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
