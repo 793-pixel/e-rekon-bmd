@@ -102,6 +102,22 @@ Deno.test("operator cannot change official institution identity", () => {
   assert(!operatorSnapshotAllowed(before, next), "official institution identity must remain admin-only");
 });
 
+Deno.test("operator can save inventory mutation values", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.A.mut as Record<string, unknown[]>).persediaan = [{
+    id: "persediaan-1", tgl: "2026-12-15", dok: "INV-1",
+    ur: "Pengadaan persediaan", jns: "Pengadaan / Pembelian Persediaan", t: 250, k: 0,
+  }];
+  (scopes.A.mut as Record<string, unknown[]>).aset_mp = [{
+    id: "aset-mp-1", tgl: "2026-12-15", dok: "BAST-2",
+    ur: "Pemanfaatan aset", jns: "Reklasifikasi Keluar - Pinjam Pakai", t: 0, k: 125,
+  }];
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "inventory and utilized-by-third-party mutations should be editable");
+});
+
 Deno.test("operator cannot change another SKPD balance or note", () => {
   const before = baseSnapshot("A");
   const next = clone(before);
