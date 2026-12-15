@@ -103,7 +103,7 @@ const { PDFDocument } = require("pdf-lib");
         method: "POST",
         headers: { "Content-Type": "application/json" },
         referrerPolicy: "unsafe-url",
-        body: JSON.stringify({ action: "login", username: "audit-invalid", password: "invalid" }),
+        body: JSON.stringify({ action: "login", username: "audit-" + Date.now(), password: "invalid" }),
       });
       return { status: response.status, body: await response.json() };
     });
