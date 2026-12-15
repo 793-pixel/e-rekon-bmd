@@ -2,3 +2,6 @@ project_id = "erekon-bmd"
 
 [functions.erekon-api]
 verify_jwt = false
+
+[functions.erekon-preview]
+verify_jwt = false
