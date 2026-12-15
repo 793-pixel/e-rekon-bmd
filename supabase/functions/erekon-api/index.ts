@@ -185,7 +185,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       return { ok: true };
     }
     case "changeOwnPassword": {
-      const { user } = await session(token, true);
+      const { user, tokenHash } = await session(token, true);
       const oldPassword = typeof input.oldPassword === "string" ? input.oldPassword : "";
       const newPassword = input.newPassword;
       if (oldPassword.length > 256) fail("Password lama tidak sesuai.");
@@ -195,10 +195,10 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const fields = await newPasswordFields(newPassword);
       const { error } = await db.from("erekon_users").update({ ...fields, must_change_password: false }).eq("id", user.id);
       if (error) fail("Password gagal diperbarui.", 500);
-      const { error: revokeError } = await db.from("erekon_sessions").delete().eq("user_id", user.id);
+      const { error: revokeError } = await db.from("erekon_sessions").delete().eq("user_id", user.id).neq("token_hash", tokenHash);
       if (revokeError) fail("Password berubah, tetapi sesi lama gagal dicabut. Hubungi administrator.", 500);
-      await audit(user, "password_changed", "account", "Pengguna mengganti password; seluruh sesi dicabut");
-      return { ok: true, sessionRevoked: true, user: publicUser({ ...user, must_change_password: false }) };
+      await audit(user, "password_changed", "account", "Pengguna mengganti password; sesi lain dicabut");
+      return { ok: true, otherSessionsRevoked: true, user: publicUser({ ...user, must_change_password: false }) };
     }
     case "initializeApplicationData": {
       const { user: admin } = await requireAdmin(token);
