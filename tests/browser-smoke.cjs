@@ -53,7 +53,7 @@ const { PDFDocument } = require("pdf-lib");
     }, logoState.src);
     assert.ok(logoAsset.width > 0 && logoAsset.height > 0, "shared sidebar/PDF logo asset should load");
     const desktopGrid = await page.evaluate(() =>
-      getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\\s+/).length
+      getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\s+/).length
     );
     assert.equal(desktopGrid, 2, "desktop login layout should retain two columns");
     for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
@@ -61,7 +61,7 @@ const { PDFDocument } = require("pdf-lib");
       const mobileLayout = await page.evaluate(() => {
         const card = document.querySelector(".login-card").getBoundingClientRect();
         return {
-          columns: getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\\s+/).length,
+          columns: getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\s+/).length,
           viewportWidth: window.innerWidth,
           cardLeft: card.left,
           cardRight: card.right,
