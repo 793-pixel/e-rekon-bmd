@@ -83,14 +83,14 @@ jobs:
           grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://raw.githack.com" \
+            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
             -H "Referer: ${FRONTEND}index.html" \
             -H "Content-Type: application/json" \
             --data "{\"action\":\"login\",\"username\":\"audit-check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\",\"password\":\"x\"}")
           test "$allowed_code" = "401"
           code=$(curl --silent --show-error -o /tmp/erekon-cors-rejected.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://raw.githack.com" \
+            -H "Origin: https://attacker.example" \
             -H "Referer: https://raw.githack.com/attacker/other-repo/main/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"audit-test","password":"invalid"}')
