@@ -820,3 +820,19 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 @media (max-width: 900px) {
   .login-card { grid-template-columns: 1fr; }
 }
+
+
+/* Keep wide asset and master tables inside their own horizontal scroll areas. */
+.mutation-table-scroll,
+.table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.mutation-table-scroll .mutation-table {
+  max-width: none;
+}

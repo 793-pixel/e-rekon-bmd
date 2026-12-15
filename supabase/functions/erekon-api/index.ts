@@ -2,16 +2,20 @@
 // All privileged database access stays server-side. Never expose SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { isAllowedOrigin, isAllowedRequestOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
+import { trustedClientIp } from "./client-ip.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "";
+const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "https://793-pixel.github.io";
 const PREVIEW_ORIGIN = "https://cdctygruztogbklmjtne.supabase.co";
 const isAllowedOriginForApp = (origin: string | null) => isAllowedOrigin(origin, APP_ORIGIN, PREVIEW_ORIGIN);
 const isAllowedRequestOriginForApp = (origin: string | null, referer: string | null) => isAllowedRequestOrigin(origin, referer, APP_ORIGIN, PREVIEW_ORIGIN);
 const SESSION_MINUTES = 30;
-const PASSWORD_ITERATIONS = 120000;
+const SESSION_MAX_AGE_HOURS = 12;
+const PASSWORD_ITERATIONS = 600000;
+const LEGACY_PASSWORD_ITERATIONS = 120000;
 const MAX_DATA_CHARS = 8 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 9 * 1024 * 1024;
 const db = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -35,6 +39,13 @@ function hex(bytes: ArrayBuffer): string {
 }
 async function sha256(value: string): Promise<string> {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+async function keyedIpHash(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(SERVICE_KEY),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
 }
 function equalConstantTime(a: string, b: string): boolean {
   let diff = a.length ^ b.length;
@@ -69,9 +80,10 @@ async function session(token: string, allowPasswordChange = false) {
   if (!token || token.length < 40 || token.length > 200) fail("Sesi tidak berlaku. Silakan login kembali.", 401);
   const tokenHash = await sha256(token);
   const { data: record, error } = await db.from("erekon_sessions")
-    .select("token_hash,user_id,expires_at")
+    .select("token_hash,user_id,created_at,expires_at")
     .eq("token_hash", tokenHash).maybeSingle();
-  if (error || !record || new Date(record.expires_at).getTime() <= Date.now()) {
+  if (error || !record || new Date(record.expires_at).getTime() <= Date.now() ||
+      Date.now() - new Date(record.created_at).getTime() > SESSION_MAX_AGE_HOURS * 3600000) {
     if (record) await db.from("erekon_sessions").delete().eq("token_hash", tokenHash);
     fail("Sesi berakhir. Silakan login kembali.", 401);
   }
@@ -108,28 +120,47 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
-async function handle(action: string, input: Record<string, unknown>) {
+async function handle(action: string, input: Record<string, unknown>, clientIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
     case "login": {
       const username = String(input.username || "").trim().toLowerCase();
       const password = typeof input.password === "string" ? input.password : "";
       if (!/^[a-z0-9._-]{4,40}$/.test(username) || password.length > 256) fail("Username atau password tidak sesuai.", 401);
+      const ipKey = clientIpKey;
       const { data: throttle, error: throttleError } = await db.rpc("erekon_login_check", { p_username_key: username });
       if (throttleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
       if (throttle?.blocked) fail("Terlalu banyak percobaan login. Coba kembali setelah 15 menit.", 429);
+      if (ipKey) {
+        const { data: ipThrottle, error: ipThrottleError } = await db.rpc("erekon_login_ip_check", { p_ip_key: ipKey });
+        if (ipThrottleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+        if (ipThrottle?.blocked) fail("Terlalu banyak percobaan login dari jaringan ini. Coba kembali setelah 15 menit.", 429);
+      }
       const { data: user } = await db.from("erekon_users").select("*").eq("username", username).maybeSingle();
       const candidate = user
         ? await passwordHash(password, user.password_salt, user.password_iterations)
         : await passwordHash(password || "invalid-password-placeholder", "erekon-invalid-user-salt");
       if (!user || !user.active || !equalConstantTime(candidate, user.password_hash)) {
         const { error: failureError } = await db.rpc("erekon_login_failure", { p_username_key: username });
+        const { error: ipFailureError } = ipKey
+          ? await db.rpc("erekon_login_ip_failure", { p_ip_key: ipKey })
+          : { error: null };
         await audit(user || null, "login_failed", "auth", "Percobaan login gagal");
-        if (failureError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+        if (failureError || ipFailureError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
         fail("Username atau password tidak sesuai.", 401);
       }
       const { error: successError } = await db.rpc("erekon_login_success", { p_username_key: username });
-      if (successError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      const { error: ipSuccessError } = ipKey
+        ? await db.rpc("erekon_login_ip_success", { p_ip_key: ipKey })
+        : { error: null };
+      if (successError || ipSuccessError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      // Upgrade legacy password hashes after successful verification; existing accounts remain compatible.
+      const storedIterations = Number(user.password_iterations) || LEGACY_PASSWORD_ITERATIONS;
+      if (storedIterations < PASSWORD_ITERATIONS) {
+        const upgraded = await newPasswordFields(password);
+        const { error: rehashError } = await db.from("erekon_users").update(upgraded).eq("id", user.id);
+        if (rehashError) console.warn("Password hash upgrade deferred:", rehashError.message);
+      }
       // Remove only expired opaque sessions; active sessions are never touched.
       const { error: cleanupError } = await db.from("erekon_sessions")
         .delete().lte("expires_at", new Date().toISOString());
@@ -162,7 +193,7 @@ async function handle(action: string, input: Record<string, unknown>) {
       return { ok: true };
     }
     case "changeOwnPassword": {
-      const { user } = await session(token, true);
+      const { user, tokenHash } = await session(token, true);
       const oldPassword = typeof input.oldPassword === "string" ? input.oldPassword : "";
       const newPassword = input.newPassword;
       if (oldPassword.length > 256) fail("Password lama tidak sesuai.");
@@ -170,10 +201,16 @@ async function handle(action: string, input: Record<string, unknown>) {
       if (!equalConstantTime(oldHash, user.password_hash)) fail("Password lama tidak sesuai.", 400);
       validatePassword(newPassword);
       const fields = await newPasswordFields(newPassword);
-      const { error } = await db.from("erekon_users").update({ ...fields, must_change_password: false }).eq("id", user.id);
-      if (error) fail("Password gagal diperbarui.", 500);
-      await audit(user, "password_changed", "account", "Pengguna mengganti password sendiri");
-      return { ok: true, user: publicUser({ ...user, must_change_password: false }) };
+      const { error } = await db.rpc("erekon_change_password", {
+        p_user_id: user.id,
+        p_current_token_hash: tokenHash,
+        p_password_salt: fields.password_salt,
+        p_password_hash: fields.password_hash,
+        p_password_iterations: fields.password_iterations,
+      });
+      if (error) fail("Password gagal diperbarui. Silakan coba kembali.", 500);
+      await audit(user, "password_changed", "account", "Pengguna mengganti password; sesi lain dicabut");
+      return { ok: true, otherSessionsRevoked: true, user: publicUser({ ...user, must_change_password: false }) };
     }
     case "initializeApplicationData": {
       const { user: admin } = await requireAdmin(token);
@@ -385,9 +422,32 @@ Deno.serve(async (req) => {
   if (!isAllowedRequestOriginForApp(origin, req.headers.get("referer"))) return response({ ok: false, message: "Asal permintaan tidak diizinkan." }, 403, origin);
   try {
     if (!SUPABASE_URL || !SERVICE_KEY) fail("Konfigurasi backend belum lengkap.", 500);
-    const body = await req.json();
+    const declaredLength = Number(req.headers.get("content-length") || 0);
+    if (declaredLength > MAX_REQUEST_BYTES) fail("Ukuran permintaan melebihi batas 9 MB.", 413);
+    const reader = req.body?.getReader();
+    if (!reader) fail("Isi permintaan tidak tersedia.");
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        fail("Ukuran permintaan melebihi batas 9 MB.", 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    let body: Record<string, unknown>;
+    try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+    catch (_) { fail("Format JSON permintaan tidak valid.", 400); }
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
-    const result = await handle(body.action, body);
+    const ipAddress = trustedClientIp(req.headers);
+    const clientIpKey = ipAddress ? await keyedIpHash("erekon-login-ip:" + ipAddress) : "";
+    const result = await handle(body.action, body, clientIpKey);
     return response(result, 200, origin);
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;

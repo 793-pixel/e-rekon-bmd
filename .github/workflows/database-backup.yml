@@ -1,0 +1,164 @@
+name: E-REKON Encrypted Database Backup
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - security-hardening
+      - preview
+    paths:
+      - ".github/workflows/database-backup.yml"
+  schedule:
+    # Midnight WIB (UTC+7)
+    - cron: "0 17 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erekon-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.artifact-name.outputs.name }}
+    env:
+      # Keep the raw database password separate from the connection parameters.
+      # This avoids URI parsing failures when the password contains reserved characters.
+      PGHOST: aws-1-ap-south-1.pooler.supabase.com
+      PGPORT: "5432"
+      PGUSER: postgres.cdctygruztogbklmjtne
+      PGDATABASE: postgres
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+      PGSSLMODE: require
+    steps:
+      - name: Check required encrypted-backup secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$PGPASSWORD" ]]; then
+            echo "::error::Repository secret SUPABASE_DB_PASSWORD has not been configured."
+            exit 1
+          fi
+          if [[ -z "$BACKUP_ENCRYPTION_PASSPHRASE" || ${#BACKUP_ENCRYPTION_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::Set BACKUP_ENCRYPTION_PASSPHRASE to a strong passphrase of at least 24 characters."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client and GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+
+      - name: Create and verify public-schema database dump
+        shell: bash
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          dump="erekon-db-${stamp}.dump"
+          listing="erekon-db-${stamp}.list"
+          pg_dump --host="$PGHOST" --port="$PGPORT" --username="$PGUSER" --dbname="$PGDATABASE" --no-password --format=custom --schema=public --no-owner --no-acl --file="$dump"
+          test -s "$dump"
+          pg_restore --list "$dump" > "$listing"
+          grep -q "erekon_application_state" "$listing"
+          grep -q "erekon_users" "$listing"
+          echo "BACKUP_STAMP=$stamp" >> "$GITHUB_ENV"
+          echo "BACKUP_DUMP=$dump" >> "$GITHUB_ENV"
+
+      - name: Encrypt backup before it leaves the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          encrypted="erekon-db-${BACKUP_STAMP}.dump.gpg"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file <(printf "%s" "$BACKUP_ENCRYPTION_PASSPHRASE") \
+            --symmetric --cipher-algo AES256 \
+            --output "$encrypted" "$BACKUP_DUMP"
+          test -s "$encrypted"
+          rm -f "$BACKUP_DUMP"
+          echo "BACKUP_ENCRYPTED=$encrypted" >> "$GITHUB_ENV"
+
+      - name: Set artifact name
+        id: artifact-name
+        shell: bash
+        run: echo "name=erekon-encrypted-db-backup-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Store encrypted backup artifact for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact-name.outputs.name }}
+          path: ${{ env.BACKUP_ENCRYPTED }}
+          if-no-files-found: error
+          retention-days: 90
+
+  restore-verification:
+    needs: backup
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: verifier
+          POSTGRES_PASSWORD: disposable-only-password
+          POSTGRES_DB: restore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U verifier -d restore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: disposable-only-password
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+    steps:
+      - name: Check decryption secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BACKUP_ENCRYPTION_PASSPHRASE" || ${#BACKUP_ENCRYPTION_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::BACKUP_ENCRYPTION_PASSPHRASE is missing or too short."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client and GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+
+      - name: Download encrypted backup from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.backup.outputs.artifact_name }}
+
+      - name: Decrypt and restore into disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          encrypted="$(find . -type f -name '*.dump.gpg' -print -quit)"
+          test -n "$encrypted"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file <(printf "%s" "$BACKUP_ENCRYPTION_PASSPHRASE") \
+            --output /tmp/erekon-restore-test.dump --decrypt "$encrypted"
+          test -s /tmp/erekon-restore-test.dump
+          pg_restore --list /tmp/erekon-restore-test.dump > /tmp/restore.list
+          grep -q "erekon_application_state" /tmp/restore.list
+          grep -q "erekon_users" /tmp/restore.list
+          # The disposable database is initialized with a default public schema.
+          # Remove only that empty test schema so the archive can recreate it cleanly.
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 \
+            --command="DROP SCHEMA public CASCADE;"
+          pg_restore --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --no-owner --no-acl --exit-on-error \
+            /tmp/erekon-restore-test.dump
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 --tuples-only \
+            --command="SELECT 'restored_public_tables=' || count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';"
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 \
+            --command="SELECT to_regclass('public.erekon_application_state') IS NOT NULL AS application_state_restored, to_regclass('public.erekon_users') IS NOT NULL AS users_table_restored;"
+          rm -f /tmp/erekon-restore-test.dump
