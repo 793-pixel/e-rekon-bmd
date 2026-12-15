@@ -1,14 +1,20 @@
+const SHARED_PREVIEW_CDN_ORIGIN = "https://raw.githack.com";
+const AUDITED_PREVIEW_PATH = "/793-pixel/e-rekon-bmd/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/";
+
 export function isAllowedOrigin(origin: string | null, appOrigin: string, previewOrigin: string): boolean {
   if (!origin) return false;
-  return origin === previewOrigin || (!!appOrigin && origin === appOrigin);
+  return origin === previewOrigin || (!!appOrigin && origin === appOrigin) || origin === SHARED_PREVIEW_CDN_ORIGIN;
 }
 
 export function isAllowedRequestOrigin(
   origin: string | null,
-  _referer: string | null,
+  referer: string | null,
   appOrigin: string,
   previewOrigin: string,
 ): boolean {
+  if (origin === SHARED_PREVIEW_CDN_ORIGIN) {
+    return !!referer && referer.startsWith(origin + AUDITED_PREVIEW_PATH);
+  }
   return isAllowedOrigin(origin, appOrigin, previewOrigin);
 }
 
