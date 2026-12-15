@@ -7,25 +7,26 @@ const hosting = fs.readFileSync("render.yaml", "utf8");
 const backup = fs.readFileSync(".github/workflows/database-backup.yml", "utf8");
 
 for (const [label, pattern] of [
-  ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\s*=\s*12/],
+  ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\\s*=\\s*12/],
   ["session creation timestamp validation", /created_at.*SESSION_MAX_AGE_HOURS/s],
-  ["password change uses atomic database RPC", /db\.rpc\("erekon_change_password"/],
-  ["PBKDF2 work factor 600,000", /PASSWORD_ITERATIONS\s*=\s*600000/],
+  ["password change uses atomic database RPC", /db\\.rpc\\("erekon_change_password"/],
+  ["PBKDF2 work factor 600,000", /PASSWORD_ITERATIONS\\s*=\\s*600000/],
   ["legacy password hash upgrade", /Upgrade legacy password hashes after successful verification/],
-  ["request size checked before JSON parsing", /MAX_REQUEST_BYTES[\s\S]*?reader\.read\(\)[\s\S]*?JSON\.parse/],
-  ["trusted edge IP is keyed before storage", /keyedIpHash\("erekon-login-ip:" \+ ipAddress\)/],
-  ["IP rate-limit RPCs", /erekon_login_ip_check[\s\S]*?erekon_login_ip_failure[\s\S]*?erekon_login_ip_success/],
+  ["request size checked before JSON parsing", /MAX_REQUEST_BYTES[\\s\\S]*?reader\\.read\\(\\)[\\s\\S]*?JSON\\.parse/],
+  ["trusted edge IP is keyed before storage", /keyedIpHash\\("erekon-login-ip:" \\+ ipAddress\\)/],
+  ["IP rate-limit RPCs", /erekon_login_ip_check[\\s\\S]*?erekon_login_ip_failure[\\s\\S]*?erekon_login_ip_success/],
 ]) assert.match(api, pattern, label + " must be implemented");
 
 assert.match(migration, /erekon_login_ip_attempts/);
-assert.match(migration, /attempts \+ 1 >= 30/);
+assert.match(migration, /attempts \\+ 1 >= 30/);
 assert.match(migration, /password_iterations >= 120000/);
-assert.match(migration, /revoke all on function public\.erekon_login_ip_failure\(text\) from public, anon, authenticated/);
+assert.match(migration, /revoke all on function public\\.erekon_login_ip_failure\\(text\\) from public, anon, authenticated/);
 for (const header of ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Content-Security-Policy"]) {
   assert.ok(hosting.includes("name: " + header), header + " must be configured for Render");
 }
 assert.ok(hosting.includes("frame-ancestors 'none'"));
-assert.ok(backup.includes("secrets.SUPABASE_DB_URL"));
+assert.ok(backup.includes("secrets.SUPABASE_DB_PASSWORD"));
+assert.ok(!backup.includes("secrets.SUPABASE_DB_URL"));
 assert.ok(backup.includes("secrets.BACKUP_ENCRYPTION_PASSPHRASE"));
 assert.ok(backup.includes("--cipher-algo AES256"));
 assert.ok(backup.includes("retention-days: 90"));
