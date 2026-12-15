@@ -13,7 +13,7 @@ for (const [label, pattern] of [
   ["PBKDF2 work factor 600,000", /PASSWORD_ITERATIONS\s*=\s*600000/],
   ["legacy password hash upgrade", /Upgrade legacy password hashes after successful verification/],
   ["request size checked before JSON parsing", /MAX_REQUEST_BYTES[\s\S]*?reader\.read\(\)[\s\S]*?JSON\.parse/],
-  ["trusted edge IP is hashed before storage", /sha256\("erekon-login-ip:" \+ ipAddress\)/],
+  ["trusted edge IP is keyed before storage", /keyedIpHash\("erekon-login-ip:" \+ ipAddress\)/],
   ["IP rate-limit RPCs", /erekon_login_ip_check[\s\S]*?erekon_login_ip_failure[\s\S]*?erekon_login_ip_success/],
 ]) assert.match(api, pattern, label + " must be implemented");
 
