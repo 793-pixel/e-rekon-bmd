@@ -58,6 +58,8 @@ jobs:
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
+      - name: Test live API authentication guards
+        run: node tests/api-unauthenticated.test.cjs
       - name: Smoke test deployed Supabase preview and API CORS
         run: |
           set -euo pipefail
