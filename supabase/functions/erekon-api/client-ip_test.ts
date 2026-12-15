@@ -16,6 +16,8 @@ Deno.test("ignores caller-controlled forwarding headers", () => {
 
 Deno.test("rejects malformed or oversized Cloudflare header values", () => {
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "  " })), "", "empty IP");
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "not-an-ip" })), "", "invalid IP");
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "256.1.1.1" })), "", "invalid IPv4");
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "198.51.100.1, 203.0.113.1" })), "", "multiple IP values");
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "x".repeat(65) })), "", "oversized IP");
 });
