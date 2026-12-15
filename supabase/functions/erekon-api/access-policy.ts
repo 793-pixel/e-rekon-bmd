@@ -105,8 +105,11 @@ export function operatorSnapshotAllowed(previous: unknown, next: Record<string, 
   if (!oldScoped || !newScoped || !sameKeys(oldScoped, newScoped)) return false;
   if (!oldId || !newId || !sameKeys(oldId, newId)) return false;
 
+  // Operator may maintain BAR number, date, and reporting period, but not
+  // the SKPD selector's underlying master or the official institution label.
+  const operatorEditableIdentity = new Set(["skpd", "no", "tgl", "per"]);
   for (const key of Object.keys(oldId)) {
-    if (key !== "skpd" && !sameJson(oldId[key], newId[key])) return false;
+    if (!operatorEditableIdentity.has(key) && !sameJson(oldId[key], newId[key])) return false;
   }
   const selectedId = String(newId.skpd ?? "");
   const selectedExists = (next.skpd as Array<Record<string, unknown>>)
