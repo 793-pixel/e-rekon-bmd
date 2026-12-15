@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const api = fs.readFileSync("supabase/functions/erekon-api/index.ts", "utf8");
 const migration = fs.readFileSync("supabase/migrations/20261215080000_security_hardening.sql", "utf8");
 const hosting = fs.readFileSync("render.yaml", "utf8");
+const backup = fs.readFileSync(".github/workflows/database-backup.yml", "utf8");
 
 for (const [label, pattern] of [
   ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\s*=\s*12/],
@@ -24,4 +25,9 @@ for (const header of ["Strict-Transport-Security", "X-Content-Type-Options", "X-
   assert.ok(hosting.includes("name: " + header), header + " must be configured for Render");
 }
 assert.ok(hosting.includes("frame-ancestors 'none'"));
-process.stdout.write("OK: session, password, request-size, IP throttle and hosting-header checks passed.\\n");
+assert.ok(backup.includes("secrets.SUPABASE_DB_URL"));
+assert.ok(backup.includes("secrets.BACKUP_ENCRYPTION_PASSPHRASE"));
+assert.ok(backup.includes("--cipher-algo AES256"));
+assert.ok(backup.includes("retention-days: 90"));
+assert.ok(backup.includes('cron: "0 17 * * *"'));
+process.stdout.write("OK: session, password, request-size, IP throttle, hosting headers and encrypted-backup checks passed.\\n");
