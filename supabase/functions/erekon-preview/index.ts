@@ -1,7 +1,7 @@
 // Redirects the preview URL to the pinned static frontend on the CDN.
 // HTML must not be served directly by Supabase Edge Functions on the default
 // supabase.co domain; the platform rewrites it to text/plain.
-const FRONTEND_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/";
+const FRONTEND_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/1b79f7a08d596a9d68897510af52cf5fd9e03be3/";
 
 Deno.serve((req: Request) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
