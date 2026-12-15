@@ -212,7 +212,7 @@
           call(name,[token].concat(args||[]),success,failure);
         };
         window.EREKON_RECORD_PRINT=function(reportName){if(!token)return;call('apiRecordPrint',[token,reportName],function(){},function(err){console.warn('Audit cetak tidak tercatat:',err);});};
-        window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; window.EREKON_CURRENT_USER=user;
+        window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; var masterNav=document.getElementById('group-master'); if(masterNav) masterNav.style.display=user.role==='admin'?'':'none'; window.EREKON_CURRENT_USER=user;
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
         if(bar){
@@ -225,7 +225,11 @@
           var reset=document.querySelector('.bar-actions [onclick="resetData()"]');
           var load=document.querySelector('.bar-actions .optional-action label, .bar-actions label.optional-action');
           var save=document.querySelector('.bar-actions [onclick="expJSON()"]');
-          [reset,load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
+          if(user.role==='admin'){
+            [reset,load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
+          }else{
+            [reset,load,save].forEach(function(item){if(item&&item.parentNode)item.parentNode.removeChild(item);});
+          }
           var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
             menu.hidden=true;menuButton.setAttribute('aria-expanded','false');
             var oldPassword=prompt('Masukkan password saat ini:');if(oldPassword===null)return;
