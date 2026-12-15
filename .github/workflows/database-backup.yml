@@ -2,6 +2,11 @@ name: E-REKON Encrypted Database Backup
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - security-hardening
+    paths:
+      - ".github/workflows/database-backup.yml"
   schedule:
     # Midnight WIB (UTC+7)
     - cron: "0 17 * * *"
