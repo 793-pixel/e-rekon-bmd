@@ -25,7 +25,7 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/"), "preview should finish at the exact pinned frontend commit");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/1b79f7a08d596a9d68897510af52cf5fd9e03be3/"), "preview should finish at the exact pinned frontend commit");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
