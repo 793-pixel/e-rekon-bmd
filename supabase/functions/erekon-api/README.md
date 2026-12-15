@@ -11,7 +11,7 @@ Set these in the Supabase project before deployment:
 - `APP_ORIGIN` — exact deployed frontend origin, for example `https://793-pixel.github.io` (no path and no trailing slash).
 - `EREKON_BOOTSTRAP_SECRET` — a long, random, one-time secret used to create the first administrator. Remove/rotate it immediately after bootstrap.
 
-The function is configured with `verify_jwt = false` because it uses its own opaque E-REKON session token. Every protected action validates the token against the server-side session table.
+The API function is configured with `verify_jwt = false` because it uses its own opaque E-REKON session token. Every protected action validates the token against the server-side session table. The preview function is also `verify_jwt = false` and serves the pinned frontend from the project's dedicated Supabase origin; browser API calls use the same-origin `/functions/v1/erekon-preview/__api` gateway. The shared `raw.githack.com` host is used only for server-to-server static asset retrieval, never as the browser's application origin.
 
 ## Actions currently implemented
 
@@ -42,17 +42,18 @@ Login throttling is database-backed: five failed attempts within the 15-minute w
 1. Create a new Supabase project. Do not point this migration at the legacy Drive database.
 2. Apply the SQL migration in `supabase/migrations`.
 3. Set the Edge Function secrets listed above.
-4. Deploy `erekon-api`.
+4. Deploy `erekon-api` and `erekon-preview` with `verify_jwt = false`.
 5. Call `bootstrapAdmin` once over HTTPS, then remove the bootstrap secret.
-6. The administrator logs in and uses **Siapkan database baru** in the frontend to create the blank application snapshot. Do not import `e-rekon-bmd-data.json` or sample data.
-7. Integrate the frontend API adapter and test login, session expiry, admin/operator permissions, concurrent saves, backup/restore, and PDF output before cutover.
+6. If the application snapshot has not been initialized, the administrator may use **Siapkan database baru** once. Never overwrite an existing application snapshot or import `e-rekon-bmd-data.json` or sample data.
+7. Test login, tab-session restoration, session expiry, admin/operator permissions, concurrent saves, backup/restore, Excel imports, and PDF output before cutover.
 
 ## Current status and limitations
 
-- The Edge Function is deployed to the Supabase project and the administrator login plus `loadApplicationData` have been tested successfully. Recent branch-side operator permission and logout-audit changes have not yet been redeployed to the live function.
-- The successful load test returned `data: null` and revision `0`; the application snapshot has deliberately not been initialized yet.
-- The migration frontend uses `supabase-api.js` and this Edge Function; it does not use `google.script.run` at runtime.
+- The live `erekon-api` and `erekon-preview` functions are deployed. The preview now keeps the browser on the project's dedicated Supabase origin and proxies API requests through the same origin.
+- The frontend stores its opaque session token in tab-scoped `sessionStorage`; refresh restoration is validated by the browser smoke test with a mocked test account. Actual account credentials are not used in automated tests.
+- The application snapshot is already initialized in Supabase. Never run initialization against this existing project and never overwrite the live snapshot with sample data.
+- The migration frontend uses `supabase-api.js` and the same-origin preview gateway; it does not use `google.script.run` at runtime.
 - Operator snapshot changes are checked in the Edge Function against the previous server snapshot; the SQL save RPC additionally preserves protected fields and enforces revision checks.
 - PDF Storage upload/download operations are not implemented yet; the private bucket is already defined by the SQL migration.
-- Full browser, Excel, CRUD, multi-user, mobile, and PDF acceptance tests remain outstanding.
-- Do not merge to `main`, cut over, or disable Apps Script until the full acceptance checklist passes and the administrator explicitly approves.
+- Automated tests cover mutation classification, accounting calculations, Master SKPD and balance imports, operator cross-SKPD permissions, live preview assets, tab-session restoration, and BAR appendix composition. They do not replace acceptance with real administrator/operator credentials, actual imported workbooks, concurrent real-user saves, or the final PDF opened on the user's PC.
+- Do not merge to `main`, cut over, or disable Apps Script until the remaining live acceptance checks pass and the administrator explicitly approves.
