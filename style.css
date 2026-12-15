@@ -836,3 +836,182 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .mutation-table-scroll .mutation-table {
   max-width: none;
 }
+
+
+/* ================= VISUAL REFRESH — PREVIEW =================
+   Perubahan visual saja. Tidak mengubah markup, alur kerja, atau data.
+*/
+:root {
+  --p:#155fa8;
+  --pd:#0b2d55;
+  --bg:#f4f7fb;
+  --bd:#e1e8f0;
+  --tx:#172b45;
+  --ok:#138765;
+  --warn:#d99519;
+  --er:#c94747;
+  --soft:#edf4fc;
+}
+@media screen {
+  body { background:var(--bg); color:var(--tx); }
+
+  /* Navigasi: lebih tenang, kontras, dan konsisten */
+  .sb {
+    width:268px;
+    background:linear-gradient(180deg,#0a2b50 0%,#0d3768 100%);
+    box-shadow:4px 0 24px rgba(14,42,75,.10);
+  }
+  .brand {
+    padding:22px 17px 20px;
+    background:linear-gradient(145deg,#0d3768,#155fa8);
+  }
+  .brand img { width:70px; max-height:84px; }
+  .brand h1 { font-size:16px; font-weight:800; letter-spacing:.045em; }
+  .brand p { color:#d5e6f8; font-size:10px; line-height:1.55; }
+  .grp { color:#a8c2df; letter-spacing:.12em; }
+  .nav-group { margin:4px 9px; }
+  .nav-parent { min-height:44px; font-size:12px; font-weight:600; }
+  .nav-parent .chev { font-size:17px; }
+  .nav-link { min-height:40px; font-size:12px; }
+  .sb .nav-link.active {
+    background:linear-gradient(100deg,#287fd0,#1763ad);
+    box-shadow:0 5px 14px rgba(0,18,45,.20);
+    font-weight:700;
+  }
+
+  /* Header dan area kerja */
+  .main { background:#f5f8fc; }
+  .bar {
+    min-height:66px;
+    padding:12px 26px;
+    border-bottom:1px solid #e5ebf3;
+    box-shadow:0 3px 14px rgba(24,55,90,.045);
+  }
+  .bar-left strong { color:#173b64; font-weight:750; letter-spacing:-.015em; }
+  .bar-sub { color:#7c8da3; }
+  .box { max-width:1540px; padding:26px 28px 42px; }
+
+  /* Kartu lebih rapi tanpa efek berlebihan */
+  .card {
+    border:1px solid #e4eaf2;
+    border-radius:15px;
+    padding:19px;
+    box-shadow:0 5px 18px rgba(22,54,88,.045);
+    transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .card:hover {
+    border-color:#d7e3f0;
+    box-shadow:0 8px 22px rgba(22,54,88,.065);
+  }
+  .ch { border-bottom:1px solid #edf1f6; padding-bottom:11px; }
+  .ch h2 { color:#173f6d; font-weight:750; letter-spacing:-.01em; }
+  .hero {
+    border-radius:16px;
+    box-shadow:0 8px 24px rgba(13,55,103,.13);
+    background-position: center 48%;
+  }
+  .hero h2 { font-weight:800; letter-spacing:-.025em; }
+  .hero-tag { backdrop-filter:blur(8px); }
+
+  /* Tombol dan kolom input */
+  .btn, button {
+    transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease;
+  }
+  .btn {
+    min-height:34px;
+    border-radius:8px;
+    font-weight:650;
+  }
+  .btn-p {
+    background:linear-gradient(110deg,#155fa8,#2377c4);
+    border-color:#155fa8;
+    box-shadow:0 2px 5px rgba(21,95,168,.13);
+  }
+  .btn-p:hover { background:#104f91; border-color:#104f91; }
+  .btn-ok { background:#138765; border-color:#138765; }
+  .btn-er { border-radius:7px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select, textarea {
+    border:1px solid #d5dfeb;
+    border-radius:8px;
+    color:#1d344f;
+    background:#fff;
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+  select:focus, textarea:focus {
+    outline:none;
+    border-color:#5b9bd8;
+    box-shadow:0 0 0 3px rgba(45,125,198,.12);
+  }
+  input[readonly] { background:#f6f8fb; color:#65758a; }
+
+  /* Tabel: hierarki header dan keterbacaan */
+  .card table { border-color:#e3eaf2; }
+  .card th {
+    background:#f2f6fb;
+    color:#334d69;
+    font-weight:750;
+  }
+  .card td { color:#263b53; }
+  .card tbody tr:hover td { background:#f8fbff; }
+  .cat { border-left-color:#2777bd; border-radius:0 8px 8px 0; }
+
+  /* Dashboard */
+  .kpi { border-radius:15px; }
+  .kpi .k-label { font-weight:650; letter-spacing:.015em; }
+  .kpi .k-value { letter-spacing:-.035em; }
+  .dash-grid,.dash-lower { gap:16px; }
+  .kib-item { border:1px solid #edf1f6; background:#f8fafd; }
+  .activity { color:#40546b; }
+  .quick { border-radius:11px; min-height:74px; transition:transform .16s ease,background .16s ease,border-color .16s ease; }
+  .quick:hover { transform:translateY(-2px); }
+
+  /* Login: pertahankan foto Bukit Khayangan dan dua panel */
+  .login-screen {
+    background:
+      radial-gradient(ellipse at 84% 10%,rgba(67,139,213,.19),transparent 34%),
+      linear-gradient(135deg,#eaf2fb 0%,#dce9f7 52%,#f2f6fb 100%);
+  }
+  .login-card {
+    border:1px solid rgba(255,255,255,.75);
+    border-radius:22px;
+    box-shadow:0 22px 60px rgba(17,55,99,.19);
+  }
+  .login-intro { background-position:left top,var(--login-photo-position),left top; }
+  .login-panel { background:linear-gradient(155deg,#fff 0%,#fbfdff 100%); }
+  .login-lock { background:linear-gradient(145deg,#e8f3ff,#d9eaff); }
+  .login-panel h2 { color:#143b68; }
+  .login-submit {
+    background:linear-gradient(105deg,#155fa8,#2679c5);
+    box-shadow:0 7px 16px rgba(21,95,168,.18);
+  }
+  .login-submit:hover { background:linear-gradient(105deg,#104f91,#1b68b2); }
+  .login-signature { color:#71839a; }
+
+  :focus-visible { outline:3px solid rgba(45,125,198,.28); outline-offset:2px; }
+}
+@media screen and (max-width:1100px) {
+  .box { padding:22px 20px 34px; }
+  .dash-grid,.dash-lower { gap:12px; }
+}
+@media screen and (max-width:760px) {
+  .sb { width:min(300px,86vw); }
+  .bar { min-height:58px; padding:9px 12px; }
+  .box { padding:14px 12px 24px; }
+  .card { padding:14px; border-radius:12px; }
+  .hero { border-radius:13px; }
+  .kpi { border-radius:12px; }
+  .mobile-bottom {
+    height:64px;
+    border-top:1px solid #e2e9f1;
+    box-shadow:0 -6px 22px rgba(20,48,78,.07);
+  }
+  .mobile-bottom button.active { color:#155fa8; }
+  .login-screen { padding:10px; }
+  .login-card { border-radius:15px; }
+  .login-intro { border-radius:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
