@@ -93,7 +93,7 @@ const { chromium } = require("playwright");
       global: window.EREKON_SESSION_TOKEN,
     }));
     assert.equal(tokenState.stored, null, "session token must not be present before login");
-    assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\\.setItem\\(\\x27EREKON_SESSION_TOKEN\\x27,value\\)/, "same-origin session storage should preserve the token across refreshes");
+    assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\.setItem\('EREKON_SESSION_TOKEN',value\)/, "same-origin session storage should preserve the token across refreshes");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
       const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
