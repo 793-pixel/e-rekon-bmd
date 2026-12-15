@@ -2329,7 +2329,7 @@ window.impJSON = function(e) {
     return;
   }
   if (String(file.name || '').toLowerCase().indexOf('e-rekon-bmd-data') === 0) {
-    alert('File e-rekon-bmd-data.json adalah data contoh/non-valid dan tidak boleh diimpor. Gunakan backup aplikasi yang dibuat melalui menu Simpan Draf.');
+    alert('File e-rekon-bmd-data.json adalah data contoh/non-valid dan tidak boleh diimpor. Gunakan backup aplikasi yang dibuat melalui menu Backup dBase.');
     e.target.value = '';
     return;
   }
@@ -2393,9 +2393,9 @@ window.impJSON = function(e) {
       render();
       if(typeof window.EREKON_WAIT_FOR_SAVE!=='function')throw new Error('Konfirmasi penyimpanan Supabase tidak tersedia.');
       window.EREKON_WAIT_FOR_SAVE(function(ok,error){
-        if(ok){alert('Import dBase berhasil. Seluruh data hasil pemulihan telah dikonfirmasi tersimpan di Supabase.');return;}
+        if(ok){alert('Restore dBase berhasil. Seluruh data hasil pemulihan telah dikonfirmasi tersimpan di Supabase.');return;}
         db=dbSebelumnya;attachScopeGetters();sv();render();
-        alert('Import dBase belum berhasil disimpan ke Supabase. Data sebelumnya dipulihkan di aplikasi. Periksa koneksi dan indikator penyimpanan. '+(error&&error.message?error.message:''));
+        alert('Restore dBase belum berhasil disimpan ke Supabase. Data sebelumnya dipulihkan di aplikasi. Periksa koneksi dan indikator penyimpanan. '+(error&&error.message?error.message:''));
       });
     } catch (err) {
       db = dbSebelumnya;
@@ -2412,28 +2412,6 @@ window.impJSON = function(e) {
   };
   r.readAsText(file);
 };
-  window.resetData = function() {
-    if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat mereset seluruh data aplikasi.');return;}
-    if ((db.skpd || []).length || (db.simda && db.simda.rows && db.simda.rows.length)) {
-      alert('Reset penuh diblokir untuk melindungi Master SKPD dan data Saldo Akhir SIMDA. Gunakan pemulihan dari backup yang lengkap bila perlu mengganti data.');
-      return;
-    }
-    if (confirm("Reset data?")) {
-      db = JSON.parse(JSON.stringify(DEF));
-
-      // Inisialisasi ulang data Saldo Akhir SIMDA
-      db.simda = {
-        rows: [],
-        fileName: '',
-        importedAt: null
-      };
-
-      attachScopeGetters();
-      sv();
-      render();
-    }
-  };
-
 render();
 if (peringatanDataLokal) setTimeout(function() { alert(peringatanDataLokal); }, 0);
 var logoEl = document.getElementById('sbLogo');
