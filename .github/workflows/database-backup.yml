@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           encrypted="erekon-db-${BACKUP_STAMP}.dump.gpg"
           gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "$BACKUP_ENCRYPTION_PASSPHRASE" \
+            --passphrase-file <(printf "%s" "$BACKUP_ENCRYPTION_PASSPHRASE") \
             --symmetric --cipher-algo AES256 \
             --output "$encrypted" "$BACKUP_DUMP"
           test -s "$encrypted"
