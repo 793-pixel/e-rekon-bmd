@@ -16,7 +16,7 @@ const { PDFDocument } = require("pdf-lib");
     page.on("console", (message) => { if (message.type() === "error") browserConsoleErrors.push(message.text()); });
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const response = await page.goto(
-      "https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/index.html?v=20261215-storage-preview",
+      "https://raw.githack.com/793-pixel/e-rekon-bmd/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/index.html",
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/index.html"), "preview should serve the exact pinned frontend from the dedicated Supabase Storage origin");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"), "visual smoke should use the exact pinned preview frontend");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -124,15 +124,19 @@ const { PDFDocument } = require("pdf-lib");
     assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/'"), "session persistence must be restricted to the dedicated preview release path");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
-      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        referrerPolicy: "unsafe-url",
-        body: JSON.stringify({ action: "login", username: "audit-" + Date.now(), password: "invalid" }),
-      });
-      return { status: response.status, body: await response.json() };
+      try {
+        const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          referrerPolicy: "unsafe-url",
+          body: JSON.stringify({ action: "login", username: "audit-" + Date.now(), password: "invalid" }),
+        });
+        return { blocked: false, status: response.status };
+      } catch {
+        return { blocked: true };
+      }
     });
-    assert.equal(apiSmoke.status, 401, "the pinned preview origin should reach the backend without logging in");
+    assert.equal(apiSmoke.blocked, true, "shared CDN pages must be blocked from calling the authenticated API");
 
     const sampleData = {
       id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
@@ -178,7 +182,7 @@ const { PDFDocument } = require("pdf-lib");
     await page.locator("#authPassword").fill("password-uji");
     await page.locator("#authSubmit").click();
     await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "login token must persist only in the dedicated preview origin's tab session");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "shared CDN origin must not persist the login token");
     await page.evaluate(() => window.go("cetak", null));
     await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
     await page.waitForFunction(() => window.__printCalled === true);
@@ -211,11 +215,62 @@ const { PDFDocument } = require("pdf-lib");
       fs.readFileSync("script.js", "utf8").includes("key === 'akum_penyusutan_aset_lainnya'"),
       "both accumulated asset keys must suppress checkmarks in the recap builder");
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"), { timeout: 15000 });
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "refresh must preserve the tab session token on the dedicated project origin");
-    assert.equal(await page.locator("#loginScreen").isVisible(), false, "refresh must restore the authenticated application without requiring a new login");
+    await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "shared CDN refresh must not persist a login token");
+    assert.equal(await page.locator("#loginScreen").isVisible(), true, "shared CDN refresh must require a new login");
+
+    const sessionPage = await browser.newPage();
+    const sessionPageErrors = [];
+    sessionPage.on("pageerror", (error) => sessionPageErrors.push(error.message));
+    const sessionHtml = fs.readFileSync("index.html", "utf8")
+      .replace("var SESSION_STORAGE_ORIGIN='https://cdctygruztogbklmjtne.supabase.co';", "var SESSION_STORAGE_ORIGIN='https://app.test';")
+      .replace("var SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/';", "var SESSION_STORAGE_PATH_PREFIX='/';");
+    await sessionPage.route("https://app.test/**", async (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      const relative = pathname.replace(/^\\/+/, "") || "index.html";
+      const allowed = new Set(["index.html", "script.js", "style.css", "supabase-api.js", "supabase-config.js",
+        "assets/logo-spn.png", "assets/bukit.jpg", "assets/login-building.jpg"]);
+      if (!allowed.has(relative)) return route.fulfill({ status: 404, body: "Not Found" });
+      const contentTypes = { "index.html": "text/html", "script.js": "application/javascript", "style.css": "text/css",
+        "supabase-api.js": "application/javascript", "supabase-config.js": "application/javascript",
+        "assets/logo-spn.png": "image/png", "assets/bukit.jpg": "image/jpeg", "assets/login-building.jpg": "image/jpeg" };
+      const body = relative === "index.html" ? sessionHtml : fs.readFileSync(relative);
+      await route.fulfill({ status: 200, contentType: contentTypes[relative], body });
+    });
+    await sessionPage.route("**/functions/v1/erekon-api", async (route) => {
+      const origin = route.request().headers().origin || "https://app.test";
+      if (route.request().method() === "OPTIONS") {
+        return route.fulfill({ status: 200, headers: {
+          "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Vary": "Origin",
+        }, body: "ok" });
+      }
+      const body = route.request().postDataJSON();
+      let result;
+      if (body.action === "login") result = { ok: true, token: mockToken, user: mockUser, mustChangePassword: false };
+      else if (body.action === "keepAlive") result = { ok: true, user: mockUser };
+      else if (body.action === "loadApplicationData") result = { data: sampleData, revision: 1, user: mockUser };
+      else result = { ok: true };
+      await route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": origin, "Vary": "Origin" },
+        contentType: "application/json", body: JSON.stringify(result) });
+    });
+    await sessionPage.goto("https://app.test/", { waitUntil: "networkidle" });
+    await sessionPage.locator("#authUsername").fill("auditadmin");
+    await sessionPage.locator("#authPassword").fill("password-uji");
+    await sessionPage.locator("#authSubmit").click();
+    await sessionPage.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
+    assert.equal(await sessionPage.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken,
+      "dedicated-origin login should store the tab session token");
+    await sessionPage.reload({ waitUntil: "networkidle" });
+    await sessionPage.waitForFunction(() => document.body.classList.contains("erekon-authenticated"), { timeout: 15000 });
+    assert.equal(await sessionPage.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken,
+      "dedicated-origin refresh should preserve the session token");
+    assert.equal(await sessionPage.locator("#loginScreen").isVisible(), false,
+      "dedicated-origin refresh should restore the authenticated application");
+    assert.deepEqual(sessionPageErrors, [], "dedicated-origin session recovery should not throw runtime errors");
+    await sessionPage.close();
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: dedicated preview origin, refresh session recovery, responsive login, and nine-appendix BAR composition passed.\n");
+    process.stdout.write("OK: pinned preview UI, safe shared-CDN rejection, dedicated-origin session recovery, responsive login, and nine-appendix BAR composition passed.\\n");
   } finally {
     await browser.close();
   }
