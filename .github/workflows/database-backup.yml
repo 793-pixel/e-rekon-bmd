@@ -147,6 +147,11 @@ jobs:
           pg_restore --list /tmp/erekon-restore-test.dump > /tmp/restore.list
           grep -q "erekon_application_state" /tmp/restore.list
           grep -q "erekon_users" /tmp/restore.list
+          # The disposable database is initialized with a default public schema.
+          # Remove only that empty test schema so the archive can recreate it cleanly.
+          psql --host=127.0.0.1 --port=5432 --username=verifier \
+            --dbname=restore_test --set=ON_ERROR_STOP=1 \
+            --command="DROP SCHEMA public CASCADE;"
           pg_restore --host=127.0.0.1 --port=5432 --username=verifier \
             --dbname=restore_test --no-owner --no-acl --exit-on-error \
             /tmp/erekon-restore-test.dump
