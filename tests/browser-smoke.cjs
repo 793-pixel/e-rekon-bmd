@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"), "visual smoke should use the same-origin preview HTML proxy");
+    assert.ok(finalUrl.startsWith("https://793-pixel.github.io/e-rekon-bmd/"), "visual smoke should use the isolated GitHub Pages preview branch");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -121,7 +121,7 @@ const { PDFDocument } = require("pdf-lib");
       global: window.EREKON_SESSION_TOKEN,
     }));
     assert.equal(tokenState.stored, null, "session token must not be present before login");
-    assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview'"), "session persistence must be restricted to the dedicated preview release path");
+    assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/e-rekon-bmd/'"), "session persistence must be restricted to the dedicated preview release path");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const sampleData = {
       id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
@@ -146,7 +146,7 @@ const { PDFDocument } = require("pdf-lib");
     await page.route("**/functions/v1/erekon-api", async (route) => {
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({ status: 200, headers: {
-          "Access-Control-Allow-Origin": "https://cdctygruztogbklmjtne.supabase.co",
+          "Access-Control-Allow-Origin": "https://793-pixel.github.io",
           "Access-Control-Allow-Methods": "POST, OPTIONS",
           "Access-Control-Allow-Headers": "content-type",
         }, body: "ok" });
@@ -208,8 +208,8 @@ const { PDFDocument } = require("pdf-lib");
     const sessionPageErrors = [];
     sessionPage.on("pageerror", (error) => sessionPageErrors.push(error.message));
     const sessionHtml = fs.readFileSync("index.html", "utf8")
-      .replace("var SESSION_STORAGE_ORIGIN='https://cdctygruztogbklmjtne.supabase.co';", "var SESSION_STORAGE_ORIGIN='https://app.test';")
-      .replace("var SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview';", "var SESSION_STORAGE_PATH_PREFIX='/';");
+      .replace("var SESSION_STORAGE_ORIGIN='https://793-pixel.github.io';", "var SESSION_STORAGE_ORIGIN='https://app.test';")
+      .replace("var SESSION_STORAGE_PATH_PREFIX='/e-rekon-bmd/';", "var SESSION_STORAGE_PATH_PREFIX='/';");
     await sessionPage.route("https://app.test/**", async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       const relative = pathname.replace(/^\/+/, "") || "index.html";

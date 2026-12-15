@@ -67,24 +67,23 @@ jobs:
           set -x
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
-          FRONTEND="https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"
-          curl --fail --silent --show-error -H "Accept: text/html" -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-html-proxy" -o /tmp/erekon-preview.html
-          grep -qi "content-type: text/html" /tmp/erekon-preview.headers
-          grep -q '<base href="'"${FRONTEND}"'"'>' /tmp/erekon-preview.html
+          FRONTEND="https://793-pixel.github.io/e-rekon-bmd/"
+          curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-pages-preview" -o /tmp/erekon-preview.html
+          grep -qi "location: $FRONTEND" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
             curl --fail --silent --show-error "$FRONTEND$asset" -o /dev/null
           done
           curl --fail --silent --show-error -D /tmp/erekon-cors-allowed.txt -o /dev/null \
             -X OPTIONS "$API" \
-            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Origin: https://793-pixel.github.io" \
             -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: content-type"
-          grep -qi "access-control-allow-origin: https://cdctygruztogbklmjtne.supabase.co" /tmp/erekon-cors-allowed.txt
+          grep -qi "access-control-allow-origin: https://793-pixel.github.io" /tmp/erekon-cors-allowed.txt
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
-            -H "Referer: ${PREVIEW}" \
+            -H "Origin: https://793-pixel.github.io" \
+            -H "Referer: ${FRONTEND}" \
             -H "Content-Type: application/json" \
             --data "{\"action\":\"login\",\"username\":\"audit-check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\",\"password\":\"x\"}")
           test "$allowed_code" = "401"

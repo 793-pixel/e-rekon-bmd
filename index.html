@@ -144,8 +144,8 @@
     // Session tokens are persisted only in this project's dedicated origin.
     // sessionStorage survives refresh in the same tab and is cleared when that tab closes.
     var SESSION_STORAGE_KEY='EREKON_SESSION_TOKEN';
-    var SESSION_STORAGE_ORIGIN='https://cdctygruztogbklmjtne.supabase.co';
-    var SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview';
+    var SESSION_STORAGE_ORIGIN='https://793-pixel.github.io';
+    var SESSION_STORAGE_PATH_PREFIX='/e-rekon-bmd/';
     function canPersistSession(){return window.location.origin===SESSION_STORAGE_ORIGIN&&window.location.pathname.indexOf(SESSION_STORAGE_PATH_PREFIX)===0&&window.top===window.self;}
     function readStoredToken(){if(!canPersistSession())return null;try{return sessionStorage.getItem(SESSION_STORAGE_KEY)||null;}catch(e){return null;}}
     function storeToken(value){if(!canPersistSession())return;try{sessionStorage.setItem(SESSION_STORAGE_KEY,String(value||''));}catch(e){}}
