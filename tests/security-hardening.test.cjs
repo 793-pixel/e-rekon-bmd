@@ -9,7 +9,7 @@ const backup = fs.readFileSync(".github/workflows/database-backup.yml", "utf8");
 for (const [label, pattern] of [
   ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\s*=\s*12/],
   ["session creation timestamp validation", /created_at.*SESSION_MAX_AGE_HOURS/s],
-  ["password change revokes every session", /delete\(\)\.eq\("user_id", user\.id\)/],
+  ["password change uses atomic database RPC", /db\.rpc\("erekon_change_password"/],
   ["PBKDF2 work factor 600,000", /PASSWORD_ITERATIONS\s*=\s*600000/],
   ["legacy password hash upgrade", /Upgrade legacy password hashes after successful verification/],
   ["request size checked before JSON parsing", /MAX_REQUEST_BYTES[\s\S]*?reader\.read\(\)[\s\S]*?JSON\.parse/],
