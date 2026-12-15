@@ -227,7 +227,7 @@ const { PDFDocument } = require("pdf-lib");
       .replace("var SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/';", "var SESSION_STORAGE_PATH_PREFIX='/';");
     await sessionPage.route("https://app.test/**", async (route) => {
       const pathname = new URL(route.request().url()).pathname;
-      const relative = pathname.replace(/^\\/+/, "") || "index.html";
+      const relative = pathname.replace(/^\/+/, "") || "index.html";
       const allowed = new Set(["index.html", "script.js", "style.css", "supabase-api.js", "supabase-config.js",
         "assets/logo-spn.png", "assets/bukit.jpg", "assets/login-building.jpg"]);
       if (!allowed.has(relative)) return route.fulfill({ status: 404, body: "Not Found" });
