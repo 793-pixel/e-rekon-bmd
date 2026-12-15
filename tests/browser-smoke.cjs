@@ -77,7 +77,7 @@ const { chromium } = require("playwright");
     assert.doesNotMatch(appendixBlock[0], /k:'persediaan'/, "Persediaan must not be an additional BAR appendix");
     const saldoBlock = appSource.match(/function buildLampRekap[\s\S]*?function labelUraianMutasiPDF/);
     assert.ok(saldoBlock, "Saldo Awal/Akhir recap builder should exist");
-    assert.match(saldoBlock[0], /lbl:'Aset Kondisi Rusak Berat \(Rusak Berat\)', k:'aset_rb'/, "Saldo recap must show Aset Lain-lain separately");
+    assert.match(saldoBlock[0], /lbl:'Aset Kondisi Rusak Berat', k:'aset_rb'/, "Saldo recap must show Aset Kondisi Rusak Berat separately");
     assert.match(saldoBlock[0], /lbl:'Aset Tidak Berwujud', k:'aset_tb'/, "Saldo recap must show Aset Tidak Berwujud separately");
     assert.match(saldoBlock[0], /lbl:'Aset Dimanfaatkan Pihak Lain', k:'aset_mp'/, "Saldo recap must show Aset Dimanfaatkan Pihak Lain separately");
     assert.match(saldoBlock[0], /lbl:'Akumulasi Amortisasi Aset Tidak Berwujud', k:'akum_amortisasi_atb'/, "Saldo recap must include intangible amortization");
