@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/86885ac7de891ecb3a68b837ad2a9a19e837c2cf/"), "preview should finish at the exact pinned frontend commit");
+    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/index.html"), "preview should serve the exact pinned frontend from the dedicated Supabase Storage origin");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -121,7 +121,7 @@ const { PDFDocument } = require("pdf-lib");
       global: window.EREKON_SESSION_TOKEN,
     }));
     assert.equal(tokenState.stored, null, "session token must not be present before login");
-    assert.ok(!fs.readFileSync("index.html", "utf8").includes("sessionStorage.setItem(\x27EREKON_SESSION_TOKEN\x27"), "session tokens must not be persisted on the shared CDN origin");
+    assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/'"), "session persistence must be restricted to the dedicated preview release path");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
       const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
@@ -178,7 +178,7 @@ const { PDFDocument } = require("pdf-lib");
     await page.locator("#authPassword").fill("password-uji");
     await page.locator("#authSubmit").click();
     await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "login token must remain memory-only on the shared CDN origin");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "login token must persist only in the dedicated preview origin's tab session");
     await page.evaluate(() => window.go("cetak", null));
     await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
     await page.waitForFunction(() => window.__printCalled === true);
@@ -211,11 +211,11 @@ const { PDFDocument } = require("pdf-lib");
       fs.readFileSync("script.js", "utf8").includes("key === 'akum_penyusutan_aset_lainnya'"),
       "both accumulated asset keys must suppress checkmarks in the recap builder");
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "refresh must not leave a token on the shared CDN origin");
-    assert.equal(await page.locator("#loginScreen").isVisible(), true, "refresh requires a new login while the app uses the shared CDN origin");
+    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"), { timeout: 15000 });
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "refresh must preserve the tab session token on the dedicated project origin");
+    assert.equal(await page.locator("#loginScreen").isVisible(), false, "refresh must restore the authenticated application without requiring a new login");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: pinned preview, API path restriction, safe memory-only session, and nine-appendix BAR composition passed.\n");
+    process.stdout.write("OK: dedicated preview origin, refresh session recovery, responsive login, and nine-appendix BAR composition passed.\n");
   } finally {
     await browser.close();
   }
