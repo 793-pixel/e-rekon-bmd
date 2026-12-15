@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { chromium } = require("playwright");
+const { PDFDocument } = require("pdf-lib");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -164,6 +165,11 @@ const { chromium } = require("playwright");
       assert.ok(printState.texts.some((text) => text.includes(label)), "BAR appendix is missing: " + label);
     }
     assert.equal(printState.footer, true, "print footer should be present in the generated package");
+    await page.emulateMedia({ media: "print" });
+    const pdfBytes = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
+    const pdfDocument = await PDFDocument.load(pdfBytes);
+    assert.equal(pdfDocument.getPageCount(), 10, "actual generated PDF must contain exactly ten pages: main BA plus nine appendices");
+    assert.ok(pdfBytes.length > 10000, "generated BAR PDF must not be empty or truncated");
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
     assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "refresh must not leave a token on the shared CDN origin");
