@@ -8,7 +8,7 @@
     if (!base || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)) {
       throw new Error('Alamat proyek Supabase belum dikonfigurasi.');
     }
-    return window.location.origin + '/functions/v1/erekon-preview/__api';
+    return base + '/functions/v1/erekon-api';
   }
   var mappings = {
     apiLogin: function (a) { return { action: 'login', username: a[0], password: a[1] }; },
