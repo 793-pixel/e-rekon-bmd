@@ -109,7 +109,7 @@
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
     <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong><div class="bar-sub">Ringkasan Data Barang Milik Daerah Kota Sungai Penuh</div></div></div>
-      <div class="bar-actions"><button class="btn optional-action" type="button" title="Reset data awal hanya jika belum ada Master SKPD atau data SIMDA." onclick="resetData()">Reset Data</button><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Import dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
+      <div class="bar-actions"><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
     </header>
     <div class="box" id="app"></div>
   </main>
@@ -254,13 +254,12 @@
           var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
           var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
           var who=document.createElement('div');who.className='account-menu-user';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');menu.appendChild(who);
-          var reset=document.querySelector('.bar-actions [onclick="resetData()"]');
           var load=document.querySelector('.bar-actions .optional-action label, .bar-actions label.optional-action');
           var save=document.querySelector('.bar-actions [onclick="expJSON()"]');
           if(user.role==='admin'){
-            [reset,load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
+            [load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
           }else{
-            [reset,load,save].forEach(function(item){if(item&&item.parentNode)item.parentNode.removeChild(item);});
+            [load,save].forEach(function(item){if(item&&item.parentNode)item.parentNode.removeChild(item);});
           }
           var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
             menu.hidden=true;menuButton.setAttribute('aria-expanded','false');
