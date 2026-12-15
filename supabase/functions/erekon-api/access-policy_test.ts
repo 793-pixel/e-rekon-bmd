@@ -240,7 +240,7 @@ Deno.test("API CORS allows a configured dedicated app origin", () => {
 });
 Deno.test("API CORS permits only the audited raw.githack preview path", () => {
   const origin = "https://raw.githack.com";
-  const appPath = "https://raw.githack.com/793-pixel/e-rekon-bmd/738923f0171dc89e09416e6273949b3138107481/index.html";
+  const appPath = "https://raw.githack.com/793-pixel/e-rekon-bmd/6473ac77115ea8dfdc7f00c367215fbcefc090f5/index.html";
   const attackerPath = "https://raw.githack.com/attacker/other-repo/main/index.html";
   assert(isAllowedOrigin(origin, "", "https://cdctygruztogbklmjtne.supabase.co"), "shared CDN preflight must pass");
   assert(isAllowedRequestOrigin(origin, appPath, "", "https://cdctygruztogbklmjtne.supabase.co"), "audited app path should be allowed");
