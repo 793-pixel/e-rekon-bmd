@@ -130,6 +130,10 @@ async function handle(action: string, input: Record<string, unknown>) {
       }
       const { error: successError } = await db.rpc("erekon_login_success", { p_username_key: username });
       if (successError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      // Remove only expired opaque sessions; active sessions are never touched.
+      const { error: cleanupError } = await db.from("erekon_sessions")
+        .delete().lte("expires_at", new Date().toISOString());
+      if (cleanupError) console.warn("Expired session cleanup skipped:", cleanupError.message);
       const rawToken = hex(crypto.getRandomValues(new Uint8Array(32)).buffer) + hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
       const tokenHash = await sha256(rawToken);
       const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60000).toISOString();
