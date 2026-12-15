@@ -2,6 +2,7 @@
 // All privileged database access stays server-side. Never expose SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { isAllowedOrigin, isAllowedRequestOrigin, operatorSnapshotAllowed, validSnapshot } from "./access-policy.ts";
+import { trustedClientIp } from "./client-ip.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -433,7 +434,7 @@ Deno.serve(async (req) => {
     try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
     catch (_) { fail("Format JSON permintaan tidak valid.", 400); }
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
-    const ipAddress = req.headers.get("cf-connecting-ip") || "";
+    const ipAddress = trustedClientIp(req.headers);
     const clientIpKey = ipAddress ? await sha256("erekon-login-ip:" + ipAddress) : "";
     const result = await handle(body.action, body, clientIpKey);
     return response(result, 200, origin);
