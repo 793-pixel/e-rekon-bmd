@@ -35,6 +35,9 @@ function setup(options = {}) {
   class FileReaderMock {
     readAsText(file) { this.onload({ target: { result: file.content } }); }
   }
+  window.EREKON_WAIT_FOR_SAVE = options.saveResult === "failure"
+    ? callback => callback(false, new Error("simulated save failure"))
+    : callback => callback(true);
   const context = {
     window, db: original, FileReader: FileReaderMock,
     validasiStrukturDb: () => options.valid === undefined ? true : options.valid,
@@ -43,9 +46,6 @@ function setup(options = {}) {
     render: () => { renders++; },
     alert: message => alerts.push(String(message)),
     confirm: () => { confirms++; return true; },
-    EREKON_WAIT_FOR_SAVE: options.saveResult === "failure"
-      ? callback => callback(false, new Error("simulated save failure"))
-      : callback => callback(true),
     console
   };
   vm.runInNewContext(extractAssigned("impJSON"), context);
