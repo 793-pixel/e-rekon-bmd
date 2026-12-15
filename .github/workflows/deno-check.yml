@@ -82,7 +82,7 @@ jobs:
           grep -qi "access-control-allow-origin: https://793-pixel.github.io" /tmp/erekon-cors-allowed.txt
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
-            -H "Origin: https://cdctygruztogbklmjtne.supabase.co" \
+            -H "Origin: https://793-pixel.github.io" \
             -H "Referer: ${FRONTEND}" \
             -H "Content-Type: application/json" \
             --data "{\"action\":\"login\",\"username\":\"audit-check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}\",\"password\":\"x\"}")
