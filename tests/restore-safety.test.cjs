@@ -78,7 +78,7 @@ function setup(options = {}) {
 
 // 3. If Supabase confirmation fails after applying a valid restore, the old database is reinstated.
 {
-  const replacement = { skpd: [{ id: "new", kode: "999", nama: "SKPD Baru" }], simda: { rows: [] } };
+  const replacement = { skpd: [{ id: "new", kode: "999", nama: "SKPD Baru" }], simda: { rows: [{ kode: "999", masterOnly: false }] } };
   const t = setup({ content: JSON.stringify(replacement), valid: true, saveResult: "failure" });
   assert.equal(t.context.db, t.original);
   assert.equal(t.context.db.marker, "DATA-AKTIF-LAMA");
