@@ -109,7 +109,7 @@
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
     <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong><div class="bar-sub">Ringkasan Data Barang Milik Daerah Kota Sungai Penuh</div></div></div>
-      <div class="bar-actions"><button class="btn optional-action" onclick="resetData()">Reset</button><label class="btn optional-action">Muat Draf<input type="file" accept=".json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" onclick="expJSON()">Simpan Draf</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
+      <div class="bar-actions"><button class="btn optional-action" type="button" title="Reset data awal hanya jika belum ada Master SKPD atau data SIMDA." onclick="resetData()">Reset Data</button><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Import dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
     </header>
     <div class="box" id="app"></div>
   </main>
@@ -167,7 +167,9 @@
         button.title=visible?'Sembunyikan password':'Tampilkan password';
       }
     };
-    var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0;
+    var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0, saveWaiters=[];
+    function settleSaveWaiters(ok,error){if(saving||pending)return;var waiters=saveWaiters.splice(0);waiters.forEach(function(fn){try{fn(!!ok,error||null);}catch(e){console.error('Backup callback gagal:',e);}});}
+    window.EREKON_WAIT_FOR_SAVE=function(callback){if(typeof callback!=='function')return;if(!token){callback(false,new Error('Sesi Supabase tidak tersedia.'));return;}if(window.EREKON_MIGRATION_PENDING){callback(false,new Error('Migrasi data belum dikonfirmasi.'));return;}if(!saving&&!pending){callback(true);return;}saveWaiters.push(callback);flushSave();};
     function finishSessionRestore(){document.documentElement.classList.remove('erekon-session-restoring');}
     // Session tokens are persisted only in this project's dedicated origin.
     // sessionStorage survives refresh in the same tab and is cleared when that tab closes.
@@ -199,9 +201,9 @@
       saving=true;var snapshot=pending;pending=null;saveStatus('Menyimpan ke Supabase...',true);
       call('apiSaveApplicationData',[token,snapshot,dataRevision],function(result){
         saving=false;
-        if(!result||!result.ok){if(!pending)pending=snapshot;saveStatus('Penyimpanan belum dikonfirmasi',false);say('Server tidak mengonfirmasi penyimpanan. Muat ulang aplikasi dan periksa koneksi dan status data di Supabase.');return;}
+        if(!result||!result.ok){if(!pending)pending=snapshot;saveStatus('Penyimpanan belum dikonfirmasi',false);say('Server tidak mengonfirmasi penyimpanan. Muat ulang aplikasi dan periksa koneksi dan status data di Supabase.');settleSaveWaiters(false,new Error('Server tidak mengonfirmasi penyimpanan.'));return;}
         dataRevision=Number(result.revision)||dataRevision;
-        saveStatus('Tersimpan di Supabase',true);if(pending)flushSave();
+        saveStatus('Tersimpan di Supabase',true);if(pending)flushSave();else settleSaveWaiters(true);
       },function(e){
         saving=false;if(!pending)pending=snapshot;
         var message=e&&e.message||'periksa koneksi';
@@ -213,6 +215,7 @@
         }
         saveStatus('Gagal menyimpan ke Supabase — perubahan belum tersimpan',false);
         say('Penyimpanan ke Supabase gagal: '+message);
+        settleSaveWaiters(false,e||new Error(message));
       });
     }
     window.EREKON_REMOTE_SAVE=function(data){
