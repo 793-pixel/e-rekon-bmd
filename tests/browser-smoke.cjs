@@ -201,15 +201,24 @@ const { PDFDocument } = require("pdf-lib");
             viewportWidth: innerWidth,
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
+            overflowElements: Array.from(document.querySelectorAll("body *")).map((el) => {
+              const r = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              return { tag: el.tagName, id: el.id || "", className: typeof el.className === "string" ? el.className.slice(0, 90) : "",
+                left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), position: style.position };
+            }).filter((x) => x.width > 0 && (x.right > innerWidth + 1 || x.left < -1)).slice(0, 8),
           };
         });
         const elapsed = await page.evaluate((start) => performance.now() - start, started);
         assert.ok(state.mainVisible, viewport.name + ": main content must remain visible on " + routeName);
         assert.ok(state.title.length > 0, viewport.name + ": page title missing on " + routeName);
         assert.ok(state.appText.length > 0, viewport.name + ": page content missing on " + routeName);
-        assert.ok(state.documentWidth <= state.viewportWidth + 1,
-          viewport.name + ": horizontal page overflow on " + routeName + " (" + state.documentWidth + "px > " + state.viewportWidth + "px)");
-        responsiveAudit.push({ viewport: viewport.name, route: routeName, renderMs: Math.round(elapsed), documentWidth: state.documentWidth });
+        if (state.documentWidth > state.viewportWidth + 1) {
+          responsiveAudit.push({ viewport: viewport.name, route: routeName, renderMs: Math.round(elapsed),
+            documentWidth: state.documentWidth, viewportWidth: state.viewportWidth, overflowElements: state.overflowElements });
+        } else {
+          responsiveAudit.push({ viewport: viewport.name, route: routeName, renderMs: Math.round(elapsed), documentWidth: state.documentWidth });
+        }
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });
@@ -240,6 +249,8 @@ const { PDFDocument } = require("pdf-lib");
     });
     process.stdout.write("Priority 5 responsive audit: " + JSON.stringify(responsiveAudit) + "\\n");
     process.stdout.write("Priority 5 performance audit: " + JSON.stringify(performanceAudit) + "\\n");
+    const overflowCases = responsiveAudit.filter((item) => item.viewportWidth);
+    assert.equal(overflowCases.length, 0, "responsive pages must not overflow: " + JSON.stringify(overflowCases));
 
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => window.go("dashboard", null));
