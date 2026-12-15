@@ -571,7 +571,7 @@ function vMutasi(m) {
     btnForm + '</div>';
   setTimeout(function(){ window.toggleTransferField(); },0);
   return formHtml +
-    '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span>Awal: Rp '+rp(r.aw)+' | Akhir: Rp '+rp(r.ap)+'</span></div>' +
+    '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span class="mutation-balance"><span>Awal: Rp '+rp(r.aw)+'</span><span>Akhir: Rp '+rp(r.ap)+'</span></span></div>' +
     '<table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
 
     '<tfoot><tr style="font-weight:bold;background:#f8fafc;"><td colspan="5" class="num">TOTAL</td><td class="num">Rp '+rpMutasi(r.t,digitMutasi(r.rows,'t'))+'</td><td class="num">Rp '+rpMutasi(r.k,digitMutasi(r.rows,'k'))+'</td><td></td></tr></tfoot></table>' +
