@@ -25,7 +25,7 @@ const { chromium } = require("playwright");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/67f3ed845b890a76c62f940ec2ec13167bc783bc/"), "preview should finish at the pinned audited frontend");
+    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"), "preview should stay on the dedicated project origin");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -93,6 +93,7 @@ const { chromium } = require("playwright");
       global: window.EREKON_SESSION_TOKEN,
     }));
     assert.equal(tokenState.stored, null, "session token must not be present before login");
+    assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\\.setItem\\(\\x27EREKON_SESSION_TOKEN\\x27,value\\)/, "same-origin session storage should preserve the token across refreshes");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
       const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
