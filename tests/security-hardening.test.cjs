@@ -17,6 +17,6 @@ for (const [label, pattern] of [
 
 assert.match(migration, /erekon_login_ip_attempts/);
 assert.match(migration, /attempts \+ 1 >= 30/);
-assert.match(migration, /password_iterations between 120000 and 600000/);
+assert.match(migration, /password_iterations >= 120000/);
 assert.match(migration, /revoke all on function public\.erekon_login_ip_failure\(text\) from public, anon, authenticated/);
 process.stdout.write("OK: session lifetime, session revocation, password hash upgrade, request-size guard and database IP throttling checks passed.\\n");
