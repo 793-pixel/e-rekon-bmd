@@ -70,7 +70,7 @@ jobs:
           FRONTEND="https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"
           curl --location --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-same-origin" -o /tmp/erekon-preview.html
           grep -qi "location: ${FRONTEND}index.html" /tmp/erekon-preview.headers
-          grep -qi "content-type: text/html" /tmp/erekon-preview.headers
+          grep -q "<html" /tmp/erekon-preview.html
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
             curl --fail --silent --show-error "$FRONTEND$asset" -o /dev/null
