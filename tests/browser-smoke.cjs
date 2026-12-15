@@ -96,17 +96,72 @@ const { chromium } = require("playwright");
     assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\.setItem\('EREKON_SESSION_TOKEN',value\)/, "same-origin session storage should preserve the token across refreshes");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
-      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/__api", {
+      const response = await fetch("/functions/v1/erekon-preview/__api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         referrerPolicy: "unsafe-url",
-        body: JSON.stringify({ action: "login", username: "x", password: "x" }),
+        body: JSON.stringify({ action: "login", username: "audit-invalid", password: "invalid" }),
       });
       return { status: response.status, body: await response.json() };
     });
-    assert.equal(apiSmoke.status, 401, "legitimate app path should reach the API without logging in");
+    assert.equal(apiSmoke.status, 401, "same-origin preview API proxy should reach the backend without logging in");
+
+    const sampleData = {
+      id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
+      pj: { inst: "BKAD", alm: "Alamat Uji", kaNama: "", kaNip: "", kbNama: "Pejabat BKAD", kbNip: "123" },
+      skpd: [{ id: "A", kode: "001", nama: "SKPD Uji", ka: "Kepala SKPD", kaNip: "456", kaGol: "IV/a" }],
+      awal: { persediaan: 0, kib_a: 0, kib_b: 0, kib_c: 0, kib_d: 0, kib_e: 0, kib_f: 0, aset_rb: 0, aset_tb: 0, aset_mp: 0, akum_amortisasi_atb: 0, akum_penyusutan_aset_lainnya: 0 },
+      peng: { persediaan: 0, kib_a: 0, kib_b: 0, kib_c: 0, kib_d: 0, kib_e: 0, kib_f: 0, aset_rb: 0, aset_tb: 0, aset_mp: 0, akum_amortisasi_atb: 0, akum_penyusutan_aset_lainnya: 0 },
+      ket: { persediaan: "", kib_a: "", kib_b: "", kib_c: "", kib_d: "", kib_e: "", kib_f: "", aset_rb: "", aset_tb: "", aset_mp: "" },
+      mut: { persediaan: [], kib_a: [], kib_b: [], kib_c: [], kib_d: [], kib_e: [], kib_f: [], aset_rb: [], aset_tb: [], aset_mp: [] },
+      cat: { persediaan: "", kib_a: "", kib_b: "", kib_c: "", kib_d: "", kib_e: "", kib_f: "", aset_rb: "", aset_tb: "", aset_mp: "" },
+      simda: { rows: [], fileName: "", importedAt: null },
+      dataSkpd: { A: {
+        awal: { persediaan: 0, kib_a: 0, kib_b: 0, kib_c: 0, kib_d: 0, kib_e: 0, kib_f: 0, aset_rb: 0, aset_tb: 0, aset_mp: 0, akum_amortisasi_atb: 0, akum_penyusutan_aset_lainnya: 0 },
+        peng: { persediaan: 0, kib_a: 0, kib_b: 0, kib_c: 0, kib_d: 0, kib_e: 0, kib_f: 0, aset_rb: 0, aset_tb: 0, aset_mp: 0, akum_amortisasi_atb: 0, akum_penyusutan_aset_lainnya: 0 },
+        ket: { persediaan: "", kib_a: "", kib_b: "", kib_c: "", kib_d: "", kib_e: "", kib_f: "", aset_rb: "", aset_tb: "", aset_mp: "" },
+        mut: { persediaan: [], kib_a: [], kib_b: [], kib_c: [], kib_d: [], kib_e: [], kib_f: [], aset_rb: [], aset_tb: [], aset_mp: [] },
+        cat: { persediaan: "", kib_a: "", kib_b: "", kib_c: "", kib_d: "", kib_e: "", kib_f: "", aset_rb: "", aset_tb: "", aset_mp: "" },
+      } },
+    };
+    const mockUser = { id: "00000000-0000-4000-8000-000000000001", name: "Admin Uji", username: "auditadmin", role: "admin", active: true, mustChangePassword: false };
+    const mockToken = "a".repeat(64);
+    await page.route("**/functions/v1/erekon-preview/__api", async (route) => {
+      const body = route.request().postDataJSON();
+      let result;
+      if (body.action === "login") result = { ok: true, token: mockToken, user: mockUser, mustChangePassword: false };
+      else if (body.action === "keepAlive") result = { ok: true, user: mockUser };
+      else if (body.action === "loadApplicationData") result = { data: sampleData, revision: 1, user: mockUser };
+      else if (body.action === "recordPrint") result = { ok: true, printedBy: "Admin Uji" };
+      else if (body.action === "saveApplicationData") result = { ok: true, revision: 2 };
+      else result = { ok: true };
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(result) });
+    });
+    await page.evaluate(() => { window.print = () => { window.__printCalled = true; }; });
+    await page.locator("#authUsername").fill("auditadmin");
+    await page.locator("#authPassword").fill("password-uji");
+    await page.locator("#authSubmit").click();
+    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "login token should be stored only in the tab session");
+    await page.evaluate(() => window.go("cetak", null));
+    await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
+    await page.waitForFunction(() => window.__printCalled === true);
+    const printState = await page.evaluate(() => {
+      const pages = Array.from(document.querySelectorAll("#print-area .pg"));
+      return { count: pages.length, texts: pages.map((p) => p.innerText.trim()), footer: !!document.querySelector("#print-area .print-user-footer") };
+    });
+    assert.equal(printState.count, 10, "BAR must contain one main BA page plus exactly nine appendices");
+    assert.ok(printState.texts.every((text) => text.length > 0), "BAR must not contain blank document pages");
+    for (const label of ["Saldo Awal", "Saldo Akhir", "Tanah", "Peralatan dan Mesin", "Gedung dan Bangunan", "Jalan, Irigasi dan Jaringan", "Aset Tetap Lainnya", "Konstruksi Dalam Pengerjaan", "Aset Lainnya"]) {
+      assert.ok(printState.texts.some((text) => text.includes(label)), "BAR appendix is missing: " + label);
+    }
+    assert.equal(printState.footer, true, "print footer should be present in the generated package");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "refresh should preserve the tab session token");
+    assert.equal(await page.locator("#loginScreen").isVisible(), false, "refresh should restore the authenticated app without another login");
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: live browser loaded E-REKON login screen, both logos and background photo; BAR/PDF regression checks passed.\n");
+    process.stdout.write("OK: same-origin app, login-session refresh, assets, and nine-appendix BAR composition passed.\n");
   } finally {
     await browser.close();
   }
