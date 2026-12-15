@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"), "visual smoke should use the exact pinned same-origin Supabase preview frontend");
+    assert.ok(finalUrl.startsWith("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"), "visual smoke should use the same-origin preview HTML proxy");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
@@ -121,7 +121,7 @@ const { PDFDocument } = require("pdf-lib");
       global: window.EREKON_SESSION_TOKEN,
     }));
     assert.equal(tokenState.stored, null, "session token must not be present before login");
-    assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/'"), "session persistence must be restricted to the dedicated preview release path");
+    assert.ok(fs.readFileSync("index.html", "utf8").includes("SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview'"), "session persistence must be restricted to the dedicated preview release path");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const sampleData = {
       id: { skpd: "A", no: "BAR-UJI", tgl: "2026-12-31", per: "SEMESTER II", tmp: "BKAD" },
@@ -209,7 +209,7 @@ const { PDFDocument } = require("pdf-lib");
     sessionPage.on("pageerror", (error) => sessionPageErrors.push(error.message));
     const sessionHtml = fs.readFileSync("index.html", "utf8")
       .replace("var SESSION_STORAGE_ORIGIN='https://cdctygruztogbklmjtne.supabase.co';", "var SESSION_STORAGE_ORIGIN='https://app.test';")
-      .replace("var SESSION_STORAGE_PATH_PREFIX='/storage/v1/object/public/erekon-preview/releases/';", "var SESSION_STORAGE_PATH_PREFIX='/';");
+      .replace("var SESSION_STORAGE_PATH_PREFIX='/functions/v1/erekon-preview';", "var SESSION_STORAGE_PATH_PREFIX='/';");
     await sessionPage.route("https://app.test/**", async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       const relative = pathname.replace(/^\/+/, "") || "index.html";
@@ -255,7 +255,7 @@ const { PDFDocument } = require("pdf-lib");
     assert.deepEqual(sessionPageErrors, [], "dedicated-origin session recovery should not throw runtime errors");
     await sessionPage.close();
     assert.deepEqual(pageErrors, [], "page should not throw runtime JavaScript errors");
-    process.stdout.write("OK: pinned preview UI, safe shared-CDN rejection, dedicated-origin session recovery, responsive login, and nine-appendix BAR composition passed.\\n");
+    process.stdout.write("OK: same-origin preview, session recovery after refresh, responsive login, and nine-appendix BAR PDF composition passed.\\n");
   } finally {
     await browser.close();
   }
