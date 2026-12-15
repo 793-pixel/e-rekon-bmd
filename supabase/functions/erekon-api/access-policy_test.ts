@@ -14,7 +14,7 @@ function baseSnapshot(selected = "A") {
       awal: { kib_a: 0 },
       peng: { kib_a: 0 },
       ket: { kib_a: "" },
-      mut: { kib_a: [] },
+      mut: { kib_a: [], persediaan: [], aset_mp: [] },
       cat: { kib_a: "" },
     };
   }
@@ -25,7 +25,7 @@ function baseSnapshot(selected = "A") {
     awal: { kib_a: 0 },
     peng: { kib_a: 0 },
     ket: { kib_a: "" },
-    mut: { kib_a: [] },
+    mut: { kib_a: [], persediaan: [], aset_mp: [] },
     cat: { kib_a: "" },
     simda: { rows: [] },
     dataSkpd,
