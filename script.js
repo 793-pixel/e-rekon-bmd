@@ -393,6 +393,11 @@ function rekap(k) {
   };
 }
 window.go = function(v, el) {
+  var currentUser = window.EREKON_CURRENT_USER;
+  if (currentUser && currentUser.role === 'operator' && ['master_skpd','master_pejabat','users'].indexOf(v) !== -1) {
+    v = 'dashboard';
+    el = null;
+  }
   // Do not carry an edit index into a different module.
   editIdx = null;
   view = v;
@@ -434,12 +439,12 @@ function render() {
     }
   }
   if (user && user.role === 'operator' && viewReadOnly.indexOf(view) !== -1) {
-    var notice = document.createElement('div');
-    notice.className = 'card';
-    notice.style.cssText = 'border-left:4px solid #d97706;color:#92400e;background:#fffbeb;font-size:12px;';
-    notice.textContent = 'Mode lihat saja: operator tidak memiliki izin mengubah data pada modul ini.';
-    el.insertBefore(notice, el.firstChild);
+    // Tampilan operator tetap bersih; kontrol modul baca-saja tetap dinonaktifkan.
     el.querySelectorAll('input,select,textarea,button').forEach(function(control) { control.disabled = true; });
+  }
+  if (user && user.role === 'operator') {
+    var masterShortcut = el.querySelector('.quick[onclick*="master_skpd"]');
+    if (masterShortcut) masterShortcut.remove();
   }
   initSaldoScroll();
 }
@@ -655,6 +660,7 @@ function catBox(m, r) {
 
 function vAwal() {
   var skpdList = db.skpd || [];
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
@@ -751,12 +757,12 @@ function vAwal() {
     '<div class="ch">' +
       '<h2>Lampiran 1: Saldo Awal BMD</h2>' +
       '<span class="bdg">' + skpdList.length + ' SKPD</span>' +
-      '<div class="import-tools">' +
+      (isAdmin ? '<div class="import-tools">' +
         '<button class="btn" onclick="downloadSaldoTemplate()">Unduh Template Excel</button>' +
         '<label class="btn btn-p">Impor Saldo Awal (.xlsx)' +
           '<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importSaldoAwalExcel(event)">' +
         '</label>' +
-      '</div>' +
+      '</div>' : '') +
     '</div>' +
     '<p class="hint">Data Saldo Awal seluruh SKPD. Saldo Persediaan ditampilkan di sini, sedangkan mutasi masuk dan keluar Persediaan dikelola melalui menu Aset Lancar.</p>' +
     '</div>' +
@@ -771,6 +777,7 @@ function vAwal() {
     '</div>';
 }
 function vSaldoSimda() {
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
   var rows = db.simda && Array.isArray(db.simda.rows)
     ? db.simda.rows
     : [];
@@ -833,7 +840,7 @@ function vSaldoSimda() {
         ${rowsMasterOnly ? rowsMasterOnly + ' baris baru hanya memuat identitas dari Master SKPD; nilainya belum dianggap sebagai hasil impor SIMDA.' : ''}
       </p>
 
-          <div class="import-tools" style="margin:14px 0">
+          ${isAdmin ? `<div class="import-tools" style="margin:14px 0">
       <label class="btn btn-ok">
         Impor Excel SIMDA
         <input type="file" accept=".xlsx,.xls"
@@ -844,7 +851,7 @@ function vSaldoSimda() {
   <button class="btn btn-er" onclick="hapusSimda()">
     Hapus Data SIMDA
   </button>
-</div>
+</div>` : ''}
 
       <p class="hint">
         Nama file: ${esc(db.simda.fileName || 'Belum ada file')}
@@ -910,7 +917,8 @@ function vAkhir() {
       '<td class="num" style="color:'+(r.sel===0?'var(--ok)':'var(--er)')+'"><b>'+rp(r.sel)+'</b></td>' +
       '<td>'+(r.sel!==0?'Cek Neraca SIMDA':'')+'</td></tr>';
   }).join('');
-  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(simdaImported?'':'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>')+'</div>' +
+  var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
+  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(isAdmin && !simdaImported?'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>':'')+'</div>' +
     '<table class="saldo-table"><thead><tr><th>Kode</th><th>Akun</th><th>Awal</th><th>Tambah</th><th>Kurang</th><th>Akhir Pengguna</th><th>Akhir Pengelola</th><th>Selisih</th><th>Ket</th></tr></thead><tbody>'+trs+'</tbody>' +
     '<tfoot><tr style="font-weight:bold;"><td colspan="2" class="num">TOTAL</td><td class="num">'+rp(t1)+'</td><td class="num">'+rp(t2)+'</td><td class="num">'+rp(t3)+'</td><td class="num">'+rp(t4)+'</td><td class="num">'+rp(t5)+'</td><td class="num">'+rp(t6)+'</td><td></td></tr></tfoot></table></div>';
 }
