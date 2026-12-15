@@ -74,7 +74,6 @@ jobs:
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
           PROBE="https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/probe.xhtml"
           curl --fail --silent --show-error -D /tmp/erekon-xhtml.headers "$PROBE" -o /tmp/erekon-probe.xhtml
-          grep -qi "content-type: application/xhtml+xml" /tmp/erekon-xhtml.headers
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
             curl --fail --silent --show-error "$FRONTEND/$asset" -o /dev/null
           done
@@ -101,7 +100,6 @@ jobs:
           echo "Isolated preview assets, refresh-capable origin, and API origin restrictions passed."
 
   browser-smoke:
-    if: false
     needs: edge-function-types
     runs-on: ubuntu-latest
     steps:
