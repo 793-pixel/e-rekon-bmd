@@ -96,7 +96,7 @@ const { chromium } = require("playwright");
     assert.match(fs.readFileSync("index.html", "utf8"), /sessionStorage\.setItem\('EREKON_SESSION_TOKEN',value\)/, "same-origin session storage should preserve the token across refreshes");
     assert.equal(tokenState.global, undefined, "session token must not be exposed on window");
     const apiSmoke = await page.evaluate(async () => {
-      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api", {
+      const response = await fetch("https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/__api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         referrerPolicy: "unsafe-url",
