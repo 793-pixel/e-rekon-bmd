@@ -68,10 +68,10 @@ jobs:
           echo "Preview HTML prefix:"
           head -c 300 /tmp/erekon-preview.html
           echo
-          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/" /tmp/erekon-preview.headers
+          grep -qi "location: https://raw.githack.com/793-pixel/e-rekon-bmd/1b79f7a08d596a9d68897510af52cf5fd9e03be3/" /tmp/erekon-preview.headers
           grep -qi "content-type: text/html" /tmp/erekon-preview.headers
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
-          FRONTEND="https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/"
+          FRONTEND="https://raw.githack.com/793-pixel/e-rekon-bmd/1b79f7a08d596a9d68897510af52cf5fd9e03be3/"
           for asset in script.js style.css supabase-api.js supabase-config.js assets/logo-spn.png assets/bukit.jpg assets/login-building.jpg; do
             curl --fail --silent --show-error "$FRONTEND/$asset" -o /dev/null
           done
@@ -84,7 +84,7 @@ jobs:
           allowed_code=$(curl --silent --show-error -o /tmp/erekon-api-allowed.json -w "%{http_code}" \
             -X POST "$API" \
             -H "Origin: https://raw.githack.com" \
-            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/8185cfb21961eb5afe4de0db029823d4c3a1fe0d/index.html" \
+            -H "Referer: https://raw.githack.com/793-pixel/e-rekon-bmd/1b79f7a08d596a9d68897510af52cf5fd9e03be3/index.html" \
             -H "Content-Type: application/json" \
             --data '{"action":"login","username":"x","password":"x"}')
           test "$allowed_code" = "401"
