@@ -100,8 +100,6 @@ jobs:
 
   browser-smoke:
     needs: edge-function-types
-
-  browser-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
