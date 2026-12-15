@@ -1980,7 +1980,7 @@ function vPejabat() {
   '</div></div>';
 }
 function vCetak() {
-  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak sekaligus Halaman Utama BA V.2, Lampiran 1 (Saldo Awal), Lampiran 2 (Saldo Akhir), dan Lampiran 3-12 (Rincian Mutasi + Catatan Otomatis).</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
+  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak Halaman Utama BA V.2 dan tepat 9 lampiran: Saldo Awal, Saldo Akhir, serta 7 lampiran rincian aset.</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
 }
 function hariIndo(s) {
   if (!s) return "-";
