@@ -20,6 +20,8 @@ const { PDFDocument } = require("pdf-lib");
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
+    await page.waitForFunction(() => window.XLSX && window.XLSX.version, null, { timeout: 15000 });
+    assert.equal(await page.evaluate(() => window.XLSX.version), "0.20.3", "patched SheetJS version must load in the preview browser");
     if ((await page.title()) === "External Content Notice | rawgit.hack") {
       await page.getByRole("button", { name: "Open the page", exact: true }).click();
       await page.waitForLoadState("load");
