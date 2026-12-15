@@ -3,6 +3,7 @@ const fs = require("node:fs");
 
 const api = fs.readFileSync("supabase/functions/erekon-api/index.ts", "utf8");
 const migration = fs.readFileSync("supabase/migrations/20261215080000_security_hardening.sql", "utf8");
+const hosting = fs.readFileSync("render.yaml", "utf8");
 
 for (const [label, pattern] of [
   ["absolute session lifetime", /SESSION_MAX_AGE_HOURS\s*=\s*12/],
@@ -19,4 +20,8 @@ assert.match(migration, /erekon_login_ip_attempts/);
 assert.match(migration, /attempts \+ 1 >= 30/);
 assert.match(migration, /password_iterations >= 120000/);
 assert.match(migration, /revoke all on function public\.erekon_login_ip_failure\(text\) from public, anon, authenticated/);
-process.stdout.write("OK: session lifetime, session revocation, password hash upgrade, request-size guard and database IP throttling checks passed.\\n");
+for (const header of ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Content-Security-Policy"]) {
+  assert.ok(hosting.includes("name: " + header), header + " must be configured for Render");
+}
+assert.ok(hosting.includes("frame-ancestors 'none'"));
+process.stdout.write("OK: session, password, request-size, IP throttle and hosting-header checks passed.\\n");
