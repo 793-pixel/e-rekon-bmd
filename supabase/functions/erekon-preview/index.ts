@@ -1,7 +1,7 @@
 // Same-origin preview gateway for the E-REKON frontend and authenticated API.
 // The static frontend is pinned to an audited commit; the browser never runs on
 // the shared raw.githack.com origin.
-const FRONTEND_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/81ce518023ed0ab4a0862c835bb9a753aac7b1ed/";
+const FRONTEND_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/9c4c2edc213dad4c3f90be6ff893cf495d9b3926/";
 const API_URL = Deno.env.get("SUPABASE_URL") + "/functions/v1/erekon-api";
 const ROUTE_PREFIX = "/functions/v1/erekon-preview";
 
