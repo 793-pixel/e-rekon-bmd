@@ -10,6 +10,8 @@ const { PDFDocument } = require("pdf-lib");
     const pageErrors = [];
     const failedRequests = [];
     const browserConsoleErrors = [];
+    let popupCount = 0;
+    page.on("popup", () => { popupCount += 1; });
     page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
     page.on("console", (message) => { if (message.type() === "error") browserConsoleErrors.push(message.text()); });
     page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -157,7 +159,12 @@ const { PDFDocument } = require("pdf-lib");
     await page.waitForFunction(() => window.__printCalled === true);
     const printState = await page.evaluate(() => {
       const pages = Array.from(document.querySelectorAll("#print-area .pg"));
-      return { count: pages.length, texts: pages.map((p) => p.innerText.trim()), footer: !!document.querySelector("#print-area .print-user-footer") };
+      const footer = document.querySelector("#print-area .print-user-footer");
+      const checkRows = Array.from(document.querySelectorAll("#print-area tr"))
+        .filter((row) => /Akumulasi Amortisasi Aset Tidak Berwujud|Akumulasi Penyusutan Aset Lainnya/.test(row.innerText))
+        .map((row) => row.innerText.trim());
+      return { count: pages.length, texts: pages.map((p) => p.innerText.trim()), footer: !!footer,
+        footerText: footer?.innerText.trim() || "", footerStyle: footer?.getAttribute("style") || "", checkRows };
     });
     assert.equal(printState.count, 10, "BAR must contain one main BA page plus exactly nine appendices");
     assert.ok(printState.texts.every((text) => text.length > 0), "BAR must not contain blank document pages");
@@ -165,11 +172,20 @@ const { PDFDocument } = require("pdf-lib");
       assert.ok(printState.texts.some((text) => text.includes(label)), "BAR appendix is missing: " + label);
     }
     assert.equal(printState.footer, true, "print footer should be present in the generated package");
+    assert.equal(printState.footerText, "Dicetak oleh: Ujang", "print footer must show the configured printer identity");
+    assert.match(printState.footerStyle, /font-family:\s*Arial/i, "print footer must use Arial");
+    assert.match(printState.footerStyle, /font-size:\s*7pt/i, "print footer must use 7pt");
+    assert.equal(printState.checkRows.length, 4, "both accumulated asset rows must remain in Saldo Awal and Saldo Akhir");
+    assert.ok(printState.checkRows.every((row) => !/[✓✔☑☐]/.test(row) && !/Sesuai|Tidak Sesuai/.test(row)), "accumulated amortization/depreciation rows must not display checkmarks");
+    assert.equal(popupCount, 0, "BAR printing must use the current window and must not open a new tab");
     await page.emulateMedia({ media: "print" });
     const pdfBytes = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
     const pdfDocument = await PDFDocument.load(pdfBytes);
     assert.equal(pdfDocument.getPageCount(), 10, "actual generated PDF must contain exactly ten pages: main BA plus nine appendices");
     assert.ok(pdfBytes.length > 10000, "generated BAR PDF must not be empty or truncated");
+    assert.ok(fs.readFileSync("script.js", "utf8").includes("key === 'akum_amortisasi_atb'") &&
+      fs.readFileSync("script.js", "utf8").includes("key === 'akum_penyusutan_aset_lainnya'"),
+      "both accumulated asset keys must suppress checkmarks in the recap builder");
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector("#loginScreen") && !document.querySelector("#loginScreen").classList.contains("hidden"));
     assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), null, "refresh must not leave a token on the shared CDN origin");
