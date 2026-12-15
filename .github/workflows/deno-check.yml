@@ -40,6 +40,8 @@ jobs:
               open(f"/tmp/inline-{i}.js", "w", encoding="utf-8").write(source)
           PY
           for file in /tmp/inline-*.js; do node --check "$file"; done
+      - name: Validate Render and backup workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); YAML.parse_file(".github/workflows/database-backup.yml")'
       - name: Test BAR mutation classification
         run: node tests/map-barang.test.cjs
       - name: Test saldo and reconciliation calculations
