@@ -1,12 +1,60 @@
-// Preview entry point. Keep the frontend pinned to the audited commit.
-const PREVIEW_URL = "https://raw.githack.com/793-pixel/e-rekon-bmd/81ce518023ed0ab4a0862c835bb9a753aac7b1ed/";
+// Same-origin preview gateway for the E-REKON frontend and authenticated API.
+// The static frontend is pinned to an audited commit; the browser never runs on
+// the shared raw.githack.com origin.
+const FRONTEND_BASE = "https://raw.githack.com/793-pixel/e-rekon-bmd/81ce518023ed0ab4a0862c835bb9a753aac7b1ed/";
+const API_URL = Deno.env.get("SUPABASE_URL") + "/functions/v1/erekon-api";
+const ROUTE_PREFIX = "/functions/v1/erekon-preview";
 
-Deno.serve((req: Request) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response("Method Not Allowed", {
-      status: 405,
-      headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" },
-    });
+function errorResponse(message: string, status: number) {
+  return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function proxyApi(req: Request, origin: string) {
+  const headers = new Headers();
+  const contentType = req.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  headers.set("origin", origin);
+  headers.set("referer", origin + ROUTE_PREFIX + "/");
+  const init: RequestInit = { method: req.method, headers };
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") init.body = await req.arrayBuffer();
+  const upstream = await fetch(API_URL, init);
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.set("Cache-Control", "no-store");
+  return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
+}
+
+Deno.serve(async (req: Request) => {
+  const requestUrl = new URL(req.url);
+  const origin = requestUrl.origin;
+  const suffix = requestUrl.pathname.startsWith(ROUTE_PREFIX)
+    ? requestUrl.pathname.slice(ROUTE_PREFIX.length).replace(/^\\/+/, "")
+    : "";
+
+  if (suffix === "__api") {
+    if (req.method !== "POST" && req.method !== "OPTIONS") return errorResponse("Method Not Allowed", 405);
+    try { return await proxyApi(req, origin); }
+    catch { return errorResponse("Layanan API sementara tidak tersedia.", 502); }
   }
-  return new Response(null, { status: 302, headers: { "Location": PREVIEW_URL, "Cache-Control": "no-store" } });
+
+  if (req.method !== "GET" && req.method !== "HEAD") return errorResponse("Method Not Allowed", 405);
+
+  const path = suffix || "index.html";
+  let segments: string[];
+  try { segments = path.split("/").map((part) => decodeURIComponent(part)); }
+  catch { return errorResponse("Invalid asset path", 400); }
+  if (segments.some((part) => !part || part === "." || part === ".." || part.includes("\\") || part.includes("/"))) {
+    return errorResponse("Invalid asset path", 400);
+  }
+
+  const target = new URL(segments.map(encodeURIComponent).join("/"), FRONTEND_BASE);
+  target.search = requestUrl.search;
+  try {
+    const upstream = await fetch(target, { method: req.method, headers: { "Accept": req.headers.get("accept") || "*/*" } });
+    const headers = new Headers(upstream.headers);
+    headers.delete("content-security-policy");
+    headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
+    return new Response(req.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers });
+  } catch {
+    return errorResponse("Aset aplikasi gagal dimuat. Silakan muat ulang halaman.", 502);
+  }
 });
