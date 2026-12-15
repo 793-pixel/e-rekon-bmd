@@ -112,15 +112,14 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
-async function handle(action: string, input: Record<string, unknown>) {
+async function handle(action: string, input: Record<string, unknown>, clientIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
     case "login": {
       const username = String(input.username || "").trim().toLowerCase();
       const password = typeof input.password === "string" ? input.password : "";
       if (!/^[a-z0-9._-]{4,40}$/.test(username) || password.length > 256) fail("Username atau password tidak sesuai.", 401);
-      const ipAddress = req.headers.get("cf-connecting-ip") || "";
-      const ipKey = ipAddress ? await sha256("erekon-login-ip:" + ipAddress) : "";
+      const ipKey = clientIpKey;
       const { data: throttle, error: throttleError } = await db.rpc("erekon_login_check", { p_username_key: username });
       if (throttleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
       if (throttle?.blocked) fail("Terlalu banyak percobaan login. Coba kembali setelah 15 menit.", 429);
@@ -434,7 +433,9 @@ Deno.serve(async (req) => {
     try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
     catch (_) { fail("Format JSON permintaan tidak valid.", 400); }
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
-    const result = await handle(body.action, body);
+    const ipAddress = req.headers.get("cf-connecting-ip") || "";
+    const clientIpKey = ipAddress ? await sha256("erekon-login-ip:" + ipAddress) : "";
+    const result = await handle(body.action, body, clientIpKey);
     return response(result, 200, origin);
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;
