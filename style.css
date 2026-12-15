@@ -814,3 +814,9 @@ button,.btn,.nav,.quick{touch-action:manipulation}
     flex-wrap: wrap;
   }
 }
+
+
+/* Pastikan layout login bertumpuk pada tablet dan ponsel. */
+@media (max-width: 900px) {
+  .login-card { grid-template-columns: 1fr; }
+}
