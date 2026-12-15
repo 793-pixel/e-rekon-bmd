@@ -80,11 +80,11 @@ grant execute on function public.erekon_login_ip_check(text) to service_role;
 grant execute on function public.erekon_login_ip_failure(text) to service_role;
 grant execute on function public.erekon_login_ip_success(text) to service_role;
 
--- Ensure the database enforces the same password work-factor floor as the API.
+-- Preserve compatibility with any existing stronger hashes while enforcing the legacy floor.
 alter table public.erekon_users
   alter column password_iterations set default 600000;
 alter table public.erekon_users
   add constraint erekon_users_password_iterations_bound
-  check (password_iterations between 120000 and 600000) not valid;
+  check (password_iterations >= 120000) not valid;
 alter table public.erekon_users
   validate constraint erekon_users_password_iterations_bound;
