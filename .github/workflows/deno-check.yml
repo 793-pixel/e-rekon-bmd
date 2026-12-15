@@ -68,7 +68,7 @@ jobs:
           PREVIEW="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview"
           API="https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api"
           FRONTEND="https://cdctygruztogbklmjtne.supabase.co/storage/v1/object/public/erekon-preview/releases/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/"
-          curl --fail --silent --show-error -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-html-proxy" -o /tmp/erekon-preview.html
+          curl --fail --silent --show-error -H "Accept: text/html" -D /tmp/erekon-preview.headers "$PREVIEW/?v=20261215-html-proxy" -o /tmp/erekon-preview.html
           grep -qi "content-type: text/html" /tmp/erekon-preview.headers
           grep -q '<base href="'"${FRONTEND}"'"'>' /tmp/erekon-preview.html
           grep -q "Dashboard & Identitas BMD V.2" /tmp/erekon-preview.html
