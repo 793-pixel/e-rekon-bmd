@@ -16,7 +16,7 @@ const { PDFDocument } = require("pdf-lib");
     page.on("console", (message) => { if (message.type() === "error") browserConsoleErrors.push(message.text()); });
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const response = await page.goto(
-      "https://raw.githack.com/793-pixel/e-rekon-bmd/b19fd7a0c4e5e9d2332380d52d3e4e196d06d4dc/index.html",
+      "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-preview/?v=20261215-browser-smoke",
       { waitUntil: "networkidle", timeout: 60000 }
     );
     assert.ok(response && response.ok(), "preview document should return HTTP 200");
