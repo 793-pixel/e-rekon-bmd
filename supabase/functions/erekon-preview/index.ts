@@ -52,6 +52,20 @@ Deno.serve(async (req: Request) => {
     const upstream = await fetch(target, { method: req.method, headers: { "Accept": req.headers.get("accept") || "*/*" } });
     const headers = new Headers(upstream.headers);
     headers.delete("content-security-policy");
+    const extension = path.split(".").pop()?.toLowerCase() || "";
+    const contentTypes: Record<string, string> = {
+      html: "text/html; charset=utf-8",
+      js: "application/javascript; charset=utf-8",
+      css: "text/css; charset=utf-8",
+      json: "application/json; charset=utf-8",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      svg: "image/svg+xml",
+      ico: "image/x-icon",
+    };
+    headers.set("Content-Type", contentTypes[extension] || "application/octet-stream");
+    headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Cache-Control", path === "index.html" ? "no-store" : "public, max-age=300");
     return new Response(req.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers });
   } catch {
