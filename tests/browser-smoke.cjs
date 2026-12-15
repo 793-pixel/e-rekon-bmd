@@ -28,7 +28,7 @@ const { PDFDocument } = require("pdf-lib");
     const documentType = await page.evaluate(() => document.contentType);
     const responseHeaders = await response.allHeaders();
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
-    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/e489d8be89cfb8f9101895cd8080fa885590081e/"), "preview should finish at the exact pinned frontend commit");
+    assert.ok(finalUrl.startsWith("https://raw.githack.com/793-pixel/e-rekon-bmd/86885ac7de891ecb3a68b837ad2a9a19e837c2cf/"), "preview should finish at the exact pinned frontend commit");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
