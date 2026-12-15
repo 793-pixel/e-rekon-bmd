@@ -201,10 +201,14 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (!equalConstantTime(oldHash, user.password_hash)) fail("Password lama tidak sesuai.", 400);
       validatePassword(newPassword);
       const fields = await newPasswordFields(newPassword);
-      const { error } = await db.from("erekon_users").update({ ...fields, must_change_password: false }).eq("id", user.id);
-      if (error) fail("Password gagal diperbarui.", 500);
-      const { error: revokeError } = await db.from("erekon_sessions").delete().eq("user_id", user.id).neq("token_hash", tokenHash);
-      if (revokeError) fail("Password berubah, tetapi sesi lama gagal dicabut. Hubungi administrator.", 500);
+      const { error } = await db.rpc("erekon_change_password", {
+        p_user_id: user.id,
+        p_current_token_hash: tokenHash,
+        p_password_salt: fields.password_salt,
+        p_password_hash: fields.password_hash,
+        p_password_iterations: fields.password_iterations,
+      });
+      if (error) fail("Password gagal diperbarui. Silakan coba kembali.", 500);
       await audit(user, "password_changed", "account", "Pengguna mengganti password; sesi lain dicabut");
       return { ok: true, otherSessionsRevoked: true, user: publicUser({ ...user, must_change_password: false }) };
     }
