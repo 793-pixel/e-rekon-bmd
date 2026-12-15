@@ -167,6 +167,82 @@ const { PDFDocument } = require("pdf-lib");
     await page.locator("#authPassword").fill("password-uji");
     await page.locator("#authSubmit").click();
     await page.waitForFunction(() => document.body.classList.contains("erekon-authenticated"));
+
+    // Priority 5: exercise real app views at desktop, tablet, and phone viewport sizes.
+    const auditViewports = [
+      { name: "desktop", width: 1440, height: 900 },
+      { name: "laptop", width: 1280, height: 800 },
+      { name: "tablet", width: 768, height: 1024 },
+      { name: "phone", width: 390, height: 844 },
+      { name: "small-phone", width: 360, height: 800 },
+    ];
+    const auditRoutes = [
+      "dashboard", "saldo_awal", "saldo_akhir", "saldo_simda",
+      "persediaan", "kib_a", "kib_b", "kib_c", "kib_d", "kib_e", "kib_f",
+      "aset_rb", "aset_tb", "aset_mp", "cetak", "master_skpd", "master_pejabat",
+    ];
+    const responsiveAudit = [];
+    for (const viewport of auditViewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const routeName of auditRoutes) {
+        const started = await page.evaluate(() => performance.now());
+        await page.evaluate((name) => window.go(name, null), routeName);
+        await page.evaluate(() => new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const state = await page.evaluate(() => {
+          const main = document.querySelector(".main");
+          const app = document.querySelector("#app");
+          const title = document.querySelector("#ptitle");
+          const rect = main.getBoundingClientRect();
+          return {
+            title: title?.innerText?.trim() || "",
+            appText: app?.innerText?.trim() || "",
+            mainVisible: !!main && getComputedStyle(main).display !== "none" && rect.width > 0,
+            viewportWidth: innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+          };
+        });
+        const elapsed = await page.evaluate((start) => performance.now() - start, started);
+        assert.ok(state.mainVisible, viewport.name + ": main content must remain visible on " + routeName);
+        assert.ok(state.title.length > 0, viewport.name + ": page title missing on " + routeName);
+        assert.ok(state.appText.length > 0, viewport.name + ": page content missing on " + routeName);
+        assert.ok(state.documentWidth <= state.viewportWidth + 1,
+          viewport.name + ": horizontal page overflow on " + routeName + " (" + state.documentWidth + "px > " + state.viewportWidth + "px)");
+        responsiveAudit.push({ viewport: viewport.name, route: routeName, renderMs: Math.round(elapsed), documentWidth: state.documentWidth });
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileNav = page.locator(".mobile-bottom");
+    assert.equal(await mobileNav.isVisible(), true, "phone layout must show the fixed bottom navigation");
+    await mobileNav.locator("button").nth(1).click();
+    assert.equal(await page.locator("#sidebar").evaluate((el) => el.classList.contains("open")), true,
+      "phone menu button must open the sidebar");
+    await page.locator("#mobileShade").click({ position: { x: 8, y: 8 } });
+    assert.equal(await page.locator("#sidebar").evaluate((el) => el.classList.contains("open")), false,
+      "phone backdrop must close the sidebar");
+
+    const performanceAudit = await page.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0];
+      const resources = performance.getEntriesByType("resource").map((entry) => ({
+        name: entry.name,
+        durationMs: Math.round(entry.duration),
+        transferSize: entry.transferSize || 0,
+        decodedBodySize: entry.decodedBodySize || 0,
+      })).sort((a, b) => b.durationMs - a.durationMs);
+      return {
+        domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd - nav.startTime) : null,
+        loadEventMs: nav ? Math.round(nav.loadEventEnd - nav.startTime) : null,
+        responseMs: nav ? Math.round(nav.responseEnd - nav.requestStart) : null,
+        resourceCount: resources.length,
+        largestResources: resources.slice(0, 8),
+      };
+    });
+    process.stdout.write("Priority 5 responsive audit: " + JSON.stringify(responsiveAudit) + "\\n");
+    process.stdout.write("Priority 5 performance audit: " + JSON.stringify(performanceAudit) + "\\n");
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.evaluate(() => window.go("dashboard", null));
     assert.equal(await page.evaluate(() => sessionStorage.getItem("EREKON_SESSION_TOKEN")), mockToken, "dedicated Supabase preview origin must persist the login token in this tab");
     await page.evaluate(() => window.go("cetak", null));
     await page.getByRole("button", { name: /Cetak Sekarang/ }).click();
