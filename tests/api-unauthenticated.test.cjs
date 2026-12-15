@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const API = "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api";
 const headers = {
   "Origin": "https://raw.githack.com",
-  "Referer": "https://raw.githack.com/793-pixel/e-rekon-bmd/738923f0171dc89e09416e6273949b3138107481/index.html",
+  "Referer": "https://raw.githack.com/793-pixel/e-rekon-bmd/6473ac77115ea8dfdc7f00c367215fbcefc090f5/index.html",
   "Content-Type": "application/json",
 };
 
