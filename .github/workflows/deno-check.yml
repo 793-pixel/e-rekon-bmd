@@ -52,7 +52,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check E-REKON API
         run: deno check supabase/functions/erekon-api/index.ts
-      - name: Type-check same-origin preview proxy
+      - name: Type-check pinned preview redirect
         run: deno check supabase/functions/erekon-preview/index.ts
       - name: Test operator access and SKPD transfer rules
         run: deno test supabase/functions/erekon-api/access-policy_test.ts
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
+      - name: Install browser and PDF test dependencies
         run: |
           npm init -y
           npm install --no-save playwright pdf-lib
