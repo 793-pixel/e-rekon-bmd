@@ -168,7 +168,7 @@
       }
     };
     var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0, saveWaiters=[];
-    function settleSaveWaiters(ok,error){if(saving||pending)return;var waiters=saveWaiters.splice(0);waiters.forEach(function(fn){try{fn(!!ok,error||null);}catch(e){console.error('Backup callback gagal:',e);}});}
+    function settleSaveWaiters(ok,error){if(ok&&(saving||pending))return;var waiters=saveWaiters.splice(0);waiters.forEach(function(fn){try{fn(!!ok,error||null);}catch(e){console.error('Backup callback gagal:',e);}});}
     window.EREKON_WAIT_FOR_SAVE=function(callback){if(typeof callback!=='function')return;if(!token){callback(false,new Error('Sesi Supabase tidak tersedia.'));return;}if(window.EREKON_MIGRATION_PENDING){callback(false,new Error('Migrasi data belum dikonfirmasi.'));return;}if(!saving&&!pending){callback(true);return;}saveWaiters.push(callback);flushSave();};
     function finishSessionRestore(){document.documentElement.classList.remove('erekon-session-restoring');}
     // Session tokens are persisted only in this project's dedicated origin.
