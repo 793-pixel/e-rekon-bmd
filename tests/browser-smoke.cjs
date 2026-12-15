@@ -52,6 +52,31 @@ const { PDFDocument } = require("pdf-lib");
       return { width: image.naturalWidth, height: image.naturalHeight };
     }, logoState.src);
     assert.ok(logoAsset.width > 0 && logoAsset.height > 0, "shared sidebar/PDF logo asset should load");
+    const desktopGrid = await page.evaluate(() =>
+      getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\\s+/).length
+    );
+    assert.equal(desktopGrid, 2, "desktop login layout should retain two columns");
+    for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      const mobileLayout = await page.evaluate(() => {
+        const card = document.querySelector(".login-card").getBoundingClientRect();
+        return {
+          columns: getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.trim().split(/\\s+/).length,
+          viewportWidth: window.innerWidth,
+          cardLeft: card.left,
+          cardRight: card.right,
+          documentWidth: document.documentElement.scrollWidth,
+          formVisible: document.querySelector("#authForm").getBoundingClientRect().width > 0,
+        };
+      });
+      assert.equal(mobileLayout.columns, 1, "tablet/mobile login layout must stack into one column at " + viewport.width + "px");
+      assert.ok(mobileLayout.cardLeft >= -1 && mobileLayout.cardRight <= mobileLayout.viewportWidth + 1,
+        "login card must fit the viewport at " + viewport.width + "px");
+      assert.ok(mobileLayout.documentWidth <= mobileLayout.viewportWidth + 1,
+        "login page must not overflow horizontally at " + viewport.width + "px");
+      assert.equal(mobileLayout.formVisible, true, "login form must remain visible on small screens");
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
     const styleSource = fs.readFileSync("style.css", "utf8");
     const backgroundUrl = styleSource.match(/url\("([^"]+\/assets\/bukit\.jpg)"\)/)?.[1];
     assert.ok(backgroundUrl, "login/dashboard background image should use an explicit asset URL");
