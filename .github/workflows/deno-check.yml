@@ -6,9 +6,11 @@ on:
       - main
       - preview
       - migration/supabase-foundation
+      - security-hardening
   pull_request:
     branches:
       - main
+      - preview
 
 permissions:
   contents: read
@@ -48,6 +50,8 @@ jobs:
         run: node tests/operator-ui.test.cjs
       - name: Test Restore dBase failure safety
         run: node tests/restore-safety.test.cjs
+      - name: Test security hardening regression guards
+        run: node tests/security-hardening.test.cjs
 
   edge-function-types:
     runs-on: ubuntu-latest
