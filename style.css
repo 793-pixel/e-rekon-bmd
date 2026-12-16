@@ -432,6 +432,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 .login-brand p { margin:0; font-size:clamp(13px,1.65vw,25px); font-weight:500; }
 .login-brand-line { display:block; width:min(100%,350px); height:3px; margin-top:14px; background:#fff; }
 .login-description { max-width:590px; margin:28px 0 26px; font-size:clamp(15px,1.55vw,23px); line-height:1.42; }
+.login-description-space { height:calc(2 * clamp(15px,1.55vw,23px) * 1.55); margin:28px 0 26px; }
 .login-features { display:grid; gap:12px; margin-top:8px; margin-bottom:90px; }
 .login-feature { display:flex; align-items:center; gap:17px; font-size:clamp(14px,1.35vw,20px); line-height:1.25; }
 .feature-icon { display:grid; place-items:center; flex:0 0 54px; width:54px; height:54px; border-radius:50%; background:rgba(66,157,245,.62); color:#fff; font-size:28px; font-weight:700; }
@@ -463,6 +464,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .login-brand h1 { font-size:32px; }
   .login-brand p { font-size:13px; }
   .login-description { max-width:520px; margin:20px 0; font-size:15px; }
+  .login-description-space { height:calc(2 * 15px * 1.55); margin:20px 0; }
   .login-features { grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 80px; }
   .login-feature { align-items:center; flex-direction:column; gap:7px; font-size:12px; text-align:center; }
   .feature-icon { width:40px; height:40px; flex-basis:40px; font-size:20px; }
@@ -479,6 +481,7 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   .login-brand p { font-size:10px; }
   .login-brand-line { margin-top:8px; }
   .login-description { font-size:13px; }
+  .login-description-space { height:calc(2 * 13px * 1.55); margin:20px 0; }
   .login-features { margin-bottom:76px; }
   .login-feature { font-size:10px; }
   .login-office { left:22px; bottom:14px; font-size:12px; }
