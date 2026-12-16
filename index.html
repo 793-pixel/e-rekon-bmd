@@ -1,838 +1,379 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/ data: blob:; connect-src 'self' https://cdctygruztogbklmjtne.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <style>
+    html.erekon-session-restoring body .login-screen{display:none!important}
+    html.erekon-session-restoring body::before{
+      content:"Memulihkan sesi login...";
+      position:fixed;inset:0;z-index:20000;display:grid;place-items:center;
+      padding:24px;background:#f3f7fc;color:#1456a0;
+      font:600 15px Roboto,Arial,sans-serif;
+    }
+    html.erekon-session-restoring body::after{
+      content:"";position:fixed;z-index:20001;left:calc(50% - 13px);top:calc(50% - 48px);
+      width:26px;height:26px;border:3px solid #c8ddf2;border-top-color:#1456a0;
+      border-radius:50%;animation:erekon-session-spin .8s linear infinite;
+    }
+    @keyframes erekon-session-spin{to{transform:rotate(360deg)}}
+  </style>
+  <script>
+    (function(){
+      try{
+        if(window.location.origin==='https://793-pixel.github.io' &&
+           window.location.pathname.indexOf('/e-rekon-bmd/')===0 &&
+           window.top===window.self &&
+           sessionStorage.getItem('EREKON_SESSION_TOKEN')){
+          document.documentElement.classList.add('erekon-session-restoring');
+        }
+      }catch(e){}
+    })();
+  </script>
+  <title>Dashboard & Identitas BMD V.2</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./supabase-api.js"></script>
 
-:root {
-  --p:#1456a0;
-  --pd:#092b55;
-  --bg:#f3f7fc;
-  --bd:#dbe5f1;
-  --tx:#172b4d;
-  --ok:#0eaa78;
-  --warn:#f0a51b;
-  --er:#dc4b4b;
-  --soft:#eaf2fc;
-  --login-photo-position:5% center;
-  --login-photo-size:auto 110%;
-}
-* { box-sizing:border-box; font-family:'Roboto', sans-serif; }
-body { margin:0; background:var(--bg); color:var(--tx); display:flex; min-height:100vh; }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 
-/* SIDEBAR & NAVIGASI */
-.sb { width:260px; background:var(--pd); color:#fff; flex-shrink:0; }
-.brand { padding:18px 16px; background:var(--p); text-align:center; }
-.brand img { width:72px; max-height:88px; height:auto; object-fit:contain; margin-bottom:8px; display:block; margin-left:auto; margin-right:auto; }
-.brand h1 { margin:0; font-size:16px; }
-.brand p { margin:4px 0 0; font-size:11px; color:#cbd5e1; }
-.grp { padding:10px 16px 4px; font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:bold; }
-.nav { padding:9px 16px 9px 22px; font-size:13px; cursor:pointer; color:#e2e8f0; border-left:3px solid transparent; display:flex; justify-content:space-between; }
-.nav:hover { background:rgba(255,255,255,0.1); }
-.nav.active { background:rgba(59,130,246,0.3); border-left-color:#60a5fa; color:#fff; font-weight:400; }
-.top { padding-left:16px; font-weight:400; }
-.bdg { font-size:9px; background:#0284c7; padding:2px 5px; border-radius:4px; }
+  
+  <link rel="icon" type="image/svg+xml" href="./assets/bkad-favicon.svg?v=1">
+</head>
+<body>
 
-/* AREA UTAMA & TOMBOL */
-.main { flex:1; display:flex; flex-direction:column; }
-.bar { background:#fff; padding:12px 20px; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-.btn { padding:7px 12px; border-radius:5px; border:1px solid var(--bd); background:#fff; cursor:pointer; font-size:12px; font-weight:bold; }
-.btn-p { background:var(--p); color:#fff; border-color:var(--p); }
-.btn-ok { background:var(--ok); color:#fff; border-color:var(--ok); }
-.btn-er { background:var(--er); color:#fff; border-color:var(--er); padding:3px 7px; font-size:11px; }
+  <section class="login-screen" id="loginScreen" aria-label="Halaman masuk E-REKON BMD">
+    <div class="login-card">
+      <section class="login-intro">
+        <div class="login-brand">
+          <img src="./assets/logo-spn.png" alt="Lambang Kota Sungai Penuh">
+          <div><h1>E-REKON BMD</h1><p>PENGELOLAAN BARANG MILIK DAERAH</p><span class="login-brand-line"></span></div>
+        </div>
+        <div class="login-description-space" aria-hidden="true"></div>
+        <div class="login-features">
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 8v8m4-8v8m4-8v8" /></svg></span><span>Rekonsiliasi Data<br>Lebih Mudah</span></div>
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></span><span>Data Lebih Akurat<br>dan Terpercaya</span></div>
+          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h8" /></svg></span><span>Laporan Lebih Cepat</span></div>
+        </div>
+        <div class="login-office"><strong>Badan Keuangan dan Aset Daerah</strong><br>Kota Sungai Penuh</div>
+        <div class="login-wave" aria-hidden="true"><svg viewBox="0 0 1000 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="#f4f9ff" d="M0 24 C145 15 245 42 380 87 C530 137 680 153 820 115 C905 92 963 57 1000 40 L1000 220 L0 220Z"/><path fill="#91c9f4" d="M0 0 C145 -3 245 24 385 69 C535 119 685 137 825 99 C910 76 965 41 1000 25 L1000 53 C962 70 914 105 830 128 C685 166 530 149 375 100 C240 57 145 31 0 32Z"/><path fill="#1767b6" d="M0 34 C145 29 245 55 385 101 C535 151 685 168 825 130 C910 106 965 72 1000 55 L1000 78 C962 96 914 128 830 151 C685 189 530 171 375 124 C240 79 145 54 0 59Z"/></svg></div>
+      </section>
+      <section class="login-panel">
+        <div class="login-lock" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="27" width="40" height="30" rx="6" fill="currentColor"/><path d="M21 28V19a11 11 0 0 1 22 0v9" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="white"/><path d="M32 45v5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <h2>Selamat Datang</h2><p class="login-subtitle">Silakan masuk untuk melanjutkan ke aplikasi.</p>
+        <form class="login-form" id="authForm">
+          <label for="authUsername">Username</label>
+          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c.5-3.2 2.7-5 6.5-5s6 1.8 6.5 5z"/></svg></span><input id="authUsername" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required></div>
+          <label for="authPassword">Password</label>
+          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" type="button" onclick="toggleLoginPassword()" aria-label="Tampilkan password" title="Tampilkan password"><svg class="eye-show" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><svg class="eye-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17 17 0 0 1-3 3.5M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1 0 2-.2 2.8-.5"/></svg></button></div>
+          <button class="login-submit" id="authSubmit" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5-5 5 5-5 5M4 5v14"/></svg> MASUK</button><p class="login-message" id="authMessage" role="status" aria-live="polite"></p>
+        </form>
+        <div class="login-signature"><span></span><b>E-REKON BMD · BKAD</b><span></span></div>
+      </section>
+    </div>
+  </section>
 
-/* KARTU & FORM INPUT */
-.box { padding:20px; max-width:1180px; width:100%; }
-.card { background:#fff; border:1px solid var(--bd); border-radius:8px; padding:16px; margin-bottom:16px; }
-.ch { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #e2e8f0; }
-.ch h2 { margin:0; font-size:15px; color:var(--p); }
-.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.fg { margin-bottom:10px; }
-.fg label { display:block; font-size:12px; font-weight:bold; margin-bottom:4px; }
-input, select { width:100%; padding:7px 9px; border:1px solid var(--bd); border-radius:4px; font-size:13px; }
-input[readonly] { background:#f8fafc; }
-
-/* TABEL LAYAR */
-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-th, td { border:1px solid var(--bd); padding:7px 9px; overflow-wrap:break-word; }
-th { background:#f8fafc; text-align:center; white-space:nowrap; }
-.num { text-align:right; white-space:nowrap; }
-.ctr { text-align:center; white-space:nowrap; }
-.auto { background:#eff6ff; }
-.cat { background:#f8fafc; border-left:4px solid var(--p); padding:12px; margin-top:12px; font-size:12.5px; }
-#print-area { display:none; }
-
-
-/* ==================== FORMAT CETAK PDF ==================== */
-@media print {
-  @page {
-    size: 210mm 297mm;
-    margin: 12mm 14mm 14mm 16mm;
-  }
-  body {
-    display: block !important;
-    background: #fff !important;
-    margin: 0 !important;
-  }
-  .sb, .main {
-    display: none !important;
-  }
-  #print-area {
-    display: block !important;
-    position: static !important;
-    width: 100% !important;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
-    color: #000;
-    background: #fff;
-  }
-  .pg { page-break-after:always; break-after:page; position:relative; }
-  .pg:last-of-type { page-break-after:auto; break-after:auto; }
-
-  /* RESET GARIS BAWAAN LAYAR */
-  #print-area table, #print-area th, #print-area td {
-    border:none !important;
-    word-break:break-word;
-  }
-  #print-area table.pgrid, #print-area table.pgrid th, #print-area table.pgrid td {
-    border:1px solid #000 !important;
-  }
-  /* KOP SURAT */
-  .kop-tbl {
-    position:relative; display:flex; align-items:stretch; width:100%;
-    border-bottom:3px solid #000; margin:0 0 2px 0;
-    font-family:Arial, Helvetica, sans-serif;
-  }
-  .kop-logo {
-    flex:0 0 78px; width:78px; display:flex;
-    justify-content:center; align-items:stretch;
-  }
-  .kop-logo img {
-    display:block; height:100%; width:auto; max-width:78px;
-    object-fit:contain; object-position:top center;
-    transform:none;
-  }
-  .kop-txt {
-    flex:1; min-width:0; text-align:center;
-    line-height:1.25; font-family:Arial, Helvetica, sans-serif;
-    padding-bottom:16px;
-  }
-  .kop-email {
-    position:absolute; right:0; bottom:0;
-    font-family:Arial, Helvetica, sans-serif;
-    font-size:10pt; font-weight:normal; text-align:right;
-    line-height:1.25; white-space:nowrap;
-  }
-  .kop-line2 {
-    border-top:1px solid #000;
-    margin-bottom:14px;
-  }
-  .kop-t1 { font-size:12pt; font-weight:normal; }
-  .kop-t2 { font-size:16pt; font-weight:bold; }
-  .kop-t3, .kop-t4 { font-size:10pt; font-weight:normal; }
-
-  /* JUDUL BERITA ACARA UTAMA */
-  .ba-hdr {
-    text-align:center; font-weight:normal; font-size:12pt;
-    line-height:1.35; margin:10px 0 14px 0;
-    font-family:Arial, Helvetica, sans-serif;
-  }
-  .ba-main-title { font-size:12pt; font-weight:normal; text-decoration:underline; }
-  .ba-skpd { font-size:12pt; font-weight:normal; }
-  .ba-period { font-size:12pt; font-weight:bold; font-style:italic; }
-  .ba-no { font-weight:normal; font-size:10pt; margin-top:2px; }
-  .lamp-meta { float:right; width:auto; margin:0 0 10px auto; font-size:8.5pt; text-align:left; }
-  .lamp-meta td { padding:1px 4px; }
-  .lamp-title { clear:both; text-align:center; font-weight:bold; font-size:10.5pt; margin:6px 0 4px 0; }
-  .lamp-sub { font-weight:bold; font-size:9.5pt; margin-bottom:4px; }
-
-  /* PARAGRAF & IDENTITAS PIHAK */
-  .ba-p { text-align:justify; line-height:1.45; margin:10px 0; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
-  .pihak-tbl { width:calc(100% - 18px); border-collapse:collapse; margin:6px 0 8px 18px; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
-  .pihak-tbl td { padding:2px 4px; vertical-align:top; }
-
-  /* ISI BERITA ACARA UTAMA: Arial 12 pt dari pembukaan sampai tanda tangan */
-  #print-area .ba-body,
-  #print-area .ba-body p,
-  #print-area .ba-body table,
-  #print-area .ba-body td,
-  #print-area .ba-body th,
-  #print-area .ba-body div {
-    font-family:Arial, Helvetica, sans-serif;
-    font-size:12pt;
-  }
-
-  /* TABEL MATRIKS LAMPIRAN */
-  .pgrid { width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:10px; }
-  .pgrid th, .pgrid td { padding:3.5px 5px; vertical-align:middle; }
-
-
-  /* PENGATURAN LEBAR TABEL REKAP SALDO */
-  .pgrid.rekap-grid {
-    width:100%;
-    table-layout:fixed;
-  }
-
-  .pgrid.rekap-grid th:nth-child(1),
-  .pgrid.rekap-grid td:nth-child(1) {
-    width:5%;
-  }
-
-  .pgrid.rekap-grid th:nth-child(2),
-  .pgrid.rekap-grid td:nth-child(2) {
-    width:35%;
-  }
-
-  .pgrid.rekap-grid th:nth-child(3),
-  .pgrid.rekap-grid td:nth-child(3) {
-    width:30%;
-  }
-
-  .pgrid.rekap-grid th:nth-child(4),
-  .pgrid.rekap-grid td:nth-child(4) {
-    width:10%;
-  }
-
-  .pgrid.rekap-grid th:nth-child(5),
-  .pgrid.rekap-grid td:nth-child(5) {
-    width:10%;
-  }
-
-  .pgrid.rekap-grid th:nth-child(6),
-  .pgrid.rekap-grid td:nth-child(6) {
-    width:10%;
-  }
-  .pgrid.rekap-grid th:nth-child(4),
-  .pgrid.rekap-grid th:nth-child(5) {
-    white-space: normal;
-    overflow-wrap: break-word;
-    text-align: center;
-  }
-
-  .pgrid.rekap-grid td { padding-top:5.5px; padding-bottom:5.5px; }
-  .pgrid th { background-color:#fff !important; text-align:center; font-weight:bold; }
-  .pgrid .col-num th, .pgrid .col-num td {
-    background-color:#d9d2b6 !important;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
-    text-align:center;
-    font-weight:bold;
-    font-size:8pt;
-    padding:2px;
-  }
-  .pgrid .tot-row td {
-    background-color:#d9d2b6 !important;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
-    font-weight:bold;
-  }
-  .pgrid .ctr { text-align:center; }
-  .pgrid .num, #print-area td[align="right"] { text-align:right; white-space:nowrap !important; }
-  .pgrid .bld { font-weight:bold; }
-
-  /* CATATAN HASIL REKONSILIASI */
-  .cat-wrap { margin-top:8px; font-size:8.5pt; }
-  #print-area .pg { width: 100%; max-width: 100%; overflow: hidden; }
-  #print-area .cat-wrap table { width: 100%; table-layout: fixed; }
-  #print-area .cat-wrap td { word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
-
-  /* TANDA TANGAN */
-  .ttd-wrap { page-break-inside:avoid; break-inside:avoid; margin-top:22px; }
-  .ttd { width:100%; border-collapse:collapse; text-align:center; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
-  .ttd td { width:50%; vertical-align:top; }
-  .ttd-space { height:64px; }
-}
-
-
-/* ===== E-REKON RESPONSIVE UI REFRESH ===== */
-.sb{width:258px;background:linear-gradient(180deg,#092b55,#0b3970);height:100vh;position:sticky;top:0;overflow-y:auto;box-shadow:4px 0 22px #0b2c5018;z-index:40}
-.brand{background:linear-gradient(145deg,#0b2c59,#1558a1);padding:20px 16px 18px;border-bottom:1px solid #ffffff20}
-.brand img{width:66px;max-height:82px;filter:drop-shadow(0 3px 5px #0004)}
-.brand h1{letter-spacing:.3px}.brand p{font-size:10px;line-height:1.5}
-.grp{padding:17px 18px 6px;font-size:10px;letter-spacing:1px;color:#9bb8d8}
-.nav{margin:2px 10px;padding:10px 12px;border-radius:8px;border-left:0;font-size:12px;gap:8px;align-items:center}
-.nav:hover{background:#ffffff15}.nav.active{background:linear-gradient(90deg,#2479d5,#1761b6);box-shadow:0 5px 14px #001d4438}
-.main{min-width:0}.bar{position:sticky;top:0;z-index:25;padding:13px 24px;box-shadow:0 2px 10px #16385b0b}
-.bar-left{display:flex;align-items:center;gap:12px}.bar-sub{font-size:11px;color:#7b8da5;font-weight:400;margin-top:3px}
-.bar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.menu-toggle{display:none;border:0;background:#eaf2fc;color:#1456a0;border-radius:9px;padding:9px 11px;font-size:18px;cursor:pointer}
-.box{max-width:1500px;padding:24px 26px 38px}
-.card{border:1px solid #e2eaf4;border-radius:13px;padding:17px;box-shadow:0 4px 14px #183a5c08}
-.ch{border-bottom-color:#edf1f7}.ch h2{font-size:14px;color:#173d6b}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.kpi{border:0;border-radius:13px;padding:17px;color:#fff;min-height:112px;position:relative;overflow:hidden;box-shadow:0 8px 18px #183a5c16}
-.kpi:after{content:'';position:absolute;width:115px;height:115px;border:18px solid #ffffff18;border-radius:50%;right:-28px;top:36px}
-.kpi .k-label{font-size:11px;opacity:.9}.kpi .k-value{font-size:clamp(17px,2vw,24px);font-weight:800;margin-top:9px;letter-spacing:-.4px}.kpi .k-note{font-size:10px;margin-top:6px;opacity:.9}
-.kpi.blue{background:linear-gradient(135deg,#176bc4,#10458d)}.kpi.green{background:linear-gradient(135deg,#10b981,#07835f)}.kpi.amber{background:linear-gradient(135deg,#f5b331,#dc8611)}.kpi.red{background:linear-gradient(135deg,#ef6464,#c93434)}
-.dash-grid{display:grid;grid-template-columns:1.05fr 1.25fr .9fr;gap:14px;align-items:stretch}.dash-grid .card{margin:0;min-width:0}
-.kib-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kib-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:9px;background:#f6f9fd;font-size:11px}.kib-item b{color:#1456a0;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
-.status-ring{width:132px;height:132px;border-radius:50%;margin:12px auto;background:conic-gradient(#0eaa78 0 82%,#f0a51b 82% 94%,#d8e1ed 94% 100%);display:grid;place-items:center}.status-ring>div{width:94px;height:94px;background:#fff;border-radius:50%;display:grid;place-content:center;text-align:center}.status-ring strong{font-size:20px;color:#123d6d}.status-ring small{font-size:9px;color:#8292a8}
-.chart-bars{height:150px;display:flex;align-items:end;gap:8px;padding:12px 4px 0;border-bottom:1px solid #e4ebf4}.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.chart-bar{width:min(22px,75%);min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#4a9df0,#1763b5)}.chart-col small{font-size:9px;color:#8494a9}
-.dash-lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}.dash-lower .card{margin:0}.activity{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:11px}.activity:last-child{border:0}.activity-icon{width:28px;height:28px;border-radius:8px;background:#eaf2fc;color:#1456a0;display:grid;place-items:center;flex-shrink:0}
-.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quick{border:1px solid #e2ebf5;border-radius:10px;padding:11px 7px;background:#f8fbff;text-align:center;cursor:pointer;color:#174b84;font-size:10px;font-weight:700}.quick:hover{background:#eaf3ff;border-color:#9fc5ef}.quick span{display:block;font-size:20px;margin-bottom:5px}
-.hero{background:linear-gradient(110deg,#0c376cdd,#1769b5bb),linear-gradient(45deg,#dcecff,#fff);border-radius:14px;padding:22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}.hero h2{margin:0 0 5px;font-size:21px}.hero p{margin:0;font-size:11px;color:#e5f1ff}.hero-tag{font-size:10px;background:#ffffff20;border:1px solid #ffffff40;padding:6px 10px;border-radius:20px;display:inline-block;margin-top:12px}
-.identity-card{margin-top:16px}.identity-card .ch{margin-bottom:14px}
-#mobileShade{display:none}
-.mobile-bottom{display:none}
-button,.btn,.nav,.quick{touch-action:manipulation}
-/* Tabel rincian mutasi: uraian 300px di desktop, 180px di HP */
-.card table.mutation-table{width:100%;min-width:1175px;table-layout:fixed}
-.mutation-table th:nth-child(4),.mutation-table td:nth-child(4){width:300px;max-width:300px;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}
-@media(max-width:760px){
- .card table.mutation-table{min-width:1035px}
- .mutation-table th:nth-child(6),.mutation-table td:nth-child(6),.mutation-table th:nth-child(7),.mutation-table td:nth-child(7){width:155px;min-width:155px}
- .mutation-table th:nth-child(4),.mutation-table td:nth-child(4){width:180px;max-width:180px}
-}
-@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-grid{grid-template-columns:1fr 1fr}.dash-grid .status-card{grid-column:span 2}.dash-lower{grid-template-columns:1fr 1fr}.dash-lower .quick-card{grid-column:span 2}}
-@media(max-width:760px){
- body{display:block;min-height:100vh;padding-bottom:68px}.sb{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:min(290px,84vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:10px 0 30px #071d3a40}.sb.open{transform:translateX(0)}
- #mobileShade{display:block;position:fixed;inset:0;background:#071d3a80;z-index:35;opacity:0;visibility:hidden;transition:.2s}#mobileShade.show{opacity:1;visibility:visible}
- .main{width:100%;min-height:100vh}.bar{padding:10px 13px;gap:8px}.menu-toggle{display:inline-block}.bar-left{min-width:0;flex:1}.bar-left strong{font-size:13px}.bar-sub{font-size:9px}.bar-actions .optional-action{display:none}.bar-actions .btn{padding:7px 9px;font-size:10px}
- .box{padding:14px 12px 22px}.hero{padding:17px;border-radius:12px}.hero h2{font-size:18px}.hero p{font-size:10px}
- .kpi-grid{gap:9px;margin-bottom:11px}.kpi{min-height:96px;padding:13px;border-radius:11px}.kpi .k-label{font-size:10px}.kpi .k-value{font-size:17px;margin-top:7px}.kpi .k-note{font-size:9px}
- .dash-grid{grid-template-columns:1fr;gap:10px}.dash-grid .status-card{grid-column:auto}.dash-lower{grid-template-columns:1fr;gap:10px;margin-top:10px}.dash-lower .quick-card{grid-column:auto}.card{padding:13px;border-radius:11px;margin-bottom:11px}.ch h2{font-size:13px}.kib-list{grid-template-columns:1fr 1fr;gap:6px}.kib-item{font-size:10px;padding:8px}.chart-bars{height:125px;gap:4px}.chart-col small{font-size:8px}.quick-grid{grid-template-columns:repeat(3,1fr)}
- .g2,.g3{grid-template-columns:1fr!important;gap:8px}table{font-size:11px}th,td{padding:6px 7px}.card:has(table){overflow-x:auto}.card table{min-width:680px}
- .mobile-bottom{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid #dfe8f2;display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -5px 20px #16385b0c}.mobile-bottom button{border:0;background:transparent;color:#71839b;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.mobile-bottom button span{font-size:18px}.mobile-bottom button.active{color:#1456a0;font-weight:800}
- .identity-card{margin-top:11px}.fg label{font-size:11px}input,select{padding:9px;font-size:14px}.btn{padding:8px 10px}
-}
-@media print{.sb,.bar,.mobile-bottom,#mobileShade{display:none!important}.box{max-width:none;padding:0}.hero,.kpi-grid,.dash-grid,.dash-lower{display:none!important}}
-
-  .saldo-table th,.saldo-table td { padding-top:12px; padding-bottom:12px; min-height:44px; }
-  .nav-group { margin:3px 8px; }
-  .nav-parent { width:calc(100% - 0px); border:0; background:transparent; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:11px 12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:400; }
-  .nav-parent:hover,.nav-parent.open { background:#ffffff15; }
-  .nav-parent .nav-label { display:flex; align-items:center; gap:10px; }
-  .nav-parent .chev { transition:transform .2s; }
-  .nav-parent.open .chev { transform:rotate(90deg); }
-  .nav-children { display:none; padding:2px 0 5px 12px; }
-  .nav-group.open .nav-children { display:block; }
-  .nav-link { margin:2px 0 2px 8px; padding:9px 10px; border-radius:7px; font-size:13px; display:flex; align-items:center; gap:9px; color:#dbeafe; cursor:pointer; border-left:0; }
-  .nav-link:hover { background:#ffffff12; }
-  .nav-link.active { background:linear-gradient(90deg,#2479d5,#1761b6); color:#fff; font-weight:400; }
-  .nav-ico { width:18px; text-align:center; opacity:.95; flex-shrink:0; }
-  .import-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
-  @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px} }
-
-/* SCROLLBAR HORIZONTAL SALDO */
-.saldo-scroll {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  display: block;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.card:has(.saldo-scroll) {
-  overflow: visible;
-}
-
-.saldo-fixed-scrollbar {
-  position: fixed;
-  left: 258px;
-  right: 0;
-  bottom: 0;
-  height: 17px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: #f1f5f9;
-  border-top: 1px solid #cbd5e1;
-  z-index: 29;
-}
-
-.saldo-fixed-scrollbar-inner {
-  height: 1px;
-}
-
-/* KOLOM TETAP TABEL SIMDA */
-.saldo-simda-table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-/* HEADER KODE DAN NAMA SATKER */
-.saldo-simda-table thead tr:first-child th:nth-child(1),
-.saldo-simda-table thead tr:first-child th:nth-child(2) {
-  position: sticky;
-  background: #f8fafc;
-  z-index: 5;
-}
-
-.saldo-simda-table thead tr:first-child th:nth-child(1) {
-  left: 0;
-  min-width: 70px;
-}
-
-.saldo-simda-table thead tr:first-child th:nth-child(2) {
-  left: 70px;
-  min-width: 220px;
-}
-
-/* ISI TABEL KODE DAN NAMA SATKER */
-.saldo-simda-table tbody td:nth-child(1),
-.saldo-simda-table tbody td:nth-child(2) {
-  position: sticky;
-  background: #fff;
-  z-index: 3;
-}
-
-.saldo-simda-table tbody td:nth-child(1) {
-  left: 0;
-  min-width: 70px;
-}
-
-.saldo-simda-table tbody td:nth-child(2) {
-  left: 70px;
-  min-width: 220px;
-}
-@media(max-width:760px) {
-  .saldo-fixed-scrollbar {
-    left: 0;
-    bottom: 62px;
-  }
-}
-
-/* IKON SIDEBAR MODERN */
-.sb .nav-ico{width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(145deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff16;color:#a9d8ff;transition:background .18s ease,color .18s ease,transform .18s ease;opacity:1}
-.sb .nav-ico svg{width:17px;height:17px;display:block}
-.sb .nav-parent .nav-ico{width:32px;height:32px;flex-basis:32px;color:#8fd3ff;background:linear-gradient(145deg,#1d6db3,#12477f);box-shadow:inset 0 1px #ffffff24,0 3px 8px #001a3633}
-.sb .nav-link{min-height:38px}
-.sb .nav-link .nav-ico{width:26px;height:26px;flex-basis:26px;border-radius:8px;background:#ffffff0c;color:#b8d9f6}
-.sb .nav-link:hover .nav-ico{background:#ffffff20;color:#fff;transform:translateY(-1px)}
-.sb .nav-link.active .nav-ico{background:#ffffff24;border-color:#ffffff38;color:#fff;box-shadow:0 2px 7px #082d5c30}
-.sb .nav-parent:hover .nav-ico,.sb .nav-parent.open .nav-ico{background:linear-gradient(145deg,#2d8be0,#1763ae);color:#fff}
-.sb .nav-parent .chev{font-size:19px;color:#9bbbd9}
-@media(max-width:760px){.sb .nav-ico{width:32px;height:32px;flex-basis:32px}.sb .nav-link .nav-ico{width:28px;height:28px;flex-basis:28px}}
-
-
-/* ==================== HALAMAN LOGIN E-REKON BMD ==================== */
-.login-screen {
-  position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
-  padding:clamp(16px,4vw,54px);
-  background:
-    radial-gradient(ellipse at 82% 12%,rgba(93,164,239,.24),transparent 34%),
-    radial-gradient(ellipse at 8% 88%,rgba(70,151,235,.22),transparent 32%),
-    linear-gradient(135deg,#edf6ff 0%,#dcecff 55%,#eff7ff 100%);
-  overflow:auto;
-}
-.login-screen::before,.login-screen::after {
-  content:""; position:absolute; width:44vw; height:44vw; border:34px solid rgba(80,157,237,.12);
-  border-radius:48%; transform:rotate(-32deg); pointer-events:none;
-}
-.login-screen::before { right:-22vw; top:-25vw; }
-.login-screen::after { left:-29vw; bottom:-34vw; }
-.login-card {
-  position:relative; z-index:1; display:grid;
-  background:#fff;
-  border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(25,75,135,.16);
-}
-.login-intro {
-  position:relative; isolation:isolate; display:flex; flex-direction:column; padding:clamp(30px,4vw,66px);
-  color:#fff;
-}.login-brand { display:flex; align-items:center; gap:clamp(20px,3vw,44px); }
-.login-brand img { width:clamp(100px,10vw,154px); max-height:180px; object-fit:contain; }
-.login-brand h1 { margin:0 0 7px; color:#fff; font-size:clamp(30px,3.5vw,56px); line-height:1.05; font-weight:800; letter-spacing:.2px; }
-.login-brand p { margin:0; font-size:clamp(13px,1.65vw,25px); font-weight:500; }
-.login-brand-line { display:block; width:min(100%,350px); height:3px; margin-top:14px; background:#fff; }
-.login-description { max-width:590px; margin:28px 0 26px; font-size:clamp(15px,1.55vw,23px); line-height:1.42; }
-.login-features { display:grid; gap:12px; margin-top:8px; margin-bottom:90px; }
-.login-feature { display:flex; align-items:center; gap:17px; font-size:clamp(14px,1.35vw,20px); line-height:1.25; }
-.feature-icon { display:grid; place-items:center; flex:0 0 54px; width:54px; height:54px; border-radius:50%; background:rgba(66,157,245,.62); color:#fff; font-size:28px; font-weight:700; }
-.login-office { position:absolute; left:clamp(30px,4vw,66px); bottom:24px; padding-left:14px; border-left:4px solid #1764b6; color:#0b2d69; font-size:clamp(13px,1.25vw,18px); line-height:1.35; }
-.login-office strong { font-weight:700; }
-.login-panel { display:flex; flex-direction:column; justify-content:center; padding:clamp(32px,4vw,68px); background:linear-gradient(145deg,#fff,#fbfdff); }
-.login-lock { display:grid; place-items:center; width:clamp(92px,9vw,140px); height:clamp(92px,9vw,140px); margin:0 auto 14px; border-radius:50%; color:#1760ad; background:#e5f1ff; }
-.login-lock svg { width:58%; height:58%; }
-.login-panel h2 { margin:0; color:#102f70; text-align:center; font-size:clamp(27px,2.8vw,44px); font-weight:800; }
-.login-subtitle { margin:8px 0 38px; color:#64748b; text-align:center; font-size:clamp(14px,1.45vw,22px); }
-.login-form { width:100%; max-width:570px; margin:0 auto; }
-.login-form label { display:block; margin:0 0 7px; color:#102f70; font-size:17px; font-weight:700; }
-.login-input-wrap { position:relative; display:flex; align-items:center; margin-bottom:22px; }
-.login-input-wrap input { width:100%; height:58px; padding:0 52px 0 68px; border:1.5px solid #cbd7e6; border-radius:13px; background:#fff; color:#1e293b; font:500 17px 'Roboto',sans-serif; box-shadow:0 1px 2px rgba(15,40,80,.04); }
-.login-input-wrap input:focus { outline:none; border-color:#2875c5; box-shadow:0 0 0 3px rgba(40,117,197,.12); }
-.login-input-wrap input::placeholder { color:#94a3b8; }
-.input-symbol { position:absolute; left:22px; z-index:1; color:#8798ae; font-size:24px; }
-.password-toggle { position:absolute; right:13px; border:0; background:transparent; color:#7d8da4; cursor:pointer; font-size:22px; }
-.login-submit { display:flex; justify-content:center; align-items:center; gap:12px; width:100%; min-height:58px; margin-top:6px; border:0; border-radius:13px; background:linear-gradient(100deg,#1556a4,#1d5eaa); color:#fff; font:700 20px 'Roboto',sans-serif; cursor:pointer; box-shadow:0 3px 0 rgba(8,54,112,.12); }
-.login-submit:hover { background:linear-gradient(100deg,#104b94,#18569f); }
-.login-submit span { font-size:25px; }
-.login-message { min-height:20px; margin:10px 0 0; color:#b45309; text-align:center; font-size:13px; line-height:1.4; }
-.login-signature { display:flex; align-items:center; gap:20px; max-width:570px; width:100%; margin:24px auto 0; color:#64748b; font-size:16px; white-space:nowrap; }
-.login-signature span { height:1px; flex:1; background:#cbd5e1; }
-@media (max-width:900px) {
-  .login-card { grid-template-columns:1fr; max-width:620px; }
-  .login-intro { min-height:390px; padding:30px; }
-  .login-brand img { width:90px; }
-  .login-brand h1 { font-size:32px; }
-  .login-brand p { font-size:13px; }
-  .login-description { max-width:520px; margin:20px 0; font-size:15px; }
-  .login-features { grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 80px; }
-  .login-feature { align-items:center; flex-direction:column; gap:7px; font-size:12px; text-align:center; }
-  .feature-icon { width:40px; height:40px; flex-basis:40px; font-size:20px; }
-  .login-office { bottom:18px; left:30px; font-size:13px; }
-  .login-panel { padding:34px 30px; }
-}
-@media (max-width:520px) {
-  .login-screen { padding:10px; align-items:flex-start; }
-  .login-card { border-radius:14px; }
-  .login-intro { min-height:360px; padding:22px; }
-  .login-brand { gap:14px; }
-  .login-brand img { width:68px; }
-  .login-brand h1 { font-size:25px; }
-  .login-brand p { font-size:10px; }
-  .login-brand-line { margin-top:8px; }
-  .login-description { font-size:13px; }
-  .login-features { margin-bottom:76px; }
-  .login-feature { font-size:10px; }
-  .login-office { left:22px; bottom:14px; font-size:12px; }
-  .login-panel { padding:28px 22px; }
-  .login-subtitle { margin-bottom:28px; font-size:14px; }
-  .login-form label { font-size:15px; }
-  .login-input-wrap input { height:52px; font-size:15px; }
-  .login-submit { min-height:52px; font-size:17px; }
-}
-
-
-/* PENYEMPURNAAN SESUAI REFERENSI FINAL LOGIN */
-.login-card {
-  grid-template-columns:57% 43%;
-  width:min(1518px,100%);
-  height:min(770px,calc(100vh - 80px));
-  min-height:680px;
-}
-.login-intro {
-  background:
-    linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 55%,rgba(18,91,166,.34) 100%),
-    url("./assets/bukit.jpg") right center / auto 108% no-repeat,
-    linear-gradient(115deg,#15539d,#237bc9);
-}.login-wave {
-  position:absolute;
-  z-index:0;
-  left:0;
-  right:0;
-  bottom:0;
-  height:22%;
-  pointer-events:none;
-  overflow:hidden;
-}
-.login-wave svg { display:block; width:100%; height:100%; }
-.login-office { z-index:2; }
-.login-brand,.login-description,.login-features { position:relative; z-index:1; }
-@media (max-width:900px) {
-  .login-card { height:auto; min-height:0; }
-}
-
-
-/* Pengaturan foto login disatukan pada :root di bagian awal file. */
-.login-intro {
-  background-position:
-    left top,
-    var(--login-photo-position),
-    left top;
-  background-size:
-    100% 100%,
-    var(--login-photo-size),
-    100% 100%;
-}
-/* Posisi dan ukuran foto login berlaku konsisten di semua breakpoint. */
-
-
-/* PENYEMPURNAAN VISUAL LOGIN */
-.login-intro {
-  background-image:
-    linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 35%,rgba(18,91,166,.0) 100%),
-    url("./assets/bukit.jpg"),
-    linear-gradient(115deg,#15539d,#237bc9);
-}
-.login-screen,
-.login-screen * {
-  font-family:'Inter',sans-serif;
-}
-.login-brand h1,
-.login-panel h2 {
-  letter-spacing:-.035em;
-}
-.login-brand p {
-  letter-spacing:.015em;
-  line-height:1.35;
-}
-.login-description {
-  max-width:560px;
-  line-height:1.55;
-  text-shadow:0 1px 2px rgba(8,35,75,.18);
-}
-.login-features {
-  gap:14px;
-}
-.login-feature {
-  gap:14px;
-  font-weight:500;
-  line-height:1.35;
-  text-shadow:0 1px 2px rgba(8,35,75,.16);
-}
-.feature-icon {
-  flex:0 0 44px;
-  width:44px;
-  height:44px;
-  font-size:0;
-  background:rgba(222,240,255,.22);
-  border:1px solid rgba(255,255,255,.34);
-  box-shadow:0 3px 10px rgba(7,45,90,.12);
-}
-.feature-icon svg,
-.input-symbol svg,
-.password-toggle svg,
-.login-submit svg {
-  display:block;
-  width:21px;
-  height:21px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.feature-icon svg {
-  width:22px;
-  height:22px;
-  stroke-width:2;
-}
-.login-office {
-  font-size:14px;
-  line-height:1.5;
-}
-.login-panel {
-  padding:clamp(34px,4.2vw,64px);
-}
-.login-lock {
-  box-shadow:0 7px 20px rgba(23,96,173,.08);
-}
-.login-panel h2 {
-  font-size:clamp(28px,2.5vw,40px);
-  line-height:1.2;
-}
-.login-subtitle {
-  margin:9px 0 32px;
-  line-height:1.5;
-}
-.login-form label {
-  margin-bottom:8px;
-  font-size:14px;
-  font-weight:650;
-  letter-spacing:.01em;
-}
-.login-input-wrap {
-  margin-bottom:19px;
-}
-.login-input-wrap input {
-  height:54px;
-  padding:0 48px 0 54px;
-  border:1px solid #cbd5e1;
-  border-radius:10px;
-  color:#172b4d;
-  font:500 14px 'Inter',sans-serif;
-  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
-}
-.login-input-wrap input::placeholder {
-  color:#7b899c;
-  opacity:1;
-}
-.login-input-wrap input:focus {
-  background:#fff;
-  box-shadow:0 0 0 3px rgba(40,117,197,.14);
-}
-.input-symbol {
-  left:18px;
-  display:grid;
-  place-items:center;
-  color:#71839b;
-}
-.input-symbol svg {
-  width:19px;
-  height:19px;
-}
-.password-toggle {
-  right:12px;
-  display:grid;
-  place-items:center;
-  width:34px;
-  height:34px;
-  padding:6px;
-  border-radius:7px;
-  color:#71839b;
-  transition:background .18s ease,color .18s ease;
-}
-.password-toggle:hover {
-  color:#175da8;
-  background:#edf5ff;
-}
-.password-toggle svg {
-  width:19px;
-  height:19px;
-}
-.password-toggle .eye-hide,
-.password-toggle.is-visible .eye-show {
-  display:none;
-}
-.password-toggle.is-visible .eye-hide {
-  display:block;
-}
-.login-submit {
-  min-height:54px;
-  margin-top:4px;
-  border-radius:10px;
-  font:700 15px 'Inter',sans-serif;
-  letter-spacing:.035em;
-  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
-}
-.login-submit svg {
-  width:19px;
-  height:19px;
-  stroke-width:2.2;
-}
-.login-submit:hover {
-  transform:translateY(-1px);
-  box-shadow:0 6px 14px rgba(21,86,164,.2);
-}
-.login-submit:active {
-  transform:translateY(0);
-}
-.login-submit:focus-visible,
-.password-toggle:focus-visible {
-  outline:3px solid rgba(40,117,197,.28);
-  outline-offset:2px;
-}
-.login-signature {
-  gap:14px;
-  margin-top:27px;
-  font-size:12px;
-  letter-spacing:.025em;
-}
-@media (max-width:520px) {
-  .login-feature {
-    align-items:flex-start;
-    text-align:left;
-  }
-  .feature-icon {
-    flex-basis:38px;
-    width:38px;
-    height:38px;
-  }
-}
-
-
-/* HILANGKAN SEMUA SCROLLBAR SAAT CETAK PDF */
-@media print {
-  html, body {
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-  }
-  *, *::before, *::after {
-    scrollbar-width: none !important;
-  }
-  *::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-  }
-  /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
-     Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
-  .saldo-fixed-scrollbar {
-    display: none !important;
-    visibility: hidden !important;
-  }
-  .saldo-scroll {
-    overflow: visible !important;
-    overflow-x: visible !important;
-    overflow-y: visible !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-  #print-area, #print-area * {
-    scrollbar-width: none !important;
-  }
-}
-
-
-/* Dashboard hero memakai foto Bukit Khayangan yang sama dengan halaman login */
-.hero {
-  background:
-    linear-gradient(110deg, rgba(12, 55, 108, .88), rgba(23, 105, 181, .58)),
-    url("./assets/bukit.jpg") 65% 48% / cover no-repeat;
-  color: #fff;
-}
-.hero h2,
-.hero p,
-.hero .hero-tag {
-  color: #fff;
-}
-
-
-/* Menu akun ringkas pada sudut kanan header */
-.bar-actions{display:flex;align-items:center;gap:8px;min-width:0}
-.cloud-save-status{font-size:10px;color:#64748b;margin-right:2px;white-space:nowrap}
-.account-menu-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
-.account-menu-toggle{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d7e2ef;border-radius:11px;background:#fff;color:#175da8;cursor:pointer;box-shadow:0 2px 7px #17385b0d}
-.account-menu-toggle:hover,.account-menu-toggle[aria-expanded="true"]{background:#edf5ff;border-color:#9fc5ed}
-.account-menu-toggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.account-menu{position:absolute;z-index:1001;right:0;top:calc(100% + 9px);width:220px;padding:8px;background:#fff;border:1px solid #dbe5f1;border-radius:12px;box-shadow:0 14px 35px #102f5030;display:flex;flex-direction:column;gap:4px}
-.account-menu[hidden]{display:none!important}
-.account-menu-user{padding:9px 10px 11px;margin-bottom:3px;border-bottom:1px solid #e8eef5;color:#52657d;font-size:11px;font-weight:700;line-height:1.4}
-.account-menu .account-menu-item{display:flex!important;width:100%;justify-content:flex-start;align-items:center;text-align:left;margin:0;padding:10px 11px;border:0;border-radius:8px;background:#fff;color:#263b55;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
-.account-menu .account-menu-item:hover{background:#edf5ff;color:#1456a0}
-.account-menu .account-logout{color:#b42318}
-.account-menu .account-logout:hover{background:#fff1f0;color:#b42318}
-@media(max-width:760px){
- .bar{align-items:center}
- .bar-actions{gap:6px}
- .cloud-save-status{max-width:112px;white-space:normal;text-align:right;font-size:9px;line-height:1.2}
- .account-menu-toggle{width:36px;height:36px}
- .account-menu{right:0;top:calc(100% + 7px)}
-}
-
-/* RINGKASAN SALDO AWAL DAN AKHIR PADA SETIAP RINCIAN MUTASI */
-.ch .mutation-balance {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  margin-left: 14px;
-  padding-left: 10px;
-  border-left: 2px solid #94a3b8;
-  color: #475569;
-  font-size: 12px;
-  line-height: 1.45;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-@media (max-width: 760px) {
-  .ch .mutation-balance {
-    margin-left: 0;
-    margin-top: 8px;
-    font-size: 11px;
-  }
-  .ch:has(.mutation-balance) {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-
-
-/* Pastikan layout login bertumpuk pada tablet dan ponsel. */
-@media (max-width: 900px) {
-  .login-card { grid-template-columns: 1fr; }
-}
-
-
-/* Keep wide asset and master tables inside their own horizontal scroll areas. */
-.mutation-table-scroll,
-.table-scroll {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-.mutation-table-scroll .mutation-table {
-  max-width: none;
-}
+  <aside class="sb" id="sidebar">
+    <div class="brand"><img id="sbLogo" alt="Logo Kota Sungai Penuh"><h1>E-REKON BMD V.2</h1><p>Sinergi Data, Wujudkan Pengelolaan BMD yang Lebih Baik</p></div>
+    <div class="grp">Beranda</div>
+    <div class="nav-link active" onclick="go('dashboard',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span>Dashboard & Identitas BA</div>
+    <div class="nav-group" id="group-lancar"><button class="nav-parent" onclick="toggleNavGroup('group-lancar',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2M7 15h4"/></svg></span>Aset Lancar</span><span class="chev">›</span></button><div class="nav-children"><div class="nav-link" onclick="go('persediaan',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>Persediaan (1.1.7)</div></div></div>
+    <div class="nav-group" id="group-tetap"><button class="nav-parent" onclick="toggleNavGroup('group-tetap',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16z"/><path d="M8 15h8M12 4v16"/></svg></span>Mutasi Aset Tetap</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('kib_a',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v15H5zM8 5V3h8v2M8 10h8M8 14h5"/></svg></span>Tanah</div>
+      <div class="nav-link" onclick="go('kib_b',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2 8 2v16M8 21v-5h8v5M8 8h2M14 8h2M8 12h2M14 12h2"/></svg></span>Peralatan dan Mesin</div>
+      <div class="nav-link" onclick="go('kib_c',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 8 6l4 8 3-5 6 9z"/><path d="M3 21h18"/></svg></span>Gedung dan Bangunan</div>
+      <div class="nav-link" onclick="go('kib_d',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>Jalan, Irigasi dan Jaringan</div>
+      <div class="nav-link" onclick="go('kib_e',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>Aset Tetap Lainnya</div>
+      <div class="nav-link" onclick="go('kib_f',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>Konstruksi Dalam Pengerjaan</div>
+    </div></div>
+    <div class="nav-group" id="group-lain"><button class="nav-parent" onclick="toggleNavGroup('group-lain',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg></span>Mutasi Aset Lainnya</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('aset_rb',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg></span>Aset Rusak Berat <span class="bdg">Auto</span></div>
+      <div class="nav-link" onclick="go('aset_tb',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M5 16h14M8 5l-3 3 3 3M16 13l3 3-3 3"/></svg></span>Aset Tak Berwujud</div>
+      <div class="nav-link" onclick="go('aset_mp',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"/></svg></span>Dimanfaatkan Pihak Lain <span class="bdg">Auto</span></div>
+    </div></div>
+    <div class="nav-group" id="group-arsip"><button class="nav-parent" onclick="toggleNavGroup('group-arsip',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM7 7V4h10v3M8 11h8M8 15h5"/></svg></span>Arsip dan Ekspor</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('saldo_awal',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/></svg></span>Saldo Awal</div>
+      <div class="nav-link" onclick="go('saldo_akhir',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>Saldo Akhir & Rekon</div>
+      <div class="nav-link" onclick="go('saldo_simda',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h8"/></svg></span>Saldo Akhir SIMDA</div>
+      <div class="nav-link" onclick="go('cetak',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg></span>Cetak dan Ekspor File</div>
+    </div></div>
+    <div class="nav-group" id="group-master"><button class="nav-parent" onclick="toggleNavGroup('group-master',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span>Master Data</span><span class="chev">›</span></button><div class="nav-children">
+      <div class="nav-link" onclick="go('master_skpd',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/></svg></span>Data SKPD</div>
+      <div class="nav-link" id="nav-manajemen-pengguna" style="display:none" onclick="go('users',this)"><span class="nav-ico" aria-hidden="true">＋</span>Manajemen Pengguna</div>
+      <div class="nav-link" onclick="go('master_pejabat',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M4.5 20c.7-3.8 3.2-5.8 7.5-5.8s6.8 2 7.5 5.8M19 7h2M20 6v2"/></svg></span>Data Pejabat</div>
+    </div></div>
+  </aside>
+  <div id="mobileShade" onclick="toggleMenu(false)"></div>
+  <main class="main">
+    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong><div class="bar-sub">Ringkasan Data Barang Milik Daerah Kota Sungai Penuh</div></div></div>
+      <div class="bar-actions"><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
+    </header>
+    <div class="box" id="app"></div>
+  </main>
+  <nav class="mobile-bottom"><button class="active" onclick="go('dashboard',null);setBottom(this)"><span>⌂</span>Beranda</button><button onclick="toggleMenu()"><span>☷</span>Menu</button><button onclick="go('saldo_akhir',null);setBottom(this)"><span>▤</span>Rekon</button><button onclick="go('cetak',null);setBottom(this)"><span>♧</span>Laporan</button></nav>
+  <div id="print-area"></div>
+  
+  <style>
+    #sidebar,.main,.mobile-bottom{display:none}
+    body.erekon-authenticated #sidebar{display:flex;flex-direction:column}
+    body.erekon-authenticated .main{display:flex;flex-direction:column}
+    body.erekon-authenticated .login-screen{display:none!important}
+    body.erekon-authenticated .mobile-bottom{display:none}
+    @media screen and (max-width:760px){
+      body.erekon-authenticated .mobile-bottom{
+        display:grid!important;
+        position:fixed!important;
+        left:0!important;right:0!important;top:auto!important;bottom:0!important;
+        width:100%!important;height:62px!important;
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+        grid-auto-flow:column!important;
+        align-items:stretch!important;
+        z-index:10000!important;
+      }
+      body.erekon-authenticated .mobile-bottom button{
+        display:flex!important;flex-direction:column!important;
+        width:auto!important;min-width:0!important;height:100%!important;
+        align-items:center!important;justify-content:center!important;
+      }
+    }
+    @media print{
+      body.erekon-authenticated .mobile-bottom,
+      #sidebar,.main,.bar,#mobileShade{
+        display:none!important;
+      }
+    }
+    .auth-overlay{position:fixed;inset:0;z-index:9999;background:#f3f7fc;display:grid;place-items:center;padding:20px}
+    .auth-card{width:min(440px,100%);background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:28px;box-shadow:0 16px 45px #17385b18}
+    .auth-card h2{color:#1456a0;margin:0 0 8px}.auth-card p{font-size:13px;color:#64748b}
+    .auth-card label{display:block;font-size:12px;font-weight:700;margin:14px 0 5px}
+    .auth-card input{height:42px}.auth-card button{width:100%;margin-top:18px;height:44px;border:0;border-radius:8px;background:#1456a0;color:#fff;font-weight:700;cursor:pointer}
+    .auth-msg{min-height:20px;color:#dc2626;font-size:12px}
+    .auth-userbar{font-size:12px;color:#1456a0;margin-right:8px;font-weight:700}
+  </style>
+  <script>
+  (function(){
+    window.toggleLoginPassword=function(){
+      var field=document.getElementById('authPassword');
+      var button=document.querySelector('.password-toggle');
+      if(!field)return;
+      var visible=field.type==='password';
+      field.type=visible?'text':'password';
+      if(button){
+        button.classList.toggle('is-visible',visible);
+        button.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');
+        button.title=visible?'Sembunyikan password':'Tampilkan password';
+      }
+    };
+    var token=null, pending=null, saving=false, idleTimer=null, dataRevision=0, saveWaiters=[];
+    function settleSaveWaiters(ok,error){if(ok&&(saving||pending))return;var waiters=saveWaiters.splice(0);waiters.forEach(function(fn){try{fn(!!ok,error||null);}catch(e){console.error('Backup callback gagal:',e);}});}
+    window.EREKON_WAIT_FOR_SAVE=function(callback){if(typeof callback!=='function')return;if(!token){callback(false,new Error('Sesi Supabase tidak tersedia.'));return;}if(window.EREKON_MIGRATION_PENDING){callback(false,new Error('Migrasi data belum dikonfirmasi.'));return;}if(!saving&&!pending){callback(true);return;}saveWaiters.push(callback);flushSave();};
+    function finishSessionRestore(){document.documentElement.classList.remove('erekon-session-restoring');}
+    // Session tokens are persisted only in this project's dedicated origin.
+    // sessionStorage survives refresh in the same tab and is cleared when that tab closes.
+    var SESSION_STORAGE_KEY='EREKON_SESSION_TOKEN';
+    var SESSION_STORAGE_ORIGIN='https://793-pixel.github.io';
+    var SESSION_STORAGE_PATH_PREFIX='/e-rekon-bmd/';
+    function canPersistSession(){return window.location.origin===SESSION_STORAGE_ORIGIN&&window.location.pathname.indexOf(SESSION_STORAGE_PATH_PREFIX)===0&&window.top===window.self;}
+    function readStoredToken(){if(!canPersistSession())return null;try{return sessionStorage.getItem(SESSION_STORAGE_KEY)||null;}catch(e){return null;}}
+    function storeToken(value){if(!canPersistSession())return;try{sessionStorage.setItem(SESSION_STORAGE_KEY,String(value||''));}catch(e){}}
+    function clearStoredToken(){try{sessionStorage.removeItem(SESSION_STORAGE_KEY);}catch(e){}}
+    token=readStoredToken();
+    var unsafeContext=window.top!==window.self;
+    try{if(window.opener&&window.opener.location.origin===window.location.origin)unsafeContext=true;}catch(e){}
+    try{if(window.opener)window.opener=null;}catch(e){}
+    var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
+    if(unsafeContext){say('Demi keamanan, buka aplikasi melalui tautan resmi E-REKON BMD pada tab browser langsung.');form.querySelector('button[type="submit"]').disabled=true;}
+    function say(t){msg.textContent=t||'';}
+    function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}var retry=document.getElementById('cloudSaveRetry');if(retry){retry.style.display=!ok&&pending?'inline-block':'none';retry.disabled=false;}}
+    function call(name,args,ok,fail){
+      if(!window.EREKON_API||typeof window.EREKON_API.call!=='function'){
+        var unavailable=new Error('Penghubung ke server belum termuat. Periksa koneksi lalu muat ulang halaman.');
+        if(fail)fail(unavailable);else say(unavailable.message);
+        return;
+      }
+      window.EREKON_API.call(name,args,ok,function(e){if(fail)fail(e);else say(e&&e.message||'Terjadi kesalahan server.');});
+    }
+    function flushSave(){
+      if(saving||!pending||!token)return;
+      saving=true;var snapshot=pending;pending=null;saveStatus('Menyimpan ke Supabase...',true);
+      call('apiSaveApplicationData',[token,snapshot,dataRevision],function(result){
+        saving=false;
+        if(!result||!result.ok){if(!pending)pending=snapshot;saveStatus('Penyimpanan belum dikonfirmasi',false);say('Server tidak mengonfirmasi penyimpanan. Muat ulang aplikasi dan periksa koneksi dan status data di Supabase.');settleSaveWaiters(false,new Error('Server tidak mengonfirmasi penyimpanan.'));return;}
+        dataRevision=Number(result.revision)||dataRevision;
+        saveStatus('Tersimpan di Supabase',true);if(pending)flushSave();else settleSaveWaiters(true);
+      },function(e){
+        saving=false;if(!pending)pending=snapshot;
+        var message=e&&e.message||'periksa koneksi';
+        if(message.indexOf('diperbarui pengguna lain')!==-1){
+          saveStatus('Konflik data — muat ulang aplikasi',false);
+          var retry=document.getElementById('cloudSaveRetry');if(retry)retry.style.display='none';
+          say('Data di server telah berubah sejak aplikasi ini dimuat. Perubahan lokal belum tersimpan. Muat ulang aplikasi untuk mengambil data terbaru sebelum melanjutkan.');
+          return;
+        }
+        saveStatus('Gagal menyimpan ke Supabase — perubahan belum tersimpan',false);
+        say('Penyimpanan ke Supabase gagal: '+message);
+        settleSaveWaiters(false,e||new Error(message));
+      });
+    }
+    window.EREKON_REMOTE_SAVE=function(data){
+      try{if(window.EREKON_MIGRATION_PENDING){saveStatus('Menunggu konfirmasi migrasi data lokal',false);return;}pending=JSON.parse(JSON.stringify(data));flushSave();}
+      catch(e){say('Data tidak dapat disiapkan untuk disimpan.');}
+    };
+    window.EREKON_ADMIN_CLEAR_SIMDA=function(success,failure){
+      if(!token){if(failure)failure(new Error('Sesi administrator tidak tersedia.'));return;}
+      if(saving||pending){if(failure)failure(new Error('Tunggu sampai penyimpanan sebelumnya selesai sebelum menghapus SIMDA.'));return;}
+      call('apiAdminClearSimda',[token,dataRevision],function(result){
+        if(!result||!result.ok){if(failure)failure(new Error('Server tidak mengonfirmasi penghapusan SIMDA.'));return;}
+        dataRevision=Number(result.revision)||dataRevision;
+        saveStatus('Tersimpan di Supabase',true);
+        if(success)success(result);
+      },function(err){if(failure)failure(err);});
+    };
+    function startApp(data,user,serverRevision){
+      try{
+        dataRevision=Number(serverRevision)||0;
+        window.EREKON_SUPABASE_MODE=true; window.EREKON_MIGRATION_PENDING=false;
+        window.EREKON_ADMIN_CALL=function(name,args,success,failure){
+          if(!token||!document.hasFocus()||document.visibilityState!=='visible'){
+            if(failure)failure(new Error('Sesi tidak aktif pada tab aplikasi.'));
+            return;
+          }
+          call(name,[token].concat(args||[]),success,failure);
+        };
+        window.EREKON_RECORD_PRINT=function(reportName){if(!token)return;call('apiRecordPrint',[token,reportName],function(){},function(err){console.warn('Audit cetak tidak tercatat:',err);});};
+        window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; var masterNav=document.getElementById('group-master'); if(masterNav) masterNav.style.display=user.role==='admin'?'':'none'; window.EREKON_CURRENT_USER=user;
+        var bar=document.querySelector('.bar-actions');
+        document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
+        if(bar){
+          var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.className='cloud-save-status';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);
+          var retry=document.createElement('button');retry.id='cloudSaveRetry';retry.className='btn';retry.textContent='Coba Simpan';retry.style.display='none';retry.onclick=function(){retry.disabled=true;flushSave();};bar.prepend(retry);
+          var menuWrap=document.createElement('div');menuWrap.className='account-menu-wrap';
+          var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
+          var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
+          var who=document.createElement('div');who.className='account-menu-user';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');menu.appendChild(who);
+          var load=document.querySelector('.bar-actions .optional-action label, .bar-actions label.optional-action');
+          var save=document.querySelector('.bar-actions [onclick="expJSON()"]');
+          if(user.role==='admin'){
+            [load,save].forEach(function(item){if(item){item.classList.add('account-menu-item');menu.appendChild(item);}});
+          }else{
+            [load,save].forEach(function(item){if(item&&item.parentNode)item.parentNode.removeChild(item);});
+          }
+          var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
+            menu.hidden=true;menuButton.setAttribute('aria-expanded','false');
+            var oldPassword=prompt('Masukkan password saat ini:');if(oldPassword===null)return;
+            var newPassword=prompt('Password baru (minimal 12 karakter):');if(newPassword===null)return;
+            if(newPassword.length<12||newPassword.length>256){alert('Password baru harus 12–256 karakter.');return;}
+            var confirmPassword=prompt('Ulangi password baru:');if(confirmPassword===null)return;
+            if(confirmPassword!==newPassword){alert('Konfirmasi password baru tidak sama.');return;}
+            changePassword.disabled=true;
+            call('apiChangeOwnPassword',[token,oldPassword,newPassword],function(result){changePassword.disabled=false;if(result&&result.ok)alert('Password berhasil diganti.');else alert(result&&result.message||'Password gagal diganti.');},function(err){changePassword.disabled=false;alert(err&&err.message||'Password gagal diganti.');});
+          };menu.appendChild(changePassword);
+          var out=document.createElement('button');out.type='button';out.className='btn account-menu-item account-logout';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};menu.appendChild(out);
+          menuWrap.appendChild(menuButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
+          menuButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
+          menu.addEventListener('click',function(event){event.stopPropagation();});
+          document.addEventListener('click',function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');});
+          document.addEventListener('keydown',function(event){if(event.key==='Escape'){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}});
+        }
+        // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
+        window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
+        var sc=document.createElement('script');
+        sc.src='./script.js';
+        sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
+        sc.onload=function(){
+          window.EREKON_INITIAL_DATA = null;
+          if(!window.EREKON_APP_READY){
+            finishSessionRestore();
+            say('Aplikasi gagal diinisialisasi. Muat ulang halaman; sesi login tetap aman.');
+            return;
+          }
+          finishSessionRestore();
+          document.body.classList.add('erekon-authenticated');
+          document.getElementById('loginScreen').style.display='none';
+          if(!data&&user.role==='admin'&&window.db){
+            var host=document.getElementById('app');
+            if(!host)return;
+            var panel=document.createElement('div');
+            panel.className='card';panel.id='supabaseInitialDataPanel';
+            panel.style.cssText='border:1px solid #f59e0b;background:#fffbeb;margin-bottom:14px';
+            panel.innerHTML='<h3 style="margin:0 0 8px;color:#92400e">Database aplikasi masih kosong</h3><p style="font-size:12px;color:#78350f">Aplikasi akan dimulai sebagai instalasi baru. Tidak ada data contoh dari file JSON yang diimpor. Data operasional dapat diinput setelah aplikasi siap.</p><button type="button" class="btn btn-p" id="supabaseStartFresh">Siapkan database baru</button><span id="supabaseImportMessage" style="display:block;font-size:12px;margin-top:8px"></span>';
+            host.prepend(panel);
+            var note=document.getElementById('supabaseImportMessage');
+            document.getElementById('supabaseStartFresh').onclick=function(){
+              if(!confirm('Siapkan database E-REKON BMD yang benar-benar kosong? Tidak ada data contoh yang akan diimpor.'))return;
+              var setupButton=this;
+              setupButton.disabled=true;
+              note.textContent='Menyiapkan database kosong...';
+              call('apiInitializeApplicationData',[token,window.db],function(result){
+                if(result&&result.ok){note.textContent='Database kosong berhasil disiapkan. Aplikasi akan dimuat ulang.';setTimeout(function(){location.reload();},700);}
+                else{setupButton.disabled=false;note.textContent='Server belum mengonfirmasi inisialisasi. Silakan periksa kembali.';}
+              },function(err){setupButton.disabled=false;note.textContent=err&&err.message||'Inisialisasi gagal.';});
+            };
+          }
+        };
+        document.body.appendChild(sc);
+        resetIdle();
+        window.setInterval(function(){
+          if(!token)return;
+          if(Date.now()-lastActivityAt>=30*60*1000){endIdleSession();return;}
+          call('apiKeepAlive',[token],function(){},function(){clearStoredToken();token=null;location.reload();});
+        },5*60*1000);
+      }catch(e){finishSessionRestore();say('Gagal membuka aplikasi: '+e.message);}
+    }
+    var lastActivityAt=Date.now();
+    function endIdleSession(){
+      if(!token)return;
+      var expiredToken=token;token=null;clearStoredToken();clearTimeout(idleTimer);
+      call('apiLogout',[expiredToken],function(){location.reload();},function(){location.reload();});
+    }
+    function resetIdle(){
+      lastActivityAt=Date.now();
+      clearTimeout(idleTimer);idleTimer=setTimeout(endIdleSession,30*60*1000);
+    }
+    ['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(token)resetIdle();},{passive:true});});
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(unsafeContext){say('Demi keamanan, buka aplikasi melalui tautan resmi E-REKON BMD pada tab browser langsung.');return;}
+      var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='MEMERIKSA...';say('');
+      call('apiLogin',[document.getElementById('authUsername').value,document.getElementById('authPassword').value],function(result){
+        btn.disabled=false;btn.textContent='MASUK';
+        if(!result||!result.ok){say(result&&result.message||'Login gagal.');return;}
+        token=result.token;storeToken(token);
+        if(result.mustChangePassword){
+          var oldp=prompt('Password sementara. Masukkan password saat ini:');
+          if(oldp===null){call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
+          var newp=prompt('Buat password baru minimal 12 karakter:');
+          if(newp===null){call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
+          call('apiChangeOwnPassword',[token,oldp,newp],function(changed){
+            if(!changed||!changed.ok){say(changed&&changed.message||'Gagal mengganti password.');token=null;clearStoredToken();return;}
+            loadData(result.user);
+          },function(err){say(err.message);token=null;clearStoredToken();});
+        }else loadData(result.user);
+      },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
+    });
+    function loadData(user){
+      call('apiLoadApplicationData',[token],function(payload){
+        var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
+        var revision=payload&&Number(payload.revision)||0;
+        if(!data&&user.role!=='admin'){finishSessionRestore();say('Administrator belum menyiapkan data aplikasi di Supabase. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
+        startApp(data,user,revision);
+      },function(err){finishSessionRestore();say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
+    }
+    // Restore the authenticated session after a page refresh in the same browser tab.
+    if(token){
+      form.querySelector('button[type="submit"]').disabled=true;
+      say('Memulihkan sesi login...');
+      call('apiKeepAlive',[token],function(result){
+        if(result&&result.ok&&result.user){loadData(result.user);}
+        else{finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak berlaku. Silakan login kembali.');}
+        form.querySelector('button[type="submit"]').disabled=false;
+      },function(){finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
+    }
+  })();
+  </script>
+</body>
+</html>
