@@ -5,8 +5,8 @@
  * Simpan EREKON_SHEETS_SYNC_SECRET pada Project Settings > Script properties.
  * Nilainya harus sama dengan secret EREKON_SHEETS_SYNC_SECRET di Supabase.
  */
-const EREKON_SPREADSHEET_ID = "1NNPMbw6BHyxeJ2sLlg0ZARej35dBnWPBfS53Vl2-ATo";
-const EREKON_SHEET_NAME = "Saldo Akhir AT (2026)";
+const EREKON_SPREADSHEET_ID = "1w1iV10uirN67UnG4vSPKsHG4ZXnNHr9lgnS9xbF43bw";
+const EREKON_SHEET_ID = 1468340300; // gid dari tautan spreadsheet baru
 const EREKON_FIRST_ROW = 10;
 const EREKON_FIRST_COLUMN = 2; // B
 const EREKON_COLUMN_COUNT = 17; // B:R
@@ -43,8 +43,8 @@ function sinkronkanSaldoAkhirErekon() {
     const secret = PropertiesService.getScriptProperties().getProperty("EREKON_SHEETS_SYNC_SECRET");
     if (!secret) throw new Error("Script property EREKON_SHEETS_SYNC_SECRET belum diisi.");
     const ss = SpreadsheetApp.openById(EREKON_SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(EREKON_SHEET_NAME);
-    if (!sheet) throw new Error('Sheet "' + EREKON_SHEET_NAME + '" tidak ditemukan.');
+    const sheet = ss.getSheetById(EREKON_SHEET_ID);
+    if (!sheet) throw new Error("Sheet dengan ID " + EREKON_SHEET_ID + " tidak ditemukan.");
     const lastRow = sheet.getLastRow();
     if (lastRow < EREKON_FIRST_ROW) throw new Error("Belum ada data mulai baris 10.");
     const values = sheet.getRange(
