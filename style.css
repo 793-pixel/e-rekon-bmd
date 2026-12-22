@@ -837,99 +837,76 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   max-width: none;
 }
 
-/* PENYESUAIAN TERBATAS LOGIN: muat di layar, proporsi panel, dan responsivitas */
-@media (min-width: 1025px) {
+
+/* PENYESUAIAN LOGIN BERDASARKAN STRUKTUR HTML AKTUAL */
+@media (min-width: 901px) {
   .login-screen {
-    width: 100%;
-    height: 100dvh;
+    /* inset:0 sudah mengisi viewport; jangan tambahkan width/height 100% */
+    box-sizing: border-box;
     padding: 16px;
     overflow: hidden;
   }
   .login-card {
+    box-sizing: border-box;
     width: min(1440px, 100%);
-    height: min(680px, calc(100dvh - 32px));
+    height: min(650px, calc(100dvh - 32px));
     min-height: 0;
     grid-template-columns: 57% 43%;
   }
   .login-intro {
     min-width: 0;
     min-height: 0;
-    padding: clamp(28px, 3.1vw, 48px);
+    padding: clamp(28px, 3vw, 46px);
   }
   .login-features {
-    margin-bottom: 64px;
     gap: 12px;
+    margin-bottom: 64px;
   }
   .login-panel {
     min-width: 0;
-    padding: clamp(28px, 3.2vw, 48px);
+    padding: clamp(28px, 3vw, 46px);
   }
   .login-lock {
-    width: clamp(78px, 7.2vw, 112px);
-    height: clamp(78px, 7.2vw, 112px);
+    width: clamp(76px, 7vw, 112px);
+    height: clamp(76px, 7vw, 112px);
     margin-bottom: 12px;
   }
   .login-subtitle {
-    margin-bottom: 28px;
+    margin-bottom: 26px;
   }
   .login-input-wrap {
-    margin-bottom: 17px;
+    margin-bottom: 16px;
   }
   .login-signature {
     margin-top: 20px;
   }
 }
-
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .login-screen {
+    box-sizing: border-box;
     width: 100%;
     min-height: 100dvh;
     height: auto;
     padding: 16px;
-    align-items: flex-start;
-    justify-content: center;
     overflow-x: hidden;
     overflow-y: auto;
   }
   .login-card {
+    box-sizing: border-box;
     width: min(620px, 100%);
     height: auto;
     min-height: 0;
     grid-template-columns: 1fr;
   }
-  .login-intro {
-    min-width: 0;
-    min-height: 370px;
-    padding: 28px;
-  }
-  .login-features {
-    margin-bottom: 76px;
-  }
+  .login-intro,
   .login-panel {
     min-width: 0;
-    padding: 32px 28px;
-  }
-  .login-lock {
-    width: 88px;
-    height: 88px;
-  }
-  .login-signature {
-    margin-top: 22px;
   }
 }
-
 @media (max-width: 520px) {
-  .login-screen {
-    padding: 10px;
-  }
-  .login-intro {
-    min-height: 350px;
-    padding: 22px;
-  }
-  .login-features {
-    margin-bottom: 72px;
-  }
-  .login-panel {
-    padding: 26px 22px;
-  }
+  .login-screen { padding: 10px; }
+  .login-card { width: 100%; }
+  .login-intro { min-height: 350px; padding: 22px; }
+  .login-panel { padding: 26px 22px; }
+  .login-lock { width: 78px; height: 78px; }
 }
