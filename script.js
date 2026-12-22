@@ -1,6 +1,6 @@
 var LOGO_SPN = './assets/logo-spn.png';
 var sbImg = document.getElementById('sbLogo');
-if (sbImg) { sbImg.src = './assets/bkad-roof.svg?v=1'; sbImg.style.display = 'block'; }
+if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
   id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
   pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
@@ -2443,7 +2443,7 @@ window.impJSON = function(e) {
 render();
 if (peringatanDataLokal) setTimeout(function() { alert(peringatanDataLokal); }, 0);
 var logoEl = document.getElementById('sbLogo');
-if (logoEl) logoEl.src = './assets/bkad-roof.svg?v=1';
+if (logoEl) logoEl.src = LOGO_SPN;
 
 
 // ==================== HALAMAN LOGIN E-REKON BMD ====================
