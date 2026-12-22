@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "E-REKON BMD",
+  "short_name": "E-REKON",
+  "description": "Aplikasi Rekonsiliasi Barang Milik Daerah Kota Sungai Penuh",
+  "lang": "id-ID",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7fc",
+  "theme_color": "#1456a0",
+  "icons": [
+    {
+      "src": "./assets/bkad-roof-favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/bkad-roof.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
