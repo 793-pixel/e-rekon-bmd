@@ -109,7 +109,7 @@
   </aside>
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
-    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong><div class="bar-sub">Ringkasan Data Barang Milik Daerah Kota Sungai Penuh</div></div></div>
+    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div></div>
       <div class="bar-actions"><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
     </header>
     <div class="box" id="app"></div>
