@@ -12,15 +12,9 @@
   "theme_color": "#1456a0",
   "icons": [
     {
-      "src": "./assets/bkad-roof-favicon.png?v=20261222-3",
+      "src": "./assets/bkad-roof-favicon.png?v=20261222-4",
       "sizes": "128x128",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/bkad-roof.svg?v=20261222-3",
-      "sizes": "any",
-      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
