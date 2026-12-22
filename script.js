@@ -2116,7 +2116,7 @@ function labelUraianMutasiPDF(x) {
   }
   // Keterangan penerimaan pada lampiran Aset Rusak Berat.
   if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
-    return 'Reklasifikasi masuk ke Aset Rusak Berat – Penerimaan '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
+    return 'Reklasifikasi masuk ke Aset Rusak Berat – Reklas Aset '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
   }
   // Keterangan transaksi pengembalian pada lampiran Aset Dimanfaatkan Pihak Lain.
   // Tanpa cabang ini, baris mutasi kurang di lampiran tersebut hanya menampilkan nama aset.
