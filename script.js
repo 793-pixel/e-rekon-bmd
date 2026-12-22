@@ -2110,9 +2110,9 @@ function labelUraianMutasiPDF(x) {
     var tglHibah = x.tgl || '';
     var hibah = 'Mutasi tambah dari hibah berupa ' + uraian;
     if (pemberi) hibah += ' dari ' + pemberi;
-    hibah += ' berdasarkan Berita Acara Serah Terima (BAST)';
-    if (noHibah) hibah += ' Nomor ' + noHibah;
-    if (tglHibah) hibah += ' tanggal ' + formatTanggalDok(tglHibah);
+    hibah += ' berdasarkan BAST';
+    if (noHibah) hibah += ' No : ' + noHibah;
+    if (tglHibah) hibah += ' tgl : ' + formatTanggalDok(tglHibah);
     return hibah + '.';
   }
   if (x.internalReclass) {
