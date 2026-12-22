@@ -536,6 +536,8 @@ window.toggleTransferField = function() {
   var pw=document.getElementById('pemanfaatan-party-wrap'), kibKeys=['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
   var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&(j.asal==='sewa'||j.asal==='pinjam')));
   if(pw)pw.style.display=perluPihak?'block':'none';
+  var hw=document.getElementById('hibah-party-wrap');
+  if(hw)hw.style.display=j&&/hibah/i.test(j.l)?'block':'none';
 };
 
 function vMutasi(m) {
@@ -568,6 +570,7 @@ function vMutasi(m) {
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
     '<div class="fg" id="reclass-name-wrap" style="display:none;"><label>Nama Aset Setelah Reklasifikasi (diisi tersendiri)</label><input id="mnamatujuan" placeholder="Nama aset pada kelompok tujuan"></div>' +
     '<div class="fg" id="pemanfaatan-party-wrap" style="display:none;"><label>Pihak yang Memanfaatkan</label><input id="mpihak" placeholder="Nama instansi / penyewa / pihak pemanfaat"></div>' +
+    '<div class="fg" id="hibah-party-wrap" style="display:none;"><label>Pihak Pemberi Hibah</label><input id="mpemberi" placeholder="Nama instansi / pihak pemberi hibah"></div>' +
     btnForm + '</div>';
   setTimeout(function(){ window.toggleTransferField(); },0);
   return formHtml +
@@ -591,6 +594,7 @@ window.editMut = function(k, i) {
   if (document.getElementById('mnamatujuan')) document.getElementById('mnamatujuan').value = item.namaTujuan || '';
   if (document.getElementById('mtarget') && item.to) document.getElementById('mtarget').value = item.to;
   if (document.getElementById('mpihak')) document.getElementById('mpihak').value = item.pihakPemanfaat || '';
+  if (document.getElementById('mpemberi')) document.getElementById('mpemberi').value = item.pihakPemberi || '';
   document.getElementById('mnil').value = item.nilRaw || (item.t > 0 ? item.t : item.k);
   if (document.getElementById('mto') && item.toSkpdId) document.getElementById('mto').value = item.toSkpdId;
   window.toggleTransferField();
@@ -619,9 +623,12 @@ window.addMut = function(k) {
   var existing=editIdx!==null?db.mut[k][editIdx]:null;
   var txId=isTransfer?(existing&&existing.transferId?existing.transferId:'TRF-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)):null;
   var pihakPemanfaat=document.getElementById('mpihak')?document.getElementById('mpihak').value.trim():(existing&&existing.pihakPemanfaat||'');
+  var isHibah=/hibah/i.test(j.l);
+  var pihakPemberi=document.getElementById('mpemberi')?document.getElementById('mpemberi').value.trim():(existing&&existing.pihakPemberi||'');
+  if(isHibah&&!pihakPemberi)return alert('Nama pihak pemberi hibah wajib diisi.');
   if(k==='aset_mp'&&(j.asal==='sewa'||j.asal==='pinjam')&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),jenisPihak=j.asal==='sewa'?/Sewa/i:/Pinjam Pakai/i,kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&jenisPihak.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
   if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat)return alert('Nama penyewa wajib diisi untuk pengembalian aset dari Sewa.');
-  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:tanggalMutasi,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
+  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:tanggalMutasi,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,pihakPemberi:pihakPemberi,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
   if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(String(sid)===String(db.id.skpd))return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
   if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
   if(isTransfer){var dest=ensureSkpdData(destId);dest.mut[k].push({id:obj.id+'-IN',transferId:txId,transferRole:'IN',fromSkpdId:db.id.skpd,tgl:obj.tgl,dok:obj.dok,ur:obj.ur,jns:'Transfer Masuk (Mutasi Antar-SKPD)',t:nil,k:0,desimal:desimal,nilRaw:nilRaw,paired:true});obj.transferRole='OUT';}
@@ -2096,6 +2103,18 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
 }
 function labelUraianMutasiPDF(x) {
   var uraian = String(x.ur || '-').trim();
+  // Uraian hibah untuk seluruh kelompok KIB, termasuk persediaan.
+  if (/hibah/i.test(x.jns || '') && Number(x.t || 0) > 0) {
+    var pemberi = String(x.pihakPemberi || '').trim();
+    var noHibah = String(x.dok || '').trim();
+    var tglHibah = x.tgl || '';
+    var hibah = 'Mutasi tambah dari hibah berupa ' + uraian;
+    if (pemberi) hibah += ' dari ' + pemberi;
+    hibah += ' berdasarkan Berita Acara Serah Terima (BAST)';
+    if (noHibah) hibah += ' Nomor ' + noHibah;
+    if (tglHibah) hibah += ' tanggal ' + formatTanggalDok(tglHibah);
+    return hibah + '.';
+  }
   if (x.internalReclass) {
     var asalKel=String(x.sourceGroup||assetLabel(x.sourceKey)||'Kelompok Aset Asal');
     var tujuanKel=String(x.targetGroup||assetLabel(x.to)||'Kelompok Aset Tujuan');
