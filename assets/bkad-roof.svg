@@ -10,8 +10,8 @@
     </linearGradient>
   </defs>
   <path d="M4 89 46.5 9.5Q50 3 53.5 9.5L96 89Q97 92 93 92H84L50 33 16 92H7Q3 92 4 89Z" fill="url(#roof)"/>
-  <rect x="36" y="55" width="12" height="12" rx="1.4" fill="url(#window)"/>
-  <rect x="52" y="55" width="12" height="12" rx="1.4" fill="url(#window)"/>
-  <rect x="36" y="71" width="12" height="12" rx="1.4" fill="url(#window)"/>
-  <rect x="52" y="71" width="12" height="12" rx="1.4" fill="url(#window)"/>
+  <rect x="39" y="58" width="8" height="8" rx="1" fill="url(#window)"/>
+  <rect x="53" y="58" width="8" height="8" rx="1" fill="url(#window)"/>
+  <rect x="39" y="72" width="8" height="8" rx="1" fill="url(#window)"/>
+  <rect x="53" y="72" width="8" height="8" rx="1" fill="url(#window)"/>
 </svg>
