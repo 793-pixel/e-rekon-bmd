@@ -51,7 +51,7 @@ function sinkronkanSaldoAkhirErekon() {
       EREKON_FIRST_ROW, EREKON_FIRST_COLUMN,
       lastRow - EREKON_FIRST_ROW + 1, EREKON_COLUMN_COUNT
     ).getValues();
-    const rows = values.filter(row => String(row[0] ?? "").trim() || String(row[1] ?? "").trim());
+    const rows = values.filter(row => String(row[0] ?? "").trim()); // Abaikan baris total/keterangan tanpa Kode Satker.
     if (!rows.length) throw new Error("Tidak ada baris SKPD untuk disinkronkan.");
     const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(rows));
     const dataHash = Utilities.base64Encode(digest);
