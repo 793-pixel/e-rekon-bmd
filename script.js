@@ -2302,16 +2302,6 @@ window.cetakSemua = function() {
       throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
     }
     area.innerHTML = h;
-    var printUser = window.EREKON_CURRENT_USER || {};
-    var printUserName = String(printUser.name || printUser.full_name || printUser.username || 'Pengguna');
-    var printPages = area.querySelectorAll('.pg');
-    Array.prototype.forEach.call(printPages, function(page, index) {
-      if (index === 0) return;
-      var footer = document.createElement('span');
-      footer.className = 'print-user-footer';
-      footer.textContent = 'Dicetak oleh: ' + printUserName;
-      page.appendChild(footer);
-    });
     if (!area.innerHTML || !area.children.length) {
       throw new Error('Konten dokumen tidak berhasil dimuat ke area cetak.');
     }
