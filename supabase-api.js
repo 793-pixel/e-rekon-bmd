@@ -1,0 +1,57 @@
+// Browser adapter for the E-REKON Supabase Edge API.
+// Public project URL is configuration, not a secret. Never place service-role keys here.
+(function () {
+  'use strict';
+  var config = window.EREKON_SUPABASE_CONFIG || {};
+  function endpoint() {
+    var base = String(config.url || '').replace(/\/$/, '');
+    if (!base || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)) {
+      throw new Error('Alamat proyek Supabase belum dikonfigurasi.');
+    }
+    return base + '/functions/v1/erekon-api';
+  }
+  var mappings = {
+    apiLogin: function (a) { return { action: 'login', username: a[0], password: a[1] }; },
+    apiKeepAlive: function (a) { return { action: 'keepAlive', token: a[0] }; },
+    apiLogout: function (a) { return { action: 'logout', token: a[0] }; },
+    apiChangeOwnPassword: function (a) { return { action: 'changeOwnPassword', token: a[0], oldPassword: a[1], newPassword: a[2] }; },
+    apiLoadApplicationData: function (a) { return { action: 'loadApplicationData', token: a[0] }; },
+    apiSaveApplicationData: function (a) { return { action: 'saveApplicationData', token: a[0], data: a[1], expectedRevision: a[2] }; },
+    apiInitializeApplicationData: function (a) { return { action: 'initializeApplicationData', token: a[0], data: a[1] }; },
+    apiAdminListUsers: function (a) { return { action: 'adminListUsers', token: a[0] }; },
+    apiAdminCreateOperator: function (a) { return { action: 'adminCreateOperator', token: a[0], displayName: a[1], username: a[2], temporaryPassword: a[3] }; },
+    apiAdminResetOperatorPassword: function (a) { return { action: 'adminResetOperatorPassword', token: a[0], userId: a[1], temporaryPassword: a[2] }; },
+    apiAdminSetOperatorActive: function (a) { return { action: 'adminSetOperatorActive', token: a[0], userId: a[1], active: a[2] }; },
+    apiAdminClearSimda: function (a) { return { action: 'adminClearSimda', token: a[0], expectedRevision: a[1] }; },
+    apiGetAuditLog: function (a) { return { action: 'adminGetAuditLog', token: a[0], limit: a[1] }; },
+    apiRecordPrint: function (a) { return { action: 'recordPrint', token: a[0], reportName: a[1] }; }
+  };
+  window.EREKON_API = {
+    request: async function (action, payload) {
+      var res = await fetch(endpoint(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        referrerPolicy: 'unsafe-url',
+        body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+      });
+      var result;
+      try { result = await res.json(); } catch (_) { throw new Error('Respons server tidak dapat dibaca.'); }
+      if (!res.ok || (result && result.ok === false)) throw new Error(result && result.message || 'Permintaan ke server gagal.');
+      return result;
+    },
+    call: function (name, args, success, failure) {
+      var map = mappings[name];
+      if (!map) {
+        var err = new Error('Aksi API belum didukung: ' + name);
+        if (failure) failure(err);
+        return;
+      }
+      var payload = map(args || []);
+      var action = payload.action;
+      delete payload.action;
+      window.EREKON_API.request(action, payload)
+        .then(function (value) { if (success) success(value); })
+        .catch(function (err) { if (failure) failure(err); else console.error(err); });
+    }
+  };
+})();
