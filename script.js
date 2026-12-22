@@ -2159,12 +2159,20 @@ function labelUraianMutasiPDF(x) {
     var no2 = String(x.dok || '').trim(), tgl2 = x.tgl || '';
     if (no2 || tgl2) uraian += ' berdasarkan BAST' + (no2 ? ' Nomor ' + no2 : '') + (tgl2 ? ' tanggal ' + formatTanggalDok(tgl2) : '');
   }
-  var idSkpd = x.transferRole === 'IN' ? x.fromSkpdId : (x.transferRole === 'OUT' ? x.toSkpdId : null);
-  if (!idSkpd && x.paired && x.fromSkpdId) idSkpd = x.fromSkpdId;
-  if (!idSkpd) return uraian;
-  var skpd = (db.skpd || []).find(function(s) { return String(s.id) === String(idSkpd); });
-  var nama = skpd ? skpd.nama : ('ID SKPD ' + idSkpd);
-  return uraian + (x.transferRole === 'OUT' ? ' (Mutasi ke: ' : ' (Mutasi dari: ') + nama + ')';
+  // Uraian mutasi antar-SKPD sesuai format yang ditetapkan.
+  if (x.transferRole === 'IN' || x.transferRole === 'OUT' || (x.paired && x.fromSkpdId)) {
+    var transferMasuk = x.transferRole === 'IN' || (x.paired && x.fromSkpdId);
+    var idSkpd = transferMasuk ? x.fromSkpdId : x.toSkpdId;
+    var skpd = (db.skpd || []).find(function(s) { return String(s.id) === String(idSkpd); });
+    var namaSkpd = skpd ? skpd.nama : (idSkpd ? 'ID SKPD ' + idSkpd : 'SKPD terkait');
+    var kalimatTransfer = (transferMasuk ? 'Mutasi tambah berupa ' : 'Mutasi kurang berupa ') +
+      uraian + (transferMasuk ? ' dari ' : ' kepada ') + namaSkpd + ' berdasarkan BAST';
+    var noTransfer = String(x.dok || '').trim(), tglTransfer = x.tgl || '';
+    if (noTransfer) kalimatTransfer += ' No : ' + noTransfer;
+    if (tglTransfer) kalimatTransfer += ' tgl : ' + formatTanggalDok(tglTransfer);
+    return kalimatTransfer + '.';
+  }
+  return uraian;
 }
 
 function buildLampMatriks(la, ttd) {
