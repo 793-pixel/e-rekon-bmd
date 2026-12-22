@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1456a0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="E-REKON">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/bkad-roof-favicon.png">
     <link rel="icon" type="image/png" sizes="128x128" href="/e-rekon-bmd/assets/bkad-roof-favicon.png?v=20261222-2">
   <link rel="shortcut icon" type="image/png" href="/e-rekon-bmd/assets/bkad-roof-favicon.png?v=20261222-2">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/ data: blob:; connect-src 'self' https://cdctygruztogbklmjtne.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
@@ -375,6 +382,14 @@
       },function(){finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak dapat dipulihkan. Silakan login kembali.');form.querySelector('button[type="submit"]').disabled=false;});
     }
   })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+          .catch(function (error) { console.warn("PWA service worker gagal didaftarkan:", error); });
+      });
+    }
   </script>
 </body>
 </html>
