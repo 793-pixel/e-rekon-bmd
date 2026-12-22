@@ -12,20 +12,30 @@ const EREKON_FIRST_COLUMN = 2; // B
 const EREKON_COLUMN_COUNT = 17; // B:R
 const EREKON_API_URL = "https://cdctygruztogbklmjtne.supabase.co/functions/v1/erekon-api";
 
-/** Jalankan satu kali untuk memasang pemicu otomatis setiap 5 menit. */
+/** Jalankan satu kali untuk memasang sinkronisasi saat edit + pemeriksaan berkala 1 menit. */
 function pasangPemicuSinkronisasi() {
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty("EREKON_SHEETS_SYNC_SECRET")) {
     throw new Error("Isi Script property EREKON_SHEETS_SYNC_SECRET terlebih dahulu.");
   }
+  const handlers = ["sinkronkanSaldoAkhirErekon", "alirkanPerubahanKeErekon"];
   ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === "sinkronkanSaldoAkhirErekon")
+    .filter(t => handlers.includes(t.getHandlerFunction()))
     .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger("sinkronkanSaldoAkhirErekon").timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger("alirkanPerubahanKeErekon")
+    .forSpreadsheet(EREKON_SPREADSHEET_ID).onEdit().create();
+  ScriptApp.newTrigger("sinkronkanSaldoAkhirErekon").timeBased().everyMinutes(1).create();
   sinkronkanSaldoAkhirErekon();
 }
 
-/** Dapat dijalankan manual untuk pengujian; pemicu otomatis memanggil fungsi yang sama. */
+/** Dipanggil otomatis saat admin mengedit sheet mana pun dalam workbook. */
+function alirkanPerubahanKeErekon(e) {
+  // Beri waktu singkat agar formula pada sheet saldo akhir selesai dihitung ulang.
+  Utilities.sleep(3000);
+  sinkronkanSaldoAkhirErekon();
+}
+
+/** Dapat dijalankan manual; sinkronisasi hanya mengirim ulang jika isi data berubah. */
 function sinkronkanSaldoAkhirErekon() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return;
@@ -43,6 +53,13 @@ function sinkronkanSaldoAkhirErekon() {
     ).getValues();
     const rows = values.filter(row => String(row[0] ?? "").trim() || String(row[1] ?? "").trim());
     if (!rows.length) throw new Error("Tidak ada baris SKPD untuk disinkronkan.");
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(rows));
+    const dataHash = Utilities.base64Encode(digest);
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty("EREKON_LAST_SYNC_HASH") === dataHash) {
+      console.log("Tidak ada perubahan saldo; sinkronisasi dilewati.");
+      return;
+    }
     const response = UrlFetchApp.fetch(EREKON_API_URL, {
       method: "post",
       contentType: "application/json",
@@ -56,6 +73,7 @@ function sinkronkanSaldoAkhirErekon() {
     if (status < 200 || status >= 300 || !result.ok) {
       throw new Error(result.message || ("Sinkronisasi gagal (HTTP " + status + ")."));
     }
+    props.setProperty("EREKON_LAST_SYNC_HASH", dataHash);
     console.log("Sinkronisasi E-REKON berhasil: " + result.rows + " SKPD; revisi " + result.revision);
   } finally {
     lock.releaseLock();
