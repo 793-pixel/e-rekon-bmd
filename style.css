@@ -984,3 +984,10 @@ button,.btn,.nav,.quick{touch-action:manipulation}
   #loginScreen .login-panel { padding-top: 22px; padding-bottom: 22px; }
   #loginScreen .login-lock { width: 70px; height: 70px; flex-basis: 70px; }
 }
+
+
+/* Spacer menggantikan deskripsi login yang dihapus; hanya halaman login. */
+#loginScreen .login-description-space { flex:1 1 auto; min-height:30px; }
+@media (max-width:900px) {
+  #loginScreen .login-description-space { flex:0 0 12px; min-height:12px; }
+}
