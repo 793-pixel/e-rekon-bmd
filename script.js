@@ -2110,13 +2110,14 @@ function labelUraianMutasiPDF(x) {
     if(noRek||tglRek) uraian+=' berdasarkan dokumen'+(noRek?' Nomor '+noRek:'')+(tglRek?' tanggal '+formatTanggalDok(tglRek):'');
     return uraian+'.';
   }
+  // Keterangan penerimaan pada lampiran Aset Rusak Berat.
+  // Harus diperiksa sebelum x.to==='aset_rb' agar tidak tertangkap aturan reklasifikasi keluar.
+  if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
+    return 'Reklasifikasi masuk ke Aset Rusak Berat – Reklas Aset '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
+  }
   // Keterangan reklasifikasi keluar menuju Aset Rusak Berat.
   if (x.to==='aset_rb') {
     return 'Reklasifikasi keluar ke Aset Rusak Berat – '+uraian+' dalam kondisi Rusak Berat.';
-  }
-  // Keterangan penerimaan pada lampiran Aset Rusak Berat.
-  if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
-    return 'Reklasifikasi masuk ke Aset Rusak Berat – Reklas Aset '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
   }
   // Keterangan transaksi pengembalian pada lampiran Aset Dimanfaatkan Pihak Lain.
   // Tanpa cabang ini, baris mutasi kurang di lampiran tersebut hanya menampilkan nama aset.
