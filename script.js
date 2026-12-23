@@ -243,17 +243,16 @@ function getJnsList(k) {
 function formatTanggalDok(s) {
   if (!s) return '';
   var nilai = String(s).trim();
-  var p = nilai.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:T.*)?$/);
+  var p = nilai.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/);
+  var namaBulan = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
   if (p) {
     var tahun = p[1], bulanAngka = Number(p[2]), hari = Number(p[3]);
-    var namaBulan = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
     if (bulanAngka >= 1 && bulanAngka <= 12) return hari + ' ' + namaBulan[bulanAngka - 1] + ' ' + tahun;
   }
-  p = nilai.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  p = nilai.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if (p) {
     var hari2 = Number(p[1]), bulan2 = Number(p[2]), tahun2 = p[3];
-    var namaBulan2 = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-    if (bulan2 >= 1 && bulan2 <= 12) return hari2 + ' ' + namaBulan2[bulan2 - 1] + ' ' + tahun2;
+    if (bulan2 >= 1 && bulan2 <= 12) return hari2 + ' ' + namaBulan[bulan2 - 1] + ' ' + tahun2;
   }
   return nilai;
 }
