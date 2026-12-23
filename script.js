@@ -2443,11 +2443,18 @@ function buildLampMatriks(la, ttd) {
       ]);
       if (!kelompok[kunci]) {
         var nama = String(x.ur || '').trim();
+        if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) nama=nama.replace(/^lebih\\s+catat\\s+/i,'').trim();
         var uraian = String(it.ur || '').trim();
-        // Nama aset dipindahkan ke rincian; informasi jenis, pihak, dan dokumen tetap di kepala kelompok.
-        if (nama) uraian = uraian.split(nama).join('aset-aset berikut');
-        if (x.namaAsal) uraian = uraian.split(String(x.namaAsal)).join('aset-aset berikut');
-        if (x.namaTujuan) uraian = uraian.split(String(x.namaTujuan)).join('aset-aset berikut');
+        // Narasi kelompok hanya memuat satu pengantar; nama setiap aset ditempatkan pada rincian.
+        if (x.internalReclass && !x.paired) {
+          var tujuanKelompok=String(x.targetGroup||assetLabel(x.to)||'kelompok aset tujuan');
+          var jenisDokKelompok=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
+          uraian='Reklasifikasi keluar ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
+        } else {
+          if (nama) uraian = uraian.split(nama).join('aset-aset berikut');
+          if (x.namaAsal) uraian = uraian.split(String(x.namaAsal)).join('aset-aset berikut');
+          if (x.namaTujuan) uraian = uraian.split(String(x.namaTujuan)).join('aset-aset berikut');
+        }
         uraian = uraian.replace(/[.。]$/, '').replace(/:$/, '');
         var gabungan = {
           ur: uraian + ':',
