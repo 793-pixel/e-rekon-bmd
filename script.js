@@ -2386,8 +2386,51 @@ function buildLampMatriks(la, ttd) {
     sum[c].t += Number(x.t||0);
     sum[c].k += Number(x.k||0);
     if (Number(x.t||0) > 0) lT.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.t), desimal:x.desimal||2 });
-    if (Number(x.k||0) > 0) lK.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.k), desimal:x.desimal||2 });
+    if (Number(x.k||0) > 0) lK.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.k), desimal:x.desimal||2, data:x, isPenghapusan:x.jns === 'Penghapusan / Pemindahtanganan' });
   });
+
+  // Gabungkan penghapusan dengan dokumen yang sama menjadi satu uraian dan rincian aset.
+  var kelompokPenghapusan = {}, lKGabung = [];
+  lK.forEach(function(it) {
+    if (!it.isPenghapusan) { lKGabung.push(it); return; }
+    var x = it.data || {};
+    var alasanMapGabung = {
+      'Hibah':'karena dihibahkan kepada pihak lain',
+      'Lelang':'karena telah dijual melalui lelang',
+      'Rusak Berat':'karena dalam kondisi rusak berat',
+      'Pemusnahan':'karena telah dilakukan pemusnahan',
+      'Penyertaan Modal':'karena menjadi objek penyertaan modal pemerintah daerah',
+      'Hilang karena pencurian':'karena hilang akibat pencurian'
+    };
+    var alasan = String(x.alasanPenghapusan || '').trim();
+    var jenisBukti = String(x.jenisDokumenPenghapusan || '[jenis dokumen bukti]').trim();
+    var noSK = String(x.nomorSKPenghapusan || '').trim() || '[nomor SK]';
+    var tglSK = x.tanggalSKPenghapusan ? formatTanggalDok(x.tanggalSKPenghapusan) : '[tanggal SK]';
+    var noBukti = String(x.nomorDokumenBukti || x.dok || '').trim() || '[nomor dokumen bukti]';
+    var tglBukti = (x.tanggalDokumenBukti || x.tgl) ? formatTanggalDok(x.tanggalDokumenBukti || x.tgl) : '[tanggal dokumen bukti]';
+    var kunci = JSON.stringify([alasan,jenisBukti,noSK,tglSK,noBukti,tglBukti]);
+    if (!kelompokPenghapusan[kunci]) {
+      kelompokPenghapusan[kunci] = {
+        ur:'Penghapusan atas aset di bawah ini berdasarkan Keputusan Wali Kota Sungai Penuh Nomor ' + noSK + ' tanggal ' + tglSK + ' ' + (alasanMapGabung[alasan] || 'karena dilakukan penghapusan') + ' berdasarkan ' + jenisBukti + ' Nomor ' + noBukti + ' tanggal ' + tglBukti + '.',
+        nil:0, desimal:it.desimal, rincian:[]
+      };
+      lKGabung.push(kelompokPenghapusan[kunci]);
+    }
+    kelompokPenghapusan[kunci].nil += it.nil;
+    kelompokPenghapusan[kunci].desimal = Math.max(kelompokPenghapusan[kunci].desimal || 2, it.desimal || 2);
+    kelompokPenghapusan[kunci].rincian.push({nama:String(x.ur || '-'), nilai:it.nil, desimal:it.desimal || 2});
+  });
+  lK = lKGabung;
+
+  function uraianMutasiKurangHTML(it) {
+    var html = escapeHtmlApp(it.ur);
+    if (it.rincian && it.rincian.length) {
+      html += '<div style="margin-top:5px;">' + it.rincian.map(function(r, idx) {
+        return '<div style="display:flex;gap:8px;justify-content:space-between;padding:1px 0;"><span style="flex:1;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</span><span style="white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
 
   function cn(c) {
     return (!sum[c] || (sum[c].t===0 && sum[c].k===0))
@@ -2446,9 +2489,9 @@ function buildLampMatriks(la, ttd) {
     var headK = lK.slice(0, -1), lastK = lK[lK.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI KURANG</td><td align="right">' + rp2(totK,digitMutasi(allRows,'k')) + '</td></tr>' +
-      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
+      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (it.rincian ? '' : (i + 1)) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + uraianMutasiKurangHTML(it) + '</td><td align="right" style="vertical-align:top;">' + (it.rincian ? '' : rp2(it.nil,it.desimal)) + '</td></tr>'; }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lK.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastK.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastK.nil,lastK.desimal) + '</td></tr></table>' +
+      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (lastK.rincian ? '' : lK.length) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + uraianMutasiKurangHTML(lastK) + '</td><td align="right" style="vertical-align:top;">' + (lastK.rincian ? '' : rp2(lastK.nil,lastK.desimal)) + '</td></tr></table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   }
