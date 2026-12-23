@@ -2118,9 +2118,10 @@ function labelUraianMutasiPDF(x) {
   var uraian = String(x.ur || '-').trim();
   // Redaksi khusus untuk transaksi Koreksi Kurang.
   if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim()) && Number(x.k || 0) > 0) {
+    var namaAsetKoreksi = uraian.replace(/^lebih\\s+catat\\s+/i, '').trim() || uraian;
     var noKoreksi = String(x.dok || '').trim() || '[nomor]';
     var tglKoreksi = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
-    return 'Koreksi kurang atas ' + uraian + ' karena terjadi lebih catat pada periode sebelumnya, sesuai dengan BAST Nomor ' + noKoreksi + ' tanggal ' + tglKoreksi + '.';
+    return 'Koreksi kurang atas ' + namaAsetKoreksi + ' karena terjadi lebih catat pada periode sebelumnya, sesuai dengan BAST Nomor ' + noKoreksi + ' tanggal ' + tglKoreksi + '.';
   }
   // Uraian hibah untuk seluruh kelompok KIB, termasuk persediaan.
   if (/hibah/i.test(x.jns || '') && Number(x.t || 0) > 0) {
