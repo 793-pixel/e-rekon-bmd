@@ -567,6 +567,16 @@ window.hapusBarisAsetPenghapusan = function(btn) {
   if(row)row.remove();
 };
 
+window.tambahBarisAsetMutasi = function(nama, nilai, namaTujuan) {
+  var wrap=document.getElementById('daftar-aset-mutasi');if(!wrap)return;
+  var row=document.createElement('div');row.className='mutasi-asset-row';
+  row.style.cssText='display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(125px,1fr) auto;gap:8px;align-items:end;margin-top:8px;';
+  row.innerHTML='<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input class="mutasi-aset-nama" placeholder="Nama aset" value="'+escapeHtmlApp(nama||'')+'"></div><div class="fg mutasi-aset-tujuan-wrap"><label>Nama Aset Tujuan</label><input class="mutasi-aset-tujuan" placeholder="Nama setelah reklasifikasi" value="'+escapeHtmlApp(namaTujuan||'')+'"></div><div class="fg"><label>Nilai (Rp)</label><input class="mutasi-aset-nilai" type="number" min="0" step="0.0001" placeholder="Nilai aset" value="'+escapeHtmlApp(nilai==null?'':nilai)+'"></div><button type="button" class="btn btn-er" style="height:38px;margin-bottom:0;" onclick="hapusBarisAsetMutasi(this)">Hapus</button>';
+  var tw=row.querySelector('.mutasi-aset-tujuan-wrap'),sel=document.getElementById('mjns'),j=sel?getJnsList(view)[Number(sel.value)]:null;if(tw)tw.style.display=j&&j.internalReclass?'':'none';wrap.appendChild(row);
+};
+window.hapusBarisAsetMutasi=function(btn){var wrap=document.getElementById('daftar-aset-mutasi'),rows=wrap?wrap.querySelectorAll('.mutasi-asset-row'):[];if(rows.length<=1)return alert('Minimal harus ada satu aset.');var row=btn&&btn.closest?btn.closest('.mutasi-asset-row'):null;if(row)row.remove();};
+window.aktifkanBatchMutasi=function(){var single=document.getElementById('mutasi-single-asset-fields'),batch=document.getElementById('mutasi-batch-mutasi'),list=document.getElementById('daftar-aset-mutasi');if(!single||!batch||!list)return;var nama=document.getElementById('mur').value,nilai=document.getElementById('mnil').value,tujuan=document.getElementById('mnamatujuan')?document.getElementById('mnamatujuan').value:'';list.innerHTML='';window.tambahBarisAsetMutasi(nama,nilai,tujuan);batch.setAttribute('data-active','1');batch.style.display='block';single.style.display='none';var btn=document.getElementById('mutasi-add-asset-button');if(btn)btn.style.display='none';var target=document.getElementById('reclass-name-wrap');if(target)target.style.display='none';};
+
 window.toggleTransferField = function() {
   var k=view, sel=document.getElementById('mjns'), wrap=document.getElementById('transfer-destination-wrap');
   if(!sel)return;
@@ -583,10 +593,14 @@ window.toggleTransferField = function() {
   var pwg=document.getElementById('penghapusan-fields');
   var isPenghapusan=!!(j && j.l==='Penghapusan / Pemindahtanganan');
   if(pwg)pwg.style.display=isPenghapusan?'grid':'none';
-  var singleAsset=document.getElementById('mutasi-single-asset-fields');
-  var batchAsset=document.getElementById('mutasi-batch-penghapusan');
-  if(singleAsset)singleAsset.style.display=isPenghapusan?'none':'grid';
+  var singleAsset=document.getElementById('mutasi-single-asset-fields'),batchAsset=document.getElementById('mutasi-batch-penghapusan'),batchMutasi=document.getElementById('mutasi-batch-mutasi');
+  var batchActive=!!(batchMutasi&&batchMutasi.getAttribute('data-active')==='1'),addAssetButton=document.getElementById('mutasi-add-asset-button');
+  if(singleAsset)singleAsset.style.display=(isPenghapusan||batchActive)?'none':'grid';
   if(batchAsset)batchAsset.style.display=isPenghapusan?'block':'none';
+  if(batchMutasi)batchMutasi.style.display=(!isPenghapusan&&batchActive)?'block':'none';
+  if(addAssetButton)addAssetButton.style.display=(!isPenghapusan&&!batchActive&&editIdx===null)?'inline-flex':'none';
+  if(nw&&j&&j.internalReclass&&batchActive)nw.style.display='none';
+  if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan-wrap'),function(el){el.style.display=j&&j.internalReclass?'':'none';});
   var jw=document.getElementById('jenis-dokumen-lain-wrap');
   var jd=document.getElementById('mjenisDokPenghapusan');
   if(jw)jw.style.display=isPenghapusan&&jd&&jd.value==='lainnya'?'block':'none';
@@ -641,6 +655,11 @@ function vMutasi(m) {
     '<div class="g2" id="mutasi-single-asset-fields">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
+    '<button type="button" class="btn" id="mutasi-add-asset-button" onclick="aktifkanBatchMutasi()" style="margin-top:8px;">+ Tambah Aset Lain</button>' +
+    '<div class="card" id="mutasi-batch-mutasi" data-active="0" style="display:none;padding:14px;margin:12px 0;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b>Daftar Aset Mutasi</b><button type="button" class="btn btn-p" onclick="tambahBarisAsetMutasi()">+ Tambah Aset</button></div>' +
+    '<div id="daftar-aset-mutasi"></div>' +
+    '<p style="font-size:12px;color:#64748b;margin:10px 0 0;">Tanggal, nomor dokumen, jenis mutasi, dan keterangan pendukung di atas digunakan bersama untuk seluruh aset dalam daftar ini.</p></div>' +
     '<div class="card" id="mutasi-batch-penghapusan" style="display:none;padding:14px;margin:12px 0;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b>Daftar Aset yang Dihapus</b><button type="button" class="btn btn-p" onclick="tambahBarisAsetPenghapusan()">+ Tambah Aset</button></div>' +
     '<div id="daftar-aset-penghapusan"></div>' +
@@ -697,10 +716,26 @@ window.batalEdit = function() {
   render();
 };
 
-window.addMut = function(k) {
+window.addMut = function(k, batchItem) {
   var jList=getJnsList(k), j=jList[document.getElementById('mjns').value];
   if(!j)return alert('Pilih jenis mutasi yang valid.');
   var isPenghapusan=j.l==='Penghapusan / Pemindahtanganan';
+  if(!isPenghapusan&&!batchItem){
+    var batchWrap=document.getElementById('mutasi-batch-mutasi');
+    if(batchWrap&&batchWrap.getAttribute('data-active')==='1'){
+      var batchRows=Array.prototype.slice.call(document.querySelectorAll('#daftar-aset-mutasi .mutasi-asset-row')),daftarBatch=[];
+      for(var bi=0;bi<batchRows.length;bi++){
+        var namaBatch=(batchRows[bi].querySelector('.mutasi-aset-nama').value||'').trim(),nilaiBatchRaw=(batchRows[bi].querySelector('.mutasi-aset-nilai').value||'').trim(),nilaiBatch=Number(nilaiBatchRaw),digitBatch=(nilaiBatchRaw.split('.')[1]||'').length,tujuanBatch=(batchRows[bi].querySelector('.mutasi-aset-tujuan').value||'').trim();
+        if(!namaBatch||!nilaiBatchRaw||!isFinite(nilaiBatch)||nilaiBatch<=0)return alert('Lengkapi nama dan nilai pada setiap baris aset. Nilai harus lebih dari nol.');
+        if(digitBatch>4)return alert('Nilai setiap aset maksimal 4 angka di belakang koma.');
+        if(j.internalReclass&&!tujuanBatch)return alert('Nama aset tujuan wajib diisi pada setiap baris reklasifikasi.');
+        daftarBatch.push({nama:namaBatch,nilRaw:nilaiBatchRaw,namaTujuan:tujuanBatch});
+      }
+      if(!daftarBatch.length)return alert('Tambahkan minimal satu aset.');
+      for(var bj=0;bj<daftarBatch.length;bj++)window.addMut(k,daftarBatch[bj]);
+      editIdx=null;sv();render();return;
+    }
+  }
   if(isPenghapusan){
     var nomorSK=document.getElementById('mnomorSKPenghapusan').value.trim();
     var tanggalSK=document.getElementById('mtanggalSKPenghapusan').value;
@@ -736,7 +771,7 @@ window.addMut = function(k) {
     document.getElementById('mdok').value=nomorSK;
     editIdx=null;sv();render();return;
   }
-  var ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
+  var ur=batchItem?batchItem.nama:document.getElementById('mur').value.trim(),nilRaw=batchItem?batchItem.nilRaw:(document.getElementById('mnil').value||'0'),nil=Number(nilRaw),jumlahDesimal=(nilRaw.split('.')[1]||'').length,desimal=jumlahDesimal>2?4:2;
   if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
   if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
   var tanggalMutasi=isPenghapusan
@@ -747,7 +782,7 @@ window.addMut = function(k) {
   if(isTransfer&&(!destId||destId===db.id.skpd))return alert('Pilih SKPD tujuan yang berbeda dari SKPD asal.');
   var isInternal=!!j.internalReclass, targetKey=j.dynamicTarget?(document.getElementById('mtarget')?document.getElementById('mtarget').value:''):j.to;
   if(isInternal&&(!targetKey||targetKey===k))return alert('Kelompok aset tujuan harus berbeda dari kelompok aset asal.');
-  var namaTujuan=isInternal?(document.getElementById('mnamatujuan')?document.getElementById('mnamatujuan').value.trim():''):'';
+  var namaTujuan=isInternal?(batchItem?String(batchItem.namaTujuan||'').trim():(document.getElementById('mnamatujuan')?document.getElementById('mnamatujuan').value.trim():'')):'';
   if(isInternal&&!namaTujuan)return alert('Nama aset setelah reklasifikasi wajib diisi.');
   var existing=editIdx!==null?db.mut[k][editIdx]:null;
   var txId=isTransfer?(existing&&existing.transferId?existing.transferId:'TRF-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)):null;
@@ -778,6 +813,7 @@ window.addMut = function(k) {
   if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(String(sid)===String(db.id.skpd))return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
   if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
   if(isTransfer){var dest=ensureSkpdData(destId);dest.mut[k].push({id:obj.id+'-IN',transferId:txId,transferRole:'IN',fromSkpdId:db.id.skpd,tgl:obj.tgl,dok:obj.dok,ur:obj.ur,jns:'Transfer Masuk (Mutasi Antar-SKPD)',t:nil,k:0,desimal:desimal,nilRaw:nilRaw,paired:true});obj.transferRole='OUT';}
+  if(batchItem)return obj;
   editIdx=null;sv();render();
 };
 
@@ -2415,6 +2451,7 @@ function buildLampMatriks(la, ttd) {
         uraian = uraian.replace(/[.。]$/, '').replace(/:$/, '');
         var gabungan = {
           ur: uraian + ':',
+          uraianTunggal: String(it.ur || '').trim(),
           nil: 0,
           desimal: it.desimal || 2,
           rincian: []
@@ -2432,6 +2469,7 @@ function buildLampMatriks(la, ttd) {
   lK = kelompokkanMutasi(lK);
 
   function barisMutasiKurangHTML(it, nomor) {
+    if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+nomor+'</td><td style="padding:2px 6px;vertical-align:top;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
     var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
     if (it.rincian && it.rincian.length) {
       html += it.rincian.map(function(r, idx) {
