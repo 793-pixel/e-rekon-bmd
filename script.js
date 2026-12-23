@@ -550,6 +550,23 @@ function jenisDokumenBuktiPenghapusan(alasan) {
   return peta[String(alasan || '').trim()] || '';
 }
 
+window.tambahBarisAsetPenghapusan = function(nama, nilai) {
+  var wrap=document.getElementById('daftar-aset-penghapusan');
+  if(!wrap)return;
+  var row=document.createElement('div');
+  row.className='penghapusan-asset-row';
+  row.style.cssText='display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr) auto;gap:8px;align-items:end;margin-top:8px;';
+  row.innerHTML='<div class="fg"><label>Nama Aset / Uraian Barang</label><input class="penghapusan-aset-nama" placeholder="Nama aset" value="'+escapeHtmlApp(nama||'')+'"></div><div class="fg"><label>Nilai (Rp)</label><input class="penghapusan-aset-nilai" type="number" min="0" step="0.0001" placeholder="Nilai aset" value="'+escapeHtmlApp(nilai==null?'':nilai)+'"></div><button type="button" class="btn btn-er" style="height:38px;margin-bottom:0;" onclick="hapusBarisAsetPenghapusan(this)">Hapus</button>';
+  wrap.appendChild(row);
+};
+window.hapusBarisAsetPenghapusan = function(btn) {
+  var wrap=document.getElementById('daftar-aset-penghapusan');
+  var rows=wrap?wrap.querySelectorAll('.penghapusan-asset-row'):[];
+  if(rows.length<=1)return alert('Minimal harus ada satu aset.');
+  var row=btn&&btn.closest?btn.closest('.penghapusan-asset-row'):null;
+  if(row)row.remove();
+};
+
 window.toggleTransferField = function() {
   var k=view, sel=document.getElementById('mjns'), wrap=document.getElementById('transfer-destination-wrap');
   if(!sel)return;
@@ -566,6 +583,10 @@ window.toggleTransferField = function() {
   var pwg=document.getElementById('penghapusan-fields');
   var isPenghapusan=!!(j && j.l==='Penghapusan / Pemindahtanganan');
   if(pwg)pwg.style.display=isPenghapusan?'grid':'none';
+  var singleAsset=document.getElementById('mutasi-single-asset-fields');
+  var batchAsset=document.getElementById('mutasi-batch-penghapusan');
+  if(singleAsset)singleAsset.style.display=isPenghapusan?'none':'grid';
+  if(batchAsset)batchAsset.style.display=isPenghapusan?'block':'none';
   var jw=document.getElementById('jenis-dokumen-lain-wrap');
   var jd=document.getElementById('mjenisDokPenghapusan');
   if(jw)jw.style.display=isPenghapusan&&jd&&jd.value==='lainnya'?'block':'none';
@@ -617,14 +638,22 @@ function vMutasi(m) {
     '</div>' +
     '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return String(s.id)!==String(db.id.skpd);}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
     '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
-    '<div class="g2">' +
+    '<div class="g2" id="mutasi-single-asset-fields">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
+    '<div class="card" id="mutasi-batch-penghapusan" style="display:none;padding:14px;margin:12px 0;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b>Daftar Aset yang Dihapus</b><button type="button" class="btn btn-p" onclick="tambahBarisAsetPenghapusan()">+ Tambah Aset</button></div>' +
+    '<div id="daftar-aset-penghapusan"></div>' +
+    '<p style="font-size:12px;color:#64748b;margin:10px 0 0;">Dokumen penghapusan di atas digunakan bersama untuk seluruh aset dalam daftar ini. Setiap aset tetap dicatat sebagai transaksi tersendiri.</p></div>' +
     '<div class="fg" id="reclass-name-wrap" style="display:none;"><label>Nama Aset Setelah Reklasifikasi (diisi tersendiri)</label><input id="mnamatujuan" placeholder="Nama aset pada kelompok tujuan"></div>' +
     '<div class="fg" id="pemanfaatan-party-wrap" style="display:none;"><label>Pihak yang Memanfaatkan</label><input id="mpihak" placeholder="Nama instansi / penyewa / pihak pemanfaat"></div>' +
     '<div class="fg" id="hibah-party-wrap" style="display:none;"><label>Pihak Pemberi Hibah</label><input id="mpemberi" placeholder="Nama instansi / pihak pemberi hibah"></div>' +
     btnForm + '</div>';
-  setTimeout(function(){ window.toggleTransferField(); },0);
+  setTimeout(function(){
+    window.toggleTransferField();
+    var daftar=document.getElementById('daftar-aset-penghapusan');
+    if(daftar&&!daftar.children.length)window.tambahBarisAsetPenghapusan();
+  },0);
   return formHtml +
     '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span class="mutation-balance"><span>Awal: Rp '+rp(r.aw)+'</span><span>Akhir: Rp '+rp(r.ap)+'</span></span></div>' +
     '<div class="mutation-table-scroll"><table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
@@ -654,6 +683,10 @@ window.editMut = function(k, i) {
   if (document.getElementById('mnomorDokumenBukti')) document.getElementById('mnomorDokumenBukti').value = item.nomorDokumenBukti || item.dok || '';
   if (document.getElementById('mtanggalDokumenBukti')) document.getElementById('mtanggalDokumenBukti').value = item.tanggalDokumenBukti || item.tgl || '';
   document.getElementById('mnil').value = item.nilRaw || (item.t > 0 ? item.t : item.k);
+  if(item.jns==='Penghapusan / Pemindahtanganan'){
+    var daftarEdit=document.getElementById('daftar-aset-penghapusan');
+    if(daftarEdit){daftarEdit.innerHTML='';window.tambahBarisAsetPenghapusan(item.ur,item.nilRaw||(item.t>0?item.t:item.k));}
+  }
   if (document.getElementById('mto') && item.toSkpdId) document.getElementById('mto').value = item.toSkpdId;
   window.toggleTransferField();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -665,12 +698,47 @@ window.batalEdit = function() {
 };
 
 window.addMut = function(k) {
-  var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
-  if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
-  if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
-  var j=jList[document.getElementById('mjns').value];
+  var jList=getJnsList(k), j=jList[document.getElementById('mjns').value];
   if(!j)return alert('Pilih jenis mutasi yang valid.');
   var isPenghapusan=j.l==='Penghapusan / Pemindahtanganan';
+  if(isPenghapusan){
+    var nomorSK=document.getElementById('mnomorSKPenghapusan').value.trim();
+    var tanggalSK=document.getElementById('mtanggalSKPenghapusan').value;
+    var alasan=document.getElementById('malasanPenghapusan').value;
+    var jenisBukti=jenisDokumenBuktiPenghapusan(alasan);
+    var nomorBukti=document.getElementById('mnomorDokumenBukti').value.trim();
+    var tanggalBukti=document.getElementById('mtanggalDokumenBukti').value;
+    if(!nomorSK)return alert('Nomor SK Penghapusan wajib diisi.');
+    if(!tanggalSK)return alert('Tanggal SK Penghapusan wajib diisi.');
+    if(!alasan)return alert('Pilih alasan penghapusan.');
+    if(!jenisBukti)return alert('Jenis dokumen bukti tidak dapat ditentukan. Periksa alasan penghapusan.');
+    if(!nomorBukti)return alert('Nomor dokumen bukti penghapusan wajib diisi.');
+    if(!tanggalBukti)return alert('Tanggal dokumen bukti penghapusan wajib diisi.');
+    var daftar=document.getElementById('daftar-aset-penghapusan');
+    var baris=daftar?Array.prototype.slice.call(daftar.querySelectorAll('.penghapusan-asset-row')):[];
+    var aset=[];
+    for(var ai=0;ai<baris.length;ai++){
+      var nama=(baris[ai].querySelector('.penghapusan-aset-nama').value||'').trim();
+      var nilaiRaw=(baris[ai].querySelector('.penghapusan-aset-nilai').value||'').trim();
+      var nilai=Number(nilaiRaw), digit=(nilaiRaw.split('.')[1]||'').length;
+      if(!nama||!nilaiRaw||!isFinite(nilai)||nilai<=0)return alert('Lengkapi nama dan nilai pada setiap baris aset. Nilai harus lebih dari nol.');
+      if(digit>4)return alert('Nilai setiap aset maksimal 4 angka di belakang koma.');
+      aset.push({nama:nama,nilai:nilai,nilRaw:nilaiRaw,desimal:digit>2?4:2});
+    }
+    if(!aset.length)return alert('Tambahkan minimal satu aset.');
+    if(editIdx!==null&&aset.length!==1)return alert('Saat mengedit transaksi, ubah satu aset saja. Untuk menambah aset lain, gunakan input mutasi baru.');
+    aset.forEach(function(a){
+      var existing=editIdx!==null?db.mut[k][editIdx]:null;
+      var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:null,tgl:tanggalSK,dok:nomorSK,ur:a.nama,jns:j.l,asal:null,pihakPemanfaat:'',pihakPemberi:'',alasanPenghapusan:alasan,nomorSKPenghapusan:nomorSK,tanggalSKPenghapusan:tanggalSK,jenisDokumenPenghapusan:jenisBukti,jenisDokumenPenghapusanLainnya:'',nomorDokumenBukti:nomorBukti,tanggalDokumenBukti:tanggalBukti,t:j.a==='t'?a.nilai:0,k:j.a==='k'?a.nilai:0,desimal:a.desimal,nilRaw:a.nilRaw,to:null,toSkpdId:null,internalReclass:false,namaTujuan:''};
+      if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
+    });
+    document.getElementById('mtgl').value=tanggalSK;
+    document.getElementById('mdok').value=nomorSK;
+    editIdx=null;sv();render();return;
+  }
+  var ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
+  if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
+  if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
   var tanggalMutasi=isPenghapusan
     ? (document.getElementById('mtanggalSKPenghapusan')?document.getElementById('mtanggalSKPenghapusan').value:'')
     : document.getElementById('mtgl').value;
