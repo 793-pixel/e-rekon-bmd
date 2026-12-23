@@ -2132,11 +2132,11 @@ function labelUraianMutasiPDF(x) {
     var noRek=String(x.dok||'').trim(), tglRek=x.tgl||'';
     if (x.sourceKey && x.paired) {
       uraian='Reklasifikasi masuk dari '+asalKel+' – Reklasifikasi masuk '+namaTujuan+' yang berasal dari '+namaAsal;
-    } else {
-      uraian='Reklasifikasi keluar ke '+tujuanKel+' – Reklasifikasi keluar '+namaAsal+' menjadi '+namaTujuan;
+      if(noRek||tglRek) uraian+=' berdasarkan dokumen'+(noRek?' Nomor '+noRek:'')+(tglRek?' tanggal '+formatTanggalDok(tglRek):'');
+      return uraian+'.';
     }
-    if(noRek||tglRek) uraian+=' berdasarkan dokumen'+(noRek?' Nomor '+noRek:'')+(tglRek?' tanggal '+formatTanggalDok(tglRek):'');
-    return uraian+'.';
+    var jenisDokRek=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
+    return 'Reklasifikasi keluar ke '+tujuanKel+' atas perubahan '+namaAsal+' menjadi '+namaTujuan+' berdasarkan '+jenisDokRek+' Nomor '+(noRek||'[nomor]')+' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
   }
   // Keterangan penerimaan pada lampiran Aset Rusak Berat.
   // Harus diperiksa sebelum x.to==='aset_rb' agar tidak tertangkap aturan reklasifikasi keluar.
@@ -2145,7 +2145,7 @@ function labelUraianMutasiPDF(x) {
   }
   // Keterangan reklasifikasi keluar menuju Aset Rusak Berat.
   if (x.to==='aset_rb') {
-    return 'Reklasifikasi keluar ke Aset Rusak Berat – '+uraian+' dalam kondisi Rusak Berat.';
+    return 'Reklasifikasi keluar ke Aset Rusak Berat atas '+uraian+' karena dalam kondisi rusak berat.';
   }
   // Keterangan transaksi pengembalian pada lampiran Aset Dimanfaatkan Pihak Lain.
   // Tanpa cabang ini, baris mutasi kurang di lampiran tersebut hanya menampilkan nama aset.
@@ -2160,13 +2160,19 @@ function labelUraianMutasiPDF(x) {
     var tglPDAM = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
     return 'Reklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' yang dimanfaatkan oleh ' + pihakPDAM + ' melalui BASTO dengan Nomor ' + noPDAM + ' tanggal ' + tglPDAM + '.';
   }
-  // Keterangan pada KIB A-F saat aset direklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain.
-  if (x.to === 'aset_mp' || /Reklasifikasi Keluar - (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || '')) {
-    var jenis = /Pinjam Pakai/i.test(x.jns || '') ? 'Pinjam Pakai' : (/Sewa/i.test(x.jns || '') ? 'Sewa' : (/PDAM/i.test(x.jns || '') ? 'PDAM' : 'Pemanfaatan'));
-    uraian = 'Reklasifikasi ke Aset Dimanfaatkan Pihak Lain – Pemanfaatan ' + uraian + ' melalui ' + jenis;
-    if (x.pihakPemanfaat) uraian += ' oleh ' + String(x.pihakPemanfaat).trim();
-    var no = String(x.dok || '').trim(), tgl = x.tgl || '';
-    if (no || tgl) uraian += ' berdasarkan BAST' + (no ? ' Nomor ' + no : '') + (tgl ? ' tanggal ' + formatTanggalDok(tgl) : '');
+  // Keterangan khusus reklasifikasi keluar melalui Pinjam Pakai.
+  if (x.to === 'aset_mp' && /Pinjam Pakai/i.test(x.jns || '')) {
+    var pihakPinjam = String(x.pihakPemanfaat || '').trim() || '[pihak peminjam]';
+    var noPinjam = String(x.dok || '').trim() || '[nomor]';
+    var tglPinjam = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
+    return 'Reklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' yang dipinjampakaikan kepada ' + pihakPinjam + ' berdasarkan BAST Nomor ' + noPinjam + ' tanggal ' + tglPinjam + '.';
+  }
+  // Keterangan khusus reklasifikasi keluar melalui Sewa.
+  if (x.to === 'aset_mp' && /Sewa/i.test(x.jns || '')) {
+    var pihakSewa = String(x.pihakPemanfaat || '').trim() || '[pihak penyewa]';
+    var noSewa = String(x.dok || '').trim() || '[nomor]';
+    var tglSewa = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
+    return 'Reklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' yang disewakan kepada ' + pihakSewa + ' berdasarkan BAST Nomor ' + noSewa + ' tanggal ' + tglSewa + '.';
   }
   // Metadata yang sama ikut tampil pada lampiran Aset Lain-lain.
   if (x.jns === 'Reklasifikasi Masuk dari Aset Tetap' && (x.jenisPemanfaatan || x.pihakPemanfaat)) {
@@ -2181,9 +2187,11 @@ function labelUraianMutasiPDF(x) {
     var idSkpd = transferMasuk ? x.fromSkpdId : x.toSkpdId;
     var skpd = (db.skpd || []).find(function(s) { return String(s.id) === String(idSkpd); });
     var namaSkpd = skpd ? skpd.nama : (idSkpd ? 'ID SKPD ' + idSkpd : 'SKPD terkait');
-    var kalimatTransfer = (transferMasuk ? 'Mutasi tambah berupa ' : 'Mutasi kurang berupa ') +
-      uraian + (transferMasuk ? ' dari ' : ' kepada ') + namaSkpd + ' berdasarkan BAST';
     var noTransfer = String(x.dok || '').trim(), tglTransfer = x.tgl || '';
+    if (!transferMasuk) {
+      return 'Reklasifikasi kurang dari mutasi antar-SKPD berupa ' + uraian + ' ke ' + namaSkpd + ' berdasarkan BAST Nomor ' + (noTransfer || '[nomor]') + ' tanggal ' + (tglTransfer ? formatTanggalDok(tglTransfer) : '[tanggal]') + '.';
+    }
+    var kalimatTransfer = 'Mutasi tambah berupa ' + uraian + ' dari ' + namaSkpd + ' berdasarkan BAST';
     if (noTransfer) kalimatTransfer += ' No : ' + noTransfer;
     if (tglTransfer) kalimatTransfer += ' tgl : ' + formatTanggalDok(tglTransfer);
     return kalimatTransfer + '.';
