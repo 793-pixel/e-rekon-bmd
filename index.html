@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=dashboard-saldo-kib-20261223">
+  <link rel="stylesheet" href="./style.css?v=main-login-reconciled-20261222">
 
   
 </head>
@@ -296,7 +296,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=dashboard-saldo-kib-20261223';
+        sc.src='./script.js?v=remove-pdf-footer-20261222-1';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
