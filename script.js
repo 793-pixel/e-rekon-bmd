@@ -2450,10 +2450,30 @@ function buildLampMatriks(la, ttd) {
           var tujuanKelompok=String(x.targetGroup||assetLabel(x.to)||'kelompok aset tujuan');
           var jenisDokKelompok=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
           uraian='Reklasifikasi keluar ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
+        } else if (Number(x.t||0)>0) {
+          var jenisTambah=String(x.jns||'Mutasi Tambah').trim();
+          var noTambah=String(x.dok||'').trim(), tglTambah=x.tgl?formatTanggalDok(x.tgl):'';
+          if (/hibah/i.test(jenisTambah)) {
+            uraian='Mutasi tambah dari hibah berupa aset-aset berikut';
+            if (x.pihakPemberi) uraian+=' dari '+String(x.pihakPemberi).trim();
+            uraian+=' berdasarkan BAST';
+          } else if (x.transferRole==='IN' || (x.paired && x.fromSkpdId)) {
+            var idSumberTambah=x.fromSkpdId;
+            var skpdSumberTambah=(db.skpd||[]).find(function(sk){return String(sk.id)===String(idSumberTambah);});
+            uraian='Mutasi tambah berupa aset-aset berikut dari '+(skpdSumberTambah?skpdSumberTambah.nama:'SKPD terkait')+' berdasarkan BAST';
+          } else {
+            uraian='Mutasi tambah berupa '+jenisTambah+' atas aset-aset berikut';
+            if (x.jenisDokumen||x.jenisDok) uraian+=' berdasarkan '+String(x.jenisDokumen||x.jenisDok).trim();
+          }
+          if (noTambah) uraian+=(/BAST$/i.test(uraian)?' Nomor ':' Nomor ')+noTambah;
+          if (tglTambah) uraian+=' tanggal '+tglTambah;
+        } else if (/^Koreksi Kurang$/i.test(String(x.jns||'').trim())) {
+          uraian='Koreksi kurang atas aset-aset berikut karena terjadi lebih catat pada periode sebelumnya, sesuai dengan BAST Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
         } else {
           if (nama) uraian = uraian.split(nama).join('aset-aset berikut');
           if (x.namaAsal) uraian = uraian.split(String(x.namaAsal)).join('aset-aset berikut');
           if (x.namaTujuan) uraian = uraian.split(String(x.namaTujuan)).join('aset-aset berikut');
+          if (uraian==='aset-aset berikut') uraian='Mutasi kurang berupa '+String(x.jns||'transaksi')+' atas aset-aset berikut';
         }
         uraian = uraian.replace(/[.。]$/, '').replace(/:$/, '');
         var gabungan = {
