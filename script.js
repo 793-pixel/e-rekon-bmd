@@ -2397,7 +2397,7 @@ function buildLampMatriks(la, ttd) {
       var kunci = JSON.stringify([
         x.jns || '', x.dok || '', x.tgl || '',
         x.nomorSKPenghapusan || '', x.tanggalSKPenghapusan || '',
-        x.jenisDokumenPenghapusan || '', x.nomorDokumenBukti || '',
+        x.jenisDokumenPenghapusan || '', x.jenisDokumen || x.jenisDok || '', x.nomorDokumenBukti || '',
         x.tanggalDokumenBukti || '', x.alasanPenghapusan || '',
         x.pihakPemberi || '', x.pihakPemanfaat || '', x.jenisPemanfaatan || '',
         x.to || '', x.asal || '', x.sourceKey || '', x.targetKey || '',
