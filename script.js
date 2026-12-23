@@ -2153,6 +2153,13 @@ function labelUraianMutasiPDF(x) {
   var isPengembalian = x && x.to && kibKeys.indexOf(x.to)>=0 &&
     (x.asal || /Pengembalian dari (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || ''));
   if (isPengembalian) uraian = buildReklasifikasiKembali('aset_mp', x);
+  // Keterangan khusus reklasifikasi keluar melalui PDAM.
+  if (x.to === 'aset_mp' && /PDAM/i.test(x.jns || '')) {
+    var pihakPDAM = String(x.pihakPemanfaat || '').trim() || '[pihak pemanfaat]';
+    var noPDAM = String(x.dok || '').trim() || '[nomor]';
+    var tglPDAM = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
+    return 'Reklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' yang dimanfaatkan oleh ' + pihakPDAM + ' melalui BASTO dengan Nomor ' + noPDAM + ' tanggal ' + tglPDAM + '.';
+  }
   // Keterangan pada KIB A-F saat aset direklasifikasi keluar ke Aset Dimanfaatkan Pihak Lain.
   if (x.to === 'aset_mp' || /Reklasifikasi Keluar - (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || '')) {
     var jenis = /Pinjam Pakai/i.test(x.jns || '') ? 'Pinjam Pakai' : (/Sewa/i.test(x.jns || '') ? 'Sewa' : (/PDAM/i.test(x.jns || '') ? 'PDAM' : 'Pemanfaatan'));
