@@ -557,10 +557,13 @@ window.toggleTransferField = function() {
   var jw=document.getElementById('jenis-dokumen-lain-wrap');
   var jd=document.getElementById('mjenisDokPenghapusan');
   if(jw)jw.style.display=isPenghapusan&&jd&&jd.value==='lainnya'?'block':'none';
-  var tglLabel=document.querySelector('label[for="mtgl"]');
-  if(tglLabel)tglLabel.textContent=isPenghapusan?'Tanggal Dokumen':'Tanggal';
-  var dokLabel=document.querySelector('label[for="mdok"]');
-  if(dokLabel)dokLabel.textContent=isPenghapusan?'Nomor Referensi':'No. BAST/SP2D';
+  var tglWrap=document.getElementById('mutasi-tanggal-wrap');
+  var dokWrap=document.getElementById('mutasi-nomor-wrap');
+  if(tglWrap)tglWrap.style.display=isPenghapusan?'none':'';
+  if(dokWrap)dokWrap.style.display=isPenghapusan?'none':'';
+  var headerFields=document.getElementById('mutasi-header-fields');
+  if(headerFields)headerFields.style.gridTemplateColumns=isPenghapusan?'minmax(0,1fr)':'';
+
   var jenisBukti=document.getElementById('mjenisDokPenghapusan');
   var labelBukti=document.getElementById('label-nomor-dokumen-bukti');
   if(labelBukti)labelBukti.textContent=jenisBukti&&jenisBukti.value==='Risalah Lelang'?'Nomor Risalah Lelang':'Nomor Dokumen Bukti';
@@ -585,9 +588,9 @@ function vMutasi(m) {
     ? '<button class="btn btn-ok" onclick="addMut(\''+m.k+'\')">Simpan Perubahan</button> <button class="btn" onclick="batalEdit()">Batal</button>'
     : '<button class="btn btn-p" onclick="addMut(\''+m.k+'\')">+ Tambahkan Mutasi</button>';
 
-  var formHtml = '<div class="card"><div class="ch"><h2>'+(editIdx!==null?'Edit Mutasi - ':'Input Mutasi - ')+m.nm+'</h2></div><div class="g3">' +
-    '<div class="fg"><label for="mtgl">Tanggal</label><input type="date" id="mtgl" value="'+escapeHtmlApp(db.id.tgl)+'"></div>' +
-    '<div class="fg"><label for="mdok">No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
+  var formHtml = '<div class="card"><div class="ch"><h2>'+(editIdx!==null?'Edit Mutasi - ':'Input Mutasi - ')+m.nm+'</h2></div><div class="g3" id="mutasi-header-fields">' +
+    '<div class="fg" id="mutasi-tanggal-wrap"><label for="mtgl">Tanggal</label><input type="date" id="mtgl" value="'+escapeHtmlApp(db.id.tgl)+'"></div>' +
+    '<div class="fg" id="mutasi-nomor-wrap"><label for="mdok">No. BAST/SP2D</label><input id="mdok" placeholder="No. Dokumen"></div>' +
     '<div class="fg"><label>Jenis Mutasi</label><select id="mjns" onchange="toggleTransferField()">'+jOpts+'</select></div></div>' +
     '<div class="g2" id="penghapusan-fields" style="display:none;">' +
     '<div class="fg"><label for="mnomorSKPenghapusan">Nomor SK Penghapusan</label><input id="mnomorSKPenghapusan" placeholder="Nomor Keputusan Wali Kota"></div>' +
@@ -652,10 +655,13 @@ window.addMut = function(k) {
   var jList=getJnsList(k), ur=document.getElementById('mur').value.trim(), nilRaw=document.getElementById('mnil').value||'0', nil=Number(nilRaw), jumlahDesimal=(nilRaw.split('.')[1]||'').length, desimal=jumlahDesimal>2?4:2;
   if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
   if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
-  var tanggalMutasi=document.getElementById('mtgl').value;
-  if(!tanggalMutasi)return alert('Tanggal mutasi wajib diisi.');
   var j=jList[document.getElementById('mjns').value];
   if(!j)return alert('Pilih jenis mutasi yang valid.');
+  var isPenghapusan=j.l==='Penghapusan / Pemindahtanganan';
+  var tanggalMutasi=isPenghapusan
+    ? (document.getElementById('mtanggalSKPenghapusan')?document.getElementById('mtanggalSKPenghapusan').value:'')
+    : document.getElementById('mtgl').value;
+  if(!tanggalMutasi)return alert(isPenghapusan?'Tanggal SK Penghapusan wajib diisi.':'Tanggal mutasi wajib diisi.');
   var isTransfer=isTransferOut(k,j.l), destId=isTransfer&&document.getElementById('mto')?document.getElementById('mto').value:null;
   if(isTransfer&&(!destId||destId===db.id.skpd))return alert('Pilih SKPD tujuan yang berbeda dari SKPD asal.');
   var isInternal=!!j.internalReclass, targetKey=j.dynamicTarget?(document.getElementById('mtarget')?document.getElementById('mtarget').value:''):j.to;
@@ -674,8 +680,11 @@ window.addMut = function(k) {
   var jenisDokumenPenghapusanLainnya=document.getElementById('mjenisDokPenghapusanLain')?document.getElementById('mjenisDokPenghapusanLain').value.trim():(existing&&existing.jenisDokumenPenghapusanLainnya||'');
   var nomorDokumenBukti=document.getElementById('mnomorDokumenBukti')?document.getElementById('mnomorDokumenBukti').value.trim():(existing&&existing.nomorDokumenBukti||'');
   var tanggalDokumenBukti=document.getElementById('mtanggalDokumenBukti')?document.getElementById('mtanggalDokumenBukti').value:(existing&&existing.tanggalDokumenBukti||'');
-  var isPenghapusan=j.l==='Penghapusan / Pemindahtanganan';
   if(isPenghapusan&&!nomorSKPenghapusan)return alert('Nomor SK Penghapusan wajib diisi.');
+  if(isPenghapusan){
+    document.getElementById('mtgl').value=tanggalSKPenghapusan;
+    document.getElementById('mdok').value=nomorSKPenghapusan;
+  }
   if(isPenghapusan&&!tanggalSKPenghapusan)return alert('Tanggal SK Penghapusan wajib diisi.');
   if(isPenghapusan&&!alasanPenghapusan)return alert('Pilih alasan penghapusan.');
   if(isPenghapusan&&!jenisDokumenPenghapusan)return alert('Pilih jenis dokumen bukti penghapusan.');
