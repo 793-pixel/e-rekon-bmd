@@ -242,8 +242,14 @@ function getJnsList(k) {
 }
 function formatTanggalDok(s) {
   if (!s) return '';
-  var p = String(s).split('-');
-  return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : s;
+  var nilai = String(s).trim();
+  var p = nilai.split('-');
+  var bulan = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+  if (p.length === 3 && /^\\d{4}$/.test(p[0]) && /^\\d{1,2}$/.test(p[1]) && /^\\d{1,2}$/.test(p[2])) {
+    var bln = Number(p[1]);
+    if (bln >= 1 && bln <= 12) return Number(p[2]) + ' ' + bulan[bln - 1] + ' ' + p[0];
+  }
+  return nilai;
 }
 function buildReklasifikasiKembali(src, x) {
   var nama = String(x.ur || '[Nama Aset]').trim() || '[Nama Aset]';
