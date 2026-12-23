@@ -236,7 +236,7 @@ function getJnsList(k) {
   if (k==='aset_rb') return JNS_PEMULIHAN_RB;
   var list = k==='aset_tb' ? JNS.tetap.filter(function(j){ return j.to!==k; }) : JNS.tetap.slice();
   if (['kib_b','kib_c','kib_e','kib_f'].indexOf(k)>=0) {
-    list.splice(8, 0, { l:'Reklasifikasi Keluar ke Aset Ekstrakomptable', a:'k', ekstrakomptabel:true });
+    list.splice(2, 0, { l:'Reklasifikasi Keluar ke Aset Ekstrakomptable', a:'k', ekstrakomptabel:true });
   }
   return list;
 }
