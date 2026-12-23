@@ -2385,42 +2385,51 @@ function buildLampMatriks(la, ttd) {
     if (x.desimal === 4) { if (Number(x.t||0)>0) sum[c].dt=4; if (Number(x.k||0)>0) sum[c].dk=4; }
     sum[c].t += Number(x.t||0);
     sum[c].k += Number(x.k||0);
-    if (Number(x.t||0) > 0) lT.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.t), desimal:x.desimal||2 });
-    if (Number(x.k||0) > 0) lK.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.k), desimal:x.desimal||2, data:x, isPenghapusan:x.jns === 'Penghapusan / Pemindahtanganan' });
+    if (Number(x.t||0) > 0) lT.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.t), desimal:x.desimal||2, data:x });
+    if (Number(x.k||0) > 0) lK.push({ ur:labelUraianMutasiPDF(x), nil:Number(x.k), desimal:x.desimal||2, data:x });
   });
 
-  // Gabungkan penghapusan dengan dokumen yang sama menjadi satu uraian dan rincian aset.
-  var kelompokPenghapusan = {}, lKGabung = [];
-  lK.forEach(function(it) {
-    if (!it.isPenghapusan) { lKGabung.push(it); return; }
-    var x = it.data || {};
-    var alasanMapGabung = {
-      'Hibah':'karena dihibahkan kepada pihak lain',
-      'Lelang':'karena telah dijual melalui lelang',
-      'Rusak Berat':'karena dalam kondisi rusak berat',
-      'Pemusnahan':'karena telah dilakukan pemusnahan',
-      'Penyertaan Modal':'karena menjadi objek penyertaan modal pemerintah daerah',
-      'Hilang karena pencurian':'karena hilang akibat pencurian'
-    };
-    var alasan = String(x.alasanPenghapusan || '').trim();
-    var jenisBukti = String(x.jenisDokumenPenghapusan || '[jenis dokumen bukti]').trim();
-    var noSK = String(x.nomorSKPenghapusan || '').trim() || '[nomor SK]';
-    var tglSK = x.tanggalSKPenghapusan ? formatTanggalDok(x.tanggalSKPenghapusan) : '[tanggal SK]';
-    var noBukti = String(x.nomorDokumenBukti || x.dok || '').trim() || '[nomor dokumen bukti]';
-    var tglBukti = (x.tanggalDokumenBukti || x.tgl) ? formatTanggalDok(x.tanggalDokumenBukti || x.tgl) : '[tanggal dokumen bukti]';
-    var kunci = JSON.stringify([alasan,jenisBukti,noSK,tglSK,noBukti,tglBukti]);
-    if (!kelompokPenghapusan[kunci]) {
-      kelompokPenghapusan[kunci] = {
-        ur:'Penghapusan atas aset-aset berikut dilakukan berdasarkan Keputusan Wali Kota Sungai Penuh Nomor ' + noSK + ' tanggal ' + tglSK + ' ' + (alasanMapGabung[alasan] || 'karena dilakukan penghapusan') + ' berdasarkan ' + jenisBukti + ' Nomor ' + noBukti + ' tanggal ' + tglBukti + ':',
-        nil:0, desimal:it.desimal, rincian:[]
-      };
-      lKGabung.push(kelompokPenghapusan[kunci]);
-    }
-    kelompokPenghapusan[kunci].nil += it.nil;
-    kelompokPenghapusan[kunci].desimal = Math.max(kelompokPenghapusan[kunci].desimal || 2, it.desimal || 2);
-    kelompokPenghapusan[kunci].rincian.push({nama:String(x.ur || '-'), nilai:it.nil, desimal:it.desimal || 2});
-  });
-  lK = lKGabung;
+  // Kelompokkan seluruh mutasi berdasarkan jenis dan dokumen/metadata pendukung yang sama.
+  function kelompokkanMutasi(items) {
+    var kelompok = {}, hasil = [];
+    items.forEach(function(it) {
+      var x = it.data || {};
+      var kunci = JSON.stringify([
+        x.jns || '', x.dok || '', x.tgl || '',
+        x.nomorSKPenghapusan || '', x.tanggalSKPenghapusan || '',
+        x.jenisDokumenPenghapusan || '', x.nomorDokumenBukti || '',
+        x.tanggalDokumenBukti || '', x.alasanPenghapusan || '',
+        x.pihakPemberi || '', x.pihakPemanfaat || '', x.jenisPemanfaatan || '',
+        x.to || '', x.asal || '', x.sourceKey || '', x.targetKey || '',
+        x.sourceGroup || '', x.targetGroup || '', x.namaTujuan || '',
+        x.toSkpdId || '', x.fromSkpdId || '', x.transferRole || '',
+        !!x.internalReclass, !!x.paired
+      ]);
+      if (!kelompok[kunci]) {
+        var nama = String(x.ur || '').trim();
+        var uraian = String(it.ur || '').trim();
+        // Nama aset dipindahkan ke rincian; informasi jenis, pihak, dan dokumen tetap di kepala kelompok.
+        if (nama) uraian = uraian.split(nama).join('aset-aset berikut');
+        if (x.namaAsal) uraian = uraian.split(String(x.namaAsal)).join('aset-aset berikut');
+        if (x.namaTujuan) uraian = uraian.split(String(x.namaTujuan)).join('aset-aset berikut');
+        uraian = uraian.replace(/[.。]$/, '').replace(/:$/, '');
+        var gabungan = {
+          ur: uraian + ':',
+          nil: 0,
+          desimal: it.desimal || 2,
+          rincian: []
+        };
+        kelompok[kunci] = gabungan;
+        hasil.push(gabungan);
+      }
+      kelompok[kunci].nil += it.nil;
+      kelompok[kunci].desimal = Math.max(kelompok[kunci].desimal || 2, it.desimal || 2);
+      kelompok[kunci].rincian.push({ nama:String(x.ur || '-'), nilai:it.nil, desimal:it.desimal || 2 });
+    });
+    return hasil;
+  }
+  lT = kelompokkanMutasi(lT);
+  lK = kelompokkanMutasi(lK);
 
   function barisMutasiKurangHTML(it, nomor) {
     var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
@@ -2472,19 +2481,16 @@ function buildLampMatriks(la, ttd) {
   var cat = '<div class="cat-wrap" style="margin-top:10px;font-size:8.5pt;"><div style="margin-bottom:6px;">Catatan Hasil Rekonsiliasi :</div>';
   var ttdSudahGabung = false;
 
-  if (lT.length && !lK.length) {
-    var headT = lT.slice(0, -1), lastT = lT[lT.length - 1];
-    cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
-      '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      headT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') +
-      '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + lT.length + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(lastT.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(lastT.nil,lastT.desimal) + '</td></tr></table>' +
-      (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
-    ttdSudahGabung = true;
-  } else if (lT.length) {
+  if (lT.length) {
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      lT.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>'; }).join('') + '</table>';
+      lT.map(function(it, i) {
+        var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
+        rows += it.rincian.map(function(r, idx) {
+          return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
+        }).join('');
+        return rows;
+      }).join('') + '</table>';
   }
 
   if (lK.length) {
