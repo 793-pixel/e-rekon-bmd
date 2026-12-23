@@ -538,6 +538,18 @@ function vDash() {
 }
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
+function jenisDokumenBuktiPenghapusan(alasan) {
+  var peta = {
+    'Hibah':'NPHD',
+    'Lelang':'Risalah Lelang',
+    'Rusak Berat':'Berita Acara Ubah Kondisi',
+    'Penyertaan Modal':'Perda Penyertaan Modal',
+    'Pemusnahan':'Berita Acara Pemusnahan',
+    'Hilang karena pencurian':'Surat Keterangan Kehilangan Kepolisian'
+  };
+  return peta[String(alasan || '').trim()] || '';
+}
+
 window.toggleTransferField = function() {
   var k=view, sel=document.getElementById('mjns'), wrap=document.getElementById('transfer-destination-wrap');
   if(!sel)return;
@@ -565,8 +577,11 @@ window.toggleTransferField = function() {
   if(headerFields)headerFields.style.gridTemplateColumns=isPenghapusan?'minmax(0,1fr)':'';
 
   var jenisBukti=document.getElementById('mjenisDokPenghapusan');
+  var alasanBukti=document.getElementById('malasanPenghapusan');
   var labelBukti=document.getElementById('label-nomor-dokumen-bukti');
-  if(labelBukti)labelBukti.textContent=jenisBukti&&jenisBukti.value==='Risalah Lelang'?'Nomor Risalah Lelang':'Nomor Dokumen Bukti';
+  var jenisOtomatis=jenisDokumenBuktiPenghapusan(alasanBukti&&alasanBukti.value);
+  if(jenisBukti)jenisBukti.value=jenisOtomatis;
+  if(labelBukti)labelBukti.textContent=jenisOtomatis==='Risalah Lelang'?'Nomor Risalah Lelang':'Nomor '+(jenisOtomatis||'Dokumen Bukti');
 };
 
 function vMutasi(m) {
@@ -596,10 +611,9 @@ function vMutasi(m) {
     '<div class="fg"><label for="mnomorSKPenghapusan">Nomor SK Penghapusan</label><input id="mnomorSKPenghapusan" placeholder="Nomor Keputusan Wali Kota"></div>' +
     '<div class="fg"><label for="mtanggalSKPenghapusan">Tanggal SK Penghapusan</label><input type="date" id="mtanggalSKPenghapusan"></div>' +
     '<div class="fg"><label for="malasanPenghapusan">Alasan Penghapusan</label><select id="malasanPenghapusan" onchange="toggleTransferField()"><option value="">Pilih alasan</option><option value="Hibah">Hibah</option><option value="Lelang">Lelang</option><option value="Rusak Berat">Rusak Berat</option><option value="Pemusnahan">Pemusnahan</option><option value="Penyertaan Modal">Penyertaan Modal</option><option value="Hilang karena pencurian">Hilang karena pencurian</option></select></div>' +
-    '<div class="fg"><label for="mjenisDokPenghapusan">Jenis Dokumen Bukti</label><select id="mjenisDokPenghapusan" onchange="toggleTransferField()"><option value="">Pilih dokumen bukti</option><option value="Berita Acara Serah Terima (BAST)">Berita Acara Serah Terima (BAST)</option><option value="Risalah Lelang">Risalah Lelang</option><option value="Berita Acara Pemusnahan">Berita Acara Pemusnahan</option><option value="Surat Keterangan Kepolisian">Surat Keterangan Kepolisian</option><option value="lainnya">Dokumen Lainnya</option></select></div>' +
+    '<div class="fg"><label for="mjenisDokPenghapusan">Jenis Dokumen Bukti (Otomatis)</label><input id="mjenisDokPenghapusan" readonly placeholder="Ditentukan berdasarkan alasan penghapusan"></div>' +
     '<div class="fg"><label id="label-nomor-dokumen-bukti" for="mnomorDokumenBukti">Nomor Dokumen Bukti</label><input id="mnomorDokumenBukti" placeholder="Nomor Risalah Lelang / dokumen bukti"></div>' +
     '<div class="fg"><label for="mtanggalDokumenBukti">Tanggal Dokumen Bukti</label><input type="date" id="mtanggalDokumenBukti"></div>' +
-    '<div class="fg" id="jenis-dokumen-lain-wrap" style="display:none;"><label for="mjenisDokPenghapusanLain">Nama Jenis Dokumen Bukti</label><input id="mjenisDokPenghapusanLain" placeholder="Masukkan jenis dokumen bukti"></div>' +
     '</div>' +
     '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return String(s.id)!==String(db.id.skpd);}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
     '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
@@ -636,8 +650,7 @@ window.editMut = function(k, i) {
   if (document.getElementById('mnomorSKPenghapusan')) document.getElementById('mnomorSKPenghapusan').value = item.nomorSKPenghapusan || '';
   if (document.getElementById('mtanggalSKPenghapusan')) document.getElementById('mtanggalSKPenghapusan').value = item.tanggalSKPenghapusan || '';
   if (document.getElementById('malasanPenghapusan')) document.getElementById('malasanPenghapusan').value = item.alasanPenghapusan || '';
-  if (document.getElementById('mjenisDokPenghapusan')) document.getElementById('mjenisDokPenghapusan').value = item.jenisDokumenPenghapusan === 'lainnya' ? 'lainnya' : (item.jenisDokumenPenghapusan || '');
-  if (document.getElementById('mjenisDokPenghapusanLain')) document.getElementById('mjenisDokPenghapusanLain').value = item.jenisDokumenPenghapusanLainnya || '';
+  if (document.getElementById('mjenisDokPenghapusan')) document.getElementById('mjenisDokPenghapusan').value = jenisDokumenBuktiPenghapusan(item.alasanPenghapusan);
   if (document.getElementById('mnomorDokumenBukti')) document.getElementById('mnomorDokumenBukti').value = item.nomorDokumenBukti || item.dok || '';
   if (document.getElementById('mtanggalDokumenBukti')) document.getElementById('mtanggalDokumenBukti').value = item.tanggalDokumenBukti || item.tgl || '';
   document.getElementById('mnil').value = item.nilRaw || (item.t > 0 ? item.t : item.k);
@@ -676,8 +689,8 @@ window.addMut = function(k) {
   var nomorSKPenghapusan=document.getElementById('mnomorSKPenghapusan')?document.getElementById('mnomorSKPenghapusan').value.trim():(existing&&existing.nomorSKPenghapusan||'');
   var tanggalSKPenghapusan=document.getElementById('mtanggalSKPenghapusan')?document.getElementById('mtanggalSKPenghapusan').value:(existing&&existing.tanggalSKPenghapusan||'');
   var alasanPenghapusan=document.getElementById('malasanPenghapusan')?document.getElementById('malasanPenghapusan').value:(existing&&existing.alasanPenghapusan||'');
-  var jenisDokumenPenghapusan=document.getElementById('mjenisDokPenghapusan')?document.getElementById('mjenisDokPenghapusan').value:(existing&&existing.jenisDokumenPenghapusan||'');
-  var jenisDokumenPenghapusanLainnya=document.getElementById('mjenisDokPenghapusanLain')?document.getElementById('mjenisDokPenghapusanLain').value.trim():(existing&&existing.jenisDokumenPenghapusanLainnya||'');
+  var jenisDokumenPenghapusan=isPenghapusan?jenisDokumenBuktiPenghapusan(alasanPenghapusan):(existing&&existing.jenisDokumenPenghapusan||'');
+  var jenisDokumenPenghapusanLainnya='';
   var nomorDokumenBukti=document.getElementById('mnomorDokumenBukti')?document.getElementById('mnomorDokumenBukti').value.trim():(existing&&existing.nomorDokumenBukti||'');
   var tanggalDokumenBukti=document.getElementById('mtanggalDokumenBukti')?document.getElementById('mtanggalDokumenBukti').value:(existing&&existing.tanggalDokumenBukti||'');
   if(isPenghapusan&&!nomorSKPenghapusan)return alert('Nomor SK Penghapusan wajib diisi.');
@@ -687,14 +700,13 @@ window.addMut = function(k) {
   }
   if(isPenghapusan&&!tanggalSKPenghapusan)return alert('Tanggal SK Penghapusan wajib diisi.');
   if(isPenghapusan&&!alasanPenghapusan)return alert('Pilih alasan penghapusan.');
-  if(isPenghapusan&&!jenisDokumenPenghapusan)return alert('Pilih jenis dokumen bukti penghapusan.');
+  if(isPenghapusan&&!jenisDokumenPenghapusan)return alert('Jenis dokumen bukti tidak dapat ditentukan. Periksa alasan penghapusan.');
   if(isPenghapusan&&!nomorDokumenBukti)return alert('Nomor dokumen bukti penghapusan wajib diisi.');
   if(isPenghapusan&&!tanggalDokumenBukti)return alert('Tanggal dokumen bukti penghapusan wajib diisi.');
-  if(isPenghapusan&&jenisDokumenPenghapusan==='lainnya'&&!jenisDokumenPenghapusanLainnya)return alert('Isi nama jenis dokumen lainnya.');
   if(isHibah&&!pihakPemberi)return alert('Nama pihak pemberi hibah wajib diisi.');
   if(k==='aset_mp'&&(j.asal==='sewa'||j.asal==='pinjam')&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),jenisPihak=j.asal==='sewa'?/Sewa/i:/Pinjam Pakai/i,kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&jenisPihak.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
   if(k==='aset_mp'&&j.asal==='sewa'&&!pihakPemanfaat)return alert('Nama penyewa wajib diisi untuk pengembalian aset dari Sewa.');
-  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:tanggalMutasi,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,pihakPemberi:pihakPemberi,alasanPenghapusan:isPenghapusan?alasanPenghapusan:null,nomorSKPenghapusan:isPenghapusan?nomorSKPenghapusan:null,tanggalSKPenghapusan:isPenghapusan?tanggalSKPenghapusan:null,jenisDokumenPenghapusan:isPenghapusan?(jenisDokumenPenghapusan==='lainnya'?'lainnya':jenisDokumenPenghapusan):null,jenisDokumenPenghapusanLainnya:isPenghapusan?jenisDokumenPenghapusanLainnya:'',nomorDokumenBukti:isPenghapusan?nomorDokumenBukti:null,tanggalDokumenBukti:isPenghapusan?tanggalDokumenBukti:null,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
+  var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:txId,tgl:tanggalMutasi,dok:document.getElementById('mdok').value,ur:ur,jns:j.l,asal:j.asal||null,pihakPemanfaat:pihakPemanfaat,pihakPemberi:pihakPemberi,alasanPenghapusan:isPenghapusan?alasanPenghapusan:null,nomorSKPenghapusan:isPenghapusan?nomorSKPenghapusan:null,tanggalSKPenghapusan:isPenghapusan?tanggalSKPenghapusan:null,jenisDokumenPenghapusan:isPenghapusan?jenisDokumenPenghapusan:null,jenisDokumenPenghapusanLainnya:'',nomorDokumenBukti:isPenghapusan?nomorDokumenBukti:null,tanggalDokumenBukti:isPenghapusan?tanggalDokumenBukti:null,t:j.a==='t'?nil:0,k:j.a==='k'?nil:0,desimal:desimal,nilRaw:nilRaw,to:isInternal?targetKey:(j.to||null),toSkpdId:destId,internalReclass:isInternal,namaTujuan:namaTujuan};
   if(existing&&existing.transferId){Object.keys(db.dataSkpd).forEach(function(sid){if(String(sid)===String(db.id.skpd))return;var other=ensureSkpdData(sid).mut[k];for(var q=other.length-1;q>=0;q--)if(other[q].transferId===existing.transferId)other.splice(q,1);});}
   if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
   if(isTransfer){var dest=ensureSkpdData(destId);dest.mut[k].push({id:obj.id+'-IN',transferId:txId,transferRole:'IN',fromSkpdId:db.id.skpd,tgl:obj.tgl,dok:obj.dok,ur:obj.ur,jns:'Transfer Masuk (Mutasi Antar-SKPD)',t:nil,k:0,desimal:desimal,nilRaw:nilRaw,paired:true});obj.transferRole='OUT';}
