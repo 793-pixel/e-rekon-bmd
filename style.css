@@ -83,8 +83,8 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
     color: #000;
     background: #fff;
   }
-  .pg { page-break-after:always; break-after:page; min-height:271mm; box-sizing:border-box; }
-  .pg:last-of-type { page-break-after:auto; break-after:auto; }
+  .pg { page-break-after:always; break-after:page; min-height:0; height:auto; box-sizing:border-box; }
+  #print-area > .pg:last-child { page-break-after:auto; break-after:auto; }
 
   /* RESET GARIS BAWAAN LAYAR */
   #print-area table, #print-area th, #print-area td {
