@@ -2479,7 +2479,7 @@ function buildLampMatriks(la, ttd) {
         uraian = uraian.replace(/[.。]$/, '').replace(/:$/, '');
         var gabungan = {
           ur: uraian + ':',
-          uraianTunggal: String(it.ur || '').trim(),
+          uraianTunggal: labelUraianMutasiPDF(x),
           nil: 0,
           desimal: it.desimal || 2,
           rincian: []
