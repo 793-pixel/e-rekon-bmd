@@ -234,8 +234,11 @@ function getJnsList(k) {
   if (k==='persediaan') return JNS.persediaan;
   if (k==='aset_mp') return JNS_KEMBALI_MP;
   if (k==='aset_rb') return JNS_PEMULIHAN_RB;
-  if (k==='aset_tb') return JNS.tetap.filter(function(j){ return j.to!==k; });
-  return JNS.tetap;
+  var list = k==='aset_tb' ? JNS.tetap.filter(function(j){ return j.to!==k; }) : JNS.tetap.slice();
+  if (['kib_b','kib_c','kib_e','kib_f'].indexOf(k)>=0) {
+    list.push({ l:'Reklasifikasi Keluar ke Aset Ekstrakomptabel', a:'k', ekstrakomptabel:true });
+  }
+  return list;
 }
 function formatTanggalDok(s) {
   if (!s) return '';
