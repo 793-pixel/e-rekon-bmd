@@ -511,7 +511,7 @@ function vDash() {
   function barisSaldoDash(label,r){
     return '<div class="saldo-kib-row"><div class="saldo-kib-value">'+saldoDash(r.aw)+'</div><div class="saldo-kib-label">'+escapeHtmlApp(label)+'</div><div class="saldo-kib-value">'+saldoDash(r.ap)+'</div></div>';
   }
-  var kibHtml=kib.map(function(a){var r=rekaps[a.k];kibAwal+=r.aw;kibAkhir+=r.ap;return barisSaldoDash(a.nm.replace(/ \\(KIB [A-F]\\)/,''),r);}).join('');
+  var kibHtml=kib.map(function(a){var r=rekaps[a.k];kibAwal+=r.aw;kibAkhir+=r.ap;return barisSaldoDash(a.nm.replace(/ \(KIB [A-F]\)/,''),r);}).join('');
   var asetLainnya=[
     {k:'aset_rb',label:'Aset Rusak Berat'},
     {k:'aset_tb',label:'ATB'},
