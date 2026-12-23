@@ -2120,8 +2120,7 @@ function labelUraianMutasiPDF(x) {
   // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
   if (/Reklasifikasi Keluar ke Aset Ekstrakomptable/i.test(x.jns || '')) {
     var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
-    var uraianEkstra = 'Reklasifikasi keluar ke Aset Ekstrakomptable – ' + uraian + ' dicatat sebagai aset ekstrakomptabel di luar neraca';
-    if (noEkstra || tglEkstra) uraianEkstra += ' berdasarkan dokumen' + (noEkstra ? ' Nomor ' + noEkstra : '') + (tglEkstra ? ' tanggal ' + formatTanggalDok(tglEkstra) : '');
+    var uraianEkstra = 'Reklasifikasi keluar ke Aset Ekstrakomptabel atas buku umum karena nilai perolehannya tidak memenuhi batas minimum kapitalisasi aset tetap';
     return uraianEkstra + '.';
   }
   if (x.internalReclass) {
