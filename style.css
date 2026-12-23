@@ -991,3 +991,43 @@ button,.btn,.nav,.quick{touch-action:manipulation}
 @media (max-width:900px) {
   #loginScreen .login-description-space { flex:0 0 12px; min-height:12px; }
 }
+
+
+/* Komposisi saldo dashboard: saldo awal | kelompok aset | saldo akhir */
+.saldo-komposisi-card{grid-column:1/-1;min-width:0}
+.saldo-komposisi-card .ch{margin-bottom:14px}
+.saldo-kib-columns,.saldo-kib-row,.saldo-kib-total{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.82fr) minmax(0,1fr);
+  align-items:center;gap:10px
+}
+.saldo-kib-columns{margin-bottom:9px}
+.saldo-kib-columns>div{background:#dceaf7;color:#173d68;padding:10px 12px;border-radius:7px;font-size:11px;font-weight:800;text-transform:uppercase}
+.saldo-kib-columns>div:first-child{text-align:left}
+.saldo-kib-columns>div:nth-child(2){text-align:center}
+.saldo-kib-columns>div:last-child{text-align:right}
+.saldo-kib-section{border:1px solid #e2eaf4;border-radius:10px;overflow:hidden;margin-top:12px}
+.saldo-kib-section-title{padding:11px 14px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px}
+.saldo-tetap .saldo-kib-section-title{background:#245a8d}
+.saldo-lainnya .saldo-kib-section-title{background:#23634d}
+.saldo-kib-row{padding:9px 12px;border-bottom:1px solid #edf1f7;min-height:42px}
+.saldo-kib-row:nth-child(odd){background:#fbfdff}
+.saldo-kib-value{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.saldo-kib-row .saldo-kib-value:first-child{text-align:left}
+.saldo-kib-row .saldo-kib-value:last-child{text-align:right}
+.saldo-kib-label{text-align:center;font-size:12px;font-weight:650;color:#294765}
+.saldo-kib-total{padding:11px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.saldo-tetap .saldo-kib-total{background:#dceaf7;color:#173d68}
+.saldo-lainnya .saldo-kib-total{background:#ddf0e6;color:#174b38}
+.saldo-kib-total>div:first-child{text-align:left;font-size:12px;white-space:nowrap}
+.saldo-kib-total>div:last-child{text-align:right;font-size:12px;white-space:nowrap}
+.saldo-kib-total-label{text-align:center;font-size:11px;letter-spacing:.2px}
+.saldo-kib-note{font-size:10px;color:#8393a8;margin:12px 0 0}
+@media(max-width:760px){
+ .saldo-kib-columns,.saldo-kib-row,.saldo-kib-total{grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr);gap:5px}
+ .saldo-kib-columns>div{padding:8px 5px;font-size:9px}
+ .saldo-kib-row{padding:9px 6px}
+ .saldo-kib-value,.saldo-kib-total>div:first-child,.saldo-kib-total>div:last-child{font-size:9px}
+ .saldo-kib-label{font-size:10px;overflow-wrap:anywhere}
+ .saldo-kib-total{padding:10px 6px}
+ .saldo-kib-total-label{font-size:9px}
+}
