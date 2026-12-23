@@ -2117,6 +2117,13 @@ function labelUraianMutasiPDF(x) {
     if (tglHibah) hibah += ' tgl : ' + formatTanggalDok(tglHibah);
     return hibah + '.';
   }
+  // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
+  if (/Reklasifikasi Keluar ke Aset Ekstrakomptable/i.test(x.jns || '')) {
+    var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
+    var uraianEkstra = 'Reklasifikasi keluar ke Aset Ekstrakomptable – ' + uraian + ' dicatat sebagai aset ekstrakomptabel di luar neraca';
+    if (noEkstra || tglEkstra) uraianEkstra += ' berdasarkan dokumen' + (noEkstra ? ' Nomor ' + noEkstra : '') + (tglEkstra ? ' tanggal ' + formatTanggalDok(tglEkstra) : '');
+    return uraianEkstra + '.';
+  }
   if (x.internalReclass) {
     var asalKel=String(x.sourceGroup||assetLabel(x.sourceKey)||'Kelompok Aset Asal');
     var tujuanKel=String(x.targetGroup||assetLabel(x.to)||'Kelompok Aset Tujuan');
