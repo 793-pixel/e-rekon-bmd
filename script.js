@@ -2437,7 +2437,7 @@ function buildLampMatriks(la, ttd) {
         x.tanggalDokumenBukti || '', x.alasanPenghapusan || '',
         x.pihakPemberi || '', x.pihakPemanfaat || '', x.jenisPemanfaatan || '',
         x.to || '', x.asal || '', x.sourceKey || '', x.targetKey || '',
-        x.sourceGroup || '', x.targetGroup || '', x.namaTujuan || '',
+        x.sourceGroup || '', x.targetGroup || '',
         x.toSkpdId || '', x.fromSkpdId || '', x.transferRole || '',
         !!x.internalReclass, !!x.paired
       ]);
@@ -2461,7 +2461,8 @@ function buildLampMatriks(la, ttd) {
       }
       kelompok[kunci].nil += it.nil;
       kelompok[kunci].desimal = Math.max(kelompok[kunci].desimal || 2, it.desimal || 2);
-      kelompok[kunci].rincian.push({ nama:String(x.ur || '-'), nilai:it.nil, desimal:it.desimal || 2 });
+      var namaRincian = x.internalReclass ? (String(x.namaAsal || x.ur || '-') + ' menjadi ' + String(x.namaTujuan || '-')) : String(x.ur || '-');
+      kelompok[kunci].rincian.push({ nama:namaRincian, nilai:it.nil, desimal:it.desimal || 2 });
     });
     return hasil;
   }
