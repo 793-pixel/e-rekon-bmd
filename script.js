@@ -244,7 +244,7 @@ function formatTanggalDok(s) {
   if (!s) return '';
   var nilai = String(s).trim();
   var p = nilai.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/);
-  var namaBulan = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+  var namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   if (p) {
     var tahun = p[1], bulanAngka = Number(p[2]), hari = Number(p[3]);
     if (bulanAngka >= 1 && bulanAngka <= 12) return hari + ' ' + namaBulan[bulanAngka - 1] + ' ' + tahun;
@@ -2411,7 +2411,7 @@ function buildLampMatriks(la, ttd) {
     var kunci = JSON.stringify([alasan,jenisBukti,noSK,tglSK,noBukti,tglBukti]);
     if (!kelompokPenghapusan[kunci]) {
       kelompokPenghapusan[kunci] = {
-        ur:'Penghapusan atas aset di bawah ini berdasarkan Keputusan Wali Kota Sungai Penuh Nomor ' + noSK + ' tanggal ' + tglSK + ' ' + (alasanMapGabung[alasan] || 'karena dilakukan penghapusan') + ' berdasarkan ' + jenisBukti + ' Nomor ' + noBukti + ' tanggal ' + tglBukti + '.',
+        ur:'Penghapusan atas aset-aset berikut dilakukan berdasarkan Keputusan Wali Kota Sungai Penuh Nomor ' + noSK + ' tanggal ' + tglSK + ' ' + (alasanMapGabung[alasan] || 'karena dilakukan penghapusan') + ' berdasarkan ' + jenisBukti + ' Nomor ' + noBukti + ' tanggal ' + tglBukti + ':',
         nil:0, desimal:it.desimal, rincian:[]
       };
       lKGabung.push(kelompokPenghapusan[kunci]);
@@ -2422,12 +2422,14 @@ function buildLampMatriks(la, ttd) {
   });
   lK = lKGabung;
 
-  function uraianMutasiKurangHTML(it) {
-    var html = escapeHtmlApp(it.ur);
+  function barisMutasiKurangHTML(it, nomor) {
+    var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
     if (it.rincian && it.rincian.length) {
-      html += '<div style="margin-top:5px;">' + it.rincian.map(function(r, idx) {
-        return '<div style="display:flex;gap:8px;justify-content:space-between;padding:1px 0;"><span style="flex:1;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</span><span style="white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</span></div>';
-      }).join('') + '</div>';
+      html += it.rincian.map(function(r, idx) {
+        return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
+      }).join('');
+    } else {
+      html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>';
     }
     return html;
   }
@@ -2489,9 +2491,9 @@ function buildLampMatriks(la, ttd) {
     var headK = lK.slice(0, -1), lastK = lK[lK.length - 1];
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI KURANG</td><td align="right">' + rp2(totK,digitMutasi(allRows,'k')) + '</td></tr>' +
-      headK.map(function(it, i) { return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (it.rincian ? '' : (i + 1)) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + uraianMutasiKurangHTML(it) + '</td><td align="right" style="vertical-align:top;">' + (it.rincian ? '' : rp2(it.nil,it.desimal)) + '</td></tr>'; }).join('') +
+      headK.map(function(it, i) { return barisMutasiKurangHTML(it, i + 1); }).join('') +
       '</table><div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
-      '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (lastK.rincian ? '' : lK.length) + '</td><td style="padding:2px 6px;vertical-align:top;">'  + uraianMutasiKurangHTML(lastK) + '</td><td align="right" style="vertical-align:top;">' + (lastK.rincian ? '' : rp2(lastK.nil,lastK.desimal)) + '</td></tr></table>' +
+      barisMutasiKurangHTML(lastK, lK.length) + '</table>' +
       (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
     ttdSudahGabung = true;
   }
