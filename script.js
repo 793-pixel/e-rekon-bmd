@@ -2531,6 +2531,7 @@ function buildLampMatriks(la, ttd) {
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
       lT.map(function(it, i) {
+        if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+(i+1)+'</td><td style="padding:2px 6px;vertical-align:top;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
         var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
         rows += it.rincian.map(function(r, idx) {
           return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
