@@ -662,6 +662,7 @@ window.addMut = function(k) {
   var isPenghapusan=j.l==='Penghapusan / Pemindahtanganan';
   if(isPenghapusan&&!alasanPenghapusan)return alert('Pilih alasan penghapusan.');
   if(isPenghapusan&&!jenisDokumenPenghapusan)return alert('Pilih jenis dokumen dasar penghapusan.');
+  if(isPenghapusan&&!document.getElementById('mdok').value.trim())return alert('Nomor dokumen dasar penghapusan wajib diisi.');
   if(isPenghapusan&&jenisDokumenPenghapusan==='lainnya'&&!jenisDokumenPenghapusanLainnya)return alert('Isi nama jenis dokumen lainnya.');
   if(isHibah&&!pihakPemberi)return alert('Nama pihak pemberi hibah wajib diisi.');
   if(k==='aset_mp'&&(j.asal==='sewa'||j.asal==='pinjam')&&!pihakPemanfaat){var namaCari=ur.toLowerCase(),jenisPihak=j.asal==='sewa'?/Sewa/i:/Pinjam Pakai/i,kandidatPihak=[];['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'].forEach(function(sk){(db.mut[sk]||[]).forEach(function(tx){if(tx.to==='aset_mp'&&jenisPihak.test(tx.jns||'')&&String(tx.ur||'').trim().toLowerCase()===namaCari&&tx.pihakPemanfaat)kandidatPihak.push(String(tx.pihakPemanfaat).trim());});});var unikPihak=kandidatPihak.filter(function(v,i,a){return a.indexOf(v)===i;});if(unikPihak.length===1)pihakPemanfaat=unikPihak[0];}
