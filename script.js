@@ -2321,6 +2321,19 @@ function labelUraianMutasiPDF(x) {
     if (tglHibah) hibah += ' tgl : ' + formatTanggalDok(tglHibah);
     return hibah + '.';
   }
+  // Narasi umum Mutasi Tambah: tetap lengkap meskipun hanya satu aset atau dokumennya berbeda.
+  if (Number(x.t || 0) > 0) {
+    var jenisTambahTunggal = String(x.jns || 'Mutasi Tambah').trim();
+    var narasiTambahTunggal = 'Mutasi tambah berupa ' + jenisTambahTunggal + ' atas ' + uraian;
+    var jenisDokTambahTunggal = String(x.jenisDokumen || x.jenisDok || '').trim();
+    var nomorTambahTunggal = String(x.dok || '').trim();
+    var tanggalTambahTunggal = x.tgl ? formatTanggalDok(x.tgl) : '';
+    if (jenisDokTambahTunggal) narasiTambahTunggal += ' berdasarkan ' + jenisDokTambahTunggal;
+    else if (nomorTambahTunggal || tanggalTambahTunggal) narasiTambahTunggal += ' berdasarkan dokumen';
+    if (nomorTambahTunggal) narasiTambahTunggal += ' Nomor ' + nomorTambahTunggal;
+    if (tanggalTambahTunggal) narasiTambahTunggal += ' tanggal ' + tanggalTambahTunggal;
+    return narasiTambahTunggal + '.';
+  }
   // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
   if (/Reklasifikasi Keluar ke Aset Ekstrakomptable/i.test(x.jns || '')) {
     var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
