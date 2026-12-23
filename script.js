@@ -2464,6 +2464,7 @@ function buildLampMatriks(la, ttd) {
           } else {
             uraian='Mutasi tambah berupa '+jenisTambah+' atas aset-aset berikut';
             if (x.jenisDokumen||x.jenisDok) uraian+=' berdasarkan '+String(x.jenisDokumen||x.jenisDok).trim();
+            else if (noTambah||tglTambah) uraian+=' berdasarkan dokumen';
           }
           if (noTambah) uraian+=(/BAST$/i.test(uraian)?' Nomor ':' Nomor ')+noTambah;
           if (tglTambah) uraian+=' tanggal '+tglTambah;
