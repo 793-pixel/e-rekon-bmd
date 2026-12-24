@@ -2351,7 +2351,7 @@ function labelUraianMutasiPDF(x) {
   }
   // Keterangan penerimaan pada lampiran Aset Rusak Berat.
   // Harus diperiksa sebelum x.to==='aset_rb' agar tidak tertangkap aturan reklasifikasi keluar.
-  if (x.jns==='Reklasifikasi Tambah dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
+  if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
     return 'Reklasifikasi Tambah ke Aset Rusak Berat – Reklas Aset '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
   }
   // Keterangan reklasifikasi keluar menuju Aset Rusak Berat.
@@ -2386,7 +2386,7 @@ function labelUraianMutasiPDF(x) {
     return 'Reklasifikasi Kurang ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' yang disewakan kepada ' + pihakSewa + ' berdasarkan BAST Nomor ' + noSewa + ' tanggal ' + tglSewa + '.';
   }
   // Metadata yang sama ikut tampil pada lampiran Aset Lain-lain.
-  if (x.jns === 'Reklasifikasi Tambah dari Aset Tetap' && (x.jenisPemanfaatan || x.pihakPemanfaat)) {
+  if (x.jns === 'Reklasifikasi Masuk dari Aset Tetap' && (x.jenisPemanfaatan || x.pihakPemanfaat)) {
     var jnsPem = String(x.jenisPemanfaatan || 'Pemanfaatan').trim();
     uraian = 'Pemanfaatan ' + uraian + ' melalui ' + jnsPem + (x.pihakPemanfaat ? ' oleh ' + String(x.pihakPemanfaat).trim() : '');
     var no2 = String(x.dok || '').trim(), tgl2 = x.tgl || '';
