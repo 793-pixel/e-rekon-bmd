@@ -1222,3 +1222,27 @@ button,.btn,.nav{touch-action:manipulation}
 /* Tanda centang Selesai dibuat lebih kokoh dan mudah terlihat. */
 #monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:27px;height:27px;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:21px;height:21px;stroke-width:3.7}}
+
+/* Penyempurnaan panel Monitoring Rekonsiliasi sisi Operator */
+#monitoringSummary .operator-monitoring-status{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:10px;align-items:stretch}
+#monitoringSummary .operator-monitoring-main{padding:13px 14px;border:1px solid #dce8f6;border-radius:11px;background:linear-gradient(145deg,#f7faff,#edf4fc);gap:8px}
+#monitoringSummary .operator-monitoring-label{font-size:9px;letter-spacing:.55px;color:#71839b}
+#monitoringSummary .operator-status-pill{padding:6px 11px;font-size:11px;font-weight:700;line-height:1.2}
+#monitoringSummary .operator-monitoring-name{font-size:12px;line-height:1.4;color:#243b58}
+#monitoringSummary .operator-monitoring-meta{gap:9px}
+#monitoringSummary .operator-monitoring-meta>div{padding:11px 12px;border:1px solid #e4ebf3;border-radius:10px;background:#fff;box-shadow:0 2px 6px #183a5c08}
+#monitoringSummary .operator-monitoring-meta small,#monitoringSummary .operator-monitoring-note small{font-size:9px;letter-spacing:.35px;color:#71839b}
+#monitoringSummary .operator-monitoring-meta b{font-size:10px;line-height:1.45;margin-top:7px;color:#263b55}
+#monitoringSummary .operator-monitoring-note{grid-column:1/-1;padding:10px 12px;border:1px solid #e7edf5;border-radius:10px;background:#fbfcfe}
+#monitoringSummary .operator-monitoring-note p{font-size:11px;line-height:1.5;color:#475569;margin:5px 0 0}
+@media(max-width:760px){
+ #monitoringSummary .operator-monitoring-status{grid-template-columns:minmax(0,1fr);gap:8px}
+ #monitoringSummary .operator-monitoring-main{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:7px;padding:11px 12px}
+ #monitoringSummary .operator-monitoring-label{grid-column:1/-1}
+ #monitoringSummary .operator-status-pill{justify-self:start}
+ #monitoringSummary .operator-monitoring-name{grid-column:1/-1;width:auto;font-size:11px}
+ #monitoringSummary .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #monitoringSummary .operator-monitoring-meta>div{padding:9px 10px}
+ #monitoringSummary .operator-monitoring-meta b{font-size:9px;overflow-wrap:anywhere}
+ #monitoringSummary .operator-monitoring-note{grid-column:1/-1;padding:9px 10px}
+}
