@@ -280,6 +280,10 @@
           call(name,[token].concat(args||[]),success,failure);
         };
         window.EREKON_RECORD_PRINT=function(reportName){if(!token)return;call('apiRecordPrint',[token,reportName],function(){},function(err){console.warn('Audit cetak tidak tercatat:',err);});};
+        window.EREKON_GET_AUDIT_LOG=function(limit,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiGetAuditLog',[token,limit||100],success,failure);};
+        window.EREKON_GET_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminGetReconciliationStatuses',[token,period],success,failure);};
+        window.EREKON_SUBMIT_RECON=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiSubmitReconciliation',[token,skpdId,period],success,failure);};
+        window.EREKON_VERIFY_RECON=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyReconciliation',[token,skpdId,period,decision,note||''],success,failure);};
         window.EREKON_CURRENT_USER=user; var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; var masterNav=document.getElementById('group-master'); if(masterNav) masterNav.style.display=user.role==='admin'?'':'none'; window.EREKON_CURRENT_USER=user;
         var bar=document.querySelector('.bar-actions');
         document.querySelectorAll('.optional-action').forEach(function(control){control.style.display=user.role==='admin'?'':'none';});
@@ -317,7 +321,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=workspace-skpd-switch-20261224';
+        sc.src='./script.js?v=workflow-submenus-20261224';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
