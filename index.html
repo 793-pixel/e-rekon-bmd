@@ -180,6 +180,22 @@
         display:none!important;
       }
     }
+    .notification-wrap{position:relative;display:inline-flex;align-items:center}
+    .notification-toggle{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid #d7e2ef;border-radius:11px;background:#fff;color:#175da8;cursor:pointer}
+    .notification-toggle:hover{background:#edf5ff;border-color:#9fc5ed}
+    .notification-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .notification-count{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#dc3545;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+    .notification-count[hidden],.notification-panel[hidden]{display:none!important}
+    .notification-panel{position:absolute;z-index:1100;right:0;top:calc(100% + 9px);width:min(370px,calc(100vw - 28px));max-height:min(470px,70vh);overflow:auto;background:#fff;border:1px solid #dbe5f1;border-radius:13px;box-shadow:0 16px 40px #102f5030}
+    .notification-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #e8eef5;color:#173d6b;font-size:13px}
+    .notification-refresh{border:0;background:transparent;color:#1767b6;font-size:11px;font-weight:700;cursor:pointer}
+    .notification-item{padding:12px 14px;border-bottom:1px solid #eef2f7;font-size:12px;line-height:1.5}
+    .notification-item:last-child{border-bottom:0}
+    .notification-item b{display:block;color:#173d6b;margin-bottom:3px}
+    .notification-item small{display:block;color:#8190a4;margin-top:5px}
+    .notification-item.warning{border-left:3px solid #d97706}.notification-item.success{border-left:3px solid #15956b}.notification-item.info{border-left:3px solid #2875c7}
+    .notification-empty{padding:18px 14px;margin:0;color:#718096;font-size:12px}
+    @media(max-width:760px){.notification-toggle{width:36px;height:36px}.notification-panel{right:-44px;top:calc(100% + 7px)}}
     .auth-overlay{position:fixed;inset:0;z-index:9999;background:#f3f7fc;display:grid;place-items:center;padding:20px}
     .auth-card{width:min(440px,100%);background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:28px;box-shadow:0 16px 45px #17385b18}
     .auth-card h2{color:#1456a0;margin:0 0 8px}.auth-card p{font-size:13px;color:#64748b}
@@ -281,6 +297,7 @@
         };
         window.EREKON_RECORD_PRINT=function(reportName){if(!token)return;call('apiRecordPrint',[token,reportName],function(){},function(err){console.warn('Audit cetak tidak tercatat:',err);});};
         window.EREKON_GET_AUDIT_LOG=function(limit,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiGetAuditLog',[token,limit||100],success,failure);};
+        window.EREKON_GET_MY_RECON_STATUS=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetOwnReconciliationStatus",[token,skpdId,period],success,failure);};
         window.EREKON_GET_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminGetReconciliationStatuses',[token,period],success,failure);};
         window.EREKON_SUBMIT_RECON=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiSubmitReconciliation',[token,skpdId,period],success,failure);};
         window.EREKON_VERIFY_RECON=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyReconciliation',[token,skpdId,period,decision,note||''],success,failure);};
@@ -290,6 +307,12 @@
         if(bar){
           var saveInfo=document.createElement('span');saveInfo.id='cloudSaveStatus';saveInfo.className='cloud-save-status';saveInfo.textContent='Terhubung ke Supabase';bar.prepend(saveInfo);
           var retry=document.createElement('button');retry.id='cloudSaveRetry';retry.className='btn';retry.textContent='Coba Simpan';retry.style.display='none';retry.onclick=function(){retry.disabled=true;flushSave();};bar.prepend(retry);
+          var notifWrap=document.createElement('div');notifWrap.className='notification-wrap';
+          var notifButton=document.createElement('button');notifButton.type='button';notifButton.className='notification-toggle';notifButton.setAttribute('aria-label','Buka pusat notifikasi');notifButton.title='Notifikasi';notifButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-count" id="notificationCount" hidden>0</span>';
+          var notifPanel=document.createElement('section');notifPanel.className='notification-panel';notifPanel.id='notificationPanel';notifPanel.hidden=true;notifPanel.innerHTML='<div class="notification-head"><b>Notifikasi</b><button type="button" class="notification-refresh" onclick="window.muatNotifikasi&&window.muatNotifikasi(true)">Muat ulang</button></div><div id="notificationList" class="notification-list"><p class="notification-empty">Memuat notifikasi...</p></div>';
+          notifButton.onclick=function(event){event.stopPropagation();notifPanel.hidden=!notifPanel.hidden;if(!notifPanel.hidden&&window.muatNotifikasi)window.muatNotifikasi(true);};
+          notifPanel.addEventListener('click',function(event){event.stopPropagation();});
+          notifWrap.appendChild(notifButton);notifWrap.appendChild(notifPanel);bar.appendChild(notifWrap);
           var menuWrap=document.createElement('div');menuWrap.className='account-menu-wrap';
           var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
           var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
@@ -316,12 +339,14 @@
           menuButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
           menu.addEventListener('click',function(event){event.stopPropagation();});
           document.addEventListener('click',function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');});
+          document.addEventListener("click",function(){notifPanel.hidden=true;});
+          document.addEventListener("keydown",function(event){if(event.key==="Escape")notifPanel.hidden=true;});
           document.addEventListener('keydown',function(event){if(event.key==='Escape'){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}});
         }
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=delete-operator-account-verified-20261224';
+        sc.src='./script.js?v=notifications-center-20261224';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
