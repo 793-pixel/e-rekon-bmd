@@ -677,13 +677,13 @@ window.muatNotifikasi=function(){
     window.EREKON_GET_MY_RECON_STATUS(db.id.skpd,period,function(x){
       var status=x.status||"belum_mulai",items=[];
       if(status==="perlu_perbaikan")items.push({kind:"warning",title:"Pengajuan perlu diperbaiki",message:"Admin mengembalikan rekonsiliasi "+(x.skpd&&x.skpd.nama||"SKPD aktif")+". Perbaiki data sebelum mengajukan ulang.",note:x.note||"Admin belum memberikan catatan.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
-      else if(status==="selesai")items.push({kind:"success",title:"Rekonsiliasi disetujui",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" telah disetujui Admin.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
+      else if(status==="selesai")items.push({kind:"success",title:"Rekonsiliasi disetujui",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" telah disetujui Admin. Silahkan Cetak BA Rekon.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
       else if(status==="menunggu_verifikasi")items.push({kind:"info",title:"Menunggu verifikasi",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" sedang diperiksa Admin.",when:x.submitted_at?new Date(x.submitted_at).toLocaleString("id-ID"):period});
       show(items);
       var notice=document.getElementById("operatorReconNotice");
       if(notice){
         if(status==="perlu_perbaikan")notice.innerHTML='<div class="notification-item warning"><b>Perlu Perbaikan</b>Pengajuan dikembalikan oleh Admin.<div style="margin-top:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(x.note||"Tidak ada catatan.")+'</div></div>';
-        else if(status==="selesai")notice.innerHTML='<div class="notification-item success"><b>Rekonsiliasi Selesai</b>Pengajuan telah disetujui Admin.</div>';
+        else if(status==="selesai")notice.innerHTML='<div class="notification-item success"><b>Rekonsiliasi Selesai</b>Pengajuan '+escapeHtmlApp(x.skpd&&x.skpd.nama||"SKPD aktif")+' telah disetujui Admin.<div style="margin-top:7px;font-weight:700;color:#13795b">Silahkan Cetak BA Rekon</div></div>';
         else if(status==="menunggu_verifikasi")notice.innerHTML='<div class="notification-item info"><b>Menunggu Verifikasi</b>Pengajuan sedang diperiksa Admin.</div>';
         else notice.innerHTML="";
         notice.style.display=notice.innerHTML?"block":"none";
