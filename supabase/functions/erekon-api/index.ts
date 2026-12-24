@@ -239,7 +239,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const snapshot = state.data as Record<string, unknown>;
       const identity = snapshot.id as Record<string, unknown>;
       const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
-      if (String(identity.skpd || "") !== skpdId || String(identity.per || "") !== period) {
+      const activePeriod = String(identity.per || "") + (String(identity.tgl || "").slice(0, 4) ? " " + String(identity.tgl).slice(0, 4) : "");
+      if (String(identity.skpd || "") !== skpdId || activePeriod !== period) {
         fail("Pilih SKPD dan periode yang aktif, lalu simpan perubahan sebelum mengajukan verifikasi.");
       }
       const skpd = skpdRows.find((row) => String(row.id) === skpdId);
@@ -417,7 +418,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const savedData = input.data as Record<string, unknown>;
         const savedIdentity = savedData.id as Record<string, unknown>;
         const activeSkpd = String(savedIdentity.skpd || "");
-        const activePeriod = String(savedIdentity.per || "");
+        const activePeriod = String(savedIdentity.per || "") + (String(savedIdentity.tgl || "").slice(0, 4) ? " " + String(savedIdentity.tgl).slice(0, 4) : "");
         if (activeSkpd && activePeriod) {
           const { error: workflowError } = await db.from("erekon_reconciliation_status").upsert({
             skpd_id: activeSkpd, period: activePeriod, status: "dalam_proses",
