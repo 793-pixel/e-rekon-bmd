@@ -2321,12 +2321,15 @@ function labelUraianMutasiPDF(x) {
     if (tglHibah) hibah += ' tgl : ' + formatTanggalDok(tglHibah);
     return hibah + '.';
   }
-  // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
-  if (/Reklasifikasi Kurang ke Aset Ekstrakomptabel/i.test(x.jns || '')) {
-    var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
+  // Kompatibilitas transaksi lama: label lama "Reklasifikasi Keluar ke Aset Ekstrakomptable"
+  // dan label baru harus sama-sama menghasilkan redaksi baku reklasifikasi kurang.
+  if (/Reklasifikasi\\s+(?:Kurang ke|Keluar ke)\\s+Aset\\s+Ekstrakomptab(?:el|le)/i.test(x.jns || '')) {
+    var noEkstra = String(x.dok || '').trim() || '[nomor]';
+    var tglEkstra = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
     var namaAsetEkstra = String(x.ur || '-').trim();
-    var uraianEkstra = 'Reklasifikasi Kurang ke Aset Ekstrakomptabel atas ' + namaAsetEkstra + ' karena nilai perolehannya tidak memenuhi batas minimum kapitalisasi aset tetap';
-    return uraianEkstra + '.';
+    return 'Reklasifikasi Kurang ke Aset Ekstrakomptabel atas ' + namaAsetEkstra +
+      ' karena nilai perolehannya tidak memenuhi batas minimum kapitalisasi aset tetap berdasarkan dokumen Nomor ' +
+      noEkstra + ' tanggal ' + tglEkstra + '.';
   }
   // Redaksi khusus reklasifikasi kurang dari KIB A-F ke Aset Tidak Berwujud.
   if (x.to === 'aset_tb' && x.internalReclass && !x.paired) {
