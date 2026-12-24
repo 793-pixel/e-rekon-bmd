@@ -1213,3 +1213,8 @@ button,.btn,.nav{touch-action:manipulation}
 #monitoringSummary .monitoring-metric-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0}
 #monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-width:0}
 @media(max-width:760px){#monitoringSummary .monitoring-metric{padding-left:25px}#monitoringSummary .monitoring-metric-icon{left:5px;width:17px;height:19px}#monitoringSummary .monitoring-metric-icon svg{width:17px;height:17px}}
+
+
+/* Centang pada kartu Selesai dibuat sedikit lebih besar dan tegas. */
+#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:24px;height:24px;stroke-width:2.8}
+@media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:19px;height:19px;stroke-width:2.6}}
