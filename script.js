@@ -662,7 +662,16 @@ window.muatNotifikasi=function(){
   list.innerHTML='<p class="notification-empty">Memuat notifikasi...</p>';
   function show(items){
     items=items||[];
-    if(count){count.textContent=String(items.length);count.hidden=!items.length;}
+    var panel=document.getElementById("notificationPanel");
+    var readKey="erekon_notifications_read_"+String(user.id||user.username||user.email||user.role||"user");
+    var signature=items.map(function(n){return [n.title||"",n.message||"",n.note||"",n.when||period].join("|");}).sort().join("||");
+    var seen="";
+    try{seen=localStorage.getItem(readKey)||"";}catch(_){}
+    if(panel&&!panel.hidden){
+      try{localStorage.setItem(readKey,signature);seen=signature;}catch(_){}
+    }
+    var unread=items.length>0&&signature!==seen;
+    if(count){count.textContent=unread?String(items.length):"0";count.hidden=!unread;}
     list.innerHTML=items.length?items.map(function(n){return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+'"><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+'<small>'+escapeHtmlApp(n.when||period)+'</small></article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
   }
   if(user.role==="admin"){
