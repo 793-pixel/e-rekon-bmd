@@ -255,7 +255,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         submitted_fingerprint: await sha256(JSON.stringify({
           skpdId, period,
           scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
-          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
         })),
         submitted_by: user.id, submitted_at: new Date().toISOString(),
         verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
@@ -283,7 +282,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const fingerprint = await sha256(JSON.stringify({
           skpdId, period,
           scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
-          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
         }));
         const changedAfterAction = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
         return { ...row, status: changedAfterAction ? "dalam_proses" : row.status };
@@ -312,7 +310,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const fingerprint = await sha256(JSON.stringify({
         skpdId, period,
         scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
-        identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
       }));
       if (!current.submitted_fingerprint || current.submitted_fingerprint !== fingerprint) {
         await db.from("erekon_reconciliation_status").update({
