@@ -538,6 +538,7 @@ function render() {
     if (masterShortcut) masterShortcut.remove();
   }
   syncActiveSkpdSelector();
+  if(window.muatNotifikasi)window.muatNotifikasi();
   initSaldoScroll();
 }
 
@@ -613,7 +614,7 @@ function vIdentitas() {
     '<div class="fg"><label>SKPD Aktif</label><input readonly value="'+escapeHtmlApp(skpd.nama||"Belum dipilih")+'"></div>'+
     '<div class="g2"><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div></div>'+
     '<div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==="SEMESTER I"?"selected":"")+'>SEMESTER I</option><option '+(db.id.per==="SEMESTER II"?"selected":"")+'>SEMESTER II</option><option '+(db.id.per==="TAHUNAN"?"selected":"")+'>TAHUNAN</option></select></div>'+
-    '<div class="divider"></div><h3>Identitas Para Pihak</h3><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(skpd.ka||skpd.kaNama||"")+'"></div><div class="fg"><label>NIP Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaNip||"")+'"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(skpd.pb||skpd.pbNama||"")+'"></div><div class="fg"><label>NIP Pengurus Barang</label><input readonly value="'+escapeHtmlApp(skpd.pbNip||"")+'"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kbNip)+'"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kaNip)+'"></div></div></div>'+
+    '<div id="operatorReconNotice" style="display:none;margin:14px 0"></div><div class="divider"></div><h3>Identitas Para Pihak</h3><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(skpd.ka||skpd.kaNama||"")+'"></div><div class="fg"><label>NIP Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaNip||"")+'"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(skpd.pb||skpd.pbNama||"")+'"></div><div class="fg"><label>NIP Pengurus Barang</label><input readonly value="'+escapeHtmlApp(skpd.pbNip||"")+'"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kbNip)+'"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kaNip)+'"></div></div></div>'+
     (admin?'<button class="btn" onclick="go(\'master_pejabat\')">Kelola Master Pejabat</button>':'<div style="margin-top:16px;padding:14px;background:#f1f6fc;border-radius:10px"><b>Pengajuan Verifikasi</b><p style="font-size:12px;color:#64748b">Pastikan data rekonsiliasi dan sembilan lampiran Paket BAR sudah diperiksa.</p><button class="btn btn-p" onclick="ajukanVerifikasi()">Ajukan Verifikasi</button></div>')+'</div>';
 }
 window.ajukanVerifikasi=function(){
@@ -654,6 +655,42 @@ window.muatAuditAktivitas=function(){
   window.EREKON_GET_AUDIT_LOG(200,function(rows){rows=Array.isArray(rows)?rows:[];target.innerHTML=rows.length?'<table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+escapeHtmlApp(x.at?new Date(x.at).toLocaleString("id-ID"):"-")+'</td><td><b>'+escapeHtmlApp(x.name||"Tidak dikenal")+'</b><br><small>'+escapeHtmlApp(x.username||"-")+'</small></td><td>'+escapeHtmlApp(x.action||"-")+'</td><td>'+escapeHtmlApp(x.module||"-")+'</td><td>'+escapeHtmlApp(x.detail||"-")+'</td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada catatan aktivitas.</p>';},function(err){target.innerHTML='<p style="color:#b91c1c;padding:12px">'+escapeHtmlApp(err&&err.message||"Audit gagal dimuat.")+'</p>';});
 };
 
+window.muatNotifikasi=function(){
+  var list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
+  if(!list)return;
+  var user=window.EREKON_CURRENT_USER||{},period=periodeRekonsiliasiAktif();
+  list.innerHTML='<p class="notification-empty">Memuat notifikasi...</p>';
+  function show(items){
+    items=items||[];
+    if(count){count.textContent=String(items.length);count.hidden=!items.length;}
+    list.innerHTML=items.length?items.map(function(n){return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+'"><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+'<small>'+escapeHtmlApp(n.when||period)+'</small></article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
+  }
+  if(user.role==="admin"){
+    if(!window.EREKON_GET_RECON_STATUSES){show([]);return;}
+    window.EREKON_GET_RECON_STATUSES(period,function(data){
+      var skpd={};(data.skpd||[]).forEach(function(x){skpd[String(x.id)]=x;});
+      var rows=(data.statuses||[]).filter(function(x){return ["menunggu_verifikasi","perlu_perbaikan","selesai"].indexOf(x.status)>=0;});
+      show(rows.map(function(x){var s=skpd[String(x.skpd_id)]||{},pending=x.status==="menunggu_verifikasi";return {kind:pending?"warning":(x.status==="selesai"?"success":"info"),title:pending?"Pengajuan menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),message:(s.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,note:x.status==="perlu_perbaikan"?(x.note||""):"",when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};}));
+    },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
+  }else{
+    if(!window.EREKON_GET_MY_RECON_STATUS||!db.id.skpd){show([]);return;}
+    window.EREKON_GET_MY_RECON_STATUS(db.id.skpd,period,function(x){
+      var status=x.status||"belum_mulai",items=[];
+      if(status==="perlu_perbaikan")items.push({kind:"warning",title:"Pengajuan perlu diperbaiki",message:"Admin mengembalikan rekonsiliasi "+(x.skpd&&x.skpd.nama||"SKPD aktif")+". Perbaiki data sebelum mengajukan ulang.",note:x.note||"Admin belum memberikan catatan.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
+      else if(status==="selesai")items.push({kind:"success",title:"Rekonsiliasi disetujui",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" telah disetujui Admin.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
+      else if(status==="menunggu_verifikasi")items.push({kind:"info",title:"Menunggu verifikasi",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" sedang diperiksa Admin.",when:x.submitted_at?new Date(x.submitted_at).toLocaleString("id-ID"):period});
+      show(items);
+      var notice=document.getElementById("operatorReconNotice");
+      if(notice){
+        if(status==="perlu_perbaikan")notice.innerHTML='<div class="notification-item warning"><b>Perlu Perbaikan</b>Pengajuan dikembalikan oleh Admin.<div style="margin-top:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(x.note||"Tidak ada catatan.")+'</div></div>';
+        else if(status==="selesai")notice.innerHTML='<div class="notification-item success"><b>Rekonsiliasi Selesai</b>Pengajuan telah disetujui Admin.</div>';
+        else if(status==="menunggu_verifikasi")notice.innerHTML='<div class="notification-item info"><b>Menunggu Verifikasi</b>Pengajuan sedang diperiksa Admin.</div>';
+        else notice.innerHTML="";
+        notice.style.display=notice.innerHTML?"block":"none";
+      }
+    },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
+  }
+};
 function vDash() {
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
   var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0,rekaps={};
@@ -670,7 +707,7 @@ function vDash() {
   var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
   var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rp(Number(z.x.t||0)+Number(z.x.k||0))+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
   var balance=totalSel===0;
-  return '<section class="hero"><h2>Selamat Datang di E-REKON BMD V.2</h2><p>Dashboard Pengelolaan Barang Milik Daerah · Pemerintah Kota Sungai Penuh</p><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
+  return '<div id="operatorReconNotice" style="display:none;margin-bottom:14px"></div><section class="hero"><h2>Selamat Datang di E-REKON BMD V.2</h2><p>Dashboard Pengelolaan Barang Milik Daerah · Pemerintah Kota Sungai Penuh</p><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
   '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rp(totalAkhir)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rp(totalTambah)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rp(totalKurang)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rp(totalSel))+'</div></div></div>'+
   '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo per KIB</h2><span class="bdg">KIB A–F</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+  '<div class="card"><div class="ch"><h2>Tren Mutasi Bulanan</h2><span style="font-size:10px;color:#8293a8">Tahun '+(db.id.tgl||'').slice(0,4)+'</span></div><div style="display:flex;gap:14px;font-size:10px;color:#70839b"><span><i class="dot" style="background:#2676c9"></i>Tambah</span><span><i class="dot" style="background:#f1a72b"></i>Kurang</span></div><div class="chart-bars">'+bars+'</div><p style="font-size:10px;color:#8393a8;margin:8px 0 0">Arahkan kursor ke batang grafik untuk melihat nilai mutasi.</p></div>'+
   '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi BMD</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rp(totalAwal)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rp(totalAkhir)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rp(totalSel)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>'+
