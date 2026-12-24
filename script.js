@@ -2321,19 +2321,6 @@ function labelUraianMutasiPDF(x) {
     if (tglHibah) hibah += ' tgl : ' + formatTanggalDok(tglHibah);
     return hibah + '.';
   }
-  // Narasi umum Mutasi Tambah: tetap lengkap meskipun hanya satu aset atau dokumennya berbeda.
-  if (Number(x.t || 0) > 0) {
-    var jenisTambahTunggal = String(x.jns || 'Mutasi Tambah').trim();
-    var narasiTambahTunggal = 'Mutasi tambah berupa ' + jenisTambahTunggal + ' atas ' + uraian;
-    var jenisDokTambahTunggal = String(x.jenisDokumen || x.jenisDok || '').trim();
-    var nomorTambahTunggal = String(x.dok || '').trim();
-    var tanggalTambahTunggal = x.tgl ? formatTanggalDok(x.tgl) : '';
-    if (jenisDokTambahTunggal) narasiTambahTunggal += ' berdasarkan ' + jenisDokTambahTunggal;
-    else if (nomorTambahTunggal || tanggalTambahTunggal) narasiTambahTunggal += ' berdasarkan dokumen';
-    if (nomorTambahTunggal) narasiTambahTunggal += ' Nomor ' + nomorTambahTunggal;
-    if (tanggalTambahTunggal) narasiTambahTunggal += ' tanggal ' + tanggalTambahTunggal;
-    return narasiTambahTunggal + '.';
-  }
   // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
   if (/Reklasifikasi Kurang ke Aset Ekstrakomptable/i.test(x.jns || '')) {
     var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
@@ -2413,12 +2400,25 @@ function labelUraianMutasiPDF(x) {
     var namaSkpd = skpd ? skpd.nama : (idSkpd ? 'ID SKPD ' + idSkpd : 'SKPD terkait');
     var noTransfer = String(x.dok || '').trim(), tglTransfer = x.tgl || '';
     if (!transferMasuk) {
-      return 'Reklasifikasi kurang dari mutasi antar-SKPD berupa ' + uraian + ' ke ' + namaSkpd + ' berdasarkan BAST Nomor ' + (noTransfer || '[nomor]') + ' tanggal ' + (tglTransfer ? formatTanggalDok(tglTransfer) : '[tanggal]') + '.';
+      return 'Reklasifikasi Kurang antar-SKPD berupa ' + uraian + ' ke ' + namaSkpd + ' berdasarkan BAST Nomor ' + (noTransfer || '[nomor]') + ' tanggal ' + (tglTransfer ? formatTanggalDok(tglTransfer) : '[tanggal]') + '.';
     }
     var kalimatTransfer = 'Mutasi tambah berupa ' + uraian + ' dari ' + namaSkpd + ' berdasarkan BAST';
     if (noTransfer) kalimatTransfer += ' No : ' + noTransfer;
     if (tglTransfer) kalimatTransfer += ' tgl : ' + formatTanggalDok(tglTransfer);
     return kalimatTransfer + '.';
+  }
+  // Narasi umum Mutasi Tambah: tetap lengkap meskipun hanya satu aset atau dokumennya berbeda.
+  if (Number(x.t || 0) > 0) {
+    var jenisTambahTunggal = String(x.jns || 'Mutasi Tambah').trim();
+    var narasiTambahTunggal = 'Mutasi tambah berupa ' + jenisTambahTunggal + ' atas ' + uraian;
+    var jenisDokTambahTunggal = String(x.jenisDokumen || x.jenisDok || '').trim();
+    var nomorTambahTunggal = String(x.dok || '').trim();
+    var tanggalTambahTunggal = x.tgl ? formatTanggalDok(x.tgl) : '';
+    if (jenisDokTambahTunggal) narasiTambahTunggal += ' berdasarkan ' + jenisDokTambahTunggal;
+    else if (nomorTambahTunggal || tanggalTambahTunggal) narasiTambahTunggal += ' berdasarkan dokumen';
+    if (nomorTambahTunggal) narasiTambahTunggal += ' Nomor ' + nomorTambahTunggal;
+    if (tanggalTambahTunggal) narasiTambahTunggal += ' tanggal ' + tanggalTambahTunggal;
+    return narasiTambahTunggal + '.';
   }
   return uraian;
 }
