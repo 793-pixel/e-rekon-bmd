@@ -2350,9 +2350,10 @@ function labelUraianMutasiPDF(x) {
     var noRek=String(x.dok||'').trim(), tglRek=x.tgl||'';
     if (x.sourceKey === 'kib_f' && x.paired) {
       var jenisDokMasukKDP=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
-      return 'Reklasifikasi Tambah dari Konstruksi Dalam Pengerjaan berupa '+namaTujuan+
-        ' menjadi Aset Tetap '+tujuanKel+' berdasarkan '+jenisDokMasukKDP+
-        ' Nomor '+(noRek||'[nomor]')+' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
+      return 'Reklasifikasi Tambah dari Konstruksi Dalam Pengerjaan atas '+namaTujuan+
+        ' karena telah selesai dibangun dan direklasifikasi menjadi '+tujuanKel+
+        ' berdasarkan '+jenisDokMasukKDP+' Nomor '+(noRek||'[nomor]')+
+        ' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
     }
     if (x.sourceKey && x.paired) {
       uraian='Reklasifikasi Tambah dari '+asalKel+' berupa '+namaTujuan+' yang berasal dari '+namaAsal;
@@ -2541,8 +2542,12 @@ function buildLampMatriks(la, ttd) {
             uraian='Reklasifikasi Kurang ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           }
         } else if (x.internalReclass && x.paired) {
-          uraian='Reklasifikasi Tambah dari '+String(x.sourceGroup||assetLabel(x.sourceKey)||'kelompok aset asal')+' atas aset-aset berikut yang menjadi '+String(x.targetGroup||'kelompok aset tujuan');
-          uraian+=' berdasarkan dokumen';
+          if (x.sourceKey==='kib_f') {
+            uraian='Reklasifikasi Tambah dari Konstruksi Dalam Pengerjaan atas aset-aset berikut karena telah selesai dibangun dan direklasifikasi menjadi '+String(x.targetGroup||assetLabel(x.targetKey)||'kelompok aset tujuan')+' berdasarkan '+String(x.jenisDokumen||x.jenisDok||'dokumen')+' Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
+          } else {
+            uraian='Reklasifikasi Tambah dari '+String(x.sourceGroup||assetLabel(x.sourceKey)||'kelompok aset asal')+' atas aset-aset berikut yang menjadi '+String(x.targetGroup||'kelompok aset tujuan');
+            uraian+=' berdasarkan dokumen';
+          }
         } else if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.targetKey==='aset_rb') {
           uraian='Reklasifikasi Tambah ke Aset Rusak Berat atas aset-aset berikut dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' karena dalam kondisi rusak berat';
         } else if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.targetKey==='aset_mp') {
