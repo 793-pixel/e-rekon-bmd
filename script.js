@@ -2323,7 +2323,7 @@ function labelUraianMutasiPDF(x) {
   }
   // Kompatibilitas transaksi lama: label lama "Reklasifikasi Keluar ke Aset Ekstrakomptable"
   // dan label baru harus sama-sama menghasilkan redaksi baku reklasifikasi kurang.
-  if (/Reklasifikasi\\s+(?:Kurang ke|Keluar ke)\\s+Aset\\s+Ekstrakomptab(?:el|le)/i.test(x.jns || '')) {
+  if (/Reklasifikasi\s+(?:Kurang ke|Keluar ke)\s+Aset\s+Ekstrakomptab(?:el|le)/i.test(x.jns || '')) {
     var noEkstra = String(x.dok || '').trim() || '[nomor]';
     var tglEkstra = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
     var namaAsetEkstra = String(x.ur || '-').trim();
