@@ -25,6 +25,7 @@
     apiAdminDeleteOperator: function (a) { return { action: 'adminDeleteOperator', token: a[0], userId: a[1] }; },
     apiAdminClearSimda: function (a) { return { action: 'adminClearSimda', token: a[0], expectedRevision: a[1] }; },
     apiGetAuditLog: function (a) { return { action: 'adminGetAuditLog', token: a[0], limit: a[1] }; },
+    apiAdminGetReconciliationNotifications: function (a) { return { action: 'adminGetReconciliationNotifications', token: a[0], limit: a[1] }; },
     apiSubmitReconciliation: function (a) { return { action: 'operatorSubmitReconciliation', token: a[0], skpdId: a[1], period: a[2] }; },
     apiOperatorGetOwnReconciliationStatus: function (a) { return { action: "operatorGetOwnReconciliationStatus", token: a[0], skpdId: a[1], period: a[2] }; },
     apiOperatorGetOwnReconciliationStatuses: function (a) { return { action: "operatorGetOwnReconciliationStatuses", token: a[0], period: a[1] }; },
