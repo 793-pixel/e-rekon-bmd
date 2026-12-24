@@ -2816,7 +2816,7 @@ function buildLampMatriks(la, ttd) {
   lK = kelompokkanMutasi(lK);
 
   function barisMutasiKurangHTML(it, nomor) {
-    if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+nomor+'</td><td style="padding:2px 6px;vertical-align:top;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
+    if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+nomor+'</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
     var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
     if (it.rincian && it.rincian.length) {
       html += it.rincian.map(function(r, idx) {
