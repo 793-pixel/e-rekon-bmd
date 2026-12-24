@@ -394,6 +394,46 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         "reconciliation", (decision === "approve" ? "Menyetujui " : "Mengembalikan ") + skpdId + " · " + period + (note ? " · " + note : ""));
       return { ok: true, status: nextStatus };
     }
+    case "adminGetReconciliationNotifications": {
+      await requireAdmin(token);
+      const limit = Math.max(1, Math.min(Number(input.limit) || 100, 300));
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data SKPD tidak dapat dimuat untuk notifikasi.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const skpdNames = new Map(skpdRows.map((row) => [String(row.id), String(row.nama || "SKPD")]));
+      const { data, error } = await db.from("erekon_audit_logs")
+        .select("occurred_at,display_name,username,action,detail")
+        .eq("module", "reconciliation")
+        .in("action", ["reconciliation_submitted", "reconciliation_approved", "reconciliation_returned"])
+        .order("occurred_at", { ascending: false }).limit(limit);
+      if (error) fail("Riwayat notifikasi rekonsiliasi gagal dimuat.", 500);
+      return (data || []).map((row) => {
+        const detail = String(row.detail || "");
+        const parts = detail.split(" · ");
+        const action = String(row.action || "");
+        const rawTarget = detail.replace(/^(Mengajukan verifikasi: |Menyetujui |Mengembalikan )/, "").split(" · ")[0];
+        const skpdName = skpdNames.get(rawTarget) || rawTarget || "SKPD";
+        const period = parts.length > 1 ? parts[1] : "";
+        const note = action === "reconciliation_returned" && parts.length > 2 ? parts.slice(2).join(" · ") : "";
+        const title = action === "reconciliation_submitted" ? "Pengajuan rekonsiliasi"
+          : action === "reconciliation_approved" ? "Rekonsiliasi disetujui"
+          : "Rekonsiliasi dikembalikan";
+        const verb = action === "reconciliation_submitted" ? "mengajukan rekonsiliasi"
+          : action === "reconciliation_approved" ? "menyetujui rekonsiliasi"
+          : "mengembalikan rekonsiliasi untuk diperbaiki";
+        return {
+          kind: action === "reconciliation_approved" ? "success" : action === "reconciliation_returned" ? "warning" : "info",
+          title,
+          message: skpdName + (period ? " · " + period : "") + " · " + verb + " oleh " + String(row.display_name || row.username || "Pengguna"),
+          note,
+          when: row.occurred_at,
+          actor: row.display_name || row.username || "Pengguna",
+          action,
+        };
+      });
+    }
     case "adminGetAuditLog": {
       await requireAdmin(token);
       const limit = Math.max(1, Math.min(Number(input.limit) || 100, 500));
