@@ -115,7 +115,7 @@ const { PDFDocument } = require("pdf-lib");
     assert.doesNotMatch(saldoBlock[0], /lbl:'Aset Lainnya', keys:\['aset_rb','aset_tb','aset_mp'\]/, "Saldo recap must not combine the three Aset Lainnya components");
     const printCss = fs.readFileSync("style.css", "utf8");
     assert.match(printCss, /#print-area > \.pg:last-child \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
-    assert.match(appSource, /<span class="print-user-footer"/, "print footer should remain present");
+    assert.doesNotMatch(appSource, /<span class="print-user-footer"/, "removed print footer must stay absent");
     assert.equal(await page.locator("#authForm input[type=password]").count(), 1, "password field should be present");
     assert.equal(await page.locator("#authForm button[type=submit]").count(), 1, "login submit button should be present");
     const tokenState = await page.evaluate(() => ({
@@ -274,9 +274,9 @@ const { PDFDocument } = require("pdf-lib");
     for (const label of ["Saldo Awal", "Saldo Akhir", "Tanah", "Peralatan dan Mesin", "Gedung dan Bangunan", "Jalan, Irigasi dan Jaringan", "Aset Tetap Lainnya", "Konstruksi Dalam Pengerjaan", "Aset Lainnya"]) {
       assert.ok(printState.texts.some((text) => text.includes(label)), "BAR appendix is missing: " + label);
     }
-    assert.equal(printState.footer, true, "print footer should be present in the generated package");
-    assert.equal(printState.footerText, "Dicetak oleh: Admin Uji", "print footer must show the configured printer identity");
-    assert.match(printState.footerStyle, /font:\s*7pt\s+Arial/i, "print footer must use Arial at 7pt");
+    assert.equal(printState.footer, false, "print footer should remain absent from the generated package");
+    assert.equal(printState.footerText, "", "generated package must not include printer identity text");
+    assert.equal(printState.footerStyle, "", "generated package must not include a printer footer style");
     assert.equal(printState.checkRows.length, 4, "both accumulated asset rows must remain in Saldo Awal and Saldo Akhir");
     assert.ok(printState.checkRows.every((row) => !/[✓✔☑☐]/.test(row) && !/Sesuai|Tidak Sesuai/.test(row)), "accumulated amortization/depreciation rows must not display checkmarks");
     assert.equal(popupCount, 0, "BAR printing must use the current window and must not open a new tab");
