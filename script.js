@@ -2544,7 +2544,7 @@ function buildLampMatriks(la, ttd) {
           } else if (x.transferRole==='IN' || (x.paired && x.fromSkpdId)) {
             var idSumberTambah=x.fromSkpdId;
             var skpdSumberTambah=(db.skpd||[]).find(function(sk){return String(sk.id)===String(idSumberTambah);});
-            uraian='Reklasifikasi Tambah berupa aset-aset berikut dari '+(skpdSumberTambah?skpdSumberTambah.nama:'SKPD terkait')+' berdasarkan BAST';
+            uraian='Mutasi tambah berupa aset-aset berikut dari '+(skpdSumberTambah?skpdSumberTambah.nama:'SKPD terkait')+' berdasarkan BAST';
           } else {
             uraian='Mutasi tambah berupa '+jenisTambah+' atas aset-aset berikut';
             if (x.jenisDokumen||x.jenisDok) uraian+=' berdasarkan '+String(x.jenisDokumen||x.jenisDok).trim();
