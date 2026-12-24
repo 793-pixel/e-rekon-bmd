@@ -1206,3 +1206,10 @@ button,.btn,.nav{touch-action:manipulation}
 #monitoringSummary .monitoring-metric-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:0}
 @media(max-width:760px){#monitoringSummary .monitoring-metric{gap:4px}#monitoringSummary .monitoring-metric-icon{flex-basis:19px;width:19px;height:22px}#monitoringSummary .monitoring-metric-icon svg{width:18px;height:18px}}
+
+
+/* Koreksi posisi ikon: jangan mengubah susunan label dan angka kartu. */
+#monitoringSummary .monitoring-metric{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;padding-left:38px}
+#monitoringSummary .monitoring-metric-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0}
+#monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-width:0}
+@media(max-width:760px){#monitoringSummary .monitoring-metric{padding-left:25px}#monitoringSummary .monitoring-metric-icon{left:5px;width:17px;height:19px}#monitoringSummary .monitoring-metric-icon svg{width:17px;height:17px}}
