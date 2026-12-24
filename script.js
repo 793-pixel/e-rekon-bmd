@@ -2371,7 +2371,7 @@ function labelUraianMutasiPDF(x) {
   var kibKeys = ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'];
   var isPengembalian = x && x.to && kibKeys.indexOf(x.to)>=0 &&
     (x.asal || /Pengembalian dari (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || ''));
-  if (isPengembalian) uraian = buildReklasifikasiKembali('aset_mp', x);
+  if (isPengembalian) return buildReklasifikasiKembali('aset_mp', x);
   // Keterangan khusus reklasifikasi keluar melalui PDAM.
   if (x.to === 'aset_mp' && /PDAM/i.test(x.jns || '')) {
     var pihakPDAM = String(x.pihakPemanfaat || '').trim() || '[pihak pemanfaat]';
