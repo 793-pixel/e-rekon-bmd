@@ -2561,17 +2561,33 @@ function buildLampMatriks(la, ttd) {
   var cat = '<div class="cat-wrap" style="margin-top:10px;font-size:8.5pt;"><div style="margin-bottom:6px;">Catatan Hasil Rekonsiliasi :</div>';
   var ttdSudahGabung = false;
 
+  function barisMutasiTambahHTML(it, nomor) {
+    if (it.rincian && it.rincian.length === 1) {
+      return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.uraianTunggal || it.ur) + '</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">' + rp2(it.rincian[0].nilai,it.rincian[0].desimal) + '</td></tr>';
+    }
+    var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
+    rows += (it.rincian || []).map(function(r, idx) {
+      return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
+    }).join('');
+    return rows;
+  }
+
+  // Jika ada Mutasi Kurang, tanda tangan melekat pada bagian akhirnya.
+  // Jika tidak ada, tanda tangan melekat pada Mutasi Tambah terakhir.
+  // Dengan demikian tanda tangan tidak dapat jatuh sendirian saat bagian atas lampiran meluas.
   if (lT.length) {
+    var tambahTerakhir = lT[lT.length - 1];
+    var daftarTambah = lK.length ? lT : lT.slice(0, -1);
     cat += '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
       '<tr style="font-weight:bold;"><td colspan="2" align="left" style="padding:4px 0 3px 8px;">MUTASI TAMBAH</td><td align="right">' + rp2(totT,digitMutasi(allRows,'t')) + '</td></tr>' +
-      lT.map(function(it, i) {
-        if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+(i+1)+'</td><td style="padding:2px 6px;vertical-align:top;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
-        var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + (i + 1) + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
-        rows += it.rincian.map(function(r, idx) {
-          return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
-        }).join('');
-        return rows;
-      }).join('') + '</table>';
+      daftarTambah.map(function(it, i) { return barisMutasiTambahHTML(it, i + 1); }).join('') +
+      '</table>';
+    if (!lK.length) {
+      cat += '<div style="page-break-inside:avoid;break-inside:avoid;"><table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px;">' + cgCat +
+        barisMutasiTambahHTML(tambahTerakhir, lT.length) + '</table>' +
+        (catGab ? '<div style="margin-top:4px;"><i>Catatan Tambahan: ' + catGab + '</i></div>' : '') + ttd + '</div>';
+      ttdSudahGabung = true;
+    }
   }
 
   if (lK.length) {
