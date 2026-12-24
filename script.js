@@ -2345,6 +2345,17 @@ function labelUraianMutasiPDF(x) {
   if (x.internalReclass) {
     var asalKel=String(x.sourceGroup||assetLabel(x.sourceKey)||'Kelompok Aset Asal');
     var tujuanKel=String(x.targetGroup||assetLabel(x.to)||'Kelompok Aset Tujuan');
+    // Nama kelompok tujuan KDP dibuat konsisten untuk seluruh KIB penerima A-E.
+    if (x.sourceKey === 'kib_f') {
+      var namaKelompokKDP = {
+        kib_a: 'Tanah',
+        kib_b: 'Peralatan dan Mesin',
+        kib_c: 'Gedung dan Bangunan',
+        kib_d: 'Jalan, Irigasi, dan Jaringan',
+        kib_e: 'Aset Tetap Lainnya'
+      };
+      if (namaKelompokKDP[x.to]) tujuanKel = namaKelompokKDP[x.to];
+    }
     var namaAsal=String(x.namaAsal||x.ur||'-').trim();
     var namaTujuan=String(x.namaTujuan||x.ur||'-').trim();
     var noRek=String(x.dok||'').trim(), tglRek=x.tgl||'';
