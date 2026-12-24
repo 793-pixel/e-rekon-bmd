@@ -2348,6 +2348,12 @@ function labelUraianMutasiPDF(x) {
     var namaAsal=String(x.namaAsal||x.ur||'-').trim();
     var namaTujuan=String(x.namaTujuan||x.ur||'-').trim();
     var noRek=String(x.dok||'').trim(), tglRek=x.tgl||'';
+    if (x.sourceKey === 'kib_f' && x.paired) {
+      var jenisDokMasukKDP=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
+      return 'Reklasifikasi Tambah dari Konstruksi Dalam Pengerjaan berupa '+namaTujuan+
+        ' menjadi Aset Tetap '+tujuanKel+' berdasarkan '+jenisDokMasukKDP+
+        ' Nomor '+(noRek||'[nomor]')+' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
+    }
     if (x.sourceKey && x.paired) {
       uraian='Reklasifikasi Tambah dari '+asalKel+' berupa '+namaTujuan+' yang berasal dari '+namaAsal;
       var jenisDokMasuk=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
