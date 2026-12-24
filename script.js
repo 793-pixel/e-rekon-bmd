@@ -420,6 +420,77 @@ window.go = function(v, el) {
   toggleMenu(false);
   render();
 };
+
+function syncActiveSkpdSelector() {
+  var select = document.getElementById('activeSkpdSelect');
+  if (!select) return;
+  var list = Array.isArray(db.skpd) ? db.skpd : [];
+  var current = String(db.id && db.id.skpd != null ? db.id.skpd : '');
+  select.innerHTML = list.map(function(sk) {
+    return '<option value="' + escapeHtmlApp(sk.id) + '">' + escapeHtmlApp(sk.nama) + '</option>';
+  }).join('');
+  if (!list.length) {
+    select.innerHTML = '<option value="">Belum ada Master SKPD</option>';
+    select.disabled = true;
+    return;
+  }
+  select.disabled = false;
+  if (!list.some(function(sk) { return String(sk.id) === current; })) current = String(list[0].id);
+  select.value = current;
+}
+
+window.gantiSkpdAktif = function(id) {
+  var target = (db.skpd || []).find(function(sk) { return String(sk.id) === String(id); });
+  if (!target) { syncActiveSkpdSelector(); return; }
+  var sebelumnya = db.id.skpd;
+  if (String(sebelumnya) === String(target.id)) return;
+
+  var formMutasi = document.getElementById('mjns');
+  var adaDraft = !!editIdx;
+  ['mur','mnil','mdok','mnamatujuan','mpihak','mpemberi','mnomorSKPenghapusan','mtanggalSKPenghapusan'].forEach(function(idField) {
+    var field = document.getElementById(idField);
+    if (field && String(field.value || '').trim()) adaDraft = true;
+  });
+  var daftarAset = document.getElementById('daftar-aset-mutasi');
+  if (daftarAset && daftarAset.querySelectorAll('input').length) {
+    Array.prototype.forEach.call(daftarAset.querySelectorAll('input'), function(field) {
+      if (String(field.value || '').trim()) adaDraft = true;
+    });
+  }
+  if (formMutasi && adaDraft && !window.confirm('Masih ada isian mutasi yang mungkin belum disimpan. Simpan mutasi terlebih dahulu sebelum berpindah SKPD. Lanjutkan dan tinggalkan isian ini?')) {
+    syncActiveSkpdSelector();
+    return;
+  }
+
+  var pindah = function() {
+    db.id.skpd = target.id;
+    editIdx = null;
+    sv();
+    render();
+    if (typeof window.EREKON_WAIT_FOR_SAVE === 'function') {
+      window.EREKON_WAIT_FOR_SAVE(function(ok, error) {
+        if (ok) return;
+        db.id.skpd = sebelumnya;
+        sv();
+        render();
+        window.alert('Pergantian SKPD dibatalkan karena penyimpanan belum berhasil. Data tetap dibuka pada SKPD sebelumnya. ' + (error && error.message ? error.message : ''));
+      });
+    }
+  };
+
+  if (typeof window.EREKON_WAIT_FOR_SAVE === 'function') {
+    window.EREKON_WAIT_FOR_SAVE(function(ok, error) {
+      if (!ok) {
+        syncActiveSkpdSelector();
+        window.alert('SKPD belum dapat diganti karena perubahan sebelumnya belum berhasil disimpan. ' + (error && error.message ? error.message : ''));
+        return;
+      }
+      pindah();
+    });
+  } else {
+    pindah();
+  }
+};
 window.toggleNavGroup = function(id, btn) { var g=document.getElementById(id); if(!g)return; g.classList.toggle('open'); if(btn)btn.classList.toggle('open',g.classList.contains('open')); };
 function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document.getElementById('mobileShade');if(!sb||!sh)return;var open=typeof force==='boolean'?force:!sb.classList.contains('open');sb.classList.toggle('open',open);sh.classList.toggle('show',open);}
 function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEach(function(b){b.classList.remove('active')});if(el)el.classList.add('active');}
@@ -450,6 +521,7 @@ function render() {
     var masterShortcut = el.querySelector('.quick[onclick*="master_skpd"]');
     if (masterShortcut) masterShortcut.remove();
   }
+  syncActiveSkpdSelector();
   initSaldoScroll();
 }
 
@@ -533,7 +605,7 @@ function vDash() {
   '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rp(totalAkhir)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rp(totalTambah)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rp(totalKurang)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rp(totalSel))+'</div></div></div>'+
   '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo per KIB</h2><span class="bdg">KIB A–F</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+  '<div class="card"><div class="ch"><h2>Tren Mutasi Bulanan</h2><span style="font-size:10px;color:#8293a8">Tahun '+(db.id.tgl||'').slice(0,4)+'</span></div><div style="display:flex;gap:14px;font-size:10px;color:#70839b"><span><i class="dot" style="background:#2676c9"></i>Tambah</span><span><i class="dot" style="background:#f1a72b"></i>Kurang</span></div><div class="chart-bars">'+bars+'</div><p style="font-size:10px;color:#8393a8;margin:8px 0 0">Arahkan kursor ke batang grafik untuk melihat nilai mutasi.</p></div>'+
   '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi BMD</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rp(totalAwal)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rp(totalAkhir)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rp(totalSel)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>'+
-  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="editIdx=null;db.id.skpd=this.value;sv();render();">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div></div>'+
+  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Terakhir</h2></div>'+act+'</div><div class="card"><div class="ch"><h2>Identitas Rekonsiliasi</h2></div><div class="fg"><label>SKPD</label><select onchange="gantiSkpdAktif(this.value)">'+opts+'</select></div><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div><div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==='SEMESTER I'?'selected':'')+'>SEMESTER I</option><option '+(db.id.per==='SEMESTER II'?'selected':'')+'>SEMESTER II</option><option '+(db.id.per==='TAHUNAN'?'selected':'')+'>TAHUNAN</option></select></div><button class="btn btn-p" onclick="go(\'dashboard\')">Perbarui Identitas</button></div></div>'+
   '<div class="card identity-card"><div class="ch"><h2>Identitas Para Pihak</h2><span style="font-size:10px;color:#8393a8">Data digunakan pada dokumen BAR</span></div><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(s.ka)+' (NIP. '+escapeHtmlApp(s.kaNip)+')"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(s.pb)+' (NIP. '+escapeHtmlApp(s.pbNip)+')"></div></div><div><div class="fg"><label>PIHAK II — Pembantu Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+' (NIP. '+escapeHtmlApp(db.pj.kbNip)+')"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+' (NIP. '+escapeHtmlApp(db.pj.kaNip)+')"></div></div></div><button class="btn" onclick="go(\'master_pejabat\')">Kelola Data Pejabat</button></div>';
 }
 var editIdx = null;
