@@ -22,6 +22,7 @@
     apiAdminCreateOperator: function (a) { return { action: 'adminCreateOperator', token: a[0], displayName: a[1], username: a[2], temporaryPassword: a[3] }; },
     apiAdminResetOperatorPassword: function (a) { return { action: 'adminResetOperatorPassword', token: a[0], userId: a[1], temporaryPassword: a[2] }; },
     apiAdminSetOperatorActive: function (a) { return { action: 'adminSetOperatorActive', token: a[0], userId: a[1], active: a[2] }; },
+    apiAdminDeleteOperator: function (a) { return { action: 'adminDeleteOperator', token: a[0], userId: a[1] }; },
     apiAdminClearSimda: function (a) { return { action: 'adminClearSimda', token: a[0], expectedRevision: a[1] }; },
     apiGetAuditLog: function (a) { return { action: 'adminGetAuditLog', token: a[0], limit: a[1] }; },
     apiSubmitReconciliation: function (a) { return { action: 'operatorSubmitReconciliation', token: a[0], skpdId: a[1], period: a[2] }; },
