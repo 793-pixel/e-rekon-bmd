@@ -408,7 +408,11 @@ function rekap(k) {
 }
 window.go = function(v, el) {
   var currentUser = window.EREKON_CURRENT_USER;
-  if (currentUser && currentUser.role === 'operator' && ['master_skpd','master_pejabat','users','monitoring','verifikasi','audit'].indexOf(v) !== -1) {
+  if (currentUser && currentUser.role === 'operator' && ['master_skpd','master_pejabat','users'].indexOf(v) !== -1) {
+    v = 'dashboard';
+    el = null;
+  }
+  if (currentUser && currentUser.role === 'operator' && ['monitoring','verifikasi','audit'].indexOf(v) !== -1) {
     v = 'dashboard';
     el = null;
   }
