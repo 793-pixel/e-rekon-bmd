@@ -683,8 +683,8 @@ window.muatNotifikasi=function(){
       show(rows.map(function(x){var s=skpd[String(x.skpd_id)]||{},pending=x.status==="menunggu_verifikasi";return {kind:pending?"warning":(x.status==="selesai"?"success":"info"),title:pending?"Pengajuan menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),message:(s.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,note:x.status==="perlu_perbaikan"?(x.note||""):"",when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};}));
     },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
   }else{
-    if(!window.EREKON_API||!window.EREKON_API.call){show([]);return;}
-    window.EREKON_API.call("apiOperatorGetOwnReconciliationStatuses",[window.EREKON_SESSION_TOKEN,period],function(data){
+    if(!window.EREKON_GET_MY_RECON_STATUSES){show([]);return;}
+    window.EREKON_GET_MY_RECON_STATUSES(period,function(data){
       var rows=(data&&data.items)||[];
       show(rows.map(function(x){
         var pending=x.status==="menunggu_verifikasi";
