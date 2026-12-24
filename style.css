@@ -1165,14 +1165,14 @@ button,.btn,.nav{touch-action:manipulation}
 
 
 /* Monitoring Rekonsiliasi SKPD: donat di kiri, enam indikator tiga baris di kanan. */
-#monitoringSummary.dashboard-monitoring-summary{display:grid!important;grid-template-columns:132px minmax(0,1fr)!important;align-items:center;gap:10px;margin:0!important;min-width:0;width:100%;}
+#monitoringSummary.dashboard-monitoring-summary{display:grid!important;grid-template-columns:132px minmax(0,460px)!important;justify-content:start;align-items:center;gap:10px;margin:0!important;min-width:0;width:100%;}
 .monitoring-donut-wrap{display:flex;align-items:center;justify-content:center;min-width:0;}
 .monitoring-donut{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#10b981 0deg var(--done-angle),#dce6f1 var(--done-angle) 360deg);position:relative;}
 .monitoring-donut:before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;}
 .monitoring-donut-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;}
 .monitoring-donut-center strong{font-size:23px;line-height:1.1;color:#173b63;font-weight:700;}
 .monitoring-donut-center small{font-size:9px;line-height:1.2;color:#71839b;}
-.monitoring-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(54px,auto));gap:7px;min-width:0;}
+.monitoring-metrics{display:grid;width:100%;max-width:460px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(54px,auto));gap:7px;min-width:0;}
 .monitoring-metric{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;min-width:0;padding:7px 9px;border-radius:8px;background:#f5f8fc;}
 .monitoring-metric .k-label{font-size:9px;line-height:1.25;min-height:22px;color:#71839b;font-weight:700;overflow-wrap:anywhere;}
 .monitoring-metric .k-value{font-size:19px;line-height:1.1;margin-top:3px;color:#173b63;font-weight:700;}
