@@ -2333,7 +2333,7 @@ function labelUraianMutasiPDF(x) {
     var noAtb = String(x.dok || '').trim() || '[nomor]';
     var tglAtb = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
     var jenisDokAtb = String(x.jenisDokumen || x.jenisDok || 'dokumen').trim();
-    return 'Reklasifikasi keluar ke Aset Tidak Berwujud atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokAtb + ' Nomor ' + noAtb + ' tanggal ' + tglAtb + '.';
+    return 'Reklasifikasi Kurang ke Aset Tidak Berwujud atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokAtb + ' Nomor ' + noAtb + ' tanggal ' + tglAtb + '.';
   }
   // Redaksi khusus reklasifikasi kurang ke Konstruksi Dalam Pengerjaan.
   if (x.to === 'kib_f' && x.internalReclass && !x.paired) {
@@ -2479,7 +2479,7 @@ function buildLampMatriks(la, ttd) {
           var nomorDokKelompok=String(x.dok||'').trim()||'[nomor]';
           var tanggalDokKelompok=x.tgl?formatTanggalDok(x.tgl):'[tanggal]';
           if (x.to==='aset_tb') {
-            uraian='Reklasifikasi keluar ke Aset Tidak Berwujud atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
+            uraian='Reklasifikasi Kurang ke Aset Tidak Berwujud atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           } else if (x.to==='kib_f') {
             uraian='Reklasifikasi Kurang ke Konstruksi Dalam Pengerjaan atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           } else {
