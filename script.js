@@ -2508,7 +2508,7 @@ function buildLampMatriks(la, ttd) {
       ]);
       if (!kelompok[kunci]) {
         var nama = String(x.ur || '').trim();
-        if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) nama=nama.replace(/^lebih\\s+catat\\s+/i,'').trim();
+        if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) nama=nama.replace(/^lebih\s+catat\s+/i,'').trim();
         var uraian = String(it.ur || '').trim();
         // Narasi kelompok hanya memuat satu pengantar; nama setiap aset ditempatkan pada rincian.
         if (x.internalReclass && !x.paired) {
@@ -2574,6 +2574,7 @@ function buildLampMatriks(la, ttd) {
       kelompok[kunci].nil += it.nil;
       kelompok[kunci].desimal = Math.max(kelompok[kunci].desimal || 2, it.desimal || 2);
       var namaRincian = x.internalReclass ? (String(x.namaAsal || x.ur || '-') + ' menjadi ' + String(x.namaTujuan || '-')) : String(x.ur || '-');
+      if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) namaRincian = namaRincian.replace(/^lebih\s+catat\s+/i, '').trim();
       kelompok[kunci].rincian.push({ nama:namaRincian, nilai:it.nil, desimal:it.desimal || 2 });
     });
     return hasil;
