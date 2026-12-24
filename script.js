@@ -2760,11 +2760,7 @@ window.cetakSemua = function() {
     if (!h || !h.replace(/\\s/g, '').length) {
       throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
     }
-    area.innerHTML = h;
-    var printUserName = window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.name ? window.EREKON_CURRENT_USER.name : 'Pengguna';
-    var firstPrintPage = area.querySelector('.pg');
-    if (firstPrintPage) firstPrintPage.insertAdjacentHTML('beforeend', '<span class="print-user-footer" style="font:7pt Arial,sans-serif">Dicetak oleh: ' + escapeHtmlApp(printUserName) + '</span>');
-    if (!area.innerHTML || !area.children.length) {
+    area.innerHTML = h;    if (!area.innerHTML || !area.children.length) {
       throw new Error('Konten dokumen tidak berhasil dimuat ke area cetak.');
     }
     window.onafterprint = function() {
