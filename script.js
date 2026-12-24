@@ -2954,6 +2954,7 @@ window.cetakSemua = function(mode) {
       area.classList.add('bar-preview-open');
       area.insertAdjacentHTML('afterbegin', '<div class="bar-preview-toolbar"><strong>Preview Paket BAR</strong><span>Seluruh dokumen dan 9 lampiran</span><button type="button" class="btn btn-p" onclick="cetakSemua(\'print\')">Cetak Paket BAR</button><button type="button" class="btn" onclick="tutupPreviewBAR()">Tutup Preview</button></div>');
       document.body.style.overflow = 'hidden';
+      window.aturSkalaPreviewBAR();
       return;
     }
     area.classList.remove('bar-preview-open');
@@ -2989,6 +2990,21 @@ window.cetakSemua = function(mode) {
   }
 };
 
+window.aturSkalaPreviewBAR = function() {
+  var area=document.getElementById('print-area');
+  if(!area || !area.classList.contains('bar-preview-open')) return;
+  var pages=area.querySelectorAll(':scope > .pg');
+  var pageWidth=793.7; // 210 mm pada 96 dpi
+  var scale=Math.min(1,Math.max(0.32,(window.innerWidth-12)/pageWidth));
+  pages.forEach(function(page){
+    page.style.setProperty('--bar-preview-scale',String(scale));
+    page.style.marginBottom='calc((297mm * '+scale+') - 297mm + 18px)';
+  });
+};
+if(!window._barPreviewResizeBound){
+  window.addEventListener('resize',function(){window.aturSkalaPreviewBAR();});
+  window._barPreviewResizeBound=true;
+}
 window.tutupPreviewBAR = function() { var a=document.getElementById('print-area'); if(a){a.classList.remove('bar-preview-open');a.innerHTML='';} document.body.style.overflow=''; };
 window.expJSON = function() {
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat membuat backup seluruh data.');return;}
