@@ -1171,3 +1171,23 @@ button,.btn,.nav{touch-action:manipulation}
 #monitoringSummary.dashboard-monitoring-summary .k-label{font-size:9px;line-height:1.25;min-height:23px;overflow-wrap:anywhere;}
 #monitoringSummary.dashboard-monitoring-summary .k-value{font-size:19px;margin-top:4px}
 @media(max-width:760px){#monitoringSummary.dashboard-monitoring-summary{grid-template-columns:repeat(6,minmax(104px,1fr))!important;overflow-x:auto;padding-bottom:4px}#monitoringSummary.dashboard-monitoring-summary>.kpi{min-height:68px;padding:9px 8px}}
+
+/* Status rekonsiliasi khusus akun operator pada dashboard. */
+.operator-monitoring-status{display:grid;grid-template-columns:minmax(150px,1fr) 1.5fr;gap:12px;align-items:stretch;width:100%}
+.operator-monitoring-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;border-radius:10px;background:#f5f8fc;min-width:0}
+.operator-monitoring-label,.operator-monitoring-meta small,.operator-monitoring-note small{font-size:9px;color:#71839b;font-weight:700;letter-spacing:.35px}
+.operator-monitoring-name{font-size:11px;color:#334155;font-weight:600;overflow-wrap:anywhere}
+.operator-status-pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px}
+.operator-status-pill.muted{background:#e8edf3;color:#536477}
+.operator-status-pill.blue{background:#dcecff;color:#1456a0}
+.operator-status-pill.amber{background:#fff1cc;color:#946200}
+.operator-status-pill.green{background:#d8f5e8;color:#08764e}
+.operator-status-pill.red{background:#fee2e2;color:#b42318}
+.operator-monitoring-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.operator-monitoring-meta>div,.operator-monitoring-note{padding:10px;border:1px solid #e8eef5;border-radius:9px;min-width:0}
+.operator-monitoring-meta small,.operator-monitoring-meta b{display:block}
+.operator-monitoring-meta b{font-size:10px;color:#334155;margin-top:6px;overflow-wrap:anywhere}
+.operator-monitoring-note{grid-column:1/-1;background:#fff}
+.operator-monitoring-note p{font-size:11px;color:#475569;margin:5px 0 0;overflow-wrap:anywhere}
+.operator-monitoring-loading{grid-column:1/-1;padding:12px;color:#64748b;font-size:12px}
+@media(max-width:760px){.operator-monitoring-status{grid-template-columns:1fr;gap:8px}.operator-monitoring-main{flex-direction:row;align-items:center;flex-wrap:wrap}.operator-monitoring-name{width:100%}.operator-monitoring-note{grid-column:auto}}
