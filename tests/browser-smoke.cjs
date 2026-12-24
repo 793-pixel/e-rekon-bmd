@@ -179,9 +179,10 @@ const { PDFDocument } = require("pdf-lib");
       { name: "small-phone", width: 360, height: 800 },
     ];
     const auditRoutes = [
-      "dashboard", "saldo_awal", "saldo_akhir", "saldo_simda",
+      "dashboard", "identitas", "saldo_awal", "saldo_akhir", "saldo_simda",
       "persediaan", "kib_a", "kib_b", "kib_c", "kib_d", "kib_e", "kib_f",
-      "aset_rb", "aset_tb", "aset_mp", "cetak", "master_skpd", "master_pejabat",
+      "aset_rb", "aset_tb", "aset_mp", "cetak", "monitoring", "verifikasi", "audit",
+      "master_skpd", "master_pejabat",
     ];
     const responsiveAudit = [];
     for (const viewport of auditViewports) {
