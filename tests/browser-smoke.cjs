@@ -114,7 +114,7 @@ const { PDFDocument } = require("pdf-lib");
     assert.match(saldoBlock[0], /lbl:'Akumulasi Penyusutan Aset Lainnya', k:'akum_penyusutan_aset_lainnya'/, "Saldo recap must include other-asset depreciation");
     assert.doesNotMatch(saldoBlock[0], /lbl:'Aset Lainnya', keys:\['aset_rb','aset_tb','aset_mp'\]/, "Saldo recap must not combine the three Aset Lainnya components");
     const printCss = fs.readFileSync("style.css", "utf8");
-    assert.match(printCss, /\.pg:last-of-type \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
+    assert.match(printCss, /#print-area > \.pg:last-child \{ page-break-after:auto; break-after:auto; \}/, "the final PDF page must not force an extra blank page");
     assert.match(appSource, /<span class="print-user-footer"/, "print footer should remain present");
     assert.equal(await page.locator("#authForm input[type=password]").count(), 1, "password field should be present");
     assert.equal(await page.locator("#authForm button[type=submit]").count(), 1, "login submit button should be present");
