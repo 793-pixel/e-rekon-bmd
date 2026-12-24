@@ -251,6 +251,11 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { error } = await db.from("erekon_reconciliation_status").upsert({
         skpd_id: skpdId, period, status: "menunggu_verifikasi",
         submitted_revision: Number(state.revision) || 0,
+        submitted_fingerprint: await sha256(JSON.stringify({
+          skpdId, period,
+          scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+        })),
         submitted_by: user.id, submitted_at: new Date().toISOString(),
         verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
       }, { onConflict: "skpd_id,period" });
@@ -271,10 +276,16 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         .select("skpd_id,period,status,submitted_revision,submitted_at,submitted_by,verified_at,verified_by,note")
         .eq("period", period);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
-      const statuses = (data || []).map((row) => ({
-        ...row,
-        status: row.status === "menunggu_verifikasi" && Number(row.submitted_revision) !== Number(state.revision)
-          ? "dalam_proses" : row.status,
+      const statuses = await Promise.all((data || []).map(async (row) => {
+        const skpdId = String(row.skpd_id);
+        const identity = snapshot.id as Record<string, unknown>;
+        const fingerprint = await sha256(JSON.stringify({
+          skpdId, period,
+          scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+        }));
+        const changedAfterAction = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
+        return { ...row, status: changedAfterAction ? "dalam_proses" : row.status };
       }));
       return { skpd, statuses, revision: Number(state.revision) || 0 };
     }
@@ -292,10 +303,20 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { data: current, error: currentError } = await db.from("erekon_reconciliation_status")
         .select("*").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
       if (currentError || !current || current.status !== "menunggu_verifikasi") fail("Pengajuan tidak ditemukan atau tidak lagi menunggu verifikasi.", 409);
-      if (Number(current.submitted_revision) !== Number(state.revision)) {
+      const { data: currentData, error: dataError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (dataError || !currentData) fail("Data aplikasi tidak dapat diperiksa.", 500);
+      const snapshot = currentData.data as Record<string, unknown>;
+      const identity = snapshot.id as Record<string, unknown>;
+      const fingerprint = await sha256(JSON.stringify({
+        skpdId, period,
+        scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+        identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+      }));
+      if (!current.submitted_fingerprint || current.submitted_fingerprint !== fingerprint) {
         await db.from("erekon_reconciliation_status").update({
-          status: "dalam_proses", submitted_revision: null, submitted_by: null,
-          submitted_at: null, verified_by: null, verified_at: null,
+          status: "dalam_proses", submitted_revision: null, submitted_fingerprint: null,
+          submitted_by: null, submitted_at: null, verified_by: null, verified_at: null,
           note: "Data berubah setelah diajukan. Operator perlu mengajukan ulang.", updated_at: new Date().toISOString(),
         }).eq("skpd_id", skpdId).eq("period", period);
         fail("Data SKPD telah berubah setelah diajukan. Status dikembalikan ke Dalam Proses.");
@@ -367,6 +388,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           }
         }
       }
+      let operatorWorkflowChanged = false;
       if (user.role === "operator") {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
@@ -377,18 +399,30 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         if (!operatorSnapshotAllowed(current.data, input.data as Record<string, unknown>)) {
           fail("Operator hanya dapat mengubah mutasi dan saldo akhir yang diizinkan. Master SKPD, saldo awal, SIMDA, identitas resmi, dan pengaturan aplikasi hanya dapat diubah administrator.", 403);
         }
+        const before = current.data as Record<string, unknown>;
+        const after = input.data as Record<string, unknown>;
+        const activeId = String((after.id as Record<string, unknown>).skpd || "");
+        const beforeScope = ((before.dataSkpd as Record<string, unknown>) || {})[activeId];
+        const afterScope = ((after.dataSkpd as Record<string, unknown>) || {})[activeId];
+        const beforeIdentity = before.id as Record<string, unknown>;
+        const afterIdentity = after.id as Record<string, unknown>;
+        operatorWorkflowChanged = JSON.stringify(beforeScope) !== JSON.stringify(afterScope) ||
+          ["no", "tgl", "per"].some((key) => String(beforeIdentity[key] ?? "") !== String(afterIdentity[key] ?? ""));
       }
       const { data: result, error } = await db.rpc("erekon_save_application_data", {
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
       });
       if (error) fail(error.message || "Data gagal disimpan.", 409);
-      if (user.role === "operator") {
-        const activeSkpd = String((input.data as Record<string, unknown>).id && ((input.data as Record<string, unknown>).id as Record<string, unknown>).skpd || "");
-        const activePeriod = String(((input.data as Record<string, unknown>).id as Record<string, unknown>).per || "");
+      if (user.role === "operator" && operatorWorkflowChanged) {
+        const savedData = input.data as Record<string, unknown>;
+        const savedIdentity = savedData.id as Record<string, unknown>;
+        const activeSkpd = String(savedIdentity.skpd || "");
+        const activePeriod = String(savedIdentity.per || "");
         if (activeSkpd && activePeriod) {
           const { error: workflowError } = await db.from("erekon_reconciliation_status").upsert({
             skpd_id: activeSkpd, period: activePeriod, status: "dalam_proses",
-            submitted_revision: null, submitted_by: null, submitted_at: null,
+            submitted_revision: null, submitted_fingerprint: null,
+            submitted_by: null, submitted_at: null,
             verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
           }, { onConflict: "skpd_id,period" });
           if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
