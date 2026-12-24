@@ -664,14 +664,15 @@ window.muatNotifikasi=function(){
     items=items||[];
     var panel=document.getElementById("notificationPanel");
     var readKey="erekon_notifications_read_"+String(user.id||user.username||user.email||user.role||"user");
-    var signature=items.map(function(n){return [n.title||"",n.message||"",n.note||"",n.when||period].join("|");}).sort().join("||");
-    var seen="";
-    try{seen=localStorage.getItem(readKey)||"";}catch(_){}
+    var seen={};
+    try{seen=JSON.parse(localStorage.getItem(readKey)||"{}")||{};}catch(_){seen={};}
+    function key(n){return [n.title||"",n.message||"",n.note||"",n.when||period].join("|");}
     if(panel&&!panel.hidden){
-      try{localStorage.setItem(readKey,signature);seen=signature;}catch(_){}
+      items.forEach(function(n){seen[key(n)]=true;});
+      try{localStorage.setItem(readKey,JSON.stringify(seen));}catch(_){}
     }
-    var unread=items.length>0&&signature!==seen;
-    if(count){count.textContent=unread?String(items.length):"0";count.hidden=!unread;}
+    var unread=items.filter(function(n){return !seen[key(n)];}).length;
+    if(count){count.textContent=unread?String(unread):"0";count.hidden=!unread;}
     list.innerHTML=items.length?items.map(function(n){return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+'"><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+'<small>'+escapeHtmlApp(n.when||period)+'</small></article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
   }
   if(user.role==="admin"){
@@ -682,21 +683,17 @@ window.muatNotifikasi=function(){
       show(rows.map(function(x){var s=skpd[String(x.skpd_id)]||{},pending=x.status==="menunggu_verifikasi";return {kind:pending?"warning":(x.status==="selesai"?"success":"info"),title:pending?"Pengajuan menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),message:(s.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,note:x.status==="perlu_perbaikan"?(x.note||""):"",when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};}));
     },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
   }else{
-    if(!window.EREKON_GET_MY_RECON_STATUS||!db.id.skpd){show([]);return;}
-    window.EREKON_GET_MY_RECON_STATUS(db.id.skpd,period,function(x){
-      var status=x.status||"belum_mulai",items=[];
-      if(status==="perlu_perbaikan")items.push({kind:"warning",title:"Pengajuan perlu diperbaiki",message:"Admin mengembalikan rekonsiliasi "+(x.skpd&&x.skpd.nama||"SKPD aktif")+". Perbaiki data sebelum mengajukan ulang.",note:x.note||"Admin belum memberikan catatan.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
-      else if(status==="selesai")items.push({kind:"success",title:"Rekonsiliasi disetujui",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" telah disetujui Admin. Silahkan Cetak BA Rekon.",when:x.verified_at?new Date(x.verified_at).toLocaleString("id-ID"):period});
-      else if(status==="menunggu_verifikasi")items.push({kind:"info",title:"Menunggu verifikasi",message:"Pengajuan "+(x.skpd&&x.skpd.nama||"SKPD aktif")+" sedang diperiksa Admin.",when:x.submitted_at?new Date(x.submitted_at).toLocaleString("id-ID"):period});
-      show(items);
-      var notice=document.getElementById("operatorReconNotice");
-      if(notice){
-        if(status==="perlu_perbaikan")notice.innerHTML='<div class="notification-item warning"><b>Perlu Perbaikan</b>Pengajuan dikembalikan oleh Admin.<div style="margin-top:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(x.note||"Tidak ada catatan.")+'</div></div>';
-        else if(status==="selesai")notice.innerHTML='<div class="notification-item success"><b>Rekonsiliasi Selesai</b>Pengajuan '+escapeHtmlApp(x.skpd&&x.skpd.nama||"SKPD aktif")+' telah disetujui Admin.<div style="margin-top:7px;font-weight:700;color:#13795b">Silahkan Cetak BA Rekon</div></div>';
-        else if(status==="menunggu_verifikasi")notice.innerHTML='<div class="notification-item info"><b>Menunggu Verifikasi</b>Pengajuan sedang diperiksa Admin.</div>';
-        else notice.innerHTML="";
-        notice.style.display=notice.innerHTML?"block":"none";
-      }
+    if(!window.EREKON_API||!window.EREKON_API.call){show([]);return;}
+    window.EREKON_API.call("apiOperatorGetOwnReconciliationStatuses",[window.EREKON_SESSION_TOKEN,period],function(data){
+      var rows=(data&&data.items)||[];
+      show(rows.map(function(x){
+        var pending=x.status==="menunggu_verifikasi";
+        return {kind:pending?"info":(x.status==="selesai"?"success":"warning"),
+          title:pending?"Menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),
+          message:(x.skpd&&x.skpd.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,
+          note:x.status==="perlu_perbaikan"?(x.note||""):"",
+          when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};
+      }));
     },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
   }
 };
