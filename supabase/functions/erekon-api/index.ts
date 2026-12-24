@@ -297,6 +297,38 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       return { skpd: { id: skpd.id, nama: skpd.nama }, ...row,
         status: changed ? "dalam_proses" : row.status, period };
     }
+    case "operatorGetOwnReconciliationStatuses": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const period = String(input.period || "").trim();
+      if (!period || period.length > 40) fail("Periode wajib dipilih.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const skpdById = new Map(skpdRows.map((row) => [String(row.id), row]));
+      const { data: rows, error } = await db.from("erekon_reconciliation_status")
+        .select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint")
+        .eq("period", period);
+      if (error) fail("Riwayat notifikasi rekonsiliasi gagal dimuat.", 500);
+      const identity = snapshot.id as Record<string, unknown>;
+      const items = await Promise.all((rows || []).map(async (row) => {
+        const skpdId = String(row.skpd_id);
+        const skpd = skpdById.get(skpdId);
+        if (!skpd) return null;
+        const fingerprint = await sha256(JSON.stringify({
+          skpdId, period,
+          scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+        }));
+        const changed = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
+        const status = changed ? "dalam_proses" : row.status;
+        if (!["menunggu_verifikasi", "perlu_perbaikan", "selesai"].includes(status)) return null;
+        return { skpd: { id: skpd.id, nama: skpd.nama }, ...row, status, period };
+      }));
+      return { items: items.filter(Boolean), period };
+    }
     case "adminGetReconciliationStatuses": {
       await requireAdmin(token);
       const period = String(input.period || "").trim();
