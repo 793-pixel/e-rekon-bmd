@@ -318,7 +318,7 @@ function getRows(k) {
   if (assetKeys.indexOf(k)>=0) {
     ['aset_rb','aset_mp'].forEach(function(src) {
       (db.mut[src]||[]).forEach(function(x) {
-        if (x.to===k) r.push({ tgl:x.tgl, dok:x.dok, ur:x.ur||'[Nama Aset]', reklasifikasiText:buildReklasifikasiKembali(src,x), sourceKey:src, jns:'Reklasifikasi Masuk dari Aset Lainnya', asal:x.asal||'', sourceJns:x.jns||'', pihakPemanfaat:x.pihakPemanfaat||'', t:x.k, k:0, desimal:x.desimal||2, auto:true });
+        if (x.to===k) r.push({ tgl:x.tgl, dok:x.dok, ur:buildReklasifikasiKembali(src,x), namaAset:x.ur||'[Nama Aset]', reklasifikasiText:buildReklasifikasiKembali(src,x), sourceKey:src, jns:'Reklasifikasi Masuk dari Aset Lainnya', asal:x.asal||'', sourceJns:x.jns||'', pihakPemanfaat:x.pihakPemanfaat||'', t:x.k, k:0, desimal:x.desimal||2, auto:true });
       });
     });
   }
@@ -2507,7 +2507,7 @@ function buildLampMatriks(la, ttd) {
         !!x.internalReclass, !!x.paired
       ]);
       if (!kelompok[kunci]) {
-        var nama = String(x.ur || '').trim();
+        var nama = String(x.namaAset || x.ur || '').trim();
         if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) nama=nama.replace(/^lebih\s+catat\s+/i,'').trim();
         var uraian = String(it.ur || '').trim();
         // Narasi kelompok hanya memuat satu pengantar; nama setiap aset ditempatkan pada rincian.
@@ -2533,7 +2533,7 @@ function buildLampMatriks(la, ttd) {
           uraian='Reklasifikasi Tambah ke Aset Dimanfaatkan Pihak Lain atas aset-aset berikut melalui '+jenisPemanfaatanKelompok+(x.pihakPemanfaat?' oleh '+String(x.pihakPemanfaat).trim():'');
           uraian+=' berdasarkan '+(/PDAM/i.test(jenisPemanfaatanKelompok)?'BASTO':'BAST');
         } else if (x.jns==='Reklasifikasi Masuk dari Aset Lainnya' && Number(x.t||0)>0) {
-          uraian=String(it.ur||'').replace(String(x.ur||''),'aset-aset berikut');
+          uraian=String(it.ur||'').replace(String(x.namaAset||''),'aset-aset berikut');
         } else if (Number(x.t||0)>0) {
           var jenisTambah=String(x.jns||'Mutasi Tambah').trim();
           var noTambah=String(x.dok||'').trim(), tglTambah=x.tgl?formatTanggalDok(x.tgl):'';
@@ -2573,7 +2573,7 @@ function buildLampMatriks(la, ttd) {
       }
       kelompok[kunci].nil += it.nil;
       kelompok[kunci].desimal = Math.max(kelompok[kunci].desimal || 2, it.desimal || 2);
-      var namaRincian = x.internalReclass ? (String(x.namaAsal || x.ur || '-') + ' menjadi ' + String(x.namaTujuan || '-')) : String(x.ur || '-');
+      var namaRincian = x.internalReclass ? (String(x.namaAsal || x.ur || '-') + ' menjadi ' + String(x.namaTujuan || '-')) : String(x.namaAset || x.ur || '-');
       if (/^Koreksi Kurang$/i.test(String(x.jns || '').trim())) namaRincian = namaRincian.replace(/^lebih\s+catat\s+/i, '').trim();
       kelompok[kunci].rincian.push({ nama:namaRincian, nilai:it.nil, desimal:it.desimal || 2 });
     });
