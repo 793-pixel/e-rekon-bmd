@@ -269,6 +269,34 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(user, "reconciliation_submitted", "reconciliation", "Mengajukan verifikasi: " + String(skpd.nama) + " · " + period);
       return { ok: true, status: "menunggu_verifikasi" };
     }
+    case "operatorGetOwnReconciliationStatus": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const skpdId = String(input.skpdId || "").trim();
+      const period = String(input.period || "").trim();
+      if (!skpdId || !period || period.length > 40) fail("SKPD dan periode wajib dipilih.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const skpd = skpdRows.find((row) => String(row.id) === skpdId);
+      if (!skpd) fail("SKPD tidak ditemukan pada Master SKPD.", 404);
+      const { data: row, error } = await db.from("erekon_reconciliation_status")
+        .select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint")
+        .eq("skpd_id", skpdId).eq("period", period).maybeSingle();
+      if (error) fail("Notifikasi rekonsiliasi gagal dimuat.", 500);
+      if (!row) return { skpd: { id: skpd.id, nama: skpd.nama }, status: "belum_mulai", period, note: null };
+      const identity = snapshot.id as Record<string, unknown>;
+      const fingerprint = await sha256(JSON.stringify({
+        skpdId, period,
+        scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+        identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+      }));
+      const changed = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
+      return { skpd: { id: skpd.id, nama: skpd.nama }, ...row,
+        status: changed ? "dalam_proses" : row.status, period };
+    }
     case "adminGetReconciliationStatuses": {
       await requireAdmin(token);
       const period = String(input.period || "").trim();
