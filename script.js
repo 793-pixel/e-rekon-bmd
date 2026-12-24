@@ -446,7 +446,7 @@ window.gantiSkpdAktif = function(id) {
   if (String(sebelumnya) === String(target.id)) return;
 
   var formMutasi = document.getElementById('mjns');
-  var adaDraft = !!editIdx;
+  var adaDraft = editIdx !== null;
   ['mur','mnil','mdok','mnamatujuan','mpihak','mpemberi','mnomorSKPenghapusan','mtanggalSKPenghapusan'].forEach(function(idField) {
     var field = document.getElementById(idField);
     if (field && String(field.value || '').trim()) adaDraft = true;
