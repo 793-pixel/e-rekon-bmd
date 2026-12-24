@@ -27,6 +27,7 @@
     apiGetAuditLog: function (a) { return { action: 'adminGetAuditLog', token: a[0], limit: a[1] }; },
     apiSubmitReconciliation: function (a) { return { action: 'operatorSubmitReconciliation', token: a[0], skpdId: a[1], period: a[2] }; },
     apiOperatorGetOwnReconciliationStatus: function (a) { return { action: "operatorGetOwnReconciliationStatus", token: a[0], skpdId: a[1], period: a[2] }; },
+    apiOperatorGetOwnReconciliationStatuses: function (a) { return { action: "operatorGetOwnReconciliationStatuses", token: a[0], period: a[1] }; },
     apiAdminGetReconciliationStatuses: function (a) { return { action: 'adminGetReconciliationStatuses', token: a[0], period: a[1] }; },
     apiAdminVerifyReconciliation: function (a) { return { action: 'adminVerifyReconciliation', token: a[0], skpdId: a[1], period: a[2], decision: a[3], note: a[4] }; },
     apiRecordPrint: function (a) { return { action: 'recordPrint', token: a[0], reportName: a[1] }; }
