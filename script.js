@@ -2998,7 +2998,7 @@ window.aturSkalaPreviewBAR = function() {
   var scale=Math.min(1,Math.max(0.32,(window.innerWidth-12)/pageWidth));
   pages.forEach(function(page){
     page.style.setProperty('--bar-preview-scale',String(scale));
-    page.style.marginBottom='calc((297mm * '+scale+') - 297mm + 18px)';
+    page.style.marginBottom='18px';
   });
 };
 if(!window._barPreviewResizeBound){
