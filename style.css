@@ -1010,3 +1010,11 @@ button,.btn,.nav{touch-action:manipulation}
   .active-skpd-control{margin-left:0;width:calc(100% - 48px);padding-left:0}
   .active-skpd-control select{width:100%;max-width:none;min-width:0}
 }
+
+/* Preview seluruh Paket BAR di layar */
+#print-area.bar-preview-open{display:block!important;position:fixed!important;inset:0!important;z-index:20000!important;overflow:auto!important;background:#e8edf4!important;padding:82px 18px 28px!important;box-sizing:border-box!important}
+.bar-preview-toolbar{position:fixed;top:0;left:0;right:0;z-index:20001;display:flex;align-items:center;gap:10px;padding:12px 18px;background:#fff;border-bottom:1px solid #d6deea;box-shadow:0 2px 10px #0f172a18}
+.bar-preview-toolbar strong{font-size:15px;color:#173b63}.bar-preview-toolbar span{margin-right:auto;color:#64748b;font-size:12px}.bar-preview-toolbar .btn{white-space:nowrap}
+#print-area.bar-preview-open>.pg{width:210mm;min-height:297mm;margin:0 auto 18px;padding:12mm 14mm 14mm 16mm;box-sizing:border-box;background:#fff;box-shadow:0 2px 12px #0f172a22;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#000}
+@media(max-width:700px){.bar-preview-toolbar{gap:6px;padding:9px}.bar-preview-toolbar span{display:none}.bar-preview-toolbar strong{font-size:12px;margin-right:auto}.bar-preview-toolbar .btn{font-size:11px;padding:7px}#print-area.bar-preview-open{padding:62px 6px 16px!important}#print-area.bar-preview-open>.pg{width:100%;min-height:0;padding:8mm 6mm;overflow-wrap:anywhere}}
+@media print{.bar-preview-toolbar{display:none!important}#print-area.bar-preview-open{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important}#print-area.bar-preview-open>.pg{width:auto;margin:0;box-shadow:none}}
