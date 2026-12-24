@@ -2482,7 +2482,7 @@ function buildLampMatriks(la, ttd) {
             var skpdSumberTambah=(db.skpd||[]).find(function(sk){return String(sk.id)===String(idSumberTambah);});
             uraian='Reklasifikasi Tambah berupa aset-aset berikut dari '+(skpdSumberTambah?skpdSumberTambah.nama:'SKPD terkait')+' berdasarkan BAST';
           } else {
-            uraian='Reklasifikasi Tambah berupa '+jenisTambah+' atas aset-aset berikut';
+            uraian='Mutasi tambah berupa '+jenisTambah+' atas aset-aset berikut';
             if (x.jenisDokumen||x.jenisDok) uraian+=' berdasarkan '+String(x.jenisDokumen||x.jenisDok).trim();
             else if (noTambah||tglTambah) uraian+=' berdasarkan dokumen';
           }
