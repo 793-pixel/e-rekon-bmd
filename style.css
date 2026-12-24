@@ -1218,3 +1218,7 @@ button,.btn,.nav{touch-action:manipulation}
 /* Centang pada kartu Selesai dibuat sedikit lebih besar dan tegas. */
 #monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:24px;height:24px;stroke-width:2.8}
 @media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:19px;height:19px;stroke-width:2.6}}
+
+/* Tanda centang Selesai dibuat lebih kokoh dan mudah terlihat. */
+#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:27px;height:27px;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:21px;height:21px;stroke-width:3.7}}
