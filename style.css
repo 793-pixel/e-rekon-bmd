@@ -1165,7 +1165,7 @@ button,.btn,.nav{touch-action:manipulation}
 
 
 /* Monitoring Rekonsiliasi SKPD: donat di kiri, enam indikator tiga baris di kanan. */
-#monitoringSummary.dashboard-monitoring-summary{display:grid!important;grid-template-columns:132px minmax(0,460px)!important;justify-content:start;align-items:center;gap:10px;margin:0!important;min-width:0;width:100%;}
+#monitoringSummary.dashboard-monitoring-summary{display:grid!important;grid-template-columns:132px minmax(0,460px)!important;justify-content:end;align-items:center;gap:10px;margin:0!important;min-width:0;width:100%;}
 .monitoring-donut-wrap{display:flex;align-items:center;justify-content:center;min-width:0;}
 .monitoring-donut{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#10b981 0deg var(--done-angle),#dce6f1 var(--done-angle) 360deg);position:relative;}
 .monitoring-donut:before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;}
