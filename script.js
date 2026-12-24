@@ -2400,7 +2400,10 @@ function labelUraianMutasiPDF(x) {
   // Metadata yang sama ikut tampil pada lampiran Aset Lain-lain.
   if (x.jns === 'Reklasifikasi Masuk dari Aset Tetap' && (x.jenisPemanfaatan || x.pihakPemanfaat)) {
     var jnsPem = String(x.jenisPemanfaatan || 'Pemanfaatan').trim();
-    var uraianPemanfaatan = 'Reklasifikasi Tambah ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' melalui ' + jnsPem + (x.pihakPemanfaat ? ' oleh ' + String(x.pihakPemanfaat).trim() : '');
+    var uraianPemanfaatan = 'Reklasifikasi Tambah ke Aset Dimanfaatkan Pihak Lain atas ' + uraian +
+      (/PDAM/i.test(jnsPem)
+        ? (x.pihakPemanfaat ? ' yang dimanfaatkan oleh ' + String(x.pihakPemanfaat).trim() : ' yang dimanfaatkan oleh [pihak pemanfaat]')
+        : ' melalui ' + jnsPem + (x.pihakPemanfaat ? ' oleh ' + String(x.pihakPemanfaat).trim() : ''));
     var no2 = String(x.dok || '').trim(), tgl2 = x.tgl || '';
     var dokPemanfaatan = /PDAM/i.test(jnsPem) ? 'BASTO' : 'BAST';
     if (no2 || tgl2) uraianPemanfaatan += ' berdasarkan ' + dokPemanfaatan + (no2 ? ' Nomor ' + no2 : '') + (tgl2 ? ' tanggal ' + formatTanggalDok(tgl2) : '');
