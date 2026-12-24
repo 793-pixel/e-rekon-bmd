@@ -510,6 +510,11 @@ function render() {
     el.innerHTML = vMutasi(m);
   }
   var user = window.EREKON_CURRENT_USER;
+  var isAdminUser = !!user && user.role === 'admin';
+  ['group-monitoring','group-sistem'].forEach(function(groupId) {
+    var group = document.getElementById(groupId);
+    if (group) group.style.display = isAdminUser ? '' : 'none';
+  });
   var viewReadOnly = ['saldo_awal','saldo_simda','master_skpd','master_pejabat'];
   // Operator boleh mengubah nomor, tanggal, dan periode BAR dari kartu identitas.
   // Kontrol administrasi pejabat/master tetap berada di modul khusus administrator.
