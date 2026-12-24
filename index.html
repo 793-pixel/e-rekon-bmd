@@ -99,7 +99,7 @@
     <div class="nav-group" id="group-rekonsiliasi">
       <button class="nav-parent" onclick="toggleNavGroup('group-rekonsiliasi',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true">▤</span>REKONSILIASI</span><span class="chev">›</span></button>
       <div class="nav-children">
-        <div class="nav-link" onclick="go('dashboard',this)"><span class="nav-ico">▣</span>Identitas BAR</div>
+        <div class="nav-link" onclick="go('identitas',this)"><span class="nav-ico">▣</span>Identitas BAR</div>
         <div class="nav-link" onclick="go('saldo_awal',this)"><span class="nav-ico">Ⅰ</span>Saldo Awal BMD</div>
         <div class="nav-link" onclick="go('saldo_akhir',this)"><span class="nav-ico">Ⅱ</span>Saldo Akhir dan Rekon</div>
         <div class="nav-link" onclick="go('saldo_simda',this)"><span class="nav-ico">▤</span>Saldo Akhir SIMDA</div>
@@ -123,10 +123,10 @@
     <div class="nav-group" id="group-monitoring">
       <button class="nav-parent" onclick="toggleNavGroup('group-monitoring',this)"><span class="nav-label"><span class="nav-ico">▣</span>MONITORING DAN LAPORAN</span><span class="chev">›</span></button>
       <div class="nav-children">
-        <div class="nav-link" data-admin-only="true" aria-disabled="true" title="Fitur belum dibangun"><span class="nav-ico">◷</span>Monitoring Rekonsiliasi SKPD <span class="bdg">Tahap berikutnya</span></div>
-        <div class="nav-link" data-admin-only="true" aria-disabled="true" title="Fitur belum dibangun"><span class="nav-ico">✓</span>Verifikasi Rekonsiliasi <span class="bdg">Tahap berikutnya</span></div>
+        <div class="nav-link" data-admin-only="true" onclick="go('monitoring',this)"><span class="nav-ico">◷</span>Monitoring Rekonsiliasi SKPD</div>
+        <div class="nav-link" data-admin-only="true" onclick="go('verifikasi',this)"><span class="nav-ico">✓</span>Verifikasi Rekonsiliasi</div>
         <div class="nav-link" onclick="go('cetak',this)"><span class="nav-ico">▤</span>Cetak dan Ekspor Paket BAR</div>
-        <div class="nav-link" data-admin-only="true" aria-disabled="true" title="Menu audit terpisah belum dibangun"><span class="nav-ico">≡</span>Audit Aktivitas <span class="bdg">Tahap berikutnya</span></div>
+        <div class="nav-link" data-admin-only="true" onclick="go('audit',this)"><span class="nav-ico">≡</span>Audit Aktivitas</div>
       </div>
     </div>
 
