@@ -511,9 +511,12 @@ function render() {
   }
   var user = window.EREKON_CURRENT_USER;
   var isAdminUser = !!user && user.role === 'admin';
-  ['group-monitoring','group-sistem'].forEach(function(groupId) {
-    var group = document.getElementById(groupId);
-    if (group) group.style.display = isAdminUser ? '' : 'none';
+  var monitoringGroup = document.getElementById('group-monitoring');
+  if (monitoringGroup) monitoringGroup.style.display = '';
+  var systemGroup = document.getElementById('group-sistem');
+  if (systemGroup) systemGroup.style.display = isAdminUser ? '' : 'none';
+  document.querySelectorAll('[data-admin-only="true"]').forEach(function(item) {
+    item.style.display = isAdminUser ? '' : 'none';
   });
   var viewReadOnly = ['saldo_awal','saldo_simda','master_skpd','master_pejabat'];
   // Operator boleh mengubah nomor, tanggal, dan periode BAR dari kartu identitas.
