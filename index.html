@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=cleanup-unused-css-20261224">
+  <link rel="stylesheet" href="./style.css?v=workspace-skpd-switch-20261224">
 
   
 </head>
@@ -122,7 +122,7 @@
   </aside>
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
-    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div></div>
+    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div><div class="active-skpd-control"><label for="activeSkpdSelect">SKPD AKTIF</label><select id="activeSkpdSelect" aria-label="Pilih SKPD aktif" onchange="gantiSkpdAktif(this.value)"><option value="">Memuat SKPD...</option></select></div></div>
       <div class="bar-actions"><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
     </header>
     <div class="box" id="app"></div>
@@ -296,7 +296,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=cek-simda-20261224';
+        sc.src='./script.js?v=workspace-skpd-switch-20261224';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
