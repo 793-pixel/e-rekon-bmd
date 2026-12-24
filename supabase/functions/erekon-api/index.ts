@@ -524,6 +524,19 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(admin, active ? "user_activated" : "user_deactivated", "users", user.username);
       return { ok: true, user: publicUser(user) };
     }
+    case "adminDeleteOperator": {
+      const { user: admin } = await requireAdmin(token);
+      const userId = String(input.userId || "");
+      const { data: user, error: lookupError } = await db.from("erekon_users")
+        .select("id,username").eq("id", userId).eq("role", "operator").maybeSingle();
+      if (lookupError || !user) fail("Akun operator tidak ditemukan.", 404);
+      const { error: sessionError } = await db.from("erekon_sessions").delete().eq("user_id", userId);
+      if (sessionError) fail("Sesi akun operator gagal dicabut. Akun belum dihapus.", 500);
+      const { error: deleteError } = await db.from("erekon_users").delete().eq("id", userId).eq("role", "operator");
+      if (deleteError) fail("Akun operator tidak dapat dihapus. Periksa keterkaitan data akun tersebut.", 409);
+      await audit(admin, "user_deleted", "users", "Menghapus akun operator: " + user.username);
+      return { ok: true };
+    }
     case "bootstrapAdmin": {
       const secret = Deno.env.get("EREKON_BOOTSTRAP_SECRET") || "";
       if (!secret || !equalConstantTime(String(input.bootstrapSecret || ""), secret)) fail("Akses inisialisasi ditolak.", 403);
