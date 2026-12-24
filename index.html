@@ -297,6 +297,7 @@
         };
         window.EREKON_RECORD_PRINT=function(reportName){if(!token)return;call('apiRecordPrint',[token,reportName],function(){},function(err){console.warn('Audit cetak tidak tercatat:',err);});};
         window.EREKON_GET_AUDIT_LOG=function(limit,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiGetAuditLog',[token,limit||100],success,failure);};
+        window.EREKON_GET_RECON_NOTIFICATIONS=function(limit,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiAdminGetReconciliationNotifications",[token,limit||100],success,failure);};
         window.EREKON_GET_MY_RECON_STATUS=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetOwnReconciliationStatus",[token,skpdId,period],success,failure);};
         window.EREKON_GET_MY_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetOwnReconciliationStatuses",[token,period],success,failure);};
         window.EREKON_GET_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminGetReconciliationStatuses',[token,period],success,failure);};
@@ -347,7 +348,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=all-skpd-notifications-20261224';
+        sc.src='./script.js?v=admin-notification-history-20261224';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
