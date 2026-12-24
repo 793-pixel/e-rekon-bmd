@@ -2355,6 +2355,12 @@ function labelUraianMutasiPDF(x) {
       return uraian+'.';
     }
     var jenisDokRek=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
+    if (x.sourceKey === 'kib_f' && x.to !== 'kib_f') {
+      return 'Reklasifikasi Kurang dari Konstruksi Dalam Pengerjaan atas ' + namaAsal +
+        ' karena telah selesai dibangun dan direklasifikasi menjadi ' + tujuanKel +
+        ' berdasarkan ' + jenisDokRek + ' Nomor ' + (noRek||'[nomor]') +
+        ' tanggal ' + (tglRek?formatTanggalDok(tglRek):'[tanggal]') + '.';
+    }
     return 'Reklasifikasi Kurang ke '+tujuanKel+' atas perubahan '+namaAsal+' menjadi '+namaTujuan+' berdasarkan '+jenisDokRek+' Nomor '+(noRek||'[nomor]')+' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
   }
   // Reklasifikasi masuk kembali ke KIB dari Aset Rusak Berat / Aset Dimanfaatkan Pihak Lain.
@@ -2523,6 +2529,8 @@ function buildLampMatriks(la, ttd) {
             uraian='Reklasifikasi Kurang ke Aset Tidak Berwujud atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           } else if (x.to==='kib_f') {
             uraian='Reklasifikasi Kurang ke Konstruksi Dalam Pengerjaan atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
+          } else if (x.sourceKey==='kib_f') {
+            uraian='Reklasifikasi Kurang dari Konstruksi Dalam Pengerjaan atas aset-aset berikut karena telah selesai dibangun dan direklasifikasi menjadi '+tujuanKelompok+' berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           } else {
             uraian='Reklasifikasi Kurang ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
           }
