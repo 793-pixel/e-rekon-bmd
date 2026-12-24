@@ -1016,8 +1016,7 @@ button,.btn,.nav{touch-action:manipulation}
 @media screen {
 #print-area.bar-preview-open .pg { page-break-after:always; break-after:page; min-height:0; height:auto; box-sizing:border-box; }
 #print-area.bar-preview-open > .pg:last-child { page-break-after:auto; break-after:auto; }
-#print-area.bar-preview-open /* RESET GARIS BAWAAN LAYAR */
-  #print-area table,
+#print-area.bar-preview-open table,
 #print-area.bar-preview-open th,
 #print-area.bar-preview-open td {
     border:none !important;
@@ -1028,8 +1027,7 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open table.pgrid td {
     border:1px solid #000 !important;
   }
-#print-area.bar-preview-open /* KOP SURAT */
-  .kop-tbl {
+#print-area.bar-preview-open .kop-tbl {
     position:relative; display:flex; align-items:stretch; width:100%;
     border-bottom:3px solid #000; margin:0 0 2px 0;
     font-family:Arial, Helvetica, sans-serif;
@@ -1062,8 +1060,7 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open .kop-t2 { font-size:16pt; font-weight:bold; }
 #print-area.bar-preview-open .kop-t3,
 #print-area.bar-preview-open .kop-t4 { font-size:10pt; font-weight:normal; }
-#print-area.bar-preview-open /* JUDUL BERITA ACARA UTAMA */
-  .ba-hdr {
+#print-area.bar-preview-open .ba-hdr {
     text-align:center; font-weight:normal; font-size:12pt;
     line-height:1.35; margin:10px 0 14px 0;
     font-family:Arial, Helvetica, sans-serif;
@@ -1076,12 +1073,10 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open .lamp-meta td { padding:1px 4px; }
 #print-area.bar-preview-open .lamp-title { clear:both; text-align:center; font-weight:bold; font-size:10.5pt; margin:6px 0 4px 0; }
 #print-area.bar-preview-open .lamp-sub { font-weight:bold; font-size:9.5pt; margin-bottom:4px; }
-#print-area.bar-preview-open /* PARAGRAF & IDENTITAS PIHAK */
-  .ba-p { text-align:justify; line-height:1.45; margin:10px 0; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
+#print-area.bar-preview-open .ba-p { text-align:justify; line-height:1.45; margin:10px 0; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
 #print-area.bar-preview-open .pihak-tbl { width:calc(100% - 18px); border-collapse:collapse; margin:6px 0 8px 18px; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
 #print-area.bar-preview-open .pihak-tbl td { padding:2px 4px; vertical-align:top; }
-#print-area.bar-preview-open /* ISI BERITA ACARA UTAMA: Arial 12 pt dari pembukaan sampai tanda tangan */
-  #print-area .ba-body,
+#print-area.bar-preview-open .ba-body,
 #print-area.bar-preview-open .ba-body p,
 #print-area.bar-preview-open .ba-body table,
 #print-area.bar-preview-open .ba-body td,
@@ -1090,12 +1085,10 @@ button,.btn,.nav{touch-action:manipulation}
     font-family:Arial, Helvetica, sans-serif;
     font-size:12pt;
   }
-#print-area.bar-preview-open /* TABEL MATRIKS LAMPIRAN */
-  .pgrid { width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:10px; }
+#print-area.bar-preview-open .pgrid { width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:10px; }
 #print-area.bar-preview-open .pgrid th,
 #print-area.bar-preview-open .pgrid td { padding:3.5px 5px; vertical-align:middle; }
-#print-area.bar-preview-open /* PENGATURAN LEBAR TABEL REKAP SALDO */
-  .pgrid.rekap-grid {
+#print-area.bar-preview-open .pgrid.rekap-grid {
     width:100%;
     table-layout:fixed;
   }
@@ -1151,13 +1144,11 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open .pgrid .num,
 #print-area.bar-preview-open td[align="right"] { text-align:right; white-space:nowrap !important; }
 #print-area.bar-preview-open .pgrid .bld { font-weight:bold; }
-#print-area.bar-preview-open /* CATATAN HASIL REKONSILIASI */
-  .cat-wrap { margin-top:8px; font-size:8.5pt; }
+#print-area.bar-preview-open .cat-wrap { margin-top:8px; font-size:8.5pt; }
 #print-area.bar-preview-open .pg { width: 100%; max-width: 100%; overflow: hidden; }
 #print-area.bar-preview-open .cat-wrap table { width: 100%; table-layout: fixed; }
 #print-area.bar-preview-open .cat-wrap td { word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; }
-#print-area.bar-preview-open /* TANDA TANGAN */
-  .ttd-wrap { page-break-inside:avoid; break-inside:avoid; margin-top:22px; }
+#print-area.bar-preview-open .ttd-wrap { page-break-inside:avoid; break-inside:avoid; margin-top:22px; }
 #print-area.bar-preview-open .ttd { width:100%; border-collapse:collapse; text-align:center; font-size:12pt; font-family:Arial, Helvetica, sans-serif; }
 #print-area.bar-preview-open .ttd td { width:50%; vertical-align:top; }
 #print-area.bar-preview-open .ttd-space { height:64px; }
