@@ -2462,7 +2462,7 @@ function buildLampRekap(noLamp, judul, isAkhir, ttd) {
     var sesuai = isAkhir ? (sel === 0) : true;
     var tanpaCentang = keys.some(function(key) { return key === 'akum_amortisasi_atb' || key === 'akum_penyusutan_aset_lainnya'; });
     return '<tr><td class="ctr">'+row.no+'</td><td>'+row.lbl+'</td><td class="num">'+(val===0?'':rp2(val))+'</td>' +
-      '<td class="ctr">'+(!tanpaCentang && sesuai?'√':'')+'</td><td class="ctr">'+(!tanpaCentang && !sesuai?'√':'')+'</td><td style="white-space:nowrap;">'+(isAkhir&&sel!==0?'Cek SIMDA':'')+'</td></tr>';
+      '<td class="ctr">'+(!tanpaCentang && sesuai?'√':'')+'</td><td class="ctr">'+(!tanpaCentang && !sesuai?'√':'')+'</td><td style="white-space:nowrap;font-size:8.5pt;">'+(isAkhir&&sel!==0?'Cek SIMDA':'')+'</td></tr>';
   }).join('');
   var meta = !isAkhir ? '<div style="width:100%;display:flex;justify-content:flex-end;"><table class="lamp-meta"><tr><td>Lampiran</td><td></td></tr><tr><td>Nomor *</td><td>: '+escapeHtmlApp(db.id.no)+'</td></tr><tr><td>Tanggal *</td><td>: '+tglIndo(db.id.tgl)+'</td></tr></table></div>' : '';
   return '<div class="pg">'+meta+'<div class="lamp-title">BERITA ACARA REKONSILIASI</div><div class="lamp-sub">'+noLamp+' &nbsp;&nbsp; '+judul+'</div>' +
