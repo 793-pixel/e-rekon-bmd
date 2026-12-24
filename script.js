@@ -2919,7 +2919,8 @@ function buildLampMatriks(la, ttd) {
 }
 
 
-window.cetakSemua = function() {
+window.cetakSemua = function(mode) {
+  mode = mode || 'print';
   var area = document.getElementById('print-area');
   if (!area) {
     alert('Area cetak tidak ditemukan. Muat ulang aplikasi dan coba kembali.');
@@ -2949,8 +2950,18 @@ window.cetakSemua = function() {
     area.innerHTML = h;    if (!area.innerHTML || !area.children.length) {
       throw new Error('Konten dokumen tidak berhasil dimuat ke area cetak.');
     }
+    if (mode === 'preview') {
+      area.classList.add('bar-preview-open');
+      area.insertAdjacentHTML('afterbegin', '<div class="bar-preview-toolbar"><strong>Preview Paket BAR</strong><span>Seluruh dokumen dan 9 lampiran</span><button type="button" class="btn btn-p" onclick="cetakSemua(\'print\')">Cetak Paket BAR</button><button type="button" class="btn" onclick="tutupPreviewBAR()">Tutup Preview</button></div>');
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+    area.classList.remove('bar-preview-open');
+    document.body.style.overflow = '';
     window.onafterprint = function() {
       area.innerHTML = '';
+      area.classList.remove('bar-preview-open');
+      document.body.style.overflow='';
       window.onafterprint = null;
     };
     // Beri browser satu kesempatan menyelesaikan layout sebelum dialog cetak dibuka.
@@ -2978,6 +2989,7 @@ window.cetakSemua = function() {
   }
 };
 
+window.tutupPreviewBAR = function() { var a=document.getElementById('print-area'); if(a){a.classList.remove('bar-preview-open');a.innerHTML='';} document.body.style.overflow=''; };
 window.expJSON = function() {
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin'){alert('Hanya administrator yang dapat membuat backup seluruh data.');return;}
   if(typeof window.EREKON_WAIT_FOR_SAVE!=='function'){alert('Status penyimpanan Supabase belum dapat diperiksa. Muat ulang aplikasi lalu coba kembali.');return;}
