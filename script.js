@@ -2399,7 +2399,14 @@ function labelUraianMutasiPDF(x) {
   var kibKeys = ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f'];
   var isPengembalian = x && x.to && kibKeys.indexOf(x.to)>=0 &&
     (x.asal || /Pengembalian dari (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || ''));
-  if (isPengembalian) return buildReklasifikasiKembali('aset_mp', x);
+  if (isPengembalian) {
+    var uraianPengembalian = buildReklasifikasiKembali(x.asal === 'rusak' ? 'aset_rb' : 'aset_mp', x);
+    // Pada lampiran Aset Lainnya, transaksi yang keluar harus memakai redaksi Kurang.
+    if (Number(x.k || 0) > 0) {
+      return uraianPengembalian.replace(/^Reklasifikasi Tambah dari /, 'Reklasifikasi Kurang dari ');
+    }
+    return uraianPengembalian;
+  }
   // Keterangan khusus reklasifikasi keluar melalui PDAM.
   if (x.to === 'aset_mp' && /PDAM/i.test(x.jns || '')) {
     var pihakPDAM = String(x.pihakPemanfaat || '').trim() || '[pihak pemanfaat]';
