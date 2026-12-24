@@ -181,13 +181,13 @@ var JNS = {
     { l:'Kapitalisasi / Koreksi Tambah', a:'t' },
     { l:'Penghapusan / Pemindahtanganan', a:'k' },
     { l:'Transfer Keluar (Mutasi Antar-SKPD)', a:'k' },
-    { l:'Reklasifikasi Keluar ke Aset Rusak Berat', a:'k', to:'aset_rb' },
-    { l:'Reklasifikasi Keluar ke Aset Tak Berwujud', a:'k', to:'aset_tb', internalReclass:true },
-    { l:'Reklasifikasi Keluar ke Aset Konstruksi Dalam Pengerjaan', a:'k', to:'kib_f', internalReclass:true },
-    { l:'Reklasifikasi Keluar ke Aset A sampai F', a:'k', dynamicTarget:true, internalReclass:true },
-    { l:'Reklasifikasi Keluar - Pinjam Pakai', a:'k', to:'aset_mp' },
-    { l:'Reklasifikasi Keluar - Sewa', a:'k', to:'aset_mp' },
-    { l:'Reklasifikasi Keluar - PDAM', a:'k', to:'aset_mp' },
+    { l:'Reklasifikasi Kurang ke Aset Rusak Berat', a:'k', to:'aset_rb' },
+    { l:'Reklasifikasi Kurang ke Aset Tidak Berwujud', a:'k', to:'aset_tb', internalReclass:true },
+    { l:'Reklasifikasi Kurang ke Konstruksi Dalam Pengerjaan', a:'k', to:'kib_f', internalReclass:true },
+    { l:'Reklasifikasi Kurang ke Aset A sampai F', a:'k', dynamicTarget:true, internalReclass:true },
+    { l:'Reklasifikasi Kurang - Pinjam Pakai', a:'k', to:'aset_mp' },
+    { l:'Reklasifikasi Kurang - Sewa', a:'k', to:'aset_mp' },
+    { l:'Reklasifikasi Kurang - PDAM', a:'k', to:'aset_mp' },
     { l:'Koreksi Kurang', a:'k' }
   ],
   lain: [
@@ -236,7 +236,7 @@ function getJnsList(k) {
   if (k==='aset_rb') return JNS_PEMULIHAN_RB;
   var list = k==='aset_tb' ? JNS.tetap.filter(function(j){ return j.to!==k; }) : JNS.tetap.slice();
   if (['kib_b','kib_c','kib_e','kib_f'].indexOf(k)>=0) {
-    list.splice(8, 0, { l:'Reklasifikasi Keluar ke Aset Ekstrakomptable', a:'k', ekstrakomptabel:true });
+    list.splice(8, 0, { l:'Reklasifikasi Kurang ke Aset Ekstrakomptable', a:'k', ekstrakomptabel:true });
   }
   return list;
 }
@@ -2476,7 +2476,15 @@ function buildLampMatriks(la, ttd) {
         if (x.internalReclass && !x.paired) {
           var tujuanKelompok=String(x.targetGroup||assetLabel(x.to)||'kelompok aset tujuan');
           var jenisDokKelompok=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
-          uraian='Reklasifikasi Kurang ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
+          var nomorDokKelompok=String(x.dok||'').trim()||'[nomor]';
+          var tanggalDokKelompok=x.tgl?formatTanggalDok(x.tgl):'[tanggal]';
+          if (x.to==='aset_tb') {
+            uraian='Reklasifikasi keluar ke Aset Tidak Berwujud atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
+          } else if (x.to==='kib_f') {
+            uraian='Reklasifikasi Kurang ke Konstruksi Dalam Pengerjaan atas aset-aset berikut karena perubahan klasifikasi aset berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
+          } else {
+            uraian='Reklasifikasi Kurang ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+nomorDokKelompok+' tanggal '+tanggalDokKelompok;
+          }
         } else if (x.internalReclass && x.paired) {
           uraian='Reklasifikasi Tambah dari '+String(x.sourceGroup||assetLabel(x.sourceKey)||'kelompok aset asal')+' atas aset-aset berikut yang menjadi '+String(x.targetGroup||'kelompok aset tujuan');
           uraian+=' berdasarkan dokumen';
