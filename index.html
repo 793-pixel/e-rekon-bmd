@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=workspace-skpd-switch-20261224">
+  <link rel="stylesheet" href="./style.css?v=menu-structure-20261224">
 
   
 </head>
@@ -93,37 +93,58 @@
   <aside class="sb" id="sidebar">
     <div class="brand"><img id="sbLogo" alt="Logo Kota Sungai Penuh"><h1>E-REKON BMD V.2</h1><p>Sinergi Data, Wujudkan Pengelolaan BMD yang Lebih Baik</p></div>
     <div class="grp">Beranda</div>
-    <div class="nav-link active" onclick="go('dashboard',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span>Dashboard & Identitas BA</div>
-    <div class="nav-group" id="group-lancar"><button class="nav-parent" onclick="toggleNavGroup('group-lancar',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2M7 15h4"/></svg></span>Aset Lancar</span><span class="chev">›</span></button><div class="nav-children"><div class="nav-link" onclick="go('persediaan',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>Persediaan (1.1.7)</div></div></div>
-    <div class="nav-group" id="group-tetap"><button class="nav-parent" onclick="toggleNavGroup('group-tetap',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16z"/><path d="M8 15h8M12 4v16"/></svg></span>Mutasi Aset Tetap</span><span class="chev">›</span></button><div class="nav-children">
-      <div class="nav-link" onclick="go('kib_a',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v15H5zM8 5V3h8v2M8 10h8M8 14h5"/></svg></span>Tanah</div>
-      <div class="nav-link" onclick="go('kib_b',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2 8 2v16M8 21v-5h8v5M8 8h2M14 8h2M8 12h2M14 12h2"/></svg></span>Peralatan dan Mesin</div>
-      <div class="nav-link" onclick="go('kib_c',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 8 6l4 8 3-5 6 9z"/><path d="M3 21h18"/></svg></span>Gedung dan Bangunan</div>
-      <div class="nav-link" onclick="go('kib_d',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>Jalan, Irigasi dan Jaringan</div>
-      <div class="nav-link" onclick="go('kib_e',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>Aset Tetap Lainnya</div>
-      <div class="nav-link" onclick="go('kib_f',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>Konstruksi Dalam Pengerjaan</div>
-    </div></div>
-    <div class="nav-group" id="group-lain"><button class="nav-parent" onclick="toggleNavGroup('group-lain',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg></span>Mutasi Aset Lainnya</span><span class="chev">›</span></button><div class="nav-children">
-      <div class="nav-link" onclick="go('aset_rb',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg></span>Aset Rusak Berat <span class="bdg">Auto</span></div>
-      <div class="nav-link" onclick="go('aset_tb',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M5 16h14M8 5l-3 3 3 3M16 13l3 3-3 3"/></svg></span>Aset Tak Berwujud</div>
-      <div class="nav-link" onclick="go('aset_mp',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"/></svg></span>Dimanfaatkan Pihak Lain <span class="bdg">Auto</span></div>
-    </div></div>
-    <div class="nav-group" id="group-arsip"><button class="nav-parent" onclick="toggleNavGroup('group-arsip',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM7 7V4h10v3M8 11h8M8 15h5"/></svg></span>Arsip dan Ekspor</span><span class="chev">›</span></button><div class="nav-children">
-      <div class="nav-link" onclick="go('saldo_awal',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/></svg></span>Saldo Awal</div>
-      <div class="nav-link" onclick="go('saldo_akhir',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>Saldo Akhir & Rekon</div>
-      <div class="nav-link" onclick="go('saldo_simda',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h8"/></svg></span>Saldo Akhir SIMDA</div>
-      <div class="nav-link" onclick="go('cetak',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg></span>Cetak dan Ekspor File</div>
-    </div></div>
-    <div class="nav-group" id="group-master"><button class="nav-parent" onclick="toggleNavGroup('group-master',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span>Master Data</span><span class="chev">›</span></button><div class="nav-children">
-      <div class="nav-link" onclick="go('master_skpd',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/></svg></span>Data SKPD</div>
-      <div class="nav-link" id="nav-manajemen-pengguna" style="display:none" onclick="go('users',this)"><span class="nav-ico" aria-hidden="true">＋</span>Manajemen Pengguna</div>
-      <div class="nav-link" onclick="go('master_pejabat',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M4.5 20c.7-3.8 3.2-5.8 7.5-5.8s6.8 2 7.5 5.8M19 7h2M20 6v2"/></svg></span>Data Pejabat</div>
-    </div></div>
+    <div class="nav-link active" onclick="go('dashboard',this)"><span class="nav-ico" aria-hidden="true">▦</span>Dashboard</div>
+
+    <div class="grp">Menu Utama</div>
+    <div class="nav-group" id="group-rekonsiliasi">
+      <button class="nav-parent" onclick="toggleNavGroup('group-rekonsiliasi',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true">▤</span>REKONSILIASI</span><span class="chev">›</span></button>
+      <div class="nav-children">
+        <div class="nav-link" onclick="go('dashboard',this)"><span class="nav-ico">▣</span>Identitas BAR</div>
+        <div class="nav-link" onclick="go('saldo_awal',this)"><span class="nav-ico">Ⅰ</span>Saldo Awal BMD</div>
+        <div class="nav-link" onclick="go('saldo_akhir',this)"><span class="nav-ico">Ⅱ</span>Saldo Akhir dan Rekon</div>
+        <div class="nav-link" onclick="go('saldo_simda',this)"><span class="nav-ico">▤</span>Saldo Akhir SIMDA</div>
+        <div class="nav-link" onclick="go('persediaan',this)"><span class="nav-ico">▧</span>Persediaan</div>
+        <div class="nav-group" id="group-kib"><button class="nav-parent" onclick="toggleNavGroup('group-kib',this)"><span class="nav-label"><span class="nav-ico">▥</span>Mutasi KIB A–F</span><span class="chev">›</span></button><div class="nav-children">
+          <div class="nav-link" onclick="go('kib_a',this)">KIB A – Tanah</div>
+          <div class="nav-link" onclick="go('kib_b',this)">KIB B – Peralatan dan Mesin</div>
+          <div class="nav-link" onclick="go('kib_c',this)">KIB C – Gedung dan Bangunan</div>
+          <div class="nav-link" onclick="go('kib_d',this)">KIB D – Jalan, Irigasi dan Jaringan</div>
+          <div class="nav-link" onclick="go('kib_e',this)">KIB E – Aset Tetap Lainnya</div>
+          <div class="nav-link" onclick="go('kib_f',this)">KIB F – KDP</div>
+        </div></div>
+        <div class="nav-group" id="group-aset-lainnya"><button class="nav-parent" onclick="toggleNavGroup('group-aset-lainnya',this)"><span class="nav-label"><span class="nav-ico">◇</span>Aset Lainnya</span><span class="chev">›</span></button><div class="nav-children">
+          <div class="nav-link" onclick="go('aset_rb',this)">Aset Rusak Berat</div>
+          <div class="nav-link" onclick="go('aset_tb',this)">Aset Tidak Berwujud</div>
+          <div class="nav-link" onclick="go('aset_mp',this)">Dimanfaatkan Pihak Lain</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="nav-group" id="group-monitoring">
+      <button class="nav-parent" onclick="toggleNavGroup('group-monitoring',this)"><span class="nav-label"><span class="nav-ico">▣</span>MONITORING DAN LAPORAN</span><span class="chev">›</span></button>
+      <div class="nav-children">
+        <div class="nav-link" aria-disabled="true" title="Fitur belum dibangun"><span class="nav-ico">◷</span>Monitoring Rekonsiliasi SKPD <span class="bdg">Tahap berikutnya</span></div>
+        <div class="nav-link" aria-disabled="true" title="Fitur belum dibangun"><span class="nav-ico">✓</span>Verifikasi Rekonsiliasi <span class="bdg">Tahap berikutnya</span></div>
+        <div class="nav-link" onclick="go('cetak',this)"><span class="nav-ico">▤</span>Cetak dan Ekspor Paket BAR</div>
+        <div class="nav-link" aria-disabled="true" title="Menu audit terpisah belum dibangun"><span class="nav-ico">≡</span>Audit Aktivitas <span class="bdg">Tahap berikutnya</span></div>
+      </div>
+    </div>
+
+    <div class="nav-group" id="group-sistem">
+      <button class="nav-parent" onclick="toggleNavGroup('group-sistem',this)"><span class="nav-label"><span class="nav-ico">⚙</span>PENGELOLAAN SISTEM</span><span class="chev">›</span></button>
+      <div class="nav-children">
+        <div class="nav-link" onclick="go('master_skpd',this)"><span class="nav-ico">▦</span>Master SKPD</div>
+        <div class="nav-link" onclick="go('master_pejabat',this)"><span class="nav-ico">♙</span>Master Pejabat BKAD</div>
+        <div class="nav-link" id="nav-manajemen-pengguna" onclick="go('users',this)"><span class="nav-ico">＋</span>Manajemen Operator</div>
+        <div class="nav-link" onclick="expJSON()"><span class="nav-ico">↓</span>Backup dBase</div>
+        <label class="nav-link" style="cursor:pointer"><span class="nav-ico">↑</span>Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label>
+      </div>
+    </div>
   </aside>
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
     <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div><div class="active-skpd-control"><label for="activeSkpdSelect">SKPD AKTIF</label><select id="activeSkpdSelect" aria-label="Pilih SKPD aktif" onchange="gantiSkpdAktif(this.value)"><option value="">Memuat SKPD...</option></select></div></div>
-      <div class="bar-actions"><label class="btn optional-action" title="Pulihkan seluruh data aplikasi dari file backup JSON">Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label><button class="btn optional-action" type="button" title="Unduh backup lengkap setelah penyimpanan Supabase terkonfirmasi" onclick="expJSON()">Backup dBase</button><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
+      <div class="bar-actions"><button class="btn btn-p" onclick="cetakSemua()">Cetak Paket BAR</button></div>
     </header>
     <div class="box" id="app"></div>
   </main>
