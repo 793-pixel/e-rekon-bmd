@@ -228,6 +228,88 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(admin, "application_initialize", "application", "Snapshot awal aplikasi dibuat");
       return { ok: true, revision: 1 };
     }
+    case "operatorSubmitReconciliation": {
+      const { user } = await session(token);
+      const skpdId = String(input.skpdId || "").trim();
+      const period = String(input.period || "").trim();
+      if (!skpdId || !period || period.length > 40) fail("SKPD dan periode wajib dipilih.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data,revision").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const identity = snapshot.id as Record<string, unknown>;
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      if (String(identity.skpd || "") !== skpdId || String(identity.per || "") !== period) {
+        fail("Pilih SKPD dan periode yang aktif, lalu simpan perubahan sebelum mengajukan verifikasi.");
+      }
+      const skpd = skpdRows.find((row) => String(row.id) === skpdId);
+      if (!skpd) fail("SKPD tidak ditemukan pada Master SKPD.");
+      const { data: current } = await db.from("erekon_reconciliation_status")
+        .select("status").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
+      if (current?.status === "menunggu_verifikasi") fail("Rekonsiliasi sudah menunggu verifikasi administrator.");
+      if (current?.status === "selesai") fail("Rekonsiliasi sudah disetujui. Lakukan perubahan data terlebih dahulu jika perlu mengajukan ulang.");
+      const { error } = await db.from("erekon_reconciliation_status").upsert({
+        skpd_id: skpdId, period, status: "menunggu_verifikasi",
+        submitted_revision: Number(state.revision) || 0,
+        submitted_by: user.id, submitted_at: new Date().toISOString(),
+        verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
+      }, { onConflict: "skpd_id,period" });
+      if (error) fail("Pengajuan verifikasi gagal disimpan.", 500);
+      await audit(user, "reconciliation_submitted", "reconciliation", "Mengajukan verifikasi: " + String(skpd.nama) + " · " + period);
+      return { ok: true, status: "menunggu_verifikasi" };
+    }
+    case "adminGetReconciliationStatuses": {
+      await requireAdmin(token);
+      const period = String(input.period || "").trim();
+      if (!period || period.length > 40) fail("Periode wajib dipilih.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data,revision").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
+      const { data, error } = await db.from("erekon_reconciliation_status")
+        .select("skpd_id,period,status,submitted_revision,submitted_at,submitted_by,verified_at,verified_by,note")
+        .eq("period", period);
+      if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
+      const statuses = (data || []).map((row) => ({
+        ...row,
+        status: row.status === "menunggu_verifikasi" && Number(row.submitted_revision) !== Number(state.revision)
+          ? "dalam_proses" : row.status,
+      }));
+      return { skpd, statuses, revision: Number(state.revision) || 0 };
+    }
+    case "adminVerifyReconciliation": {
+      const { user: admin } = await requireAdmin(token);
+      const skpdId = String(input.skpdId || "").trim();
+      const period = String(input.period || "").trim();
+      const decision = String(input.decision || "");
+      const note = String(input.note || "").trim().slice(0, 1000);
+      if (!skpdId || !period || !["approve", "return"].includes(decision)) fail("Permintaan verifikasi tidak valid.");
+      if (decision === "return" && !note) fail("Catatan perbaikan wajib diisi.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("revision").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi tidak dapat diperiksa.", 500);
+      const { data: current, error: currentError } = await db.from("erekon_reconciliation_status")
+        .select("*").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
+      if (currentError || !current || current.status !== "menunggu_verifikasi") fail("Pengajuan tidak ditemukan atau tidak lagi menunggu verifikasi.", 409);
+      if (Number(current.submitted_revision) !== Number(state.revision)) {
+        await db.from("erekon_reconciliation_status").update({
+          status: "dalam_proses", submitted_revision: null, submitted_by: null,
+          submitted_at: null, verified_by: null, verified_at: null,
+          note: "Data berubah setelah diajukan. Operator perlu mengajukan ulang.", updated_at: new Date().toISOString(),
+        }).eq("skpd_id", skpdId).eq("period", period);
+        fail("Data SKPD telah berubah setelah diajukan. Status dikembalikan ke Dalam Proses.");
+      }
+      const nextStatus = decision === "approve" ? "selesai" : "perlu_perbaikan";
+      const { error } = await db.from("erekon_reconciliation_status").update({
+        status: nextStatus, verified_by: admin.id, verified_at: new Date().toISOString(),
+        note: decision === "return" ? note : null, updated_at: new Date().toISOString(),
+      }).eq("skpd_id", skpdId).eq("period", period);
+      if (error) fail("Hasil verifikasi gagal disimpan.", 500);
+      await audit(admin, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
+        "reconciliation", (decision === "approve" ? "Menyetujui " : "Mengembalikan ") + skpdId + " · " + period + (note ? " · " + note : ""));
+      return { ok: true, status: nextStatus };
+    }
     case "adminGetAuditLog": {
       await requireAdmin(token);
       const limit = Math.max(1, Math.min(Number(input.limit) || 100, 500));
@@ -300,6 +382,18 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
       });
       if (error) fail(error.message || "Data gagal disimpan.", 409);
+      if (user.role === "operator") {
+        const activeSkpd = String((input.data as Record<string, unknown>).id && ((input.data as Record<string, unknown>).id as Record<string, unknown>).skpd || "");
+        const activePeriod = String(((input.data as Record<string, unknown>).id as Record<string, unknown>).per || "");
+        if (activeSkpd && activePeriod) {
+          const { error: workflowError } = await db.from("erekon_reconciliation_status").upsert({
+            skpd_id: activeSkpd, period: activePeriod, status: "dalam_proses",
+            submitted_revision: null, submitted_by: null, submitted_at: null,
+            verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
+          }, { onConflict: "skpd_id,period" });
+          if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
+        }
+      }
       return result;
     }
     case "adminClearSimda": {
