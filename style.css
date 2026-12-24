@@ -301,7 +301,7 @@ button,.btn,.nav{touch-action:manipulation}
   .nav-parent .chev { transition:transform .2s; }
   .nav-parent.open .chev { transform:rotate(90deg); }
   .nav-children { display:none; padding:2px 0 5px 12px; }
-  .nav-group.open .nav-children { display:block; }
+  .nav-group.open > .nav-children { display:block; }
   .nav-link { margin:2px 0 2px 8px; padding:9px 10px; border-radius:7px; font-size:13px; display:flex; align-items:center; gap:9px; color:#dbeafe; cursor:pointer; border-left:0; }
   .nav-link:hover { background:#ffffff12; }
   .nav-link.active { background:linear-gradient(90deg,#2479d5,#1761b6); color:#fff; font-weight:400; }
