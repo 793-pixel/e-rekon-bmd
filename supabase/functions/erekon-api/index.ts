@@ -273,12 +273,11 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const snapshot = state.data as Record<string, unknown>;
       const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
       const { data, error } = await db.from("erekon_reconciliation_status")
-        .select("skpd_id,period,status,submitted_revision,submitted_at,submitted_by,verified_at,verified_by,note")
+        .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note")
         .eq("period", period);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
       const statuses = await Promise.all((data || []).map(async (row) => {
         const skpdId = String(row.skpd_id);
-        const identity = snapshot.id as Record<string, unknown>;
         const fingerprint = await sha256(JSON.stringify({
           skpdId, period,
           scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
@@ -296,9 +295,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const note = String(input.note || "").trim().slice(0, 1000);
       if (!skpdId || !period || !["approve", "return"].includes(decision)) fail("Permintaan verifikasi tidak valid.");
       if (decision === "return" && !note) fail("Catatan perbaikan wajib diisi.");
-      const { data: state, error: stateError } = await db.from("erekon_application_state")
-        .select("revision").eq("singleton", true).maybeSingle();
-      if (stateError || !state) fail("Data aplikasi tidak dapat diperiksa.", 500);
       const { data: current, error: currentError } = await db.from("erekon_reconciliation_status")
         .select("*").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
       if (currentError || !current || current.status !== "menunggu_verifikasi") fail("Pengajuan tidak ditemukan atau tidak lagi menunggu verifikasi.", 409);
@@ -306,7 +302,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         .select("data").eq("singleton", true).maybeSingle();
       if (dataError || !currentData) fail("Data aplikasi tidak dapat diperiksa.", 500);
       const snapshot = currentData.data as Record<string, unknown>;
-      const identity = snapshot.id as Record<string, unknown>;
       const fingerprint = await sha256(JSON.stringify({
         skpdId, period,
         scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
