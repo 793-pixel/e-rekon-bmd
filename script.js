@@ -2333,7 +2333,7 @@ function labelUraianMutasiPDF(x) {
     var noAtb = String(x.dok || '').trim() || '[nomor]';
     var tglAtb = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
     var jenisDokAtb = String(x.jenisDokumen || x.jenisDok || 'dokumen').trim();
-    return 'Reklasifikasi Kurang ke Aset Tidak Berwujud atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokAtb + ' Nomor ' + noAtb + ' tanggal ' + tglAtb + '.';
+    return 'Reklasifikasi keluar ke Aset Tidak Berwujud atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokAtb + ' Nomor ' + noAtb + ' tanggal ' + tglAtb + '.';
   }
   // Redaksi khusus reklasifikasi kurang ke Konstruksi Dalam Pengerjaan.
   if (x.to === 'kib_f' && x.internalReclass && !x.paired) {
