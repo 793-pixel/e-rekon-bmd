@@ -318,7 +318,7 @@ function getRows(k) {
   if (assetKeys.indexOf(k)>=0) {
     ['aset_rb','aset_mp'].forEach(function(src) {
       (db.mut[src]||[]).forEach(function(x) {
-        if (x.to===k) r.push({ tgl:x.tgl, dok:x.dok, ur:buildReklasifikasiKembali(src,x), jns:'Reklasifikasi Masuk dari Aset Lainnya', asal:x.asal||'', sourceJns:x.jns||'', pihakPemanfaat:x.pihakPemanfaat||'', t:x.k, k:0, desimal:x.desimal||2, auto:true });
+        if (x.to===k) r.push({ tgl:x.tgl, dok:x.dok, ur:x.ur||'[Nama Aset]', reklasifikasiText:buildReklasifikasiKembali(src,x), sourceKey:src, jns:'Reklasifikasi Masuk dari Aset Lainnya', asal:x.asal||'', sourceJns:x.jns||'', pihakPemanfaat:x.pihakPemanfaat||'', t:x.k, k:0, desimal:x.desimal||2, auto:true });
       });
     });
   }
@@ -2357,6 +2357,10 @@ function labelUraianMutasiPDF(x) {
     var jenisDokRek=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
     return 'Reklasifikasi Kurang ke '+tujuanKel+' atas perubahan '+namaAsal+' menjadi '+namaTujuan+' berdasarkan '+jenisDokRek+' Nomor '+(noRek||'[nomor]')+' tanggal '+(tglRek?formatTanggalDok(tglRek):'[tanggal]')+'.';
   }
+  // Reklasifikasi masuk kembali ke KIB dari Aset Rusak Berat / Aset Dimanfaatkan Pihak Lain.
+  if (x.jns === 'Reklasifikasi Masuk dari Aset Lainnya' && Number(x.t || 0) > 0) {
+    return x.reklasifikasiText || buildReklasifikasiKembali(x.sourceKey || 'aset_mp', x);
+  }
   // Keterangan penerimaan pada lampiran Aset Rusak Berat.
   // Harus diperiksa sebelum x.to==='aset_rb' agar tidak tertangkap aturan reklasifikasi keluar.
   if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
@@ -2396,9 +2400,11 @@ function labelUraianMutasiPDF(x) {
   // Metadata yang sama ikut tampil pada lampiran Aset Lain-lain.
   if (x.jns === 'Reklasifikasi Masuk dari Aset Tetap' && (x.jenisPemanfaatan || x.pihakPemanfaat)) {
     var jnsPem = String(x.jenisPemanfaatan || 'Pemanfaatan').trim();
-    uraian = 'Pemanfaatan ' + uraian + ' melalui ' + jnsPem + (x.pihakPemanfaat ? ' oleh ' + String(x.pihakPemanfaat).trim() : '');
+    var uraianPemanfaatan = 'Reklasifikasi Tambah ke Aset Dimanfaatkan Pihak Lain atas ' + uraian + ' melalui ' + jnsPem + (x.pihakPemanfaat ? ' oleh ' + String(x.pihakPemanfaat).trim() : '');
     var no2 = String(x.dok || '').trim(), tgl2 = x.tgl || '';
-    if (no2 || tgl2) uraian += ' berdasarkan BAST' + (no2 ? ' Nomor ' + no2 : '') + (tgl2 ? ' tanggal ' + formatTanggalDok(tgl2) : '');
+    var dokPemanfaatan = /PDAM/i.test(jnsPem) ? 'BASTO' : 'BAST';
+    if (no2 || tgl2) uraianPemanfaatan += ' berdasarkan ' + dokPemanfaatan + (no2 ? ' Nomor ' + no2 : '') + (tgl2 ? ' tanggal ' + formatTanggalDok(tgl2) : '');
+    return uraianPemanfaatan + '.';
   }
   // Uraian mutasi antar-SKPD sesuai format yang ditetapkan.
   if (x.transferRole === 'IN' || x.transferRole === 'OUT' || (x.paired && x.fromSkpdId)) {
@@ -2524,8 +2530,10 @@ function buildLampMatriks(la, ttd) {
           uraian='Reklasifikasi Tambah ke Aset Rusak Berat atas aset-aset berikut dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' karena dalam kondisi rusak berat';
         } else if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.targetKey==='aset_mp') {
           var jenisPemanfaatanKelompok=String(x.jenisPemanfaatan||'Pemanfaatan').trim();
-          uraian='Pemanfaatan aset-aset berikut melalui '+jenisPemanfaatanKelompok+(x.pihakPemanfaat?' oleh '+String(x.pihakPemanfaat).trim():'');
+          uraian='Reklasifikasi Tambah ke Aset Dimanfaatkan Pihak Lain atas aset-aset berikut melalui '+jenisPemanfaatanKelompok+(x.pihakPemanfaat?' oleh '+String(x.pihakPemanfaat).trim():'');
           uraian+=' berdasarkan '+(/PDAM/i.test(jenisPemanfaatanKelompok)?'BASTO':'BAST');
+        } else if (x.jns==='Reklasifikasi Masuk dari Aset Lainnya' && Number(x.t||0)>0) {
+          uraian=String(it.ur||'').replace(String(x.ur||''),'aset-aset berikut');
         } else if (Number(x.t||0)>0) {
           var jenisTambah=String(x.jns||'Mutasi Tambah').trim();
           var noTambah=String(x.dok||'').trim(), tglTambah=x.tgl?formatTanggalDok(x.tgl):'';
