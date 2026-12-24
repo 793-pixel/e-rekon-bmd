@@ -268,20 +268,20 @@ function buildReklasifikasiKembali(src, x) {
   var pihak = String(x.pihakPemanfaat || '').trim();
   var kalimat = '';
   if (src==='aset_rb' || asal==='rusak') {
-    kalimat = 'Reklasifikasi dari Aset Rusak Berat – Pemulihan '+nama+' dari kondisi Rusak Berat setelah dilakukan perbaikan';
+    kalimat = 'Reklasifikasi Tambah dari Aset Rusak Berat – Pemulihan '+nama+' dari kondisi Rusak Berat setelah dilakukan perbaikan';
   } else if (asal==='pinjam') {
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai'+(pihak ? ' oleh '+pihak : ' oleh Kejaksaan Negeri (Kejari)');
+    kalimat = 'Reklasifikasi Tambah dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Pinjam Pakai'+(pihak ? ' oleh '+pihak : ' oleh Kejaksaan Negeri (Kejari)');
   } else if (asal==='sewa') {
     // Kompatibilitas data lama: nama penyewa mungkin masih digabung dengan nama aset memakai pemisah "|".
     var bagian = nama.split('|');
     var namaAset = (bagian[0]||'').trim() || nama;
     var penyewa = pihak || (bagian.length>1 ? bagian.slice(1).join('|').trim() : '');
     nama = namaAset;
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Sewa'+(penyewa ? ' oleh '+penyewa : '');
+    kalimat = 'Reklasifikasi Tambah dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari Sewa'+(penyewa ? ' oleh '+penyewa : '');
   } else if (asal==='pdam') {
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari PDAM';
+    kalimat = 'Reklasifikasi Tambah dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari PDAM';
   } else {
-    kalimat = 'Reklasifikasi dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari pemanfaatan pihak lain';
+    kalimat = 'Reklasifikasi Tambah dari Aset Dimanfaatkan Pihak Lain – Pengembalian '+nama+' dari pemanfaatan pihak lain';
   }
   var no = String(x.dok || '').trim(), tgl = x.tgl || '';
   if (no || tgl) kalimat += ' berdasarkan BAST'+(no ? ' Nomor '+no : '')+(tgl ? ' tanggal '+formatTanggalDok(tgl) : '');
@@ -2349,8 +2349,9 @@ function labelUraianMutasiPDF(x) {
     var namaTujuan=String(x.namaTujuan||x.ur||'-').trim();
     var noRek=String(x.dok||'').trim(), tglRek=x.tgl||'';
     if (x.sourceKey && x.paired) {
-      uraian='Reklasifikasi Tambah dari '+asalKel+' – Reklasifikasi Tambah '+namaTujuan+' yang berasal dari '+namaAsal;
-      if(noRek||tglRek) uraian+=' berdasarkan dokumen'+(noRek?' Nomor '+noRek:'')+(tglRek?' tanggal '+formatTanggalDok(tglRek):'');
+      uraian='Reklasifikasi Tambah dari '+asalKel+' berupa '+namaTujuan+' yang berasal dari '+namaAsal;
+      var jenisDokMasuk=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
+      if(noRek||tglRek) uraian+=' berdasarkan '+jenisDokMasuk+(noRek?' Nomor '+noRek:'')+(tglRek?' tanggal '+formatTanggalDok(tglRek):'');
       return uraian+'.';
     }
     var jenisDokRek=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
@@ -2359,7 +2360,7 @@ function labelUraianMutasiPDF(x) {
   // Keterangan penerimaan pada lampiran Aset Rusak Berat.
   // Harus diperiksa sebelum x.to==='aset_rb' agar tidak tertangkap aturan reklasifikasi keluar.
   if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.sourceKey && x.targetKey==='aset_rb') {
-    return 'Reklasifikasi Tambah ke Aset Rusak Berat – Reklas Aset '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' dalam kondisi Rusak Berat.';
+    return 'Reklasifikasi Tambah ke Aset Rusak Berat atas '+uraian+' dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' karena dalam kondisi rusak berat.';
   }
   // Keterangan reklasifikasi keluar menuju Aset Rusak Berat.
   if (x.to==='aset_rb') {
@@ -2407,12 +2408,43 @@ function labelUraianMutasiPDF(x) {
     var namaSkpd = skpd ? skpd.nama : (idSkpd ? 'ID SKPD ' + idSkpd : 'SKPD terkait');
     var noTransfer = String(x.dok || '').trim(), tglTransfer = x.tgl || '';
     if (!transferMasuk) {
-      return 'Reklasifikasi Kurang antar-SKPD berupa ' + uraian + ' ke ' + namaSkpd + ' berdasarkan BAST Nomor ' + (noTransfer || '[nomor]') + ' tanggal ' + (tglTransfer ? formatTanggalDok(tglTransfer) : '[tanggal]') + '.';
+      return 'Reklasifikasi kurang dari mutasi antar-SKPD berupa ' + uraian + ' ke ' + namaSkpd + ' berdasarkan BAST Nomor ' + (noTransfer || '[nomor]') + ' tanggal ' + (tglTransfer ? formatTanggalDok(tglTransfer) : '[tanggal]') + '.';
     }
     var kalimatTransfer = 'Mutasi tambah berupa ' + uraian + ' dari ' + namaSkpd + ' berdasarkan BAST';
     if (noTransfer) kalimatTransfer += ' No : ' + noTransfer;
     if (tglTransfer) kalimatTransfer += ' tgl : ' + formatTanggalDok(tglTransfer);
     return kalimatTransfer + '.';
+  }
+  // Keterangan khusus pengeluaran persediaan dan penghapusan aset lainnya.
+  if (Number(x.k || 0) > 0 && x.jns === 'Pemakaian / Penyaluran Persediaan') {
+    var noPakai = String(x.dok || '').trim();
+    var tglPakai = x.tgl ? formatTanggalDok(x.tgl) : '';
+    var pakai = 'Mutasi kurang berupa pemakaian / penyaluran persediaan atas ' + uraian;
+    if (noPakai || tglPakai) pakai += ' berdasarkan dokumen' + (noPakai ? ' Nomor ' + noPakai : '') + (tglPakai ? ' tanggal ' + tglPakai : '');
+    return pakai + '.';
+  }
+  if (Number(x.k || 0) > 0 && x.jns === 'Penghapusan / Rusak') {
+    var noRusak = String(x.dok || '').trim();
+    var tglRusak = x.tgl ? formatTanggalDok(x.tgl) : '';
+    var rusak = 'Penghapusan persediaan atas ' + uraian + ' karena rusak';
+    if (noRusak || tglRusak) rusak += ' berdasarkan dokumen' + (noRusak ? ' Nomor ' + noRusak : '') + (tglRusak ? ' tanggal ' + tglRusak : '');
+    return rusak + '.';
+  }
+  if (Number(x.k || 0) > 0 && x.jns === 'Penghapusan (SK Kepala Daerah)') {
+    return 'Penghapusan atas ' + uraian + ' berdasarkan SK Kepala Daerah Nomor ' + (String(x.dok || '').trim() || '[nomor]') + ' tanggal ' + (x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]') + '.';
+  }
+  // Narasi umum Mutasi Kurang: jangan biarkan catatan hanya menampilkan nama aset.
+  if (Number(x.k || 0) > 0) {
+    var jenisKurang = String(x.jns || 'Mutasi Kurang').trim();
+    var narasiKurang = 'Mutasi kurang berupa ' + jenisKurang + ' atas ' + uraian;
+    var jenisDokKurang = String(x.jenisDokumen || x.jenisDok || '').trim();
+    var nomorKurang = String(x.dok || '').trim();
+    var tanggalKurang = x.tgl ? formatTanggalDok(x.tgl) : '';
+    if (jenisDokKurang) narasiKurang += ' berdasarkan ' + jenisDokKurang;
+    else if (nomorKurang || tanggalKurang) narasiKurang += ' berdasarkan dokumen';
+    if (nomorKurang) narasiKurang += ' Nomor ' + nomorKurang;
+    if (tanggalKurang) narasiKurang += ' tanggal ' + tanggalKurang;
+    return narasiKurang + '.';
   }
   // Narasi umum Mutasi Tambah: tetap lengkap meskipun hanya satu aset atau dokumennya berbeda.
   if (Number(x.t || 0) > 0) {
