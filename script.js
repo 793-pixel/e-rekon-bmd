@@ -2401,13 +2401,15 @@ function labelUraianMutasiPDF(x) {
     (x.asal || /Pengembalian dari (Pinjam Pakai|Sewa|PDAM)/i.test(x.jns || ''));
   if (isPengembalian) {
     var uraianPengembalian = buildReklasifikasiKembali(x.asal === 'rusak' ? 'aset_rb' : 'aset_mp', x);
-    // Cantumkan KIB tujuan agar arah reklasifikasi pada lampiran sumber terbaca jelas.
-    var kodeKIBTujuan = { kib_a: 'KIB A (Tanah)', kib_b: 'KIB B (Peralatan dan Mesin)', kib_c: 'KIB C (Gedung dan Bangunan)', kib_d: 'KIB D (Jalan, Irigasi, dan Jaringan)', kib_e: 'KIB E (Aset Tetap Lainnya)', kib_f: 'KIB F (Konstruksi Dalam Pengerjaan)' };
-    var tujuanKIB = kodeKIBTujuan[x.to] || assetLabel(x.to);
-    uraianPengembalian = uraianPengembalian.replace(' berdasarkan BAST', ' dan direklasifikasi ke ' + tujuanKIB + ' berdasarkan BAST');
-    // Pada lampiran Aset Lainnya, transaksi yang keluar harus memakai redaksi Kurang.
+    // Pada lampiran Aset Lainnya, transaksi yang keluar harus memakai redaksi Kurang
+    // dan menyebut KIB tujuan. Baris otomatis di KIB penerima (k=0) tetap memakai
+    // redaksi tambah semula tanpa pengulangan nama KIB tujuan.
     if (Number(x.k || 0) > 0) {
-      return uraianPengembalian.replace(/^Reklasifikasi Tambah dari /, 'Reklasifikasi Kurang dari ');
+      var kodeKIBTujuan = { kib_a: 'KIB A (Tanah)', kib_b: 'KIB B (Peralatan dan Mesin)', kib_c: 'KIB C (Gedung dan Bangunan)', kib_d: 'KIB D (Jalan, Irigasi, dan Jaringan)', kib_e: 'KIB E (Aset Tetap Lainnya)', kib_f: 'KIB F (Konstruksi Dalam Pengerjaan)' };
+      var tujuanKIB = kodeKIBTujuan[x.to] || assetLabel(x.to);
+      uraianPengembalian = uraianPengembalian
+        .replace(/^Reklasifikasi Tambah dari /, 'Reklasifikasi Kurang dari ')
+        .replace(' berdasarkan BAST', ' dan direklasifikasi ke ' + tujuanKIB + ' berdasarkan BAST');
     }
     return uraianPengembalian;
   }
