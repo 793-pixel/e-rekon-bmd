@@ -500,7 +500,7 @@ function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document
 function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEach(function(b){b.classList.remove('active')});if(el)el.classList.add('active');}
 function render() {
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
-  if(view==='dashboard') { pt.innerText="Dashboard E-REKON BMD"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { var ms=document.getElementById("monitoringSummary"),mt=document.getElementById("monitoringTable"); if(ms)ms.textContent="Monitoring status seluruh SKPD hanya tersedia untuk Administrator."; if(mt)mt.textContent=""; } }
+  if(view==='dashboard') { pt.innerText="Dashboard E-REKON BMD"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
   else if(view==='verifikasi') { pt.innerText="Verifikasi Rekonsiliasi"; el.innerHTML=vVerifikasi(); muatStatusRekonsiliasi(); }
@@ -643,6 +643,25 @@ window.muatStatusRekonsiliasi=function(){
     var vt=document.getElementById("verifikasiTable");
     if(vt){var pending=rows.filter(function(x){return x.status.status==="menunggu_verifikasi";});vt.innerHTML=pending.length?'<table><thead><tr><th>SKPD</th><th>Diajukan</th><th>Tindakan</th></tr></thead><tbody>'+pending.map(function(x){var sid=String(x.skpd.id).replace(/'/g,"\\'");return '<tr><td><b>'+escapeHtmlApp(x.skpd.nama)+'</b><br><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></td><td>'+escapeHtmlApp(x.status.submitted_at?new Date(x.status.submitted_at).toLocaleString("id-ID"):"-")+'</td><td><button class="btn btn-p" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'approve\')">Setujui</button> <button class="btn" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'return\')">Kembalikan</button></td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada pengajuan menunggu verifikasi.</p>';}
   },function(err){var m=escapeHtmlApp(err&&err.message||"Monitoring gagal dimuat.");["monitoringTable","verifikasiTable"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='<p style="color:#b91c1c;padding:12px">'+m+'</p>';});});
+};
+window.muatDashboardMonitoringOperator=function(){
+  var el=document.getElementById("monitoringSummary");
+  if(!el)return;
+  var skpd=db.skpd.find(function(x){return String(x.id)===String(db.id.skpd);})||db.skpd[0];
+  if(!skpd){el.innerHTML='<p style="color:#64748b;font-size:12px">SKPD belum dipilih.</p>';return;}
+  if(!window.EREKON_GET_MY_RECON_STATUS){el.innerHTML='<p style="color:#64748b;font-size:12px">Status rekonsiliasi belum dapat dimuat.</p>';return;}
+  el.innerHTML='<div class="operator-monitoring-loading">Memuat status rekonsiliasi SKPD...</div>';
+  window.EREKON_GET_MY_RECON_STATUS(String(skpd.id),periodeRekonsiliasiAktif(),function(data){
+    var status=data&&data.status||"belum_mulai";
+    var labels={belum_mulai:"Belum Mulai",dalam_proses:"Dalam Proses",menunggu_verifikasi:"Menunggu Verifikasi",selesai:"Selesai",perlu_perbaikan:"Perlu Perbaikan"};
+    var colors={belum_mulai:"muted",dalam_proses:"blue",menunggu_verifikasi:"amber",selesai:"green",perlu_perbaikan:"red"};
+    var submitted=data&&data.submitted_at?new Date(data.submitted_at).toLocaleString("id-ID"):"Belum diajukan";
+    var verified=data&&data.verified_at?new Date(data.verified_at).toLocaleString("id-ID"):"-";
+    var note=data&&data.note?escapeHtmlApp(data.note):"Tidak ada catatan.";
+    el.innerHTML='<div class="operator-monitoring-status"><div class="operator-monitoring-main"><span class="operator-monitoring-label">STATUS SKPD</span><strong class="operator-status-pill '+(colors[status]||"muted")+'">'+escapeHtmlApp(labels[status]||"Belum Mulai")+'</strong><span class="operator-monitoring-name">'+escapeHtmlApp(data&&data.skpd&&data.skpd.nama||skpd.nama)+'</span></div><div class="operator-monitoring-meta"><div><small>Pengajuan</small><b>'+escapeHtmlApp(submitted)+'</b></div><div><small>Verifikasi</small><b>'+escapeHtmlApp(verified)+'</b></div></div><div class="operator-monitoring-note"><small>Catatan Administrator</small><p>'+note+'</p></div></div>';
+  },function(err){
+    el.innerHTML='<p style="color:#b91c1c;font-size:12px;padding:8px 2px">'+escapeHtmlApp(err&&err.message||"Status rekonsiliasi gagal dimuat.")+'</p>';
+  });
 };
 window.verifikasiRekonsiliasi=function(id,period,decision){
   var note="";if(decision==="return"){note=prompt("Masukkan catatan perbaikan:");if(note===null)return;if(!note.trim())return alert("Catatan perbaikan wajib diisi.");}
