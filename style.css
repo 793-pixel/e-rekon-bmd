@@ -1099,23 +1099,23 @@ button,.btn,.nav{touch-action:manipulation}
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(2),
 #print-area.bar-preview-open .pgrid.rekap-grid td:nth-child(2) {
-    width:35%;
+    width: 33%;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(3),
 #print-area.bar-preview-open .pgrid.rekap-grid td:nth-child(3) {
-    width:30%;
+    width: 29%;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(4),
 #print-area.bar-preview-open .pgrid.rekap-grid td:nth-child(4) {
-    width:10%;
+    width: 9.5%;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(5),
 #print-area.bar-preview-open .pgrid.rekap-grid td:nth-child(5) {
-    width:10%;
+    width: 9.5%;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(6),
 #print-area.bar-preview-open .pgrid.rekap-grid td:nth-child(6) {
-    width:10%;
+    width: 14%;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(4),
 #print-area.bar-preview-open .pgrid.rekap-grid th:nth-child(5) {
