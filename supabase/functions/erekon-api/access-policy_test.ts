@@ -85,6 +85,25 @@ Deno.test("operator can save a mutation in the selected SKPD", () => {
   assert(operatorSnapshotAllowed(before, next), "selected-SKPD mutation should be allowed");
 });
 
+Deno.test("operator can switch SKPD without changing protected data", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  (next.id as Record<string, unknown>).skpd = "B";
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "changing only the active SKPD selector and its root aliases should be allowed");
+});
+
+Deno.test("operator can switch SKPD and edit only that SKPD's allowed saldo akhir", () => {
+  const before = baseSnapshot("A");
+  const next = clone(before);
+  (next.id as Record<string, unknown>).skpd = "B";
+  const scopes = next.dataSkpd as Record<string, Record<string, unknown>>;
+  (scopes.B.peng as Record<string, number>).kib_a = 750;
+  (scopes.B.cat as Record<string, string>).kib_a = "Sudah diperiksa";
+  syncRoot(next);
+  assert(operatorSnapshotAllowed(before, next), "selected SKPD's allowed balance and note should remain editable after switching");
+});
+
 Deno.test("operator can update BAR number, date, and period", () => {
   const before = baseSnapshot("A");
   const next = clone(before);
