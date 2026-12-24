@@ -192,11 +192,11 @@ export function operatorSnapshotAllowed(previous: unknown, next: Record<string, 
     }
   }
 
-  for (const key of Object.keys(oldData)) {
-    if (!["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat"].includes(key)) continue;
-    if (key !== "dataSkpd" && key !== "id" && key !== "mut" &&
-        !sameJson(oldData[key], next[key])) return false;
-  }
+  // Root legacy fields are aliases of the currently selected SKPD. Their values
+  // are expected to change when the operator switches SKPD, and editable aliases
+  // (peng/cat) may change when that SKPD's allowed data is updated. The checks
+  // above and below validate them against the selected scope and protect every
+  // non-selected scope, so comparing them to the previous root aliases is invalid.
 
   for (const sid of Object.keys(oldScoped)) {
     const before = oldScoped[sid];
