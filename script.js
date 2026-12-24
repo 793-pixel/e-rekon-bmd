@@ -676,11 +676,13 @@ window.muatNotifikasi=function(){
     list.innerHTML=items.length?items.map(function(n){return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+'"><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+'<small>'+escapeHtmlApp(n.when||period)+'</small></article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
   }
   if(user.role==="admin"){
-    if(!window.EREKON_GET_RECON_STATUSES){show([]);return;}
-    window.EREKON_GET_RECON_STATUSES(period,function(data){
-      var skpd={};(data.skpd||[]).forEach(function(x){skpd[String(x.id)]=x;});
-      var rows=(data.statuses||[]).filter(function(x){return ["menunggu_verifikasi","perlu_perbaikan","selesai"].indexOf(x.status)>=0;});
-      show(rows.map(function(x){var s=skpd[String(x.skpd_id)]||{},pending=x.status==="menunggu_verifikasi";return {kind:pending?"warning":(x.status==="selesai"?"success":"info"),title:pending?"Pengajuan menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),message:(s.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,note:x.status==="perlu_perbaikan"?(x.note||""):"",when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};}));
+    if(!window.EREKON_GET_RECON_NOTIFICATIONS){show([]);return;}
+    window.EREKON_GET_RECON_NOTIFICATIONS(150,function(items){
+      show((items||[]).map(function(n){return {
+        kind:n.kind||"info",title:n.title||"Aktivitas rekonsiliasi",
+        message:n.message||"",note:n.note||"",
+        when:n.when?new Date(n.when).toLocaleString("id-ID"):period
+      };}));
     },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
   }else{
     if(!window.EREKON_GET_MY_RECON_STATUSES){show([]);return;}
