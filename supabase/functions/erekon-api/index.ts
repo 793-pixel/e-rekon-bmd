@@ -245,18 +245,23 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }
       const skpd = skpdRows.find((row) => String(row.id) === skpdId);
       if (!skpd) fail("SKPD tidak ditemukan pada Master SKPD.");
+      const submittedFingerprint = await sha256(JSON.stringify({
+        skpdId, period,
+        scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+        identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+      }));
       const { data: current } = await db.from("erekon_reconciliation_status")
-        .select("status").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
-      if (current?.status === "menunggu_verifikasi") fail("Rekonsiliasi sudah menunggu verifikasi administrator.");
-      if (current?.status === "selesai") fail("Rekonsiliasi sudah disetujui. Lakukan perubahan data terlebih dahulu jika perlu mengajukan ulang.");
+        .select("status,submitted_fingerprint").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
+      if (current?.status === "menunggu_verifikasi" && current.submitted_fingerprint === submittedFingerprint) {
+        fail("Rekonsiliasi sudah menunggu verifikasi administrator.");
+      }
+      if (current?.status === "selesai" && current.submitted_fingerprint === submittedFingerprint) {
+        fail("Rekonsiliasi sudah disetujui. Lakukan perubahan data terlebih dahulu jika perlu mengajukan ulang.");
+      }
       const { error } = await db.from("erekon_reconciliation_status").upsert({
         skpd_id: skpdId, period, status: "menunggu_verifikasi",
         submitted_revision: Number(state.revision) || 0,
-        submitted_fingerprint: await sha256(JSON.stringify({
-          skpdId, period,
-          scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
-          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
-        })),
+        submitted_fingerprint: submittedFingerprint,
         submitted_by: user.id, submitted_at: new Date().toISOString(),
         verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
       }, { onConflict: "skpd_id,period" });
