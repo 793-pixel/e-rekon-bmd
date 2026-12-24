@@ -1161,3 +1161,16 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open>.pg{width:210mm;min-width:210mm;min-height:297mm;margin:0 auto 18px;padding:12mm 14mm 14mm 16mm;box-sizing:border-box;background:#fff;box-shadow:0 2px 12px #0f172a22;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#000;zoom:var(--bar-preview-scale,1)}
 @media(max-width:700px){.bar-preview-toolbar{gap:6px;padding:9px}.bar-preview-toolbar span{display:none}.bar-preview-toolbar strong{font-size:12px;margin-right:auto}.bar-preview-toolbar .btn{font-size:11px;padding:7px}#print-area.bar-preview-open{padding:62px 0 16px!important}#print-area.bar-preview-open>.pg{margin-left:0;margin-right:0;overflow-wrap:anywhere}}
 @media print{.bar-preview-toolbar{display:none!important}#print-area.bar-preview-open{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important}#print-area.bar-preview-open>.pg{width:210mm;min-width:210mm;margin:0;box-shadow:none;zoom:1!important}}
+
+
+/* Dashboard: tren memenuhi baris atas, rekonsiliasi turun ke baris kedua */
+@media (min-width:761px){
+  .dash-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}
+  .dash-grid>.trend-card{grid-column:1/-1!important;grid-row:1!important;width:100%!important}
+  .dash-grid>.status-card{grid-column:1!important;grid-row:2!important;width:100%!important}
+  .dash-grid>.card:not(.trend-card):not(.status-card){grid-column:2!important;grid-row:2!important;width:100%!important}
+}
+@media (max-width:760px){
+  .dash-grid{grid-template-columns:minmax(0,1fr)!important}
+  .dash-grid>.trend-card,.dash-grid>.status-card,.dash-grid>.card:not(.trend-card):not(.status-card){grid-column:1!important;grid-row:auto!important;width:100%!important}
+}
