@@ -275,7 +275,7 @@ const { PDFDocument } = require("pdf-lib");
       assert.ok(printState.texts.some((text) => text.includes(label)), "BAR appendix is missing: " + label);
     }
     assert.equal(printState.footer, true, "print footer should be present in the generated package");
-    assert.equal(printState.footerText, "Dicetak oleh: Ujang", "print footer must show the configured printer identity");
+    assert.equal(printState.footerText, "Dicetak oleh: Admin Uji", "print footer must show the configured printer identity");
     assert.match(printState.footerStyle, /font:\s*7pt\s+Arial/i, "print footer must use Arial at 7pt");
     assert.equal(printState.checkRows.length, 4, "both accumulated asset rows must remain in Saldo Awal and Saldo Akhir");
     assert.ok(printState.checkRows.every((row) => !/[✓✔☑☐]/.test(row) && !/Sesuai|Tidak Sesuai/.test(row)), "accumulated amortization/depreciation rows must not display checkmarks");
