@@ -236,7 +236,7 @@ function getJnsList(k) {
   if (k==='aset_rb') return JNS_PEMULIHAN_RB;
   var list = k==='aset_tb' ? JNS.tetap.filter(function(j){ return j.to!==k; }) : JNS.tetap.slice();
   if (['kib_b','kib_c','kib_e','kib_f'].indexOf(k)>=0) {
-    list.splice(8, 0, { l:'Reklasifikasi Kurang ke Aset Ekstrakomptable', a:'k', ekstrakomptabel:true });
+    list.splice(8, 0, { l:'Reklasifikasi Kurang ke Aset Ekstrakomptabel', a:'k', ekstrakomptabel:true });
   }
   return list;
 }
@@ -2322,7 +2322,7 @@ function labelUraianMutasiPDF(x) {
     return hibah + '.';
   }
   // Keterangan khusus reklasifikasi keluar ke aset ekstrakomptabel (tanpa jurnal pasangan).
-  if (/Reklasifikasi Kurang ke Aset Ekstrakomptable/i.test(x.jns || '')) {
+  if (/Reklasifikasi Kurang ke Aset Ekstrakomptabel/i.test(x.jns || '')) {
     var noEkstra = String(x.dok || '').trim(), tglEkstra = x.tgl || '';
     var namaAsetEkstra = String(x.ur || '-').trim();
     var uraianEkstra = 'Reklasifikasi Kurang ke Aset Ekstrakomptabel atas ' + namaAsetEkstra + ' karena nilai perolehannya tidak memenuhi batas minimum kapitalisasi aset tetap';
