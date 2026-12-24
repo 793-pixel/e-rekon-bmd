@@ -2470,6 +2470,15 @@ function buildLampMatriks(la, ttd) {
           var tujuanKelompok=String(x.targetGroup||assetLabel(x.to)||'kelompok aset tujuan');
           var jenisDokKelompok=String(x.jenisDokumen||x.jenisDok||'dokumen').trim();
           uraian='Reklasifikasi Kurang ke '+tujuanKelompok+' atas perubahan aset-aset berikut berdasarkan '+jenisDokKelompok+' Nomor '+(String(x.dok||'').trim()||'[nomor]')+' tanggal '+(x.tgl?formatTanggalDok(x.tgl):'[tanggal]');
+        } else if (x.internalReclass && x.paired) {
+          uraian='Reklasifikasi Tambah dari '+String(x.sourceGroup||assetLabel(x.sourceKey)||'kelompok aset asal')+' atas aset-aset berikut yang menjadi '+String(x.targetGroup||'kelompok aset tujuan');
+          uraian+=' berdasarkan dokumen';
+        } else if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.targetKey==='aset_rb') {
+          uraian='Reklasifikasi Tambah ke Aset Rusak Berat atas aset-aset berikut dari '+String(x.sourceGroup||assetLabel(x.sourceKey))+' karena dalam kondisi rusak berat';
+        } else if (x.jns==='Reklasifikasi Masuk dari Aset Tetap' && x.targetKey==='aset_mp') {
+          var jenisPemanfaatanKelompok=String(x.jenisPemanfaatan||'Pemanfaatan').trim();
+          uraian='Pemanfaatan aset-aset berikut melalui '+jenisPemanfaatanKelompok+(x.pihakPemanfaat?' oleh '+String(x.pihakPemanfaat).trim():'');
+          uraian+=' berdasarkan '+(/PDAM/i.test(jenisPemanfaatanKelompok)?'BASTO':'BAST');
         } else if (Number(x.t||0)>0) {
           var jenisTambah=String(x.jns||'Mutasi Tambah').trim();
           var noTambah=String(x.dok||'').trim(), tglTambah=x.tgl?formatTanggalDok(x.tgl):'';
