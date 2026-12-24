@@ -1198,3 +1198,11 @@ button,.btn,.nav{touch-action:manipulation}
 .operator-monitoring-note p{font-size:11px;color:#475569;margin:5px 0 0;overflow-wrap:anywhere}
 .operator-monitoring-loading{grid-column:1/-1;padding:12px;color:#64748b;font-size:12px}
 @media(max-width:760px){.operator-monitoring-status{grid-template-columns:1fr;gap:8px}.operator-monitoring-main{flex-direction:row;align-items:center;flex-wrap:wrap}.operator-monitoring-name{width:100%}.operator-monitoring-note{grid-column:auto}}
+
+
+/* Ikon putih di sisi kiri enam kartu Monitoring Rekonsiliasi SKPD. */
+#monitoringSummary .monitoring-metric{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;text-align:right}
+#monitoringSummary .monitoring-metric-icon{display:flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;color:#fff;margin-right:auto}
+#monitoringSummary .monitoring-metric-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:0}
+@media(max-width:760px){#monitoringSummary .monitoring-metric{gap:4px}#monitoringSummary .monitoring-metric-icon{flex-basis:19px;width:19px;height:22px}#monitoringSummary .monitoring-metric-icon svg{width:18px;height:18px}}
