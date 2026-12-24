@@ -2817,13 +2817,13 @@ function buildLampMatriks(la, ttd) {
 
   function barisMutasiKurangHTML(it, nomor) {
     if(it.rincian&&it.rincian.length===1)return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">'+nomor+'</td><td style="padding:2px 6px;vertical-align:top;">'+escapeHtmlApp(it.uraianTunggal||it.ur)+'</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">'+rp2(it.rincian[0].nilai,it.rincian[0].desimal)+'</td></tr>';
-    var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
+    var html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;"></td></tr>';
     if (it.rincian && it.rincian.length) {
       html += it.rincian.map(function(r, idx) {
-        return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
+        return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;font-size:10pt;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
       }).join('');
     } else {
-      html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>';
+      html = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">' + escapeHtmlApp(it.ur) + '</td><td align="right" style="vertical-align:top;">' + rp2(it.nil,it.desimal) + '</td></tr>';
     }
     return html;
   }
@@ -2868,11 +2868,11 @@ function buildLampMatriks(la, ttd) {
 
   function barisMutasiTambahHTML(it, nomor) {
     if (it.rincian && it.rincian.length === 1) {
-      return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.uraianTunggal || it.ur) + '</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">' + rp2(it.rincian[0].nilai,it.rincian[0].desimal) + '</td></tr>';
+      return '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">' + escapeHtmlApp(it.uraianTunggal || it.ur) + '</td><td align="right" style="padding:2px 0;vertical-align:top;white-space:nowrap;">' + rp2(it.rincian[0].nilai,it.rincian[0].desimal) + '</td></tr>';
     }
-    var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
+    var rows = '<tr><td align="center" style="padding:2px 0;vertical-align:top;">' + nomor + '</td><td style="padding:2px 6px;vertical-align:top;font-size:10pt;">' + escapeHtmlApp(it.ur) + '</td><td></td></tr>';
     rows += (it.rincian || []).map(function(r, idx) {
-      return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
+      return '<tr><td></td><td style="padding:1px 6px 1px 14px;vertical-align:top;font-size:10pt;">' + (idx + 1) + '. ' + escapeHtmlApp(r.nama) + '</td><td align="right" style="padding:1px 0;vertical-align:top;white-space:nowrap;">' + rp2(r.nilai,r.desimal) + '</td></tr>';
     }).join('');
     return rows;
   }
