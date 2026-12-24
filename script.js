@@ -2335,6 +2335,13 @@ function labelUraianMutasiPDF(x) {
     var jenisDokAtb = String(x.jenisDokumen || x.jenisDok || 'dokumen').trim();
     return 'Reklasifikasi Kurang ke Aset Tidak Berwujud atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokAtb + ' Nomor ' + noAtb + ' tanggal ' + tglAtb + '.';
   }
+  // Redaksi khusus reklasifikasi kurang ke Konstruksi Dalam Pengerjaan.
+  if (x.to === 'kib_f' && x.internalReclass && !x.paired) {
+    var noKDP = String(x.dok || '').trim() || '[nomor]';
+    var tglKDP = x.tgl ? formatTanggalDok(x.tgl) : '[tanggal]';
+    var jenisDokKDP = String(x.jenisDokumen || x.jenisDok || 'dokumen').trim();
+    return 'Reklasifikasi Kurang ke Konstruksi Dalam Pengerjaan atas ' + uraian + ' karena perubahan klasifikasi aset berdasarkan ' + jenisDokKDP + ' Nomor ' + noKDP + ' tanggal ' + tglKDP + '.';
+  }
   if (x.internalReclass) {
     var asalKel=String(x.sourceGroup||assetLabel(x.sourceKey)||'Kelompok Aset Asal');
     var tujuanKel=String(x.targetGroup||assetLabel(x.to)||'Kelompok Aset Tujuan');
