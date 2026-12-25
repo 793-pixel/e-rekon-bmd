@@ -1582,3 +1582,21 @@ button,.btn,.nav{touch-action:manipulation}
   body.erekon-authenticated .bar{padding:10px 11px 12px!important}
   body.erekon-authenticated .bar-left>div:first-of-type strong{font-size:13px!important}
 }
+
+
+/* HEADER HP: tampilkan kembali notifikasi dan profil, sembunyikan hanya tombol cetak. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar-actions{
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:flex-end!important;align-self:stretch!important;width:100%!important;
+    min-width:0!important;gap:9px!important;margin:0!important;padding:2px 0 0!important;
+  }
+  body.erekon-authenticated .bar-actions>button.btn:not(#cloudSaveRetry){display:none!important}
+  body.erekon-authenticated .bar-actions .cloud-save-status{display:none!important}
+  body.erekon-authenticated .bar-actions .notification-wrap,
+  body.erekon-authenticated .bar-actions .account-menu-wrap{display:inline-flex!important;flex:0 0 40px!important;width:40px!important;height:40px!important;align-items:center!important;justify-content:center!important}
+  body.erekon-authenticated .bar-actions .notification-toggle,
+  body.erekon-authenticated .bar-actions .account-menu-toggle{display:grid!important;width:38px!important;height:38px!important;place-items:center!important;border-radius:11px!important}
+  body.erekon-authenticated .bar-actions .notification-panel{right:-46px!important;top:calc(100% + 8px)!important}
+  body.erekon-authenticated .bar-actions .account-menu{right:0!important;top:calc(100% + 8px)!important}
+}
