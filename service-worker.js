@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v67";
+const CACHE_NAME = "erekon-shell-v68";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,10 @@ const APP_SHELL = [
   "./supabase-config.js",
   "./supabase-api.js",
   "./manifest.webmanifest",
-  "./assets/bkad-roof-favicon.png"
+  "./assets/bkad-roof-favicon.png",
+  "./assets/logo-spn.png",
+  "./assets/bukit.jpg",
+  "./assets/login-building.jpg"
 ];
 
 self.addEventListener("install", event => {
