@@ -142,18 +142,22 @@
       html body #loginScreen .login-panel {
         box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;
       }
-      /* Pemisah antar-area dan batas foto tetap di dalam panel kiri. */
+      /* Jarak antar-panel tanpa bingkai kotak; pertahankan kurva biru asli. */
       html body #loginScreen .login-card {
-        gap:12px!important;
-        background:#1456a0!important;
+        row-gap:10px!important;
+        background:transparent!important;
       }
       html body #loginScreen .login-intro {
-        border:3px solid #1456a0!important;
-        background-clip:padding-box!important;
+        border:0!important;
+        background-clip:border-box!important;
         background-origin:padding-box!important;
-        background-size:100% 100%,auto 100%,100% 100%!important;
+        background-size:100% 100%,var(--login-photo-size),100% 100%!important;
         background-position:left top,var(--login-photo-position),left top!important;
         background-repeat:no-repeat!important;
+      }
+      html body #loginScreen .login-wave {
+        height:36px!important;
+        opacity:1!important;
       }
       html body #loginScreen .login-brand {
         align-items:center!important;
