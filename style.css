@@ -1743,12 +1743,21 @@ body.erekon-authenticated .main .hero{
 }
 
 
-/* SAMAKAN TINGGI HERO DENGAN KONDISI SEBELUM SUBJUDUL DIHAPUS */
+/* POSISI ISI KARTU SELAMAT DATANG: TENGAH VERTIKAL, RATA KIRI */
 #app:has(> .hero) > .hero{
   min-height:130px!important;
   height:auto!important;
   padding:22px 26px!important;
   box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:flex-start!important;
+  text-align:left!important;
+}
+#app:has(> .hero) > .hero h2,
+#app:has(> .hero) > .hero .hero-tag{
+  flex:0 0 auto!important;
 }
 @media screen and (max-width:760px){
   #app:has(> .hero) > .hero{
