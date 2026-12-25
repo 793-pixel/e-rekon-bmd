@@ -54,7 +54,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?si-kayangan-login-reference-20261225b">
+  <link rel="stylesheet" href="./style.css?si-kayangan-login-final-20261225c">
 
 
   
@@ -62,36 +62,73 @@
 <body>
 
   <section class="login-screen" id="loginScreen" aria-label="Halaman masuk siKAYANGAN">
-    <div class="login-card">
-      <section class="login-intro">
-        <div class="login-brand">
-          <img src="./assets/logo-spn.png" alt="Lambang Kota Sungai Penuh">
-          <div><h1>siKAYANGAN</h1><p>Sistem Informasi Kelola Rekonsiliasi Aset yang Akurat dan Andal</p><span class="login-brand-line"></span></div>
+  <div class="login-shell">
+    <section class="hero-panel" aria-label="Informasi siKAYANGAN">
+      <div class="hero-bg-image" role="img" aria-label="Pemandangan Kota Sungai Penuh"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="brand-lockup">
+          <div class="glass-logo"><img src="./assets/logo-spn.png" alt="Lambang Kota Sungai Penuh"></div>
+          <div class="brand-copy">
+            <p class="brand-kicker">BADAN KEUANGAN DAN ASET DAERAH</p>
+            <h1>E-REKON BMD</h1>
+            <p class="brand-subtitle">Pengelolaan Barang Milik Daerah</p>
+          </div>
         </div>
-        <p class="login-description">Mendukung rekonsiliasi aset daerah secara tertib, transparan, dan akuntabel.</p>
-        <div class="login-features">
-          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 8v8m4-8v8m4-8v8" /></svg></span><span>Rekonsiliasi Data<br>Lebih Mudah</span></div>
-          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></span><span>Data Lebih Akurat<br>dan Terpercaya</span></div>
-          <div class="login-feature"><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h8" /></svg></span><span>Laporan Lebih Cepat</span></div>
+        <div class="hero-message">
+          <span class="hero-eyebrow">siKAYANGAN · BKAD KOTA SUNGAI PENUH</span>
+          <h2>Rekonsiliasi Data<br>Lebih Mudah</h2>
+          <p>Mendukung pengelolaan dan rekonsiliasi Barang Milik Daerah secara tertib, akurat, dan terpercaya.</p>
         </div>
-        <div class="login-office"><strong>Badan Keuangan dan Aset Daerah</strong><br>Kota Sungai Penuh</div>
-        <div class="login-wave" aria-hidden="true"><svg viewBox="0 0 1000 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="#f4f9ff" d="M0 24 C145 15 245 42 380 87 C530 137 680 153 820 115 C905 92 963 57 1000 40 L1000 220 L0 220Z"/><path fill="#91c9f4" d="M0 0 C145 -3 245 24 385 69 C535 119 685 137 825 99 C910 76 965 41 1000 25 L1000 53 C962 70 914 105 830 128 C685 166 530 149 375 100 C240 57 145 31 0 32Z"/><path fill="#1767b6" d="M0 34 C145 29 245 55 385 101 C535 151 685 168 825 130 C910 106 965 72 1000 55 L1000 78 C962 96 914 128 830 151 C685 189 530 171 375 124 C240 79 145 54 0 59Z"/></svg></div>
-      </section>
-      <section class="login-panel">
-        <div class="login-lock" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="27" width="40" height="30" rx="6" fill="currentColor"/><path d="M21 28V19a11 11 0 0 1 22 0v9" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="white"/><path d="M32 45v5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <h2>Selamat Datang</h2><p class="login-subtitle">Silakan masuk untuk melanjutkan ke aplikasi.</p>
-        <form class="login-form" id="authForm">
-          <label for="authUsername">Username</label>
-          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c.5-3.2 2.7-5 6.5-5s6 1.8 6.5 5z"/></svg></span><input id="authUsername" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required></div>
-          <label for="authPassword">Password</label>
-          <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" type="button" aria-label="Tampilkan password" title="Tampilkan password"><svg class="eye-show" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><svg class="eye-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17 17 0 0 1-3 3.5M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1 0 2-.2 2.8-.5"/></svg></button></div>
-          <button class="login-submit" id="authSubmit" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5-5 5 5-5 5M4 5v14"/></svg> MASUK</button><p class="login-message" id="authMessage" role="status" aria-live="polite"></p>
-        </form>
-        <div class="login-signature"><span></span><b>siKAYANGAN · BKAD</b><span></span></div>
-      </section>
-    </div>
-  </section>
-
+        <div class="feature-grid">
+          <article class="glass-card"><span class="feature-icon" data-lucide="file-spreadsheet" aria-hidden="true"></span><span><b>Rekonsiliasi Data</b><small>Lebih Mudah</small></span></article>
+          <article class="glass-card"><span class="feature-icon" data-lucide="check-circle-2" aria-hidden="true"></span><span><b>Data Lebih Akurat</b><small>dan Terpercaya</small></span></article>
+          <article class="glass-card"><span class="feature-icon" data-lucide="file-text" aria-hidden="true"></span><span><b>Laporan Lebih Cepat</b><small>dan Terstruktur</small></span></article>
+        </div>
+        <div class="hero-footer"><span></span><p><b>Badan Keuangan dan Aset Daerah</b><br>Kota Sungai Penuh</p></div>
+      </div>
+      <svg class="hero-wave hero-wave-mobile" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 C170 0 290 70 450 55S680 5 800 20V90H0Z" fill="#f8fafc"/><path d="M0 16 C170 -8 290 54 450 43S680 -5 800 8" fill="none" stroke="#60a5fa" stroke-width="5"/></svg>
+      <svg class="hero-wave hero-wave-desktop" viewBox="0 0 120 800" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C100 150 15 270 55 410S120 650 120 800" fill="none" stroke="#2563eb" stroke-width="5"/><path d="M12 0 C112 150 27 270 67 410S132 650 132 800" fill="none" stroke="#93c5fd" stroke-width="3"/></svg>
+    </section>
+    <section class="login-panel" aria-label="Form login">
+      <div class="login-card">
+        <div class="card-top-accent"></div>
+        <div class="login-card-inner">
+          <div class="login-heading-icon"><span data-lucide="building-2" aria-hidden="true"></span></div>
+          <p class="login-overline">AKSES APLIKASI</p>
+          <h2>Selamat Datang</h2>
+          <p class="login-subtitle">Silakan masuk menggunakan akun yang telah terdaftar.</p>
+          <div class="login-alert" id="alert-box" role="alert" hidden>
+            <span id="alert-icon" data-lucide="alert-circle" aria-hidden="true"></span>
+            <span id="authMessage" class="login-alert-message"></span>
+          </div>
+          <form class="login-form" id="authForm" novalidate>
+            <div class="form-field">
+              <label for="authUsername">Username</label>
+              <div class="input-wrap">
+                <span class="input-icon" data-lucide="user-round" aria-hidden="true"></span>
+                <input id="authUsername" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required>
+              </div>
+              <p class="field-error" id="username-error" hidden>Username wajib diisi.</p>
+            </div>
+            <div class="form-field">
+              <label for="authPassword">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon" data-lucide="lock-keyhole" aria-hidden="true"></span>
+                <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+                <button class="password-toggle" id="toggle-password-btn" type="button" aria-label="Tampilkan password" title="Tampilkan password"><span data-lucide="eye" aria-hidden="true"></span></button>
+              </div>
+              <p class="field-error" id="password-error" hidden>Password wajib diisi.</p>
+            </div>
+            <div class="form-meta"><span>Gunakan akun E-REKON yang telah diberikan administrator.</span><a href="#" id="forgot-password-link">Lupa password?</a></div>
+            <button class="btn-primary" id="authSubmit" type="submit"><span class="submit-icon" data-lucide="log-in" aria-hidden="true"></span><span id="btn-text">MASUK</span></button>
+          </form>
+          <div class="login-signature"><span></span><b>E-REKON BMD · BKAD KOTA SUNGAI PENUH</b><span></span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
   <aside class="sb" id="sidebar">
     <div class="brand"><img id="sbLogo" alt="Logo Kota Sungai Penuh"><h1>E-REKON BMD V.2</h1><p>Sinergi Data, Wujudkan Pengelolaan BMD yang Lebih Baik</p></div>
     <div class="grp">Beranda</div>
@@ -248,7 +285,7 @@
     try{if(window.opener)window.opener=null;}catch(e){}
     var msg=document.getElementById('authMessage'), form=document.getElementById('authForm');
     if(unsafeContext){say('Demi keamanan, buka aplikasi melalui tautan resmi E-REKON BMD pada tab browser langsung.');form.querySelector('button[type="submit"]').disabled=true;}
-    function say(t){msg.textContent=t||'';}
+    function say(t){if(msg)msg.textContent=t||'';var box=document.getElementById('alert-box');if(box)box.hidden=!t;}
     function saveStatus(t,ok){var el=document.getElementById('cloudSaveStatus');if(el){el.textContent=t;el.style.color=ok?'#15803d':'#b91c1c';}var retry=document.getElementById('cloudSaveRetry');if(retry){retry.style.display=!ok&&pending?'inline-block':'none';retry.disabled=false;}}
     function call(name,args,ok,fail){
       if(!window.EREKON_API||typeof window.EREKON_API.call!=='function'){
@@ -411,6 +448,11 @@
       clearTimeout(idleTimer);idleTimer=setTimeout(endIdleSession,30*60*1000);
     }
     ['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(token)resetIdle();},{passive:true});});
+    var forgotLink=document.getElementById('forgot-password-link');
+    if(forgotLink)forgotLink.addEventListener('click',function(e){e.preventDefault();say('Silakan hubungi Administrator Bidang Aset BKAD Kota Sungai Penuh untuk reset kata sandi akun Anda.');});
+    var userField=document.getElementById('authUsername'),passField=document.getElementById('authPassword');
+    if(userField)userField.addEventListener('input',function(){var el=document.getElementById('username-error');if(el)el.hidden=!!userField.value.trim();});
+    if(passField)passField.addEventListener('input',function(){var el=document.getElementById('password-error');if(el)el.hidden=!!passField.value;});
     form.addEventListener('submit',function(e){
       e.preventDefault();
       if(unsafeContext){say('Demi keamanan, buka aplikasi melalui tautan resmi E-REKON BMD pada tab browser langsung.');return;}
