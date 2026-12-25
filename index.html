@@ -27,6 +27,13 @@
       border-radius:50%;animation:erekon-session-spin .8s linear infinite;
     }
     @keyframes erekon-session-spin{to{transform:rotate(360deg)}}
+
+    /* Setelah autentikasi, aturan portrait tidak boleh menampilkan login lagi. */
+    html body.erekon-authenticated #loginScreen {
+      display:none!important;
+      visibility:hidden!important;
+      pointer-events:none!important;
+    }
   </style>
   <script>
     (function(){
