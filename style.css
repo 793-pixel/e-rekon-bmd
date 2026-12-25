@@ -1600,3 +1600,18 @@ button,.btn,.nav{touch-action:manipulation}
   body.erekon-authenticated .bar-actions .notification-panel{right:-46px!important;top:calc(100% + 8px)!important}
   body.erekon-authenticated .bar-actions .account-menu{right:0!important;top:calc(100% + 8px)!important}
 }
+
+
+/* POSISI IKON HEADER HP: sejajar dengan judul, bukan di bawah pilihan SKPD. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar{position:relative!important;padding-right:108px!important}
+  body.erekon-authenticated .bar-left{padding-right:0!important}
+  body.erekon-authenticated .bar-left>div:first-of-type{flex:1 1 calc(100% - 52px)!important;max-width:100%!important}
+  body.erekon-authenticated .bar-actions{position:absolute!important;top:12px!important;right:12px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;width:auto!important;min-width:0!important;padding:0!important;margin:0!important;gap:6px!important;z-index:20!important}
+  body.erekon-authenticated .bar-actions>button.btn:not(#cloudSaveRetry),body.erekon-authenticated .bar-actions .cloud-save-status{display:none!important}
+  body.erekon-authenticated .bar-actions .notification-wrap,body.erekon-authenticated .bar-actions .account-menu-wrap{display:inline-flex!important;flex:0 0 36px!important;width:36px!important;height:36px!important;align-items:center!important;justify-content:center!important}
+  body.erekon-authenticated .bar-actions .notification-toggle,body.erekon-authenticated .bar-actions .account-menu-toggle{display:grid!important;width:34px!important;height:34px!important;place-items:center!important}
+  body.erekon-authenticated .bar-actions .notification-panel{right:-42px!important;top:calc(100% + 8px)!important}
+  body.erekon-authenticated .bar-actions .account-menu{right:0!important;top:calc(100% + 8px)!important}
+}
+@media screen and (max-width:380px){body.erekon-authenticated .bar{padding-right:96px!important}body.erekon-authenticated .bar-actions{right:9px!important;gap:3px!important}body.erekon-authenticated .bar-actions .notification-wrap,body.erekon-authenticated .bar-actions .account-menu-wrap{flex-basis:34px!important;width:34px!important}body.erekon-authenticated .bar-actions .notification-toggle,body.erekon-authenticated .bar-actions .account-menu-toggle{width:32px!important;height:32px!important}}
