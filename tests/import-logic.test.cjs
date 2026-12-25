@@ -2,9 +2,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const source = fs.readFileSync("script.js", "utf8");
 
-function extractAssigned(name) {
-  const start = source.indexOf("window." + name + " = function");
-  assert.ok(start >= 0, "window." + name + " must exist");
+function extractFunctionAt(start, label) {
+  assert.ok(start >= 0, label + " must exist");
   const open = source.indexOf("{", start);
   let depth = 0, quote = null, escaped = false, line = false, block = false;
   for (let i = open; i < source.length; i++) {
@@ -13,7 +12,7 @@ function extractAssigned(name) {
     if (block) { if (ch === "*" && next === "/") { block = false; i++; } continue; }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (ch === "\\") { escaped = true; continue; }
+      if (ch === "\\\\") { escaped = true; continue; }
       if (ch === quote) quote = null;
       continue;
     }
@@ -23,7 +22,15 @@ function extractAssigned(name) {
     if (ch === "{") depth++;
     if (ch === "}" && --depth === 0) return source.slice(start, i + 1);
   }
-  throw new Error("Could not extract " + name);
+  throw new Error("Could not extract " + label);
+}
+function extractAssigned(name) {
+  const start = source.indexOf("window." + name + " = function");
+  return extractFunctionAt(start, "window." + name);
+}
+function extractDeclared(name) {
+  const start = source.indexOf("function " + name + "(");
+  return extractFunctionAt(start, name);
 }
 
 function scope() {
@@ -49,10 +56,17 @@ function runImport(name, options) {
   };
   const excelRows = (_file, callback) => callback(options.rows);
   const normHeader = (v) => String(v || "").toLowerCase().replace(/[\s_\-().]/g, "").replace(/nip/g, "nip");
+  const sharedHelpers = [
+    "normalisasiHeaderExcel",
+    "angkaExcelValue",
+    "ambilExcelValue",
+    "normalisasiKodeSatker",
+    "validasiKelengkapanExcel",
+  ].map(extractDeclared).join("\\n");
   const fn = new Function(
     "window", "db", "XLSX", "FileReader", "ensureSkpdData", "sv", "render",
     "alert", "confirm", "excelRows", "normHeader", "editIdx",
-    extractAssigned(name) + "; return window." + name + ";"
+    sharedHelpers + "\\n" + extractAssigned(name) + "; return window." + name + ";"
   )(
     window, db, XLSX, MockFileReader, ensureSkpdData,
     () => { saves++; }, () => { renders++; },
