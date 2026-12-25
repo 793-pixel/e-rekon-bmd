@@ -1260,66 +1260,41 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 }
 
 
-/* TAGLINE TEPAT DI BAWAH JUDUL SELAMAT DATANG */
-.hero h2{margin-bottom:3px!important}
-.hero .hero-tag{display:inline-block!important;width:max-content;max-width:100%;margin:0!important;padding:5px 10px!important;background:#ffffff20!important;border:1px solid #ffffff40!important;border-radius:20px!important;font-size:12px!important;line-height:1.4!important;color:#fff!important;}
-@media(max-width:760px){.hero .hero-tag{font-size:11px!important}}
-
-/* PASTIKAN KAPSUL TAGLINE TAMPIL DI LAYAR HP */
-@media screen and (max-width:760px){
- body.erekon-authenticated .main .hero .hero-tag{display:inline-flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;width:max-content!important;max-width:100%!important;white-space:normal!important;padding:5px 10px!important;margin:0!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:999px!important;color:#fff!important;font-size:11px!important;line-height:1.4!important;}
-}
-
-
-/* KEMBALIKAN TINGGI KARTU SELAMAT DATANG SEPERTI SEMULA */
-body.erekon-authenticated .main .hero{
-  min-height:116px!important;
-  padding:22px!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:center!important;
-}
-@media screen and (max-width:760px){
-  body.erekon-authenticated .main .hero{
-    min-height:100px!important;
-    padding:17px!important;
-  }
-}
-
-
-/* POSISI ISI KARTU SELAMAT DATANG: TENGAH VERTIKAL, RATA KIRI */
+/* KARTU SELAMAT DATANG DAN TAGLINE DASHBOARD */
 #app:has(> .hero) > .hero{
-  min-height:130px!important;
-  height:auto!important;
-  padding:10px 16px 22px!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:flex-start!important;
-  align-items:flex-start!important;
-  text-align:left!important;
+  min-height:130px;
+  height:auto;
+  padding:10px 16px 22px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-start;
+  text-align:left;
 }
 #app:has(> .hero) > .hero h2,
+#app:has(> .hero) > .hero .hero-tag{flex:0 0 auto}
+#app:has(> .hero) > .hero h2{margin-bottom:3px}
 #app:has(> .hero) > .hero .hero-tag{
-  flex:0 0 auto!important;
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  margin:0;
+  padding:1px 10px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.38);
+  border-radius:999px;
+  color:#fff;
+  font-size:12px;
+  line-height:1.1;
+  white-space:normal;
+  box-sizing:border-box;
 }
 @media screen and (max-width:760px){
-  #app:has(> .hero) > .hero{
-    min-height:116px!important;
-    padding:8px 10px 17px!important;
-  }
+  #app:has(> .hero) > .hero{min-height:116px;padding:8px 10px 17px}
+  #app:has(> .hero) > .hero .hero-tag{font-size:11px}
 }
-
-
-/* KURANGI TINGGI KAPSUL TAGLINE: tipiskan ruang vertikal */
-#app:has(> .hero) > .hero .hero-tag{
-  padding-top:1px!important;
-  padding-bottom:1px!important;
-  line-height:1.1!important;
-  box-sizing:border-box!important;
-}
-
 
 /* TOMBOL IKON SIDEBAR: samakan bingkai dengan tombol notifikasi */
 @media screen and (max-width:760px){
