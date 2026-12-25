@@ -1719,3 +1719,8 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 .hero h2{margin-bottom:3px!important}
 .hero .hero-tag{display:inline-block!important;width:max-content;max-width:100%;margin:0!important;padding:5px 10px!important;background:#ffffff20!important;border:1px solid #ffffff40!important;border-radius:20px!important;font-size:12px!important;line-height:1.4!important;color:#fff!important;}
 @media(max-width:760px){.hero .hero-tag{font-size:11px!important}}
+
+/* PASTIKAN KAPSUL TAGLINE TAMPIL DI LAYAR HP */
+@media screen and (max-width:760px){
+ body.erekon-authenticated .main .hero .hero-tag{display:inline-flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;width:max-content!important;max-width:100%!important;white-space:normal!important;padding:5px 10px!important;margin:0!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:999px!important;color:#fff!important;font-size:11px!important;line-height:1.4!important;}
+}
