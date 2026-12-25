@@ -441,11 +441,6 @@ function syncActiveSkpdSelector() {
   select.disabled = false;
   if (!list.some(function(sk) { return String(sk.id) === current; })) current = String(list[0].id);
   select.value = current;
-  var indexAktif = list.findIndex(function(sk) { return String(sk.id) === current; });
-  var prevBtn = document.getElementById('skpdPrevBtn');
-  var nextBtn = document.getElementById('skpdNextBtn');
-  if (prevBtn) prevBtn.disabled = indexAktif <= 0;
-  if (nextBtn) nextBtn.disabled = indexAktif < 0 || indexAktif >= list.length - 1;
 }
 
 window.gantiSkpdAktif = function(id) {
@@ -505,7 +500,7 @@ window.ubahSkpdAktif = function(arah) {
   if (!list.length) return;
   var current = list.findIndex(function(sk) { return String(sk.id) === String(db.id && db.id.skpd); });
   if (current < 0) current = 0;
-  var tujuan = Math.max(0, Math.min(list.length - 1, current + (arah < 0 ? -1 : 1)));
+  var tujuan = (current + (arah < 0 ? -1 : 1) + list.length) % list.length;
   if (tujuan === current) return;
   window.gantiSkpdAktif(list[tujuan].id);
 };
