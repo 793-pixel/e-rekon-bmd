@@ -54,6 +54,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css?login-mobile-equal-halves-fix2-20261225">
+  <style id="login-halves-override">
+    @media screen and (max-width:520px) {
+      html body #loginScreen .login-card {
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr)!important;
+        grid-template-rows:50% 50%!important;
+        height:calc(100dvh - 16px)!important;
+        min-height:0!important;
+        max-height:calc(100dvh - 16px)!important;
+      }
+      html body #loginScreen .login-intro,
+      html body #loginScreen .login-panel {
+        height:100%!important;
+        min-height:0!important;
+        max-height:100%!important;
+        align-self:stretch!important;
+      }
+    }
+  </style>
 
   
 </head>
