@@ -12,8 +12,8 @@
   "theme_color": "#1456a0",
   "icons": [
     {
-      "src": "./assets/bkad-roof-favicon.png?v=20261222-5",
-      "sizes": "192x192",
+      "src": "./assets/bkad-browser-favicon.png?v=app-icon-20261225",
+      "sizes": "128x128",
       "type": "image/png",
       "purpose": "any"
     }
