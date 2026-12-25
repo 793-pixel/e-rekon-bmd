@@ -2037,7 +2037,7 @@ body.erekon-authenticated .main .hero{
   }
   #loginScreen .login-card {
     display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows: minmax(205px, 34%) minmax(0,1fr)!important;
+    grid-template-rows: minmax(0,1fr) minmax(0,1fr)!important;
     width:100%!important;height:100%!important;min-height:0!important;
     max-height:100%!important;margin:0!important;align-self:stretch!important;
     border-radius:14px!important;overflow:hidden!important;
@@ -2070,7 +2070,7 @@ body.erekon-authenticated .main .hero{
   #loginScreen .login-signature {margin:5px auto 0!important;font-size:8px!important;}
 }
 @media screen and (max-width:520px) and (max-height:700px) {
-  #loginScreen .login-card {grid-template-rows:minmax(185px,32%) minmax(0,1fr)!important;}
+  #loginScreen .login-card {grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;}
   #loginScreen .login-intro {padding-top:10px!important;padding-bottom:24px!important;}
   #loginScreen .login-panel {padding-top:6px!important;padding-bottom:6px!important;}
   #loginScreen .login-lock {width:38px!important;height:38px!important;flex-basis:38px!important;}
