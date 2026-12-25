@@ -356,6 +356,24 @@
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
         sc.src='./script.js?v=login-eye-fix-20261225';
+        sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
+        sc.onload=function(){
+          window.EREKON_INITIAL_DATA = null;
+          if(!window.EREKON_APP_READY){
+            finishSessionRestore();
+            say('Aplikasi gagal diinisialisasi. Muat ulang halaman; sesi login tetap aman.');
+            return;
+          }
+          finishSessionRestore();
+          document.body.classList.add('erekon-authenticated');
+          document.getElementById('loginScreen').style.display='none';
+          if(!data&&user.role==='admin'&&window.db){
+            var host=document.getElementById('app');
+            if(!host)return;
+            var panel=document.createElement('div');
+            panel.className='card';panel.id='supabaseInitialDataPanel';
+            panel.style.cssText='border:1px solid #f59e0b;background:#fffbeb;margin-bottom:14px';
+            panel.innerHTML='<h3 style="margin:0 0 8px;color:#92400e">Database aplikasi masih kosong</h3><p style="font-size:12px;color:#78350f">Aplikasi akan dimulai sebagai instalasi baru. Tidak ada data contoh dari file JSON yang diimpor. Data operasional dapat diinput setelah aplikasi siap.</p><button type="button" class="btn btn-p" id="supabaseStartFresh">Siapkan database baru</button><span id="supabaseImportMessage" style="display:block;font-size:12px;margin-top:8px"></span>';
             host.prepend(panel);
             var note=document.getElementById('supabaseImportMessage');
             document.getElementById('supabaseStartFresh').onclick=function(){
