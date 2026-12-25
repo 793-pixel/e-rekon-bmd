@@ -53,23 +53,55 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?login-mobile-equal-halves-fix2-20261225">
+  <link rel="stylesheet" href="./style.css?login-mobile-true-halves-20261225">
   <style id="login-halves-override">
     @media screen and (max-width:520px) {
+      html, body {
+        width:100%!important;
+        height:100%!important;
+        min-height:0!important;
+        margin:0!important;
+        padding:0!important;
+        overflow:hidden!important;
+      }
+      html body #loginScreen {
+        position:fixed!important;
+        inset:0!important;
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr)!important;
+        grid-template-rows:minmax(0,1fr)!important;
+        width:100vw!important;
+        height:100vh!important;
+        height:100dvh!important;
+        min-height:0!important;
+        max-height:100dvh!important;
+        padding:0!important;
+        margin:0!important;
+        overflow:hidden!important;
+        align-items:stretch!important;
+        justify-items:stretch!important;
+      }
       html body #loginScreen .login-card {
         display:grid!important;
         grid-template-columns:minmax(0,1fr)!important;
-        grid-template-rows:50% 50%!important;
-        height:calc(100dvh - 16px)!important;
-        min-height:0!important;
-        max-height:calc(100dvh - 16px)!important;
-      }
-      html body #loginScreen .login-intro,
-      html body #loginScreen .login-panel {
+        grid-template-rows:repeat(2,minmax(0,1fr))!important;
+        width:100%!important;
         height:100%!important;
         min-height:0!important;
         max-height:100%!important;
+        margin:0!important;
+        border-radius:0!important;
+        overflow:hidden!important;
+      }
+      html body #loginScreen .login-intro,
+      html body #loginScreen .login-panel {
+        box-sizing:border-box!important;
+        width:100%!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
         align-self:stretch!important;
+        overflow:hidden!important;
       }
     }
   </style>
