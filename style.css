@@ -1774,3 +1774,22 @@ body.erekon-authenticated .main .hero{
   line-height:1.1!important;
   box-sizing:border-box!important;
 }
+
+
+/* TOMBOL IKON SIDEBAR: samakan bingkai dengan tombol notifikasi */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar-left>.menu-toggle{
+    display:grid!important;place-items:center!important;
+    width:38px!important;height:38px!important;flex:0 0 38px!important;
+    padding:0!important;border:1px solid #d7e2ef!important;
+    border-radius:11px!important;background:#fff!important;
+    color:#175da8!important;box-shadow:0 2px 7px #17385b0d!important;
+  }
+  body.erekon-authenticated .bar-left>.menu-toggle:hover{
+    background:#edf5ff!important;border-color:#9fc5ed!important;
+  }
+  body.erekon-authenticated .bar-left>.menu-toggle img{
+    width:25px!important;height:25px!important;max-width:25px!important;
+    max-height:25px!important;object-fit:contain!important;flex:0 0 25px!important;
+  }
+}
