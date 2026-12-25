@@ -701,7 +701,7 @@ window.muatNotifikasi=function(){
     }
     var unread=items.filter(function(n){return !seen[key(n)];}).length;
     if(count){count.textContent=unread?String(unread):"0";count.hidden=!unread;}
-    list.innerHTML=items.length?items.map(function(n){return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+'"><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+'<small>'+escapeHtmlApp(n.when||period)+'</small></article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
+    list.innerHTML=items.length?items.map(function(n){var openVerify=user.role==="admin"&&n.action==="reconciliation_submitted";return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(openVerify?' notification-clickable"':'"')+(openVerify?' role="button" tabindex="0" onclick="go(\'verifikasi\');var p=document.getElementById(\'notificationPanel\');if(p)p.hidden=true;"':'')+'><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+(openVerify?'<small style="color:#1767b6;font-weight:700">Ketuk untuk membuka Verifikasi Rekonsiliasi</small>':'<small>'+escapeHtmlApp(n.when||period)+'</small>')+'</article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
   }
   if(user.role==="admin"){
     if(!window.EREKON_GET_RECON_NOTIFICATIONS){show([]);return;}
@@ -709,7 +709,8 @@ window.muatNotifikasi=function(){
       show((items||[]).map(function(n){return {
         kind:n.kind||"info",title:n.title||"Aktivitas rekonsiliasi",
         message:n.message||"",note:n.note||"",
-        when:n.when?new Date(n.when).toLocaleString("id-ID"):period
+        when:n.when?new Date(n.when).toLocaleString("id-ID"):period,
+        action:n.action||""
       };}));
     },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
   }else{
