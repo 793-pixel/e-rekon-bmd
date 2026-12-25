@@ -1407,3 +1407,38 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     background: linear-gradient(90deg, #1d4ed8, #2563eb, #3b82f6) !important;
   }
 }
+
+/* LOGIN SEMENTARA: LATAR PUTIH SAMPAI GAMBAR PENGGUNA DITAMBAHKAN */
+#loginScreen,
+#loginScreen .login-card,
+#loginScreen .login-intro,
+#loginScreen .login-panel {
+  background: #fff !important;
+  background-image: none !important;
+}
+#loginScreen .login-intro {
+  color: #1e293b !important;
+}
+#loginScreen .login-brand h1,
+#loginScreen .login-brand p,
+#loginScreen .login-feature,
+#loginScreen .login-office {
+  color: #1e293b !important;
+  text-shadow: none !important;
+}
+#loginScreen .login-brand-line {
+  background: #2563eb !important;
+}
+#loginScreen .login-feature {
+  border-color: #e2e8f0 !important;
+  background: #f8fafc !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+#loginScreen .feature-icon {
+  color: #2563eb !important;
+  background: #eaf2ff !important;
+}
+#loginScreen .login-office {
+  border-left-color: #2563eb !important;
+}
