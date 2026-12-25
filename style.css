@@ -796,234 +796,215 @@ button,.btn,.nav{touch-action:manipulation}
 
 
 
-/* Monitoring Rekonsiliasi SKPD: donat di kiri, enam indikator tiga baris di kanan. */
-#monitoringSummary.dashboard-monitoring-summary{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,460px)!important;justify-content:stretch;align-items:center;gap:10px;margin:0!important;min-width:0;width:100%;}
-.monitoring-donut-wrap{display:flex;align-items:center;justify-content:center;min-width:0;}
-.monitoring-donut{width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#1456a0 0deg var(--done-angle),#dce6f1 var(--done-angle) 360deg);position:relative;}
-.monitoring-donut:before{content:"";position:absolute;inset:18px;border-radius:50%;background:#fff;}
-.monitoring-donut-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;}
-.monitoring-donut-center strong{font-size:22px;line-height:1.1;color:#173b63;font-weight:700;}
-.monitoring-donut-center small{font-size:9px;line-height:1.2;color:#71839b;}
-.monitoring-metrics{display:grid;width:100%;max-width:460px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(54px,auto));gap:7px;min-width:0;}
-.monitoring-metric{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;min-width:0;padding:7px 9px;border-radius:8px;background:#f5f8fc;}
-.monitoring-metric .k-label{font-size:9px;line-height:1.25;min-height:22px;color:#71839b;font-weight:700;overflow-wrap:anywhere;}
-.monitoring-metric .k-value{font-size:19px;line-height:1.1;margin-top:3px;color:#173b63;font-weight:700;}
-#monitoringSummary .monitoring-metric{border:1px solid transparent;box-shadow:0 3px 9px #183a5c18}#monitoringSummary .monitoring-metric.blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important;border-color:#1d4ed8}#monitoringSummary .monitoring-metric.purple{background:linear-gradient(135deg,#a855f7,#6d28d9)!important;border-color:#6d28d9}#monitoringSummary .monitoring-metric.green{background:linear-gradient(135deg,#10b981,#047857)!important;border-color:#047857}#monitoringSummary .monitoring-metric.amber{background:linear-gradient(135deg,#f59e0b,#b45309)!important;border-color:#b45309}#monitoringSummary .monitoring-metric.red{background:linear-gradient(135deg,#ef4444,#b91c1c)!important;border-color:#b91c1c}#monitoringSummary .monitoring-metric.muted{background:linear-gradient(135deg,#94a3b8,#475569)!important;border-color:#475569}#monitoringSummary .monitoring-metric .k-value{color:#fff!important}#monitoringSummary .monitoring-metric .k-label{color:#fff!important}
-@media(max-width:760px){#monitoringSummary.dashboard-monitoring-summary{grid-template-columns:82px minmax(0,1fr)!important;gap:7px}.monitoring-donut{width:72px;height:72px}.monitoring-donut:before{inset:10px}.monitoring-donut-center strong{font-size:17px}.monitoring-donut-center small{font-size:7px}.monitoring-metrics{gap:5px;grid-template-rows:repeat(3,minmax(52px,auto))}.monitoring-metric{padding:5px 4px}.monitoring-metric .k-label{font-size:7.5px;min-height:24px}.monitoring-metric .k-value{font-size:15px}}
+/* MONITORING REKONSILIASI
+   Satu sumber aturan untuk tampilan Admin dan Operator.
+*/
 
-/* Status rekonsiliasi khusus akun operator pada dashboard. */
-
-.operator-monitoring-label,.operator-monitoring-meta small,.operator-monitoring-note small{display:flex;align-items:center;gap:6px}
-.operator-monitoring-icon{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;color:#2875c7}
-.operator-monitoring-icon svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.operator-monitoring-icon.status,.operator-monitoring-icon.calendar{color:#2875c7}
-.operator-monitoring-icon.verify{color:#15956b}
-.operator-monitoring-icon.note{color:#a66a13}
-.operator-monitoring-status{display:grid;grid-template-columns:minmax(150px,1fr) 1.5fr;gap:12px;align-items:stretch;width:100%}
-.operator-monitoring-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;border-radius:10px;background:#f5f8fc;min-width:0}
-.operator-monitoring-label,.operator-monitoring-meta small,.operator-monitoring-note small{font-size:9px;color:#71839b;font-weight:700;letter-spacing:.35px}
-.operator-monitoring-name{font-size:11px;color:#334155;font-weight:600;overflow-wrap:anywhere}
-.operator-status-pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px}
-.operator-status-pill.muted{background:#e8edf3;color:#536477}
-.operator-status-pill.blue{background:#dcecff;color:#1456a0}
-.operator-status-pill.amber{background:#fff1cc;color:#946200}
-.operator-status-pill.green{background:#d8f5e8;color:#08764e}
-.operator-status-pill.red{background:#fee2e2;color:#b42318}
-.operator-monitoring-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
-.operator-monitoring-meta>div,.operator-monitoring-note{padding:10px;border:1px solid #e8eef5;border-radius:9px;min-width:0}
-.operator-monitoring-meta small,.operator-monitoring-meta b{display:block}
-.operator-monitoring-meta b{font-size:10px;color:#334155;margin-top:6px;overflow-wrap:anywhere}
-.operator-monitoring-note{grid-column:1/-1;background:#fff}
-.operator-monitoring-note p{font-size:11px;color:#475569;margin:5px 0 0;overflow-wrap:anywhere}
-.operator-monitoring-loading{grid-column:1/-1;padding:12px;color:#64748b;font-size:12px}
-@media(max-width:760px){.operator-monitoring-status{grid-template-columns:1fr;gap:8px}.operator-monitoring-main{flex-direction:row;align-items:center;flex-wrap:wrap}.operator-monitoring-name{width:100%}.operator-monitoring-note{grid-column:auto}}
-
-
-/* Ikon putih di sisi kiri enam kartu Monitoring Rekonsiliasi SKPD. */
-#monitoringSummary .monitoring-metric{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;text-align:right}
-#monitoringSummary .monitoring-metric-icon{display:flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;color:#fff;margin-right:auto}
+/* Ringkasan Admin: donat di kiri, enam indikator di kanan. */
+#monitoringSummary.dashboard-monitoring-summary{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,460px);
+  justify-content:stretch;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  min-width:0;
+  width:100%;
+}
+.monitoring-donut-wrap{display:flex;align-items:center;justify-content:center;min-width:0}
+.monitoring-donut{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:124px;
+  height:124px;
+  border-radius:50%;
+  background:conic-gradient(#1456a0 0deg var(--done-angle),#dce6f1 var(--done-angle) 360deg);
+}
+.monitoring-donut:before{content:"";position:absolute;inset:18px;border-radius:50%;background:#fff}
+.monitoring-donut-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.monitoring-donut-center strong{font-size:22px;line-height:1.1;color:#173b63;font-weight:700}
+.monitoring-donut-center small{font-size:9px;line-height:1.2;color:#71839b}
+.monitoring-metrics{
+  display:grid;
+  width:100%;
+  max-width:460px;
+  min-width:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(54px,auto));
+  gap:7px;
+}
+#monitoringSummary .monitoring-metric{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  min-width:0;
+  padding:7px 9px 7px 38px;
+  border:1px solid transparent;
+  border-radius:8px;
+  box-shadow:0 3px 9px #183a5c18;
+  text-align:right;
+}
+#monitoringSummary .monitoring-metric.blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#1d4ed8}
+#monitoringSummary .monitoring-metric.purple{background:linear-gradient(135deg,#a855f7,#6d28d9);border-color:#6d28d9}
+#monitoringSummary .monitoring-metric.green{background:linear-gradient(135deg,#10b981,#047857);border-color:#047857}
+#monitoringSummary .monitoring-metric.amber{background:linear-gradient(135deg,#f59e0b,#b45309);border-color:#b45309}
+#monitoringSummary .monitoring-metric.red{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#b91c1c}
+#monitoringSummary .monitoring-metric.muted{background:linear-gradient(135deg,#94a3b8,#475569);border-color:#475569}
+#monitoringSummary .monitoring-metric .k-label,
+#monitoringSummary .monitoring-metric .k-value{color:#fff}
+#monitoringSummary .monitoring-metric .k-label{font-size:9px;line-height:1.25;min-height:22px;font-weight:700;overflow-wrap:anywhere}
+#monitoringSummary .monitoring-metric .k-value{font-size:19px;line-height:1.1;margin-top:3px;font-weight:700}
+#monitoringSummary .monitoring-metric-icon{
+  position:absolute;
+  left:9px;
+  top:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:22px;
+  height:22px;
+  margin:0;
+  color:#fff;
+  transform:translateY(-50%);
+}
 #monitoringSummary .monitoring-metric-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:0}
-@media(max-width:760px){#monitoringSummary .monitoring-metric{gap:4px}#monitoringSummary .monitoring-metric-icon{flex-basis:19px;width:19px;height:22px}#monitoringSummary .monitoring-metric-icon svg{width:18px;height:18px}}
-
-
-/* Koreksi posisi ikon: jangan mengubah susunan label dan angka kartu. */
-#monitoringSummary .monitoring-metric{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;padding-left:38px}
-#monitoringSummary .monitoring-metric-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0}
+#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:27px;height:27px;stroke-width:4.2}
 #monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-width:0}
-@media(max-width:760px){#monitoringSummary .monitoring-metric{padding-left:25px}#monitoringSummary .monitoring-metric-icon{left:5px;width:17px;height:19px}#monitoringSummary .monitoring-metric-icon svg{width:17px;height:17px}}
 
-
-/* Centang pada kartu Selesai dibuat sedikit lebih besar dan tegas. */
-#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:24px;height:24px;stroke-width:2.8}
-@media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:19px;height:19px;stroke-width:2.6}}
-
-/* Tanda centang Selesai dibuat lebih kokoh dan mudah terlihat. */
-#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:27px;height:27px;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:760px){#monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:21px;height:21px;stroke-width:3.7}}
-
-/* Penyempurnaan panel Monitoring Rekonsiliasi sisi Operator */
-#monitoringSummary .operator-monitoring-status{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:10px;align-items:stretch}
-#monitoringSummary .operator-monitoring-main{padding:13px 14px;border:1px solid #dce8f6;border-radius:11px;background:linear-gradient(145deg,#f7faff,#edf4fc);gap:8px}
-#monitoringSummary .operator-monitoring-label{font-size:9px;letter-spacing:.55px;color:#71839b}
-#monitoringSummary .operator-status-pill{padding:6px 11px;font-size:11px;font-weight:700;line-height:1.2}
-#monitoringSummary .operator-monitoring-name{font-size:12px;line-height:1.4;color:#243b58}
-#monitoringSummary .operator-monitoring-meta{gap:9px}
-#monitoringSummary .operator-monitoring-meta>div{padding:11px 12px;border:1px solid #e4ebf3;border-radius:10px;background:#fff;box-shadow:0 2px 6px #183a5c08}
-#monitoringSummary .operator-monitoring-meta small,#monitoringSummary .operator-monitoring-note small{font-size:9px;letter-spacing:.35px;color:#71839b}
-#monitoringSummary .operator-monitoring-meta b{font-size:10px;line-height:1.45;margin-top:7px;color:#263b55}
-#monitoringSummary .operator-monitoring-note{grid-column:1/-1;padding:10px 12px;border:1px solid #e7edf5;border-radius:10px;background:#fbfcfe}
-#monitoringSummary .operator-monitoring-note p{font-size:11px;line-height:1.5;color:#475569;margin:5px 0 0}
-@media(max-width:760px){
- #monitoringSummary .operator-monitoring-status{grid-template-columns:minmax(0,1fr);gap:8px}
- #monitoringSummary .operator-monitoring-main{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:7px;padding:11px 12px}
- #monitoringSummary .operator-monitoring-label{grid-column:1/-1}
- #monitoringSummary .operator-status-pill{justify-self:start}
- #monitoringSummary .operator-monitoring-name{grid-column:1/-1;width:auto;font-size:11px}
- #monitoringSummary .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- #monitoringSummary .operator-monitoring-meta>div{padding:9px 10px}
- #monitoringSummary .operator-monitoring-meta b{font-size:9px;overflow-wrap:anywhere}
- #monitoringSummary .operator-monitoring-note{grid-column:1/-1;padding:9px 10px}
-}
-
-/* Perbaikan responsif Monitoring khusus Operator: lepaskan grid donat Admin. */
-#monitoringSummary.dashboard-monitoring-summary:has(.operator-monitoring-status){
- display:grid!important;
- grid-template-columns:minmax(0,1fr)!important;
- width:100%!important;
- min-width:0!important;
- align-items:stretch!important;
-}
+/* Struktur dan komponen Monitoring Operator. */
+#monitoringSummary:has(.operator-monitoring-status){display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;align-items:stretch;gap:8px}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
- display:grid;
- grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);
- width:100%;
- min-width:0;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta,
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main,
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{min-width:0}
-@media(max-width:760px){
- #monitoringSummary.dashboard-monitoring-summary:has(.operator-monitoring-status){grid-template-columns:minmax(0,1fr)!important;gap:8px}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{grid-template-columns:minmax(0,1fr);gap:8px}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:12px}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{grid-column:1/-1}
- #monitoringSummary:has(.operator-monitoring-status) .operator-status-pill{justify-self:end;max-width:100%;white-space:normal;text-align:center}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{grid-column:1/-1;width:auto;font-size:12px;line-height:1.4}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{padding:10px;min-width:0}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{font-size:10px;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{grid-column:1/-1;padding:10px 11px}
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-}
-@media(max-width:380px){
- #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:minmax(0,1fr)}
-}
-
-/* Warna lembut untuk kartu Monitoring Rekonsiliasi sisi Operator. */
-#monitoringSummary .operator-monitoring-meta>div:first-child{background:linear-gradient(145deg,#eef6ff,#e2efff);border-color:#c9def8}
-#monitoringSummary .operator-monitoring-meta>div:last-child{background:linear-gradient(145deg,#edfbf4,#dcf6e9);border-color:#c3ead4}
-#monitoringSummary .operator-monitoring-note{background:linear-gradient(145deg,#fff9eb,#fff1d6);border-color:#f3dfb2}
-#monitoringSummary .operator-monitoring-meta>div:first-child small{color:#2865a8}
-#monitoringSummary .operator-monitoring-meta>div:last-child small{color:#16805b}
-#monitoringSummary .operator-monitoring-note small{color:#986313}
-#monitoringSummary .operator-monitoring-meta>div:first-child b{color:#234f80}
-#monitoringSummary .operator-monitoring-meta>div:last-child b{color:#176447}
-#monitoringSummary .operator-monitoring-note p{color:#70501d}
-
-/* Desain kartu Monitoring sisi Operator: ikon menonjol, warna berkarakter, responsif. */
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
+  display:grid;
   grid-template-columns:minmax(220px,.9fr) minmax(0,1.5fr);
   gap:12px;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
 }
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{
-  position:relative;overflow:hidden;justify-content:center;gap:12px;
-  padding:18px;border:0;border-radius:15px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:12px;
+  min-width:0;
+  overflow:hidden;
+  padding:18px;
+  border:0;
+  border-radius:15px;
   background:linear-gradient(135deg,#1768b7 0%,#124b91 58%,#103d78 100%);
   box-shadow:0 7px 18px #164b8526;
 }
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main:after{
-  content:"";position:absolute;width:150px;height:150px;right:-55px;top:-65px;
-  border:1px solid #ffffff26;border-radius:50%;
+  content:"";
+  position:absolute;
+  top:-65px;
+  right:-55px;
+  width:150px;
+  height:150px;
+  border:1px solid #ffffff26;
+  border-radius:50%;
   box-shadow:0 0 0 18px #ffffff0d,0 0 0 38px #ffffff09;
 }
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{
-  position:relative;z-index:1;gap:10px;align-items:center;
-  color:#e8f3ff;font-size:11px;letter-spacing:.8px;
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label,
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta small,
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note small{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.35px;
 }
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{position:relative;z-index:1;gap:10px;color:#e8f3ff;letter-spacing:.8px}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon{
-  display:inline-grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
-  border-radius:12px;background:#ffffff24;color:#fff;
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:#ffffff24;
+  color:#fff;
   box-shadow:inset 0 1px 0 #ffffff30;
 }
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon svg{
-  width:27px;height:27px;stroke-width:2;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon.status{
-  background:#ffffff24;color:#fff;
-}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon.status{background:#ffffff24;color:#fff}
 #monitoringSummary:has(.operator-monitoring-status) .operator-status-pill{
-  position:relative;z-index:1;align-self:flex-start;
-  padding:7px 12px;border:1px solid #ffffff50;border-radius:30px;
-  background:#fff;color:#15539a;font-size:12px;font-weight:800;
+  position:relative;
+  z-index:1;
+  align-self:flex-start;
+  padding:7px 12px;
+  border:1px solid #ffffff50;
+  border-radius:30px;
+  background:#fff;
+  color:#15539a;
+  font-size:12px;
+  font-weight:800;
   box-shadow:0 2px 6px #092e5b26;
 }
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{
-  position:relative;z-index:1;color:#fff;font-size:14px;line-height:1.45;font-weight:700;
-}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{position:relative;z-index:1;color:#fff;font-size:14px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  min-width:0;
 }
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{
-  display:flex;flex-direction:column;justify-content:center;gap:10px;
-  min-height:116px;padding:15px;border-radius:15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  min-height:116px;
+  padding:15px;
+  border-radius:15px;
   box-shadow:0 5px 14px #183a5c0d;
 }
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child{
-  background:linear-gradient(145deg,#edf6ff,#dcecff);border:1px solid #c6def8;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child{
-  background:linear-gradient(145deg,#eafaf2,#d6f4e4);border:1px solid #bce8d0;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta small{
-  display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:.35px;
-}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child{background:linear-gradient(145deg,#edf6ff,#dcecff);border:1px solid #c6def8}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child{background:linear-gradient(145deg,#eafaf2,#d6f4e4);border:1px solid #bce8d0}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta small{font-size:11px}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child small{color:#2865a8}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child small{color:#16805b}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child .operator-monitoring-icon{
-  background:#c8e1ff;color:#175ca6;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child .operator-monitoring-icon{
-  background:#bfead2;color:#08794f;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{
-  margin:0;padding-left:51px;font-size:12px;line-height:1.5;font-weight:700;
-  overflow-wrap:anywhere;
-}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child .operator-monitoring-icon{background:#c8e1ff;color:#175ca6}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child .operator-monitoring-icon{background:#bfead2;color:#08794f}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{margin:0;padding-left:51px;color:#263b55;font-size:12px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child b{color:#234f80}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child b{color:#176447}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{
-  display:block;padding:14px 16px;border:1px solid #f0d9a5;border-radius:14px;
+  display:block;
+  grid-column:1/-1;
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid #f0d9a5;
+  border-radius:14px;
   background:linear-gradient(135deg,#fff9e9,#ffefcc);
   box-shadow:0 4px 12px #8a5a1010;
 }
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note small{
-  display:flex;align-items:center;gap:10px;color:#8c5b0b;
-  font-size:11px;font-weight:800;letter-spacing:.35px;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note .operator-monitoring-icon{
-  background:#ffe1a0;color:#94600b;
-}
-#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{
-  margin:8px 0 0 52px;color:#70501d;font-size:12px;line-height:1.55;
-}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note small{color:#8c5b0b}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note .operator-monitoring-icon{background:#ffe1a0;color:#94600b}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{margin:8px 0 0 52px;color:#70501d;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-loading{grid-column:1/-1;padding:12px;color:#64748b;font-size:12px}
+
 @media(max-width:760px){
-  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
-    grid-template-columns:minmax(0,1fr);gap:10px;
-  }
-  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{
-    display:flex;align-items:flex-start;gap:10px;padding:15px;border-radius:14px;
-  }
+  #monitoringSummary.dashboard-monitoring-summary{grid-template-columns:82px minmax(0,1fr);gap:7px}
+  .monitoring-donut{width:72px;height:72px}
+  .monitoring-donut:before{inset:10px}
+  .monitoring-donut-center strong{font-size:17px}
+  .monitoring-donut-center small{font-size:7px}
+  .monitoring-metrics{gap:5px;grid-template-rows:repeat(3,minmax(52px,auto))}
+  #monitoringSummary .monitoring-metric{padding:5px 4px 5px 25px}
+  #monitoringSummary .monitoring-metric .k-label{font-size:7.5px;min-height:24px}
+  #monitoringSummary .monitoring-metric .k-value{font-size:15px}
+  #monitoringSummary .monitoring-metric-icon{left:5px;width:17px;height:19px}
+  #monitoringSummary .monitoring-metric-icon svg{width:17px;height:17px}
+  #monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:21px;height:21px;stroke-width:3.7}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{grid-template-columns:minmax(0,1fr);gap:10px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{align-items:flex-start;gap:10px;padding:15px;border-radius:14px}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{font-size:10px}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{font-size:13px}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -1038,8 +1019,6 @@ button,.btn,.nav{touch-action:manipulation}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:minmax(0,1fr)}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{min-height:94px}
 }
-
-
 
 /* FINAL MOBILE HEADER: hierarki sederhana dan ruang lega */
 @media screen and (max-width:760px){
