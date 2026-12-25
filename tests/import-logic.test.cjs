@@ -12,7 +12,7 @@ function extractFunctionAt(start, label) {
     if (block) { if (ch === "*" && next === "/") { block = false; i++; } continue; }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (ch === "\\\\") { escaped = true; continue; }
+      if (ch === "\\") { escaped = true; continue; }
       if (ch === quote) quote = null;
       continue;
     }
@@ -62,11 +62,11 @@ function runImport(name, options) {
     "ambilExcelValue",
     "normalisasiKodeSatker",
     "validasiKelengkapanExcel",
-  ].map(extractDeclared).join("\\n");
+  ].map(extractDeclared).join("\n");
   const fn = new Function(
     "window", "db", "XLSX", "FileReader", "ensureSkpdData", "sv", "render",
     "alert", "confirm", "excelRows", "normHeader", "editIdx",
-    sharedHelpers + "\\n" + extractAssigned(name) + "; return window." + name + ";"
+    sharedHelpers + "\n" + extractAssigned(name) + "; return window." + name + ";"
   )(
     window, db, XLSX, MockFileReader, ensureSkpdData,
     () => { saves++; }, () => { renders++; },
