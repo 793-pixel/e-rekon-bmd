@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=operator-header-icons-inline-20261225">
+  <link rel="stylesheet" href="./style.css?v=skpd-outside-header-20261225">
 
   
 </head>
@@ -143,9 +143,10 @@
   </aside>
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
-    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div><div class="active-skpd-control"><label for="activeSkpdSelect">SKPD AKTIF</label><select id="activeSkpdSelect" aria-label="Pilih SKPD aktif" onchange="gantiSkpdAktif(this.value)"><option value="">Memuat SKPD...</option></select></div></div>
+    <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu">☰</button><div><strong id="ptitle" style="color:var(--p);">Dashboard & Identitas BAR Format V.2</strong></div></div>
       <div class="bar-actions"><button class="btn" onclick="cetakSemua('preview')">Preview BA Rekon</button><button class="btn btn-p" onclick="cetakSemua('print')">Cetak Paket BAR</button></div>
     </header>
+    <div class="skpd-toolbar"><div class="active-skpd-control"><label for="activeSkpdSelect">SKPD AKTIF</label><select id="activeSkpdSelect" aria-label="Pilih SKPD aktif" onchange="gantiSkpdAktif(this.value)"><option value="">Memuat SKPD...</option></select></div></div>
     <div class="box" id="app"></div>
   </main>
   <nav class="mobile-bottom"><button class="active" onclick="go('dashboard',null);setBottom(this)"><span>⌂</span>Beranda</button><button onclick="toggleMenu()"><span>☷</span>Menu</button><button onclick="go('saldo_akhir',null);setBottom(this)"><span>▤</span>Rekon</button><button onclick="go('cetak',null);setBottom(this)"><span>♧</span>Laporan</button></nav>
