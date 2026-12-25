@@ -2092,3 +2092,17 @@ body.erekon-authenticated .main .hero{
   }
   body:not(.erekon-authenticated) #loginScreen .login-card {max-height:100%!important;min-height:0!important;overflow:hidden!important;}
 }
+
+
+/* PEMBAGIAN TEGAS 50:50 UNTUK DUA PANEL LOGIN HP */
+@media screen and (max-width:520px) {
+  body:not(.erekon-authenticated) #loginScreen .login-card {
+    display:grid!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+    height:100%!important;max-height:100%!important;min-height:0!important;
+  }
+  body:not(.erekon-authenticated) #loginScreen .login-intro,
+  body:not(.erekon-authenticated) #loginScreen .login-panel {
+    min-height:0!important;height:auto!important;max-height:none!important;
+  }
+}
