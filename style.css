@@ -650,6 +650,7 @@ button,.btn,.nav{touch-action:manipulation}
 }
 .password-toggle {
   right:12px;
+  z-index:3;
   display:grid;
   place-items:center;
   width:34px;
@@ -666,6 +667,11 @@ button,.btn,.nav{touch-action:manipulation}
 .password-toggle svg {
   width:19px;
   height:19px;
+  pointer-events:none;
+}
+.login-input-wrap input::-ms-reveal,
+.login-input-wrap input::-ms-clear {
+  display:none;
 }
 .password-toggle .eye-hide,
 .password-toggle.is-visible .eye-show {
