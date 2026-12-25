@@ -53,7 +53,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?login-mobile-true-halves-20261225">
+  <link rel="stylesheet" href="./style.css?login-mobile-polish-20261225">
   <style id="login-halves-override">
     @media screen and (max-width:520px) {
       html, body {
@@ -103,6 +103,130 @@
         align-self:stretch!important;
         overflow:hidden!important;
       }
+    }
+
+    /* Penyempurnaan visual login mobile: komposisi rapi tanpa mengubah fungsi. */
+    @media screen and (max-width:520px) {
+      html body #loginScreen .login-intro {
+        position:relative!important;
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:flex-start!important;
+        padding:22px 24px 54px!important;
+        background:linear-gradient(145deg,#124b8d 0%,#1767b6 58%,#287fc5 100%)!important;
+      }
+      html body #loginScreen .login-brand {
+        align-items:center!important;
+        gap:15px!important;
+        min-height:68px!important;
+      }
+      html body #loginScreen .login-brand img {
+        width:64px!important;
+        height:64px!important;
+        max-height:64px!important;
+        flex:0 0 64px!important;
+        object-fit:contain!important;
+      }
+      html body #loginScreen .login-brand h1 {
+        margin:0 0 5px!important;
+        font-size:clamp(21px,6vw,27px)!important;
+        line-height:1.08!important;
+        letter-spacing:.35px!important;
+      }
+      html body #loginScreen .login-brand p {
+        margin:0!important;
+        font-size:10px!important;
+        line-height:1.35!important;
+        letter-spacing:.65px!important;
+      }
+      html body #loginScreen .login-brand-line {margin-top:8px!important;width:42px!important;}
+      html body #loginScreen .login-description-space {display:none!important;height:0!important;}
+      html body #loginScreen .login-features {
+        display:grid!important;
+        gap:9px!important;
+        margin:25px 0 0!important;
+        padding:0!important;
+      }
+      html body #loginScreen .login-feature {
+        display:flex!important;
+        align-items:center!important;
+        gap:12px!important;
+        min-height:38px!important;
+        font-size:13px!important;
+        line-height:1.25!important;
+        font-weight:500!important;
+      }
+      html body #loginScreen .feature-icon {
+        flex:0 0 36px!important;
+        width:36px!important;
+        height:36px!important;
+        border:1px solid rgba(255,255,255,.28)!important;
+        background:rgba(255,255,255,.13)!important;
+      }
+      html body #loginScreen .feature-icon svg {width:18px!important;height:18px!important;}
+      html body #loginScreen .login-office {
+        left:24px!important;
+        bottom:15px!important;
+        z-index:2!important;
+        font-size:10px!important;
+        line-height:1.35!important;
+        opacity:.9!important;
+      }
+      html body #loginScreen .login-wave {
+        height:36px!important;
+        opacity:.42!important;
+        pointer-events:none!important;
+      }
+      html body #loginScreen .login-panel {
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:center!important;
+        padding:17px 25px 15px!important;
+        background:linear-gradient(160deg,#fff 0%,#f7fbff 100%)!important;
+      }
+      html body #loginScreen .login-lock {
+        width:58px!important;
+        height:58px!important;
+        margin:0 auto 7px!important;
+        border-radius:18px!important;
+      }
+      html body #loginScreen .login-lock img {width:37px!important;height:37px!important;object-fit:contain!important;}
+      html body #loginScreen .login-panel h2 {
+        margin:0!important;
+        font-size:24px!important;
+        line-height:1.2!important;
+        letter-spacing:-.35px!important;
+      }
+      html body #loginScreen .login-subtitle {
+        margin:5px 0 15px!important;
+        font-size:12px!important;
+        line-height:1.4!important;
+      }
+      html body #loginScreen .login-form {width:100%!important;max-width:420px!important;margin:0 auto!important;}
+      html body #loginScreen .login-form label {
+        display:block!important;
+        margin:0 0 5px!important;
+        font-size:12px!important;
+        line-height:1.25!important;
+        font-weight:700!important;
+      }
+      html body #loginScreen .login-input-wrap {min-height:44px!important;margin:0 0 10px!important;border-radius:11px!important;}
+      html body #loginScreen .login-input-wrap input {
+        height:44px!important;
+        min-height:44px!important;
+        font-size:13px!important;
+      }
+      html body #loginScreen .login-input-wrap .input-symbol {width:38px!important;}
+      html body #loginScreen .login-submit {
+        width:100%!important;
+        min-height:46px!important;
+        height:46px!important;
+        margin-top:3px!important;
+        border-radius:11px!important;
+        font-size:13px!important;
+        letter-spacing:.8px!important;
+      }
+      html body #loginScreen .login-signature {margin:12px auto 0!important;gap:9px!important;font-size:9px!important;}
     }
   </style>
 
