@@ -1413,3 +1413,92 @@ button,.btn,.nav{touch-action:manipulation}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{min-height:94px}
 }
 
+
+
+/* PERBAIKAN HEADER HP: pisahkan judul, pilihan SKPD, dan tombol aksi */
+@media screen and (max-width:760px){
+  .bar{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    flex-wrap:nowrap!important;
+    gap:10px!important;
+    padding:10px 12px 12px!important;
+    min-width:0!important;
+  }
+  .bar-left{
+    display:grid!important;
+    grid-template-columns:40px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    gap:8px 9px!important;
+    width:100%!important;
+    min-width:0!important;
+    flex:none!important;
+  }
+  .bar-left>.menu-toggle{
+    grid-column:1!important;
+    grid-row:1!important;
+    width:40px!important;
+    height:40px!important;
+    padding:0!important;
+    display:grid!important;
+    place-items:center!important;
+  }
+  .bar-left>div:first-of-type{
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+    width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  .bar-left>div:first-of-type strong{
+    display:block!important;
+    font-size:13px!important;
+    line-height:1.35!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  .active-skpd-control{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .active-skpd-control label{font-size:9px!important}
+  .active-skpd-control select{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:38px!important;
+    font-size:12px!important;
+  }
+  .bar-actions{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    flex-wrap:wrap!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:7px!important;
+    margin:0!important;
+  }
+  .bar-actions .btn{
+    max-width:100%!important;
+    white-space:normal!important;
+    line-height:1.25!important;
+  }
+}
+@media screen and (max-width:380px){
+  .bar{padding-left:10px!important;padding-right:10px!important}
+  .bar-actions{justify-content:stretch!important}
+  .bar-actions .btn{flex:1 1 130px!important;text-align:center!important}
+}
