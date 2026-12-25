@@ -1093,17 +1093,6 @@ button,.btn,.nav{touch-action:manipulation}
     white-space:normal!important;
     overflow-wrap:anywhere!important;
   }
-  body.erekon-authenticated .bar-left>.active-skpd-control{
-    display:flex!important;
-    flex:1 0 100%!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    gap:5px!important;
-    width:100%!important;
-    min-width:0!important;
-    margin:10px 0 0!important;
-    padding:0!important;
-  }
   body.erekon-authenticated .active-skpd-control label{
     font-size:9px!important;
     letter-spacing:.7px!important;
@@ -1118,9 +1107,6 @@ button,.btn,.nav{touch-action:manipulation}
     box-sizing:border-box!important;
     font-size:12px!important;
     border-radius:9px!important;
-  }
-  body.erekon-authenticated .bar-actions{
-    display:none!important;
   }
 }
 @media screen and (max-width:380px){
