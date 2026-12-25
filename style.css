@@ -1747,7 +1747,7 @@ body.erekon-authenticated .main .hero{
 #app:has(> .hero) > .hero{
   min-height:130px!important;
   height:auto!important;
-  padding:10px 26px 22px!important;
+  padding:10px 16px 22px!important;
   box-sizing:border-box!important;
   display:flex!important;
   flex-direction:column!important;
@@ -1762,6 +1762,6 @@ body.erekon-authenticated .main .hero{
 @media screen and (max-width:760px){
   #app:has(> .hero) > .hero{
     min-height:116px!important;
-    padding:8px 18px 17px!important;
+    padding:8px 10px 17px!important;
   }
 }
