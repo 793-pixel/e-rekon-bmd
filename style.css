@@ -1293,3 +1293,15 @@ button,.btn,.nav{touch-action:manipulation}
 @media(max-width:380px){
  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Warna lembut untuk kartu Monitoring Rekonsiliasi sisi Operator. */
+#monitoringSummary .operator-monitoring-meta>div:first-child{background:linear-gradient(145deg,#eef6ff,#e2efff);border-color:#c9def8}
+#monitoringSummary .operator-monitoring-meta>div:last-child{background:linear-gradient(145deg,#edfbf4,#dcf6e9);border-color:#c3ead4}
+#monitoringSummary .operator-monitoring-note{background:linear-gradient(145deg,#fff9eb,#fff1d6);border-color:#f3dfb2}
+#monitoringSummary .operator-monitoring-meta>div:first-child small{color:#2865a8}
+#monitoringSummary .operator-monitoring-meta>div:last-child small{color:#16805b}
+#monitoringSummary .operator-monitoring-note small{color:#986313}
+#monitoringSummary .operator-monitoring-meta>div:first-child b{color:#234f80}
+#monitoringSummary .operator-monitoring-meta>div:last-child b{color:#176447}
+#monitoringSummary .operator-monitoring-note p{color:#70501d}
+
