@@ -1305,3 +1305,111 @@ button,.btn,.nav{touch-action:manipulation}
 #monitoringSummary .operator-monitoring-meta>div:last-child b{color:#176447}
 #monitoringSummary .operator-monitoring-note p{color:#70501d}
 
+/* Desain kartu Monitoring sisi Operator: ikon menonjol, warna berkarakter, responsif. */
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
+  grid-template-columns:minmax(220px,.9fr) minmax(0,1.5fr);
+  gap:12px;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{
+  position:relative;overflow:hidden;justify-content:center;gap:12px;
+  padding:18px;border:0;border-radius:15px;
+  background:linear-gradient(135deg,#1768b7 0%,#124b91 58%,#103d78 100%);
+  box-shadow:0 7px 18px #164b8526;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main:after{
+  content:"";position:absolute;width:150px;height:150px;right:-55px;top:-65px;
+  border:1px solid #ffffff26;border-radius:50%;
+  box-shadow:0 0 0 18px #ffffff0d,0 0 0 38px #ffffff09;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{
+  position:relative;z-index:1;gap:10px;align-items:center;
+  color:#e8f3ff;font-size:11px;letter-spacing:.8px;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon{
+  display:inline-grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+  border-radius:12px;background:#ffffff24;color:#fff;
+  box-shadow:inset 0 1px 0 #ffffff30;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon svg{
+  width:27px;height:27px;stroke-width:2;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon.status{
+  background:#ffffff24;color:#fff;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-status-pill{
+  position:relative;z-index:1;align-self:flex-start;
+  padding:7px 12px;border:1px solid #ffffff50;border-radius:30px;
+  background:#fff;color:#15539a;font-size:12px;font-weight:800;
+  box-shadow:0 2px 6px #092e5b26;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{
+  position:relative;z-index:1;color:#fff;font-size:14px;line-height:1.45;font-weight:700;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{
+  display:flex;flex-direction:column;justify-content:center;gap:10px;
+  min-height:116px;padding:15px;border-radius:15px;
+  box-shadow:0 5px 14px #183a5c0d;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child{
+  background:linear-gradient(145deg,#edf6ff,#dcecff);border:1px solid #c6def8;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child{
+  background:linear-gradient(145deg,#eafaf2,#d6f4e4);border:1px solid #bce8d0;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta small{
+  display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:.35px;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child small{color:#2865a8}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child small{color:#16805b}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child .operator-monitoring-icon{
+  background:#c8e1ff;color:#175ca6;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child .operator-monitoring-icon{
+  background:#bfead2;color:#08794f;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{
+  margin:0;padding-left:51px;font-size:12px;line-height:1.5;font-weight:700;
+  overflow-wrap:anywhere;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:first-child b{color:#234f80}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div:last-child b{color:#176447}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{
+  display:block;padding:14px 16px;border:1px solid #f0d9a5;border-radius:14px;
+  background:linear-gradient(135deg,#fff9e9,#ffefcc);
+  box-shadow:0 4px 12px #8a5a1010;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note small{
+  display:flex;align-items:center;gap:10px;color:#8c5b0b;
+  font-size:11px;font-weight:800;letter-spacing:.35px;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note .operator-monitoring-icon{
+  background:#ffe1a0;color:#94600b;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{
+  margin:8px 0 0 52px;color:#70501d;font-size:12px;line-height:1.55;
+}
+@media(max-width:760px){
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
+    grid-template-columns:minmax(0,1fr);gap:10px;
+  }
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{
+    display:flex;align-items:flex-start;gap:10px;padding:15px;border-radius:14px;
+  }
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{font-size:10px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{font-size:13px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{min-height:108px;padding:12px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon{flex-basis:38px;width:38px;height:38px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-icon svg{width:25px;height:25px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{padding-left:47px;font-size:11px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{padding:12px}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{margin-left:47px;font-size:11px}
+}
+@media(max-width:380px){
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:minmax(0,1fr)}
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{min-height:94px}
+}
+
