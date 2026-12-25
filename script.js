@@ -1444,6 +1444,46 @@ function downloadWorkbook(name, headers, rows, sheetName){
   var ws=XLSX.utils.aoa_to_sheet([headers].concat(rows));var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName||'Data');XLSX.writeFile(wb,name);
 }
 
+// Helper bersama untuk impor Excel Saldo Awal dan Saldo Akhir SIMDA.
+function normalisasiHeaderExcel(v) {
+  return String(v == null ? '' : v)
+    .toLowerCase()
+    .replace(/[\\s_\\-()./]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+function angkaExcelValue(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return Number(v.toFixed(4));
+  var s = String(v).trim();
+  if (!s) return 0;
+  if (s.indexOf(',') !== -1) s = s.replace(/\\./g, '').replace(',', '.');
+  var n = Number(s);
+  if (!isFinite(n)) throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
+  return Number(n.toFixed(4));
+}
+function ambilExcelValue(row, daftarNama) {
+  var kunci = Object.keys(row);
+  for (var i = 0; i < daftarNama.length; i++) {
+    var target = normalisasiHeaderExcel(daftarNama[i]);
+    for (var j = 0; j < kunci.length; j++) {
+      if (normalisasiHeaderExcel(kunci[j]) === target) return row[kunci[j]];
+    }
+  }
+  return 0;
+}
+function normalisasiKodeSatker(v) {
+  return String(v == null ? '' : v).trim().replace(/\\.0$/, '');
+}
+function validasiKelengkapanExcel(kodeTerpakai, kodeMaster) {
+  var belumAda = Object.keys(kodeMaster).filter(function(kode) {
+    return !kodeTerpakai[kode];
+  });
+  if (belumAda.length) {
+    throw new Error('Impor dibatalkan. File belum memuat seluruh SKPD. ' +
+      'Kode yang belum ada: ' + belumAda.join(', '));
+  }
+}
+
 // =====================================================
 // IMPOR DATA SALDO AKHIR SIMDA
 // =====================================================
@@ -1458,60 +1498,10 @@ window.importSimdaExcel = function(event) {
     return;
   }
 
-  function normalisasi(v) {
-    return String(v == null ? '' : v)
-      .toLowerCase()
-      .replace(/[\s_\-()./]/g, '')
-      .replace(/[^a-z0-9]/g, '');
-  }
-
-    function angkaExcel(v) {
-    if (v == null || v === '') return 0;
-
-    if (typeof v === 'number') {
-      return Number(v.toFixed(4));
-    }
-
-    var s = String(v).trim();
-    if (!s) return 0;
-
-    if (s.indexOf(',') !== -1) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    }
-
-    var n = Number(s);
-    if (!isFinite(n)) {
-      throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
-    }
-    return Number(n.toFixed(4));
-  } 
-
-  function ambil(row, daftarNama) {
-    var kunci = Object.keys(row);
-
-    for (var i = 0; i < daftarNama.length; i++) {
-      var target = normalisasi(daftarNama[i]);
-
-      for (var j = 0; j < kunci.length; j++) {
-        if (normalisasi(kunci[j]) === target) {
-          return row[kunci[j]];
-        }
-      }
-    }
-
-    return 0;
-  }
-
-  function normalisasiKode(v) {
-    return String(v == null ? '' : v)
-      .trim()
-      .replace(/\.0$/, '');
-  }
-
   function validasiKolom(data) {
     var tersedia = {};
     Object.keys(data[0] || {}).forEach(function(k) {
-      tersedia[normalisasi(k)] = true;
+      tersedia[normalisasiHeaderExcel(k)] = true;
     });
 
     var wajib = [
@@ -1535,7 +1525,7 @@ window.importSimdaExcel = function(event) {
 
     var kurang = wajib.filter(function(alternatif) {
       return !alternatif.some(function(n) {
-        return tersedia[normalisasi(n)];
+        return tersedia[normalisasiHeaderExcel(n)];
       });
     }).map(function(alternatif) {
       return alternatif[0];
@@ -1544,17 +1534,6 @@ window.importSimdaExcel = function(event) {
     if (kurang.length) {
       throw new Error('Kolom wajib tidak ditemukan: ' + kurang.join(', ') +
         '. Gunakan file Excel sesuai format template.');
-    }
-  }
-
-  function validasiKelengkapan(kodeTerpakai, kodeMaster) {
-    var belumAda = Object.keys(kodeMaster).filter(function(kode) {
-      return !kodeTerpakai[kode];
-    });
-
-    if (belumAda.length) {
-      throw new Error('Impor dibatalkan. File belum memuat seluruh SKPD. ' +
-        'Kode yang belum ada: ' + belumAda.join(', '));
     }
   }
 
@@ -1585,19 +1564,19 @@ window.importSimdaExcel = function(event) {
       var kodeMaster = {};
 
       (db.skpd || []).forEach(function(s) {
-        var kode = normalisasiKode(s.kode);
+        var kode = normalisasiKodeSatker(s.kode);
         if (kode) kodeMaster[kode] = s;
       });
 
       var kodeTidakDikenal = [];
 
       data.forEach(function(r) {
-        var kode = normalisasiKode(
-          ambil(r, ['Kode', 'Kode Satker'])
+        var kode = normalisasiKodeSatker(
+          ambilExcelValue(r, ['Kode', 'Kode Satker'])
         );
 
         var nama = String(
-          ambil(r, ['NAMA SATKER', 'Nama Satker']) || ''
+          ambilExcelValue(r, ['NAMA SATKER', 'Nama Satker']) || ''
         ).trim();
 
         if (!kode) return;
@@ -1623,66 +1602,66 @@ window.importSimdaExcel = function(event) {
           // Nama SKPD mengikuti Master SKPD agar kedua tabel selalu konsisten.
           nama_satker: kodeMaster[kode].nama,
 
-          tanah: angkaExcel(
-            ambil(r, ['TANAH'])
+          tanah: angkaExcelValue(
+            ambilExcelValue(r, ['TANAH'])
           ),
 
-          peralatan_mesin: angkaExcel(
-            ambil(r, ['PERALATAN DAN MESIN'])
+          peralatan_mesin: angkaExcelValue(
+            ambilExcelValue(r, ['PERALATAN DAN MESIN'])
           ),
 
-          gedung_bangunan: angkaExcel(
-            ambil(r, ['GEDUNG DAN BANGUNAN'])
+          gedung_bangunan: angkaExcelValue(
+            ambilExcelValue(r, ['GEDUNG DAN BANGUNAN'])
           ),
 
-          jalan_irigasi_jaringan: angkaExcel(
-            ambil(r, ['JALAN, IRIGASI DAN JARINGAN'])
+          jalan_irigasi_jaringan: angkaExcelValue(
+            ambilExcelValue(r, ['JALAN, IRIGASI DAN JARINGAN'])
           ),
 
-          aset_tetap_lainnya: angkaExcel(
-            ambil(r, ['ASET TETAP LAINNYA'])
+          aset_tetap_lainnya: angkaExcelValue(
+            ambilExcelValue(r, ['ASET TETAP LAINNYA'])
           ),
 
-          konstruksi_dalam_pengerjaan: angkaExcel(
-            ambil(r, [
+          konstruksi_dalam_pengerjaan: angkaExcelValue(
+            ambilExcelValue(r, [
               'KONTRUKSI DALAM PENGERJAAN',
               'KONSTRUKSI DALAM PENGERJAAN'
             ])
           ),
 
-          jumlah: angkaExcel(
-            ambil(r, ['JUMLAH', 'JUMLAH ASET TETAP'])
+          jumlah: angkaExcelValue(
+            ambilExcelValue(r, ['JUMLAH', 'JUMLAH ASET TETAP'])
           ),
 
-          aset_rb: angkaExcel(
-            ambil(r, [
+          aset_rb: angkaExcelValue(
+            ambilExcelValue(r, [
               'Aset Rusak Berat/Tidak diketahui Keberadaan',
               'ASET RUSAK BERAT'
             ])
           ),
 
-          aset_tb: angkaExcel(
-            ambil(r, ['Aset Tidak Berwujud'])
+          aset_tb: angkaExcelValue(
+            ambilExcelValue(r, ['Aset Tidak Berwujud'])
           ),
 
-          sewa: angkaExcel(
-            ambil(r, ['SEWA'])
+          sewa: angkaExcelValue(
+            ambilExcelValue(r, ['SEWA'])
           ),
 
-          pinjam_pakai: angkaExcel(
-            ambil(r, ['PINJAM PAKAI'])
+          pinjam_pakai: angkaExcelValue(
+            ambilExcelValue(r, ['PINJAM PAKAI'])
           ),
 
-          pdam: angkaExcel(
-            ambil(r, ['PDAM'])
+          pdam: angkaExcelValue(
+            ambilExcelValue(r, ['PDAM'])
           ),
 
-          jumlah_aset_lainnya: angkaExcel(
-            ambil(r, ['JUMLAH ASET LAINNYA'])
+          jumlah_aset_lainnya: angkaExcelValue(
+            ambilExcelValue(r, ['JUMLAH ASET LAINNYA'])
           ),
 
           keterangan: String(
-            ambil(r, ['KETERANGAN']) || ''
+            ambilExcelValue(r, ['KETERANGAN']) || ''
           ).trim()
         });
       });
@@ -1696,7 +1675,7 @@ window.importSimdaExcel = function(event) {
         return;
       }
 
-      validasiKelengkapan(kodeTerpakai, kodeMaster);
+      validasiKelengkapanExcel(kodeTerpakai, kodeMaster);
 
       if (!hasil.length) {
         alert('Tidak ada data SIMDA yang dapat diimpor.');
@@ -1847,60 +1826,10 @@ window.importSaldoAwalExcel = function(event) {
     return;
   }
 
-  function normalisasi(v) {
-    return String(v == null ? '' : v)
-      .toLowerCase()
-      .replace(/[\s_\-()./]/g, '')
-      .replace(/[^a-z0-9]/g, '');
-  }
-
-  function angkaExcel(v) {
-    if (v == null || v === '') return 0;
-
-    if (typeof v === 'number') {
-      return Number(v.toFixed(4));
-    }
-
-    var s = String(v).trim();
-    if (!s) return 0;
-
-    if (s.indexOf(',') !== -1) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    }
-
-    var n = Number(s);
-    if (!isFinite(n)) {
-      throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
-    }
-    return Number(n.toFixed(4));
-  }
-
-  function ambil(row, daftarNama) {
-    var kunci = Object.keys(row);
-
-    for (var i = 0; i < daftarNama.length; i++) {
-      var target = normalisasi(daftarNama[i]);
-
-      for (var j = 0; j < kunci.length; j++) {
-        if (normalisasi(kunci[j]) === target) {
-          return row[kunci[j]];
-        }
-      }
-    }
-
-    return 0;
-  }
-
-  function normalisasiKode(v) {
-    return String(v == null ? '' : v)
-      .trim()
-      .replace(/\.0$/, '');
-  }
-
   function validasiKolom(data) {
     var tersedia = {};
     Object.keys(data[0] || {}).forEach(function(k) {
-      tersedia[normalisasi(k)] = true;
+      tersedia[normalisasiHeaderExcel(k)] = true;
     });
 
     var wajib = [
@@ -1922,7 +1851,7 @@ window.importSaldoAwalExcel = function(event) {
 
     var kurang = wajib.filter(function(alternatif) {
       return !alternatif.some(function(n) {
-        return tersedia[normalisasi(n)];
+        return tersedia[normalisasiHeaderExcel(n)];
       });
     }).map(function(alternatif) {
       return alternatif[0];
@@ -1931,17 +1860,6 @@ window.importSaldoAwalExcel = function(event) {
     if (kurang.length) {
       throw new Error('Kolom wajib tidak ditemukan: ' + kurang.join(', ') +
         '. Gunakan file Excel sesuai format template.');
-    }
-  }
-
-  function validasiKelengkapan(kodeTerpakai, kodeMaster) {
-    var belumAda = Object.keys(kodeMaster).filter(function(kode) {
-      return !kodeTerpakai[kode];
-    });
-
-    if (belumAda.length) {
-      throw new Error('Impor dibatalkan. File belum memuat seluruh SKPD. ' +
-        'Kode yang belum ada: ' + belumAda.join(', '));
     }
   }
 
@@ -1967,7 +1885,7 @@ window.importSaldoAwalExcel = function(event) {
 
       validasiKolom(data);
       var adaKolomPersediaan = Object.keys(data[0] || {}).some(function(k) {
-        return normalisasi(k) === normalisasi('PERSEDIAAN');
+        return normalisasiHeaderExcel(k) === normalisasiHeaderExcel('PERSEDIAAN');
       });
 
       var kodeMaster = {};
@@ -1976,17 +1894,17 @@ window.importSaldoAwalExcel = function(event) {
       var kodeTidakDikenal = [];
 
       (db.skpd || []).forEach(function(sk) {
-        var kode = normalisasiKode(sk.kode);
+        var kode = normalisasiKodeSatker(sk.kode);
         if (kode) kodeMaster[kode] = sk;
       });
 
       data.forEach(function(r) {
-        var kode = normalisasiKode(
-          ambil(r, ['Kode', 'Kode Satker'])
+        var kode = normalisasiKodeSatker(
+          ambilExcelValue(r, ['Kode', 'Kode Satker'])
         );
 
         var nama = String(
-          ambil(r, ['NAMA SATKER', 'Nama Satker']) || ''
+          ambilExcelValue(r, ['NAMA SATKER', 'Nama Satker']) || ''
         ).trim();
 
         if (!kode || !nama) return;
@@ -2008,63 +1926,63 @@ window.importSaldoAwalExcel = function(event) {
 
         kodeTerpakai[kode] = true;
 
-        var sewa = angkaExcel(
-          ambil(r, ['SEWA'])
+        var sewa = angkaExcelValue(
+          ambilExcelValue(r, ['SEWA'])
         );
 
-        var pinjamPakai = angkaExcel(
-          ambil(r, ['PINJAM PAKAI'])
+        var pinjamPakai = angkaExcelValue(
+          ambilExcelValue(r, ['PINJAM PAKAI'])
         );
 
-        var pdam = angkaExcel(
-          ambil(r, ['PDAM'])
+        var pdam = angkaExcelValue(
+          ambilExcelValue(r, ['PDAM'])
         );
 
         hasil.push({
           sid: sk.id,
-          persediaan: adaKolomPersediaan ? angkaExcel(ambil(r, ['PERSEDIAAN'])) : null,
+          persediaan: adaKolomPersediaan ? angkaExcelValue(ambilExcelValue(r, ['PERSEDIAAN'])) : null,
 
-          kib_a: angkaExcel(ambil(r, ['TANAH'])),
+          kib_a: angkaExcelValue(ambilExcelValue(r, ['TANAH'])),
 
-          kib_b: angkaExcel(
-            ambil(r, ['PERALATAN DAN MESIN'])
+          kib_b: angkaExcelValue(
+            ambilExcelValue(r, ['PERALATAN DAN MESIN'])
           ),
 
-          kib_c: angkaExcel(
-            ambil(r, ['GEDUNG DAN BANGUNAN'])
+          kib_c: angkaExcelValue(
+            ambilExcelValue(r, ['GEDUNG DAN BANGUNAN'])
           ),
 
-          kib_d: angkaExcel(
-            ambil(r, ['JALAN, IRIGASI DAN JARINGAN'])
+          kib_d: angkaExcelValue(
+            ambilExcelValue(r, ['JALAN, IRIGASI DAN JARINGAN'])
           ),
 
-          kib_e: angkaExcel(
-            ambil(r, ['ASET TETAP LAINNYA'])
+          kib_e: angkaExcelValue(
+            ambilExcelValue(r, ['ASET TETAP LAINNYA'])
           ),
 
-          kib_f: angkaExcel(
-            ambil(r, [
+          kib_f: angkaExcelValue(
+            ambilExcelValue(r, [
               'KONTRUKSI DALAM PENGERJAAN',
               'KONSTRUKSI DALAM PENGERJAAN'
             ])
           ),
 
-          aset_rb: angkaExcel(
-            ambil(r, [
+          aset_rb: angkaExcelValue(
+            ambilExcelValue(r, [
               'Aset Rusak Berat/Tidak diketahui Keberadaan',
               'ASET RUSAK BERAT'
             ])
           ),
 
-          aset_tb: angkaExcel(
-            ambil(r, ['ASET TIDAK BERWUJUD'])
+          aset_tb: angkaExcelValue(
+            ambilExcelValue(r, ['ASET TIDAK BERWUJUD'])
           ),
 
           sewa: sewa,
           pinjam_pakai: pinjamPakai,
           pdam: pdam,
           aset_mp: sewa + pinjamPakai + pdam,
-          keterangan: String(ambil(r, ['KETERANGAN']) || '').trim()
+          keterangan: String(ambilExcelValue(r, ['KETERANGAN']) || '').trim()
         });
       });
 
@@ -2077,7 +1995,7 @@ window.importSaldoAwalExcel = function(event) {
         return;
       }
 
-      validasiKelengkapan(kodeTerpakai, kodeMaster);
+      validasiKelengkapanExcel(kodeTerpakai, kodeMaster);
 
       if (!hasil.length) {
         alert('Tidak ada data Saldo Awal yang dapat diimpor.');
