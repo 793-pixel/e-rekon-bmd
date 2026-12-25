@@ -1028,7 +1028,7 @@ button,.btn,.nav{touch-action:manipulation}
     flex-direction:column;
     align-items:stretch;
     gap:11px;
-    padding:12px 108px 13px 14px;
+    padding:12px 108px 13px 13px;
     background:#fff;
     border-bottom:1px solid #e5edf6;
   }
@@ -1045,13 +1045,19 @@ button,.btn,.nav{touch-action:manipulation}
   body.erekon-authenticated .bar-left>.menu-toggle{
     display:grid;
     place-items:center;
-    flex:0 0 40px;
-    width:40px;
-    height:40px;
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border:1px solid #d7e2ef;
+    background:#fff;
+    color:#175da8;
+    box-shadow:0 2px 7px #17385b0d;
     margin:0;
     padding:0;
-    border-radius:10px;
+    border-radius:11px;
   }
+  body.erekon-authenticated .bar-left>.menu-toggle:hover{background:#edf5ff;border-color:#9fc5ed}
+  body.erekon-authenticated .bar-left>.menu-toggle img{width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;flex:0 0 25px}
   body.erekon-authenticated .bar-left>div:first-of-type{
     flex:1 1 calc(100% - 52px);
     width:auto;
@@ -1236,16 +1242,15 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #app:has(> .hero) > .dash-lower { margin-top:10px; }
 }
 
-/* SATUKAN GARIS MARGIN HEADER, PEMILIH SKPD, DAN KARTU SELAMAT DATANG */
-@media screen {
-  body.erekon-authenticated .bar { padding-left:24px!important; padding-right:24px!important; }
-  body.erekon-authenticated .skpd-toolbar { padding:10px 24px 0!important; margin:0!important; }
-  body.erekon-authenticated .main > .box { padding:14px 24px 38px!important; margin:0!important; box-sizing:border-box!important; }
+/* GUTTER KONTEN: header desktop, pemilih SKPD, dan area kerja sejajar. */
+@media screen and (min-width:761px){
+  body.erekon-authenticated .bar{padding-left:24px;padding-right:24px}
+  body.erekon-authenticated .skpd-toolbar{padding:10px 24px 0;margin:0}
+  body.erekon-authenticated .main>.box{padding:14px 24px 38px;margin:0;box-sizing:border-box}
 }
-@media screen and (max-width:760px) {
-  body.erekon-authenticated .bar { padding-left:13px!important; padding-right:13px!important; }
-  body.erekon-authenticated .skpd-toolbar { padding:8px 13px 0!important; }
-  body.erekon-authenticated .main > .box { padding:10px 13px 22px!important; }
+@media screen and (max-width:760px){
+  body.erekon-authenticated .skpd-toolbar{padding:8px 13px 0}
+  body.erekon-authenticated .main>.box{padding:10px 13px 22px}
 }
 
 
@@ -1284,25 +1289,6 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #app:has(> .hero) > .hero{min-height:116px;padding:8px 10px 17px}
   #app:has(> .hero) > .hero .hero-tag{font-size:11px}
 }
-
-/* TOMBOL IKON SIDEBAR: samakan bingkai dengan tombol notifikasi */
-@media screen and (max-width:760px){
-  body.erekon-authenticated .bar-left>.menu-toggle{
-    display:grid!important;place-items:center!important;
-    width:38px!important;height:38px!important;flex:0 0 38px!important;
-    padding:0!important;border:1px solid #d7e2ef!important;
-    border-radius:11px!important;background:#fff!important;
-    color:#175da8!important;box-shadow:0 2px 7px #17385b0d!important;
-  }
-  body.erekon-authenticated .bar-left>.menu-toggle:hover{
-    background:#edf5ff!important;border-color:#9fc5ed!important;
-  }
-  body.erekon-authenticated .bar-left>.menu-toggle img{
-    width:25px!important;height:25px!important;max-width:25px!important;
-    max-height:25px!important;object-fit:contain!important;flex:0 0 25px!important;
-  }
-}
-
 
 /* HALAMAN VERIFIKASI: KARTU TETAP, HANYA TABEL YANG DIGESER */
 .card:has(#verifikasiTable) {
