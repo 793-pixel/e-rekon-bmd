@@ -405,9 +405,9 @@ button,.btn,.nav{touch-action:manipulation}
 #loginScreen{--primary-blue:#2563eb;--primary-blue-hover:#1d4ed8;--primary-blue-active:#1e40af;--surface-bg:#f8fafc;--text-dark:#1e293b;--text-muted:#64748b;--border-light:#e2e8f0;position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;overflow:auto;background:#f8fafc;color:#1e293b}
 #loginScreen .login-shell{display:flex;width:100%;min-height:100%;background:#f8fafc}
 #loginScreen .hero-panel{position:relative;isolation:isolate;display:flex;flex:0 0 60%;min-width:0;min-height:100vh;overflow:hidden;background:#0f172a;color:#fff}
-#loginScreen .hero-bg-image{position:absolute;inset:0;z-index:-2;background:url("./assets/login-building.jpg") center center/cover no-repeat}
-#loginScreen .hero-overlay{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,6,23,.84) 0%,rgba(2,6,23,.60) 48%,rgba(2,6,23,.92) 100%)}
-#loginScreen .hero-content{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;min-height:100vh;padding:clamp(30px,4vw,64px);padding-right:clamp(54px,7vw,110px)}
+#loginScreen .hero-bg-image{position:absolute;inset:0;z-index:0;background:url("./assets/bukit.jpg") center center/cover no-repeat}
+#loginScreen .hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(2,6,23,.84) 0%,rgba(2,6,23,.60) 48%,rgba(2,6,23,.92) 100%)}
+#loginScreen .hero-content{position:relative;z-index:2;display:flex;flex-direction:column;width:100%;min-height:100vh;padding:clamp(30px,4vw,64px);padding-right:clamp(54px,7vw,110px)}
 #loginScreen .brand-lockup{display:flex;align-items:center;gap:22px}
 #loginScreen .glass-logo{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 #loginScreen .glass-logo img{display:block;width:100%;height:100%;object-fit:contain}
