@@ -1824,3 +1824,34 @@ body.erekon-authenticated .main .hero{
     min-width: 680px;
   }
 }
+
+
+/* HALAMAN MONITORING: KARTU RINGKASAN TETAP, HANYA TABEL YANG DIGESER */
+.card:has(#monitoringTable) {
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+#monitoringTable {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+#monitoringTable table {
+  width: 100%;
+  min-width: 680px;
+}
+@media (max-width:760px) {
+  .card:has(#monitoringTable) {
+    overflow: visible !important;
+  }
+  #monitoringTable {
+    touch-action: pan-x pan-y;
+  }
+  #monitoringTable table {
+    min-width: 680px;
+  }
+}
