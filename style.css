@@ -1741,3 +1741,18 @@ body.erekon-authenticated .main .hero{
     padding:17px!important;
   }
 }
+
+
+/* SAMAKAN TINGGI HERO DENGAN KONDISI SEBELUM SUBJUDUL DIHAPUS */
+#app:has(> .hero) > .hero{
+  min-height:130px!important;
+  height:auto!important;
+  padding:22px 26px!important;
+  box-sizing:border-box!important;
+}
+@media screen and (max-width:760px){
+  #app:has(> .hero) > .hero{
+    min-height:116px!important;
+    padding:17px 18px!important;
+  }
+}
