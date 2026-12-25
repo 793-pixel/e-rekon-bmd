@@ -1186,6 +1186,13 @@ button,.btn,.nav{touch-action:manipulation}
 @media(max-width:760px){#monitoringSummary.dashboard-monitoring-summary{grid-template-columns:82px minmax(0,1fr)!important;gap:7px}.monitoring-donut{width:72px;height:72px}.monitoring-donut:before{inset:10px}.monitoring-donut-center strong{font-size:17px}.monitoring-donut-center small{font-size:7px}.monitoring-metrics{gap:5px;grid-template-rows:repeat(3,minmax(52px,auto))}.monitoring-metric{padding:5px 4px}.monitoring-metric .k-label{font-size:7.5px;min-height:24px}.monitoring-metric .k-value{font-size:15px}}
 
 /* Status rekonsiliasi khusus akun operator pada dashboard. */
+
+.operator-monitoring-label,.operator-monitoring-meta small,.operator-monitoring-note small{display:flex;align-items:center;gap:6px}
+.operator-monitoring-icon{display:inline-grid;place-items:center;flex:0 0 17px;width:17px;height:17px;color:#2875c7}
+.operator-monitoring-icon svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.operator-monitoring-icon.status,.operator-monitoring-icon.calendar{color:#2875c7}
+.operator-monitoring-icon.verify{color:#15956b}
+.operator-monitoring-icon.note{color:#a66a13}
 .operator-monitoring-status{display:grid;grid-template-columns:minmax(150px,1fr) 1.5fr;gap:12px;align-items:stretch;width:100%}
 .operator-monitoring-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;border-radius:10px;background:#f5f8fc;min-width:0}
 .operator-monitoring-label,.operator-monitoring-meta small,.operator-monitoring-note small{font-size:9px;color:#71839b;font-weight:700;letter-spacing:.35px}
