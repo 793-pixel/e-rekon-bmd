@@ -1855,3 +1855,7 @@ body.erekon-authenticated .main .hero{
     min-width: 680px;
   }
 }
+
+/* UJI IKON FAVICON PADA LINGKARAN LOGIN — CENTER PRESISI */
+.login-lock{display:grid!important;place-items:center!important;position:relative!important;overflow:hidden!important;}
+.login-lock img{display:block!important;width:62%!important;height:62%!important;max-width:62%!important;max-height:62%!important;object-fit:contain!important;object-position:50% 50%!important;margin:0!important;padding:0!important;transform:none!important;}
