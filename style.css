@@ -1793,3 +1793,34 @@ body.erekon-authenticated .main .hero{
     max-height:25px!important;object-fit:contain!important;flex:0 0 25px!important;
   }
 }
+
+
+/* HALAMAN VERIFIKASI: KARTU TETAP, HANYA TABEL YANG DIGESER */
+.card:has(#verifikasiTable) {
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+#verifikasiTable {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+#verifikasiTable table {
+  width: 100%;
+  min-width: 680px;
+}
+@media (max-width:760px) {
+  .card:has(#verifikasiTable) {
+    overflow: visible !important;
+  }
+  #verifikasiTable {
+    touch-action: pan-x pan-y;
+  }
+  #verifikasiTable table {
+    min-width: 680px;
+  }
+}
