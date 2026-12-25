@@ -558,6 +558,8 @@ button,.btn,.nav{touch-action:manipulation}
  #loginScreen .hero-panel,#loginScreen .login-panel{min-height:700px}
 }
 @media(prefers-reduced-motion:reduce){#loginScreen *,#loginScreen *::before,#loginScreen *::after{transition:none!important;animation:none!important}}
+#loginScreen .password-toggle .eye-hide,#loginScreen .password-toggle.is-visible .eye-show{display:none}
+#loginScreen .password-toggle.is-visible .eye-hide{display:block}
 /* ==================== AKHIR HALAMAN LOGIN ==================== */
 
 
