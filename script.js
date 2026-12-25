@@ -508,6 +508,8 @@ window.toggleNavGroup = function(id, btn) { var g=document.getElementById(id); i
 function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document.getElementById('mobileShade');if(!sb||!sh)return;var open=typeof force==='boolean'?force:!sb.classList.contains('open');sb.classList.toggle('open',open);sh.classList.toggle('show',open);}
 function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEach(function(b){b.classList.remove('active')});if(el)el.classList.add('active');}
 function render() {
+  var toolbar = document.querySelector('.skpd-toolbar');
+  if (toolbar) toolbar.style.display = view === 'dashboard' ? '' : 'none';
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
   if(view==='dashboard') { pt.innerText="Dashboard E-REKON BMD"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
