@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v88";
+const CACHE_NAME = "erekon-shell-v89";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./supabase-api.js",
   "./manifest.webmanifest",
   "./assets/bkad-roof-favicon.png",
+  "./assets/bkad-browser-favicon.png",
   "./assets/logo-spn.png",
   "./assets/bukit.jpg",
   "./assets/login-building.jpg"
