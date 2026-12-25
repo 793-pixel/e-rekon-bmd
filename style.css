@@ -651,13 +651,13 @@ button,.btn,.nav{touch-action:manipulation}
 #print-area.bar-preview-open table,
 #print-area.bar-preview-open th,
 #print-area.bar-preview-open td {
-    border:none !important;
+    border:none;
     word-break:break-word;
   }
 #print-area.bar-preview-open table.pgrid,
 #print-area.bar-preview-open table.pgrid th,
 #print-area.bar-preview-open table.pgrid td {
-    border:1px solid #000 !important;
+    border:1px solid #000;
   }
 #print-area.bar-preview-open .kop-tbl {
     position:relative; display:flex; align-items:stretch; width:100%;
@@ -755,10 +755,10 @@ button,.btn,.nav{touch-action:manipulation}
     text-align: center;
   }
 #print-area.bar-preview-open .pgrid.rekap-grid td { padding-top:5.5px; padding-bottom:5.5px; }
-#print-area.bar-preview-open .pgrid th { background-color:#fff !important; text-align:center; font-weight:bold; }
+#print-area.bar-preview-open .pgrid th { background-color:#fff; text-align:center; font-weight:bold; }
 #print-area.bar-preview-open .pgrid .col-num th,
 #print-area.bar-preview-open .pgrid .col-num td {
-    background-color:#d9d2b6 !important;
+    background-color:#d9d2b6;
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact;
     text-align:center;
@@ -767,14 +767,14 @@ button,.btn,.nav{touch-action:manipulation}
     padding:2px;
   }
 #print-area.bar-preview-open .pgrid .tot-row td {
-    background-color:#d9d2b6 !important;
+    background-color:#d9d2b6;
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact;
     font-weight:bold;
   }
 #print-area.bar-preview-open .pgrid .ctr { text-align:center; }
 #print-area.bar-preview-open .pgrid .num,
-#print-area.bar-preview-open td[align="right"] { text-align:right; white-space:nowrap !important; }
+#print-area.bar-preview-open td[align="right"] { text-align:right; white-space:nowrap; }
 #print-area.bar-preview-open .pgrid .bld { font-weight:bold; }
 #print-area.bar-preview-open .cat-wrap { margin-top:8px; font-size:8.5pt; }
 #print-area.bar-preview-open .pg { width: 100%; max-width: 100%; overflow: hidden; }
