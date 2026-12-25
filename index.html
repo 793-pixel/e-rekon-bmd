@@ -215,7 +215,8 @@
   (function(){
     window.toggleLoginPassword=function(){
       var field=document.getElementById('authPassword');
-      var forgot=document.getElementById('loginForgotPassword');if(forgot)forgot.addEventListener('click',function(event){event.preventDefault();var message=document.getElementById('authMessage');if(message)message.textContent='Silakan hubungi Administrator Bidang Aset BKAD untuk reset password.';});\n      var button=document.querySelector('.password-toggle');
+      var forgot=document.getElementById('loginForgotPassword');if(forgot)forgot.addEventListener('click',function(event){event.preventDefault();var message=document.getElementById('authMessage');if(message)message.textContent='Silakan hubungi Administrator Bidang Aset BKAD untuk reset password.';});
+      var button=document.querySelector('.password-toggle');
       if(!field||!button)return;
       var visible=field.type==='password';
       field.type=visible?'text':'password';
