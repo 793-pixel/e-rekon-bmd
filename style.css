@@ -1726,10 +1726,10 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 }
 
 
-/* TINGGI KARTU SELAMAT DATANG */
+/* KEMBALIKAN TINGGI KARTU SELAMAT DATANG SEPERTI SEMULA */
 body.erekon-authenticated .main .hero{
-  min-height:156px!important;
-  padding:28px 26px!important;
+  min-height:116px!important;
+  padding:22px!important;
   box-sizing:border-box!important;
   display:flex!important;
   flex-direction:column!important;
@@ -1737,7 +1737,7 @@ body.erekon-authenticated .main .hero{
 }
 @media screen and (max-width:760px){
   body.erekon-authenticated .main .hero{
-    min-height:142px!important;
-    padding:23px 18px!important;
+    min-height:100px!important;
+    padding:17px!important;
   }
 }
