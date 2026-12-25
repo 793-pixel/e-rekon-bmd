@@ -1765,3 +1765,9 @@ body.erekon-authenticated .main .hero{
     padding:8px 10px 17px!important;
   }
 }
+
+
+/* PERBESAR TINGGI KAPSUL TAGLINE */
+#app:has(> .hero) > .hero .hero-tag{
+  padding:7px 12px!important;
+}
