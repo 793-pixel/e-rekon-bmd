@@ -12,10 +12,10 @@
   "theme_color": "#1456a0",
   "icons": [
     {
-      "src": "./assets/e-rekon-app-icon.svg?v=app-icon-centered-20261225",
+      "src": "./assets/e-rekon-app-icon.svg?v=app-icon-favicon-centered-20261225",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
