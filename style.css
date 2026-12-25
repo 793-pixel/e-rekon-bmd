@@ -1246,3 +1246,37 @@ button,.btn,.nav{touch-action:manipulation}
  #monitoringSummary .operator-monitoring-meta b{font-size:9px;overflow-wrap:anywhere}
  #monitoringSummary .operator-monitoring-note{grid-column:1/-1;padding:9px 10px}
 }
+
+/* Perbaikan responsif Monitoring khusus Operator: lepaskan grid donat Admin. */
+#monitoringSummary.dashboard-monitoring-summary:has(.operator-monitoring-status){
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;
+ min-width:0!important;
+ align-items:stretch!important;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
+ display:grid;
+ grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);
+ width:100%;
+ min-width:0;
+}
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta,
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main,
+#monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{min-width:0}
+@media(max-width:760px){
+ #monitoringSummary.dashboard-monitoring-summary:has(.operator-monitoring-status){grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{grid-template-columns:minmax(0,1fr);gap:8px}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:12px}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-label{grid-column:1/-1}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-status-pill{justify-self:end;max-width:100%;white-space:normal;text-align:center}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-name{grid-column:1/-1;width:auto;font-size:12px;line-height:1.4}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{padding:10px;min-width:0}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta b{font-size:10px;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note{grid-column:1/-1;padding:10px 11px}
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-note p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{grid-template-columns:minmax(0,1fr)}
+}
