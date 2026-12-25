@@ -1713,3 +1713,9 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   body.erekon-authenticated .skpd-toolbar { padding:8px 13px 0!important; }
   body.erekon-authenticated .main > .box { padding:10px 13px 22px!important; }
 }
+
+
+/* TAGLINE TEPAT DI BAWAH JUDUL SELAMAT DATANG */
+.hero h2{margin-bottom:3px!important}
+.hero .hero-tag{display:block!important;width:max-content;max-width:100%;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;font-size:12px!important;line-height:1.4!important;color:#fff!important;}
+@media(max-width:760px){.hero .hero-tag{font-size:11px!important}}
