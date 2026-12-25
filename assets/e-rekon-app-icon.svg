@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="circleBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f9ff"/>
-      <stop offset="1" stop-color="#dcecff"/>
-    </linearGradient>
-  </defs>
-  <circle cx="256" cy="256" r="240" fill="url(#circleBg)"/>
-  <image x="112" y="112" width="288" height="288" preserveAspectRatio="xMidYMid meet"
-    href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABCGlDQ1BJQ0Mg
+  <defs><linearGradient id="circleBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#dcecff"/></linearGradient></defs>
+  <circle cx="256" cy="256" r="248" fill="url(#circleBg)"/>
+  <image x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABCGlDQ1BJQ0Mg
 UHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sL
 GHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2I
 XV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUG
