@@ -289,7 +289,7 @@ button,.btn,.nav{touch-action:manipulation}
  .mobile-bottom{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid #dfe8f2;display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -5px 20px #16385b0c}.mobile-bottom button{border:0;background:transparent;color:#71839b;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.mobile-bottom button span{font-size:18px}.mobile-bottom button.active{color:#1456a0;font-weight:800}
  .identity-card{margin-top:11px}.fg label{font-size:11px}input,select{padding:9px;font-size:14px}.btn{padding:8px 10px}
 }
-@media print{.sb,.bar,.mobile-bottom,#mobileShade{display:none!important}.box{max-width:none;padding:0}.hero,.kpi-grid,.dash-grid,.dash-lower{display:none!important}}
+@media print{.sb,.bar,.mobile-bottom,#mobileShade{display:none}.box{max-width:none;padding:0}.hero,.kpi-grid,.dash-grid,.dash-lower{display:none}}
 
   .saldo-table th,.saldo-table td { padding-top:12px; padding-bottom:12px; min-height:44px; }
   .nav-group { margin:3px 8px; }
@@ -520,15 +520,15 @@ button,.btn,.nav{touch-action:manipulation}
 /* HILANGKAN SEMUA SCROLLBAR SAAT CETAK PDF */
 @media print {
   html, body {
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
   *, *::before, *::after {
-    scrollbar-width: none !important;
+    scrollbar-width: none;
   }
   *::-webkit-scrollbar {
-    display: none !important;
+    display: none;
   }
   /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
      Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
@@ -536,9 +536,9 @@ button,.btn,.nav{touch-action:manipulation}
     display: none !important;
   }
   .saldo-scroll {
-    overflow: visible !important;
-    height: auto !important;
-    max-height: none !important;
+    overflow: visible;
+    height: auto;
+    max-height: none;
   }
 }
 
