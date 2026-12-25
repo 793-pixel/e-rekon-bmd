@@ -12,10 +12,10 @@
   "theme_color": "#1456a0",
   "icons": [
     {
-      "src": "./assets/bkad-browser-favicon.png?v=app-icon-20261225",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./assets/e-rekon-app-icon.svg?v=app-icon-centered-20261225",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
