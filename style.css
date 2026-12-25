@@ -1502,3 +1502,83 @@ button,.btn,.nav{touch-action:manipulation}
   .bar-actions{justify-content:stretch!important}
   .bar-actions .btn{flex:1 1 130px!important;text-align:center!important}
 }
+
+
+/* FINAL MOBILE HEADER: hierarki sederhana dan ruang lega */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:11px!important;
+    padding:12px 14px 13px!important;
+    background:#fff!important;
+    border-bottom:1px solid #e5edf6!important;
+  }
+  body.erekon-authenticated .bar-left{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:0 10px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  body.erekon-authenticated .bar-left>.menu-toggle{
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 40px!important;
+    width:40px!important;
+    height:40px!important;
+    margin:0!important;
+    padding:0!important;
+    border-radius:10px!important;
+  }
+  body.erekon-authenticated .bar-left>div:first-of-type{
+    flex:1 1 calc(100% - 52px)!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  body.erekon-authenticated .bar-left>div:first-of-type strong{
+    display:block!important;
+    font-size:14px!important;
+    line-height:1.35!important;
+    font-weight:700!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  body.erekon-authenticated .bar-left>.active-skpd-control{
+    display:flex!important;
+    flex:1 0 100%!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:5px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:10px 0 0!important;
+    padding:0!important;
+  }
+  body.erekon-authenticated .active-skpd-control label{
+    font-size:9px!important;
+    letter-spacing:.7px!important;
+    line-height:1.2!important;
+  }
+  body.erekon-authenticated .active-skpd-control select{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:40px!important;
+    box-sizing:border-box!important;
+    font-size:12px!important;
+    border-radius:9px!important;
+  }
+  body.erekon-authenticated .bar-actions{
+    display:none!important;
+  }
+}
+@media screen and (max-width:380px){
+  body.erekon-authenticated .bar{padding:10px 11px 12px!important}
+  body.erekon-authenticated .bar-left>div:first-of-type strong{font-size:13px!important}
+}
