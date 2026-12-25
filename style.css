@@ -1701,3 +1701,15 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #app:has(> .hero) > .dash-lower { gap:10px; margin:0; }
   #app:has(> .hero) > .dash-lower { margin-top:10px; }
 }
+
+/* SATUKAN GARIS MARGIN HEADER, PEMILIH SKPD, DAN KARTU SELAMAT DATANG */
+@media screen {
+  body.erekon-authenticated .bar { padding-left:24px!important; padding-right:24px!important; }
+  body.erekon-authenticated .skpd-toolbar { padding:10px 24px 0!important; margin:0!important; }
+  body.erekon-authenticated .main > .box { padding:14px 24px 38px!important; margin:0!important; box-sizing:border-box!important; }
+}
+@media screen and (max-width:760px) {
+  body.erekon-authenticated .bar { padding-left:13px!important; padding-right:13px!important; }
+  body.erekon-authenticated .skpd-toolbar { padding:8px 13px 0!important; }
+  body.erekon-authenticated .main > .box { padding:10px 13px 22px!important; }
+}
