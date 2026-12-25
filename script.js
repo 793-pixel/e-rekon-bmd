@@ -441,6 +441,11 @@ function syncActiveSkpdSelector() {
   select.disabled = false;
   if (!list.some(function(sk) { return String(sk.id) === current; })) current = String(list[0].id);
   select.value = current;
+  var indexAktif = list.findIndex(function(sk) { return String(sk.id) === current; });
+  var prevBtn = document.getElementById('skpdPrevBtn');
+  var nextBtn = document.getElementById('skpdNextBtn');
+  if (prevBtn) prevBtn.disabled = indexAktif <= 0;
+  if (nextBtn) nextBtn.disabled = indexAktif < 0 || indexAktif >= list.length - 1;
 }
 
 window.gantiSkpdAktif = function(id) {
@@ -494,6 +499,15 @@ window.gantiSkpdAktif = function(id) {
   } else {
     pindah();
   }
+};
+window.ubahSkpdAktif = function(arah) {
+  var list = Array.isArray(db.skpd) ? db.skpd : [];
+  if (!list.length) return;
+  var current = list.findIndex(function(sk) { return String(sk.id) === String(db.id && db.id.skpd); });
+  if (current < 0) current = 0;
+  var tujuan = Math.max(0, Math.min(list.length - 1, current + (arah < 0 ? -1 : 1)));
+  if (tujuan === current) return;
+  window.gantiSkpdAktif(list[tujuan].id);
 };
 window.toggleNavGroup = function(id, btn) { var g=document.getElementById(id); if(!g)return; g.classList.toggle('open'); if(btn)btn.classList.toggle('open',g.classList.contains('open')); };
 function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document.getElementById('mobileShade');if(!sb||!sh)return;var open=typeof force==='boolean'?force:!sb.classList.contains('open');sb.classList.toggle('open',open);sh.classList.toggle('show',open);}
