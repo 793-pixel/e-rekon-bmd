@@ -1724,3 +1724,20 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 @media screen and (max-width:760px){
  body.erekon-authenticated .main .hero .hero-tag{display:inline-flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;width:max-content!important;max-width:100%!important;white-space:normal!important;padding:5px 10px!important;margin:0!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:999px!important;color:#fff!important;font-size:11px!important;line-height:1.4!important;}
 }
+
+
+/* TINGGI KARTU SELAMAT DATANG */
+body.erekon-authenticated .main .hero{
+  min-height:156px!important;
+  padding:28px 26px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+}
+@media screen and (max-width:760px){
+  body.erekon-authenticated .main .hero{
+    min-height:142px!important;
+    padding:23px 18px!important;
+  }
+}
