@@ -1767,7 +1767,10 @@ body.erekon-authenticated .main .hero{
 }
 
 
-/* PERBESAR TINGGI KAPSUL TAGLINE */
+/* KURANGI TINGGI KAPSUL TAGLINE: tipiskan ruang vertikal */
 #app:has(> .hero) > .hero .hero-tag{
-  padding:4px 12px!important;
+  padding-top:1px!important;
+  padding-bottom:1px!important;
+  line-height:1.1!important;
+  box-sizing:border-box!important;
 }
