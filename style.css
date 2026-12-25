@@ -1667,3 +1667,37 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   body.erekon-authenticated .skpd-nav-buttons{gap:5px!important;}
   body.erekon-authenticated .skpd-nav-buttons button{width:36px!important;height:40px!important;}
 }
+
+/* DASHBOARD: margin dan jarak seluruh kartu/kolom dibuat konsisten. */
+#app:has(> .hero) > .hero,
+#app:has(> .hero) > .kpi-grid,
+#app:has(> .hero) > .dash-grid,
+#app:has(> .hero) > .dash-lower {
+  width:100%;
+  min-width:0;
+}
+#app:has(> .hero) > .hero { margin-bottom:14px; }
+#app:has(> .hero) > .kpi-grid {
+  gap:14px;
+  margin:0 0 14px;
+}
+#app:has(> .hero) > .dash-grid,
+#app:has(> .hero) > .dash-lower {
+  gap:14px;
+  margin:0;
+  align-items:stretch;
+}
+#app:has(> .hero) > .dash-lower { margin-top:14px; }
+#app:has(> .hero) > .dash-grid > .card,
+#app:has(> .hero) > .dash-lower > .card {
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+@media(max-width:760px){
+  #app:has(> .hero) > .hero { margin-bottom:10px; }
+  #app:has(> .hero) > .kpi-grid { gap:10px; margin-bottom:10px; }
+  #app:has(> .hero) > .dash-grid,
+  #app:has(> .hero) > .dash-lower { gap:10px; margin:0; }
+  #app:has(> .hero) > .dash-lower { margin-top:10px; }
+}
