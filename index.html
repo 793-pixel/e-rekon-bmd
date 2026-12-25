@@ -144,13 +144,14 @@
       }
       /* Pemisah antar-area dan batas foto tetap di dalam panel kiri. */
       html body #loginScreen .login-card {
-        row-gap:10px!important;
+        gap:12px!important;
         background:#1456a0!important;
       }
       html body #loginScreen .login-intro {
-        border-top:2px solid #1456a0!important;
-        border-bottom:2px solid #1456a0!important;
-        background-size:100% 100%,auto calc(100% - 8px),100% 100%!important;
+        border:3px solid #1456a0!important;
+        background-clip:padding-box!important;
+        background-origin:padding-box!important;
+        background-size:100% 100%,auto 100%,100% 100%!important;
         background-position:left top,var(--login-photo-position),left top!important;
         background-repeat:no-repeat!important;
       }
