@@ -1448,7 +1448,7 @@ function downloadWorkbook(name, headers, rows, sheetName){
 function normalisasiHeaderExcel(v) {
   return String(v == null ? '' : v)
     .toLowerCase()
-    .replace(/[\\s_\\-()./]/g, '')
+    .replace(/[\s_\-()./]/g, '')
     .replace(/[^a-z0-9]/g, '');
 }
 function angkaExcelValue(v) {
@@ -1456,7 +1456,7 @@ function angkaExcelValue(v) {
   if (typeof v === 'number') return Number(v.toFixed(4));
   var s = String(v).trim();
   if (!s) return 0;
-  if (s.indexOf(',') !== -1) s = s.replace(/\\./g, '').replace(',', '.');
+  if (s.indexOf(',') !== -1) s = s.replace(/\./g, '').replace(',', '.');
   var n = Number(s);
   if (!isFinite(n)) throw new Error('Nilai angka tidak valid: "' + s + '". Periksa kolom nominal pada Excel.');
   return Number(n.toFixed(4));
@@ -1472,7 +1472,7 @@ function ambilExcelValue(row, daftarNama) {
   return 0;
 }
 function normalisasiKodeSatker(v) {
-  return String(v == null ? '' : v).trim().replace(/\\.0$/, '');
+  return String(v == null ? '' : v).trim().replace(/\.0$/, '');
 }
 function validasiKelengkapanExcel(kodeTerpakai, kodeMaster) {
   var belumAda = Object.keys(kodeMaster).filter(function(kode) {
@@ -2895,7 +2895,7 @@ window.cetakSemua = function(mode) {
       { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
       { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
     ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
-    if (!h || !h.replace(/\\s/g, '').length) {
+    if (!h || !h.replace(/\s/g, '').length) {
       throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
     }
     area.innerHTML = h;    if (!area.innerHTML || !area.children.length) {
