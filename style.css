@@ -400,166 +400,175 @@ button,.btn,.nav{touch-action:manipulation}
 @media(max-width:760px){.sb .nav-ico{width:32px;height:32px;flex-basis:32px}.sb .nav-link .nav-ico{width:28px;height:28px;flex-basis:28px}}
 
 
-/* ==================== HALAMAN LOGIN siKAYANGAN ==================== */
-#loginScreen,#loginScreen *{box-sizing:border-box;font-family:Inter,Roboto,Arial,sans-serif}
-#loginScreen{--primary-blue:#2563eb;--primary-blue-hover:#1d4ed8;--primary-blue-active:#1e40af;--surface-bg:#f8fafc;--text-dark:#1e293b;--text-muted:#64748b;--border-light:#e2e8f0;position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;overflow:auto;background:#f8fafc;color:#1e293b}
-#loginScreen .login-shell{display:flex;width:100%;min-height:100%;background:#f8fafc}
-#loginScreen .hero-panel{position:relative;isolation:isolate;display:flex;flex:0 0 60%;min-width:0;min-height:100vh;overflow:hidden;background:#0f172a;color:#fff}
-#loginScreen .hero-bg-image{position:absolute;inset:0;z-index:0;background:url("./assets/bukit.jpg") center center/cover no-repeat}
-#loginScreen .hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(2,6,23,.84) 0%,rgba(2,6,23,.60) 48%,rgba(2,6,23,.92) 100%)}
-#loginScreen .hero-content{position:relative;z-index:2;display:flex;flex-direction:column;width:100%;min-height:100vh;padding:clamp(30px,4vw,64px);padding-right:clamp(54px,7vw,110px)}
-#loginScreen .brand-lockup{display:flex;align-items:center;gap:22px}
-#loginScreen .glass-logo{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-#loginScreen .glass-logo img{display:block;width:100%;height:100%;object-fit:contain}
-#loginScreen .brand-kicker{margin:0 0 6px;color:rgba(255,255,255,.82);font-size:10px;font-weight:700;letter-spacing:.16em}
-#loginScreen .brand-copy h1{margin:0;color:#fff;font-size:clamp(28px,3vw,46px);font-weight:800;line-height:1.05;letter-spacing:.02em}
-#loginScreen .brand-subtitle{margin:8px 0 0;color:rgba(255,255,255,.9);font-size:clamp(13px,1.25vw,18px);font-weight:500}
-#loginScreen .hero-message{max-width:650px;margin:auto 0 28px;padding-top:55px}
-#loginScreen .hero-eyebrow{display:inline-block;margin-bottom:15px;color:#bfdbfe;font-size:11px;font-weight:700;letter-spacing:.16em}
-#loginScreen .hero-message h2{margin:0 0 16px;color:#fff;font-size:clamp(34px,4.1vw,62px);font-weight:800;line-height:1.08;letter-spacing:-.035em}
-#loginScreen .hero-message p{max-width:540px;margin:0;color:rgba(255,255,255,.88);font-size:clamp(14px,1.25vw,18px);line-height:1.7}
-#loginScreen .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 34px}
-#loginScreen .glass-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:82px;padding:15px 13px;border:1px solid rgba(255,255,255,.22);border-radius:15px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s,border-color .2s,transform .2s}
-#loginScreen .glass-card:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.18)}
-#loginScreen .feature-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;color:#bfdbfe}
-#loginScreen .feature-icon svg{width:26px;height:26px;stroke-width:1.8}
-#loginScreen .glass-card b,#loginScreen .glass-card small{display:block;color:#fff;line-height:1.35}
-#loginScreen .glass-card b{font-size:clamp(10px,.95vw,13px);font-weight:700}
-#loginScreen .glass-card small{margin-top:3px;color:rgba(255,255,255,.78);font-size:11px}
-#loginScreen .hero-footer{display:flex;align-items:center;gap:13px;color:rgba(255,255,255,.9)}
-#loginScreen .hero-footer>span{width:3px;height:38px;border-radius:3px;background:#60a5fa}
-#loginScreen .hero-footer p{margin:0;font-size:12px;line-height:1.55}
-#loginScreen .hero-footer b{font-weight:700}
-#loginScreen .hero-wave{position:absolute;pointer-events:none}
-#loginScreen .hero-wave-mobile{display:none}
-#loginScreen .hero-wave-desktop{top:0;right:0;width:72px;height:100%;opacity:.9}
-#loginScreen .login-panel{display:flex;flex:1 1 40%;align-items:center;justify-content:center;min-width:0;min-height:100vh;padding:clamp(22px,3.5vw,58px);background:#f8fafc}
-#loginScreen .login-card{position:relative;width:min(100%,460px);overflow:hidden;border:1px solid #f1f5f9;border-radius:22px;background:#fff;box-shadow:0 20px 35px -10px rgba(15,23,42,.12),0 4px 12px -2px rgba(15,23,42,.05)}
-#loginScreen .card-top-accent{height:6px;background:linear-gradient(90deg,#2563eb,#3b82f6,#4f46e5)}
-#loginScreen .login-card-inner{padding:clamp(28px,3.2vw,46px)}
-#loginScreen .login-heading-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 18px;border-radius:17px;background:#eff6ff;color:#2563eb}
-#loginScreen .login-heading-icon svg{width:30px;height:30px;stroke-width:1.8}
-#loginScreen .login-overline{margin:0 0 8px;color:#2563eb;text-align:center;font-size:10px;font-weight:800;letter-spacing:.17em}
-#loginScreen .login-card h2{margin:0;color:#1e293b;text-align:center;font-size:clamp(27px,2.3vw,34px);font-weight:800;letter-spacing:-.035em}
-#loginScreen .login-subtitle{margin:9px 0 27px;color:#64748b;text-align:center;font-size:14px;line-height:1.55}
+/* ==================== HALAMAN LOGIN E-REKON BMD ==================== */
+#loginScreen,#loginScreen *{box-sizing:border-box;font-family:Roboto,Arial,sans-serif}
+#loginScreen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;width:100%;height:100vh;height:100dvh;overflow:auto;padding:clamp(18px,4.9vw,82px);background:linear-gradient(135deg,#eaf5ff 0%,#dceeff 48%,#8fc7ff 100%);color:#102d66}
+#loginScreen:before,#loginScreen:after{content:"";position:fixed;z-index:-1;pointer-events:none;transform:rotate(42deg);background:#fff;opacity:.26}
+#loginScreen:before{width:30vw;height:150vh;top:-55vh;right:13vw}
+#loginScreen:after{width:15vw;height:120vh;top:-35vh;right:1vw;opacity:.18}
+#loginScreen .login-card{display:flex;width:min(100%,1520px);height:min(82vh,790px);min-height:650px;overflow:hidden;border-radius:25px;background:#fff;box-shadow:0 18px 42px rgba(26,91,158,.2);border:1px solid rgba(255,255,255,.85)}
+#loginScreen .login-intro{position:relative;isolation:isolate;display:flex;flex:0 0 56.5%;min-width:0;overflow:hidden;background:linear-gradient(120deg,#0d55ae 0%,#1476d9 100%);color:#fff}
+#loginScreen .login-photo{position:absolute;inset:0;z-index:-2;background-image:url("./assets/login-building.jpg");background-position:center center;background-size:cover;background-repeat:no-repeat;opacity:.92}
+#loginScreen .login-blue-overlay{position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,rgba(8,76,160,.98) 0%,rgba(12,94,190,.91) 39%,rgba(15,111,208,.68) 70%,rgba(16,110,201,.35) 100%)}
+#loginScreen .login-intro-content{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;padding:clamp(34px,4vw,68px) clamp(34px,4vw,66px) 150px}
+#loginScreen .login-brand{display:flex;align-items:center;gap:clamp(22px,2.8vw,46px)}
+#loginScreen .login-brand>img{display:block;flex:0 0 auto;width:clamp(112px,10vw,165px);height:clamp(132px,12vw,190px);object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.12))}
+#loginScreen .login-brand-copy{min-width:0}
+#loginScreen .login-brand-copy h1{margin:0;color:#fff;font-size:clamp(34px,3.35vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.025em;white-space:nowrap}
+#loginScreen .login-brand-copy p{margin:10px 0 0;color:#fff;font-size:clamp(13px,1.55vw,23px);font-weight:700;line-height:1.25;white-space:nowrap}
+#loginScreen .login-brand-line{display:block;width:min(100%,350px);height:3px;margin-top:15px;background:#fff}
+#loginScreen .login-description{max-width:680px;margin:clamp(30px,3.1vw,52px) 0 0;color:#fff;font-size:clamp(16px,1.55vw,24px);font-weight:400;line-height:1.45;text-shadow:0 1px 2px rgba(0,34,91,.12)}
+#loginScreen .login-features{display:flex;flex-direction:column;gap:13px;margin-top:clamp(28px,3.3vw,52px)}
+#loginScreen .login-feature{display:flex;align-items:center;gap:17px;color:#fff;font-size:clamp(14px,1.35vw,20px);font-weight:500;line-height:1.28}
+#loginScreen .feature-icon{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:rgba(53,151,255,.62);color:#fff}
+#loginScreen .feature-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .login-feature:first-child .feature-icon svg path:first-child{fill:currentColor;stroke:currentColor}
+#loginScreen .login-wave{position:absolute;z-index:2;left:0;bottom:0;width:100%;height:155px;pointer-events:none}
+#loginScreen .login-office{position:absolute;z-index:3;left:clamp(30px,3vw,50px);bottom:23px;display:flex;align-items:center;gap:14px;color:#082d70;font-size:clamp(13px,1.2vw,19px);line-height:1.35}
+#loginScreen .login-office>span{width:4px;height:48px;background:#1767c1}
+#loginScreen .login-office p{margin:0}
+#loginScreen .login-office strong{font-weight:800}
+#loginScreen .login-panel{display:flex;flex:1 1 43.5%;align-items:center;justify-content:center;min-width:0;padding:clamp(30px,3.8vw,64px);background:#fff}
+#loginScreen .login-panel-inner{width:min(100%,570px)}
+#loginScreen .login-lock{display:grid;place-items:center;width:clamp(96px,8.5vw,140px);height:clamp(96px,8.5vw,140px);margin:0 auto 13px;border-radius:50%;background:#e1f0ff;color:#1264bd}
+#loginScreen .login-lock svg{width:58%;height:58%;fill:currentColor;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .login-lock svg path{fill:none}
+#loginScreen .login-lock svg circle{fill:#fff;stroke:none}
+#loginScreen .login-panel h2{margin:0;color:#102f75;text-align:center;font-size:clamp(32px,3vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.025em}
+#loginScreen .login-subtitle{margin:10px 0 clamp(28px,3vw,48px);color:#647894;text-align:center;font-size:clamp(14px,1.45vw,22px);line-height:1.45}
 #loginScreen .login-form{width:100%}
-#loginScreen .form-field{margin-bottom:18px}
-#loginScreen .form-field label{display:block;margin:0 0 8px;color:#1e293b;font-size:13px;font-weight:700}
-#loginScreen .input-wrap{position:relative;display:flex;align-items:center}
-#loginScreen .input-wrap input{width:100%;height:52px;padding:0 48px 0 46px;border:1px solid #e2e8f0;border-radius:11px;outline:none;background:#fff;color:#1e293b;font:500 14px Inter,Roboto,Arial,sans-serif;transition:border-color .2s,box-shadow .2s,background .2s}
-#loginScreen .input-wrap input::placeholder{color:#94a3b8}
-#loginScreen .input-wrap input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-#loginScreen .input-icon{position:absolute;left:15px;display:grid;place-items:center;color:#94a3b8;pointer-events:none}
-#loginScreen .input-icon svg{width:19px;height:19px;stroke-width:1.8}
-#loginScreen .password-toggle{position:absolute;right:8px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;cursor:pointer}
-#loginScreen .password-toggle:hover{background:#eff6ff;color:#2563eb}
-#loginScreen .password-toggle svg{width:19px;height:19px;stroke-width:1.8}
-#loginScreen .field-error{margin:6px 0 0;color:#dc2626;font-size:11px}
-#loginScreen .form-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:-3px 0 22px;color:#64748b;font-size:10px;line-height:1.45}
-#loginScreen .form-meta a{flex:0 0 auto;color:#2563eb;font-weight:700;text-decoration:none}
-#loginScreen .form-meta a:hover{text-decoration:underline}
-#loginScreen .btn-primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:11px;background:#2563eb;color:#fff;font:800 13px Inter,Roboto,Arial,sans-serif;letter-spacing:.08em;box-shadow:0 7px 15px rgba(37,99,235,.2);cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
-#loginScreen .btn-primary:hover{transform:translateY(-1px);background:#1d4ed8;box-shadow:0 9px 18px rgba(37,99,235,.24)}
-#loginScreen .btn-primary:active{transform:translateY(0);background:#1e40af}
-#loginScreen .btn-primary:disabled{background:#93c5fd;box-shadow:none;cursor:wait;transform:none}
-#loginScreen .btn-primary svg{width:18px;height:18px}
-#loginScreen .login-alert{display:flex;align-items:flex-start;gap:9px;margin:0 0 17px;padding:11px 12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#dc2626;font-size:11px;line-height:1.5}
+#loginScreen .form-field{margin-bottom:22px}
+#loginScreen .form-field label{display:block;margin:0 0 8px;color:#102f75;font-size:clamp(15px,1.35vw,21px);font-weight:700}
+#loginScreen .login-input-wrap{position:relative;display:flex;align-items:center}
+#loginScreen .login-input-wrap input{width:100%;height:68px;padding:0 58px 0 70px;border:1.5px solid #c8d7e9;border-radius:14px;outline:none;background:#fff;color:#243b60;font:500 clamp(15px,1.4vw,22px) Roboto,Arial,sans-serif;box-shadow:inset 0 1px 2px rgba(20,63,115,.03);transition:border-color .18s,box-shadow .18s}
+#loginScreen .login-input-wrap input::placeholder{color:#8194ad;opacity:1}
+#loginScreen .login-input-wrap input:focus{border-color:#1768bd;box-shadow:0 0 0 3px rgba(23,104,189,.13)}
+#loginScreen .input-symbol{position:absolute;left:20px;display:grid;place-items:center;color:#8194ad;pointer-events:none}
+#loginScreen .input-symbol svg{width:27px;height:27px;fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .password-toggle{position:absolute;right:13px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:8px;background:transparent;color:#7488a3;cursor:pointer}
+#loginScreen .password-toggle:hover{background:#edf5ff;color:#145eaf}
+#loginScreen .password-toggle svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .password-toggle .eye-hide{display:none}
+#loginScreen .password-toggle.is-visible .eye-show{display:none}
+#loginScreen .password-toggle.is-visible .eye-hide{display:block}
+#loginScreen .login-submit{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;height:67px;margin-top:27px;border:1px solid #0c57a9;border-radius:15px;background:linear-gradient(100deg,#0e5cb4 0%,#176bc5 100%);color:#fff;font:800 clamp(17px,1.55vw,24px) Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 5px rgba(10,67,133,.12);transition:filter .18s,transform .18s}
+#loginScreen .login-submit:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#loginScreen .login-submit:active{transform:translateY(0);filter:brightness(.96)}
+#loginScreen .login-submit:disabled{opacity:.65;cursor:wait;transform:none}
+#loginScreen .login-submit svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .login-alert{display:flex;align-items:flex-start;gap:9px;margin:0 0 16px;padding:12px 14px;border:1px solid #fecaca;border-radius:10px;background:#fff1f2;color:#b91c1c;font-size:13px;line-height:1.45}
 #loginScreen .login-alert[hidden],#loginScreen [hidden]{display:none!important}
-#loginScreen .login-alert svg{flex:0 0 16px;width:16px;height:16px;margin-top:1px}
+#loginScreen .login-alert svg{flex:0 0 18px;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2}
 #loginScreen .login-alert-message{min-width:0}
-#loginScreen .login-signature{display:flex;align-items:center;gap:10px;margin-top:26px;color:#94a3b8;font-size:9px;font-weight:700;letter-spacing:.08em;text-align:center;white-space:nowrap}
-#loginScreen .login-signature span{height:1px;flex:1;background:#e2e8f0}
-#loginScreen .btn-primary:focus-visible,#loginScreen .password-toggle:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
-@media(min-width:1024px){#loginScreen .hero-overlay{background:linear-gradient(90deg,rgba(2,6,23,.88) 0%,rgba(2,6,23,.66) 55%,rgba(2,6,23,.45) 100%)}}
-@media(min-width:761px) and (max-width:1023px){
- #loginScreen .hero-panel{flex-basis:54%}#loginScreen .login-panel{flex-basis:46%;padding:24px}
- #loginScreen .hero-content{padding:30px 45px 30px 28px}
- #loginScreen .brand-lockup{gap:13px}#loginScreen .glass-logo{flex-basis:62px;width:62px;height:62px;padding:9px}
- #loginScreen .brand-copy h1{font-size:clamp(24px,3.3vw,34px)}#loginScreen .brand-subtitle{font-size:12px}
- #loginScreen .hero-message{padding-top:25px;margin-bottom:22px}#loginScreen .hero-message h2{font-size:clamp(30px,4vw,42px)}
- #loginScreen .feature-grid{grid-template-columns:1fr;gap:8px;margin-bottom:22px}
- #loginScreen .glass-card{min-height:52px;padding:8px 11px}#loginScreen .feature-icon{flex-basis:26px;width:26px;height:26px}
- #loginScreen .feature-icon svg{width:21px;height:21px}
+#loginScreen .login-signature{display:flex;align-items:center;gap:22px;margin-top:34px;color:#647894;font-size:clamp(13px,1.25vw,19px);font-weight:700;white-space:nowrap}
+#loginScreen .login-signature span{height:1px;flex:1;background:#c7d6e8}
+#loginScreen .login-submit:focus-visible,#loginScreen .password-toggle:focus-visible{outline:3px solid rgba(23,104,189,.25);outline-offset:3px}
+@media(min-width:761px) and (max-width:1100px){
+ #loginScreen{padding:24px}
+ #loginScreen .login-card{width:100%;height:min(90vh,790px);min-height:620px}
+ #loginScreen .login-intro{flex-basis:54%}
+ #loginScreen .login-intro-content{padding:35px 30px 135px}
+ #loginScreen .login-brand{gap:18px}
+ #loginScreen .login-brand>img{width:100px;height:120px}
+ #loginScreen .login-brand-copy h1{font-size:clamp(28px,3.5vw,40px)}
+ #loginScreen .login-brand-copy p{font-size:clamp(11px,1.45vw,16px)}
+ #loginScreen .login-description{font-size:16px}
+ #loginScreen .login-feature{font-size:14px}
+ #loginScreen .feature-icon{flex-basis:48px;width:48px;height:48px}
+ #loginScreen .login-panel{padding:28px}
+ #loginScreen .login-lock{width:90px;height:90px}
+ #loginScreen .login-panel h2{font-size:32px}
+ #loginScreen .login-subtitle{font-size:14px;margin-bottom:28px}
+ #loginScreen .login-input-wrap input{height:54px;font-size:15px;padding-left:54px}
+ #loginScreen .input-symbol{left:16px}
+ #loginScreen .login-submit{height:54px;font-size:16px;margin-top:20px}
+ #loginScreen .login-signature{gap:10px;margin-top:25px;font-size:11px}
 }
 @media(max-width:760px) and (orientation:portrait){
- #loginScreen .login-shell{display:flex;flex-direction:column}
- #loginScreen .hero-panel{flex:0 0 auto;width:100%;min-height:0}
- #loginScreen .hero-content{min-height:0;padding:22px 20px 45px}
- #loginScreen .brand-lockup{gap:12px}#loginScreen .glass-logo{flex-basis:55px;width:55px;height:55px;padding:7px;border-radius:14px}
- #loginScreen .brand-kicker{font-size:8px}#loginScreen .brand-copy h1{font-size:25px}
- #loginScreen .brand-subtitle{margin-top:5px;font-size:11px}
- #loginScreen .hero-message{margin:25px 0 18px;padding-top:0}
- #loginScreen .hero-eyebrow{margin-bottom:8px;font-size:8px}
- #loginScreen .hero-message h2{margin-bottom:8px;font-size:clamp(25px,7vw,34px)}
- #loginScreen .hero-message p{font-size:12px;line-height:1.5}
- #loginScreen .feature-grid{grid-template-columns:1fr;gap:7px;margin:0 0 17px}
- #loginScreen .glass-card{min-height:48px;padding:7px 10px;border-radius:11px}
- #loginScreen .feature-icon{flex-basis:27px;width:27px;height:27px}
- #loginScreen .feature-icon svg{width:20px;height:20px}
- #loginScreen .glass-card b{font-size:11px}#loginScreen .glass-card small{font-size:10px}
- #loginScreen .hero-footer p{font-size:10px}
- #loginScreen .hero-wave-mobile{display:block;right:0;bottom:0;width:100%;height:27px}
- #loginScreen .hero-wave-desktop{display:none}
- #loginScreen .login-panel{flex:1 0 auto;min-height:0;padding:22px 20px 28px}
- #loginScreen .login-card{width:min(100%,440px);border-radius:17px}
- #loginScreen .login-card-inner{padding:24px 22px}
- #loginScreen .login-heading-icon{width:46px;height:46px;margin-bottom:12px;border-radius:13px}
- #loginScreen .login-heading-icon svg{width:24px;height:24px}
- #loginScreen .login-card h2{font-size:25px}
- #loginScreen .login-subtitle{margin:6px 0 20px;font-size:12px}
- #loginScreen .form-field{margin-bottom:13px}
- #loginScreen .form-field label{font-size:12px;margin-bottom:6px}
- #loginScreen .input-wrap input{height:46px;font-size:13px}
- #loginScreen .btn-primary{min-height:47px;font-size:12px}
- #loginScreen .login-signature{margin-top:20px;font-size:8px}
+ #loginScreen{display:block;padding:0;background:#eaf4ff}
+ #loginScreen .login-card{display:flex;flex-direction:column;width:100%;height:auto;min-height:100%;border:0;border-radius:0;box-shadow:none;overflow:visible}
+ #loginScreen .login-intro{flex:0 0 auto;min-height:520px}
+ #loginScreen .login-intro-content{padding:25px 22px 128px}
+ #loginScreen .login-brand{gap:16px}
+ #loginScreen .login-brand>img{width:78px;height:92px}
+ #loginScreen .login-brand-copy h1{font-size:clamp(25px,7vw,34px)}
+ #loginScreen .login-brand-copy p{font-size:clamp(9px,2.5vw,12px);white-space:normal}
+ #loginScreen .login-brand-line{height:2px;margin-top:9px}
+ #loginScreen .login-description{margin-top:25px;font-size:14px;line-height:1.45}
+ #loginScreen .desktop-break{display:none}
+ #loginScreen .login-features{gap:10px;margin-top:25px}
+ #loginScreen .login-feature{gap:12px;font-size:14px}
+ #loginScreen .feature-icon{flex-basis:42px;width:42px;height:42px}
+ #loginScreen .feature-icon svg{width:23px;height:23px}
+ #loginScreen .login-wave{height:105px}
+ #loginScreen .login-office{left:20px;bottom:15px;gap:10px;font-size:12px}
+ #loginScreen .login-office>span{height:37px;width:3px}
+ #loginScreen .login-panel{flex:1 0 auto;padding:32px 24px 36px}
+ #loginScreen .login-panel-inner{width:min(100%,460px)}
+ #loginScreen .login-lock{width:76px;height:76px;margin-bottom:10px}
+ #loginScreen .login-panel h2{font-size:29px}
+ #loginScreen .login-subtitle{margin:7px 0 27px;font-size:13px}
+ #loginScreen .form-field{margin-bottom:17px}
+ #loginScreen .form-field label{font-size:14px;margin-bottom:7px}
+ #loginScreen .login-input-wrap input{height:52px;padding:0 48px 0 53px;font-size:14px;border-radius:10px}
+ #loginScreen .input-symbol{left:15px}
+ #loginScreen .input-symbol svg{width:21px;height:21px}
+ #loginScreen .password-toggle{right:6px;width:36px;height:36px}
+ #loginScreen .password-toggle svg{width:21px;height:21px}
+ #loginScreen .login-submit{height:53px;margin-top:20px;font-size:15px;border-radius:10px}
+ #loginScreen .login-signature{gap:10px;margin-top:25px;font-size:10px}
 }
 @media(max-width:760px) and (orientation:landscape){
- #loginScreen .login-shell{min-height:100%;flex-direction:row}
- #loginScreen .hero-panel{flex:0 0 50%;min-height:100vh}
- #loginScreen .hero-content{min-height:100vh;padding:14px 35px 15px 18px}
- #loginScreen .brand-lockup{gap:8px}#loginScreen .glass-logo{flex-basis:42px;width:42px;height:42px;padding:6px;border-radius:10px}
- #loginScreen .brand-kicker{font-size:7px}#loginScreen .brand-copy h1{font-size:19px}
- #loginScreen .brand-subtitle{margin-top:3px;font-size:9px}
- #loginScreen .hero-message{margin:14px 0 10px;padding-top:0}
- #loginScreen .hero-eyebrow{margin-bottom:5px;font-size:7px}
- #loginScreen .hero-message h2{margin-bottom:5px;font-size:clamp(20px,3.6vw,27px)}
- #loginScreen .hero-message p{font-size:9px;line-height:1.35}
- #loginScreen .feature-grid{grid-template-columns:1fr;gap:4px;margin:0 0 8px}
- #loginScreen .glass-card{min-height:31px;padding:4px 7px;border-radius:8px;gap:6px}
- #loginScreen .feature-icon{flex-basis:19px;width:19px;height:19px}
- #loginScreen .feature-icon svg{width:15px;height:15px}
- #loginScreen .glass-card b{font-size:8px}#loginScreen .glass-card small{font-size:7px}
- #loginScreen .hero-footer p{font-size:7px}
- #loginScreen .hero-footer>span{height:25px}
- #loginScreen .hero-wave-mobile{display:none}#loginScreen .hero-wave-desktop{width:24px}
- #loginScreen .login-panel{flex:1 1 50%;min-height:100vh;padding:10px 14px}
- #loginScreen .login-card{width:min(100%,380px);border-radius:12px}
- #loginScreen .login-card-inner{padding:13px 17px}
- #loginScreen .login-heading-icon{width:35px;height:35px;margin-bottom:6px;border-radius:10px}
- #loginScreen .login-heading-icon svg{width:19px;height:19px}
- #loginScreen .login-overline{margin-bottom:4px;font-size:7px}
- #loginScreen .login-card h2{font-size:19px}
- #loginScreen .login-subtitle{margin:3px 0 9px;font-size:8px}
- #loginScreen .form-field{margin-bottom:7px}
- #loginScreen .form-field label{margin-bottom:3px;font-size:8px}
- #loginScreen .input-wrap input{height:31px;padding-left:36px;font-size:9px;border-radius:7px}
- #loginScreen .input-icon{left:11px}#loginScreen .input-icon svg{width:14px;height:14px}
- #loginScreen .password-toggle{right:3px;width:27px;height:27px}
- #loginScreen .password-toggle svg{width:14px;height:14px}
- #loginScreen .form-meta{margin:-1px 0 8px;font-size:7px}
- #loginScreen .btn-primary{min-height:32px;font-size:9px;border-radius:7px}
- #loginScreen .btn-primary svg{width:13px;height:13px}
- #loginScreen .login-alert{margin-bottom:7px;padding:5px;font-size:7px}
- #loginScreen .login-signature{gap:5px;margin-top:8px;font-size:6px}
+ #loginScreen{display:block;padding:0;overflow:auto;background:#eaf4ff}
+ #loginScreen .login-card{display:flex;flex-direction:row;width:100%;height:auto;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+ #loginScreen .login-intro{flex:0 0 52%;min-height:100vh}
+ #loginScreen .login-intro-content{padding:18px 20px 105px}
+ #loginScreen .login-brand{gap:10px}
+ #loginScreen .login-brand>img{width:52px;height:62px}
+ #loginScreen .login-brand-copy h1{font-size:clamp(19px,3.2vw,26px)}
+ #loginScreen .login-brand-copy p{font-size:clamp(8px,1.5vw,11px);white-space:normal}
+ #loginScreen .login-brand-line{margin-top:6px}
+ #loginScreen .login-description{margin-top:17px;font-size:11px}
+ #loginScreen .desktop-break{display:none}
+ #loginScreen .login-features{gap:6px;margin-top:14px}
+ #loginScreen .login-feature{gap:8px;font-size:10px}
+ #loginScreen .feature-icon{flex-basis:30px;width:30px;height:30px}
+ #loginScreen .feature-icon svg{width:17px;height:17px}
+ #loginScreen .login-wave{height:75px}
+ #loginScreen .login-office{left:15px;bottom:8px;font-size:9px}
+ #loginScreen .login-office>span{height:27px}
+ #loginScreen .login-panel{padding:12px 18px}
+ #loginScreen .login-panel-inner{max-width:390px}
+ #loginScreen .login-lock{width:44px;height:44px;margin-bottom:5px}
+ #loginScreen .login-panel h2{font-size:22px}
+ #loginScreen .login-subtitle{font-size:10px;margin:4px 0 12px}
+ #loginScreen .form-field{margin-bottom:9px}
+ #loginScreen .form-field label{font-size:10px;margin-bottom:4px}
+ #loginScreen .login-input-wrap input{height:34px;padding:0 38px 0 39px;font-size:10px;border-radius:7px}
+ #loginScreen .input-symbol{left:10px}
+ #loginScreen .input-symbol svg{width:15px;height:15px}
+ #loginScreen .password-toggle{right:2px;width:28px;height:28px}
+ #loginScreen .password-toggle svg{width:15px;height:15px}
+ #loginScreen .login-submit{height:36px;margin-top:10px;font-size:11px;border-radius:7px}
+ #loginScreen .login-submit svg{width:17px;height:17px}
+ #loginScreen .login-signature{gap:6px;margin-top:12px;font-size:7px}
 }
-@media(min-width:761px) and (max-height:700px){
- #loginScreen{overflow-y:auto}
- #loginScreen .hero-content{min-height:700px}
- #loginScreen .hero-panel,#loginScreen .login-panel{min-height:700px}
+@media(max-height:700px) and (min-width:761px){
+ #loginScreen{padding:16px}
+ #loginScreen .login-card{height:auto;min-height:calc(100vh - 32px)}
+ #loginScreen .login-intro-content{padding-top:28px}
+ #loginScreen .login-description{margin-top:22px}
+ #loginScreen .login-features{margin-top:22px;gap:8px}
+ #loginScreen .feature-icon{width:45px;height:45px;flex-basis:45px}
+ #loginScreen .login-office{bottom:14px}
+ #loginScreen .login-wave{height:115px}
+ #loginScreen .login-lock{width:75px;height:75px}
+ #loginScreen .login-subtitle{margin-bottom:22px}
+ #loginScreen .login-input-wrap input{height:50px}
+ #loginScreen .login-submit{height:50px;margin-top:15px}
+ #loginScreen .login-signature{margin-top:18px}
 }
-@media(prefers-reduced-motion:reduce){#loginScreen *,#loginScreen *::before,#loginScreen *::after{transition:none!important;animation:none!important}}
-#loginScreen .password-toggle .eye-hide,#loginScreen .password-toggle.is-visible .eye-show{display:none}
-#loginScreen .password-toggle.is-visible .eye-hide{display:block}
+@media(prefers-reduced-motion:reduce){#loginScreen *,#loginScreen *:before,#loginScreen *:after{transition:none!important;animation:none!important}}
 /* ==================== AKHIR HALAMAN LOGIN ==================== */
 
 
