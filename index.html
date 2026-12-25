@@ -103,10 +103,8 @@
         align-self:stretch!important;
         overflow:hidden!important;
       }
-    }
 
-    /* Penyempurnaan visual login mobile: komposisi rapi tanpa mengubah fungsi. */
-    @media screen and (max-width:520px) {
+      /* Penyempurnaan visual login mobile: satu sumber aturan, tanpa duplikasi. */
       html body #loginScreen .login-intro {
         position:relative!important;
         display:flex!important;
@@ -115,11 +113,13 @@
         padding:22px 24px 54px!important;
         background-image:linear-gradient(110deg,rgba(16,75,151,.97) 0%,rgba(20,101,184,.82) 35%,rgba(18,91,166,0) 100%),url("./assets/bukit.jpg"),linear-gradient(115deg,#15539d,#237bc9)!important;background-position:left top,var(--login-photo-position),left top!important;background-size:100% 100%,var(--login-photo-size),100% 100%!important;
       }
-      /* Sentuhan akhir: foto menyatu, jarak elemen seimbang, footer tidak bertabrakan. */
+      /* Foto dan gradasi: satu deklarasi utama. */
       html body #loginScreen .login-intro {
         background-image:linear-gradient(110deg,rgba(12,57,119,.88) 0%,rgba(16,82,151,.68) 34%,rgba(18,91,166,.25) 68%,rgba(18,91,166,.08) 100%),url("./assets/bukit.jpg"),linear-gradient(115deg,#15539d,#237bc9)!important;
         background-position:left top,var(--login-photo-position),left top!important;
         background-size:100% 100%,var(--login-photo-size),100% 100%!important;
+        background-repeat:no-repeat!important;
+        border:0!important;
       }
       html body #loginScreen .login-brand,
       html body #loginScreen .login-features {
@@ -138,27 +138,10 @@
         color:#fff!important;
         text-shadow:0 1px 4px rgba(4,31,72,.28)!important;
       }
-      html body #loginScreen .login-wave {height:27px!important;opacity:.25!important;}
-      html body #loginScreen .login-panel {
-        border:0!important;
-        box-shadow:none!important;
-      }
-      /* Jarak antar-panel tanpa bingkai kotak; pertahankan kurva biru asli. */
+      /* Jarak antar-panel memakai warna dasar kurva, bukan bingkai tambahan. */
       html body #loginScreen .login-card {
         row-gap:10px!important;
-        background:transparent!important;
-      }
-      html body #loginScreen .login-intro {
-        border:0!important;
-        background-clip:border-box!important;
-        background-origin:padding-box!important;
-        background-size:100% 100%,var(--login-photo-size),100% 100%!important;
-        background-position:left top,var(--login-photo-position),left top!important;
-        background-repeat:no-repeat!important;
-      }
-      html body #loginScreen .login-wave {
-        height:36px!important;
-        opacity:1!important;
+        background:#f4f9ff!important;
       }
       html body #loginScreen .login-brand {
         align-items:center!important;
@@ -219,7 +202,7 @@
       }
       html body #loginScreen .login-wave {
         height:36px!important;
-        opacity:.42!important;
+        opacity:1!important;
         pointer-events:none!important;
       }
       html body #loginScreen .login-panel {
@@ -236,6 +219,7 @@
         border-radius:18px!important;
       }
       html body #loginScreen .login-lock img {width:37px!important;height:37px!important;object-fit:contain!important;}
+      html body #loginScreen .login-lock img {transform:translateY(-2px)!important;}
       html body #loginScreen .login-panel h2 {
         margin:0!important;
         font-size:24px!important;
