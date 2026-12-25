@@ -249,7 +249,7 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
 .nav:hover{background:#ffffff15}.nav.active{background:linear-gradient(90deg,#2479d5,#1761b6);box-shadow:0 5px 14px #001d4438}
 .main{min-width:0}.bar{position:sticky;top:0;z-index:25;padding:13px 24px;box-shadow:0 2px 10px #16385b0b}
 .bar-left{display:flex;align-items:center;gap:12px}
-.bar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.menu-toggle{display:none;border:0;background:transparent;color:#1456a0;border-radius:9px;padding:4px;width:36px;height:36px;cursor:pointer;align-items:center;justify-content:center}.menu-toggle img{display:block!important;width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;object-fit:contain!important;flex:0 0 25px!important}
+.bar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.menu-toggle{display:none;border:0;background:transparent;color:#1456a0;border-radius:9px;padding:4px;width:36px;height:36px;cursor:pointer;align-items:center;justify-content:center}.menu-toggle img{display:block;width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;flex:0 0 25px}
 .box{max-width:1500px;padding:24px 26px 38px}
 .card{border:1px solid #e2eaf4;border-radius:13px;padding:17px;box-shadow:0 4px 14px #183a5c08}
 .ch{border-bottom-color:#edf1f7}.ch h2{font-size:14px;color:#173d6b}
@@ -285,7 +285,7 @@ button,.btn,.nav{touch-action:manipulation}
  .box{padding:14px 12px 22px}.hero{padding:17px;border-radius:12px}.hero h2{font-size:18px}.hero p{font-size:10px}
  .kpi-grid{gap:9px;margin-bottom:11px}.kpi{min-height:96px;padding:13px;border-radius:11px}.kpi .k-label{font-size:10px}.kpi .k-value{font-size:17px;margin-top:7px}.kpi .k-note{font-size:9px}
  .dash-grid{grid-template-columns:1fr;gap:10px}.dash-lower{grid-template-columns:1fr;gap:10px;margin-top:10px}.card{padding:13px;border-radius:11px;margin-bottom:11px}.ch h2{font-size:13px}.kib-list{grid-template-columns:1fr 1fr;gap:6px}.kib-item{font-size:10px;padding:8px}.chart-bars{height:125px;gap:4px}.chart-col small{font-size:8px}
- .g2,.g3{grid-template-columns:1fr!important;gap:8px}table{font-size:11px}th,td{padding:6px 7px}.card:has(table){overflow-x:auto}.card table{min-width:680px}
+ .g2,.g3{grid-template-columns:1fr;gap:8px}table{font-size:11px}th,td{padding:6px 7px}.card:has(table){overflow-x:auto}.card table{min-width:680px}
  .mobile-bottom{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid #dfe8f2;display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -5px 20px #16385b0c}.mobile-bottom button{border:0;background:transparent;color:#71839b;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.mobile-bottom button span{font-size:18px}.mobile-bottom button.active{color:#1456a0;font-weight:800}
  .identity-card{margin-top:11px}.fg label{font-size:11px}input,select{padding:9px;font-size:14px}.btn{padding:8px 10px}
 }
@@ -529,24 +529,16 @@ button,.btn,.nav{touch-action:manipulation}
   }
   *::-webkit-scrollbar {
     display: none !important;
-    width: 0 !important;
-    height: 0 !important;
   }
   /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
      Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
   .saldo-fixed-scrollbar {
     display: none !important;
-    visibility: hidden !important;
   }
   .saldo-scroll {
     overflow: visible !important;
-    overflow-x: visible !important;
-    overflow-y: visible !important;
     height: auto !important;
     max-height: none !important;
-  }
-  #print-area, #print-area * {
-    scrollbar-width: none !important;
   }
 }
 
@@ -573,7 +565,7 @@ button,.btn,.nav{touch-action:manipulation}
 .account-menu-toggle:hover,.account-menu-toggle[aria-expanded="true"]{background:#edf5ff;border-color:#9fc5ed}
 .account-menu-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .account-menu{position:absolute;z-index:1001;right:0;top:calc(100% + 9px);width:220px;padding:8px;background:#fff;border:1px solid #dbe5f1;border-radius:12px;box-shadow:0 14px 35px #102f5030;display:flex;flex-direction:column;gap:4px}
-.account-menu[hidden]{display:none!important}
+.account-menu[hidden]{display:none}
 .account-menu-user{padding:9px 10px 11px;margin-bottom:3px;border-bottom:1px solid #e8eef5;color:#52657d;font-size:11px;font-weight:700;line-height:1.4}
 .account-menu .account-menu-item{display:flex!important;width:100%;justify-content:flex-start;align-items:center;text-align:left;margin:0;padding:10px 11px;border:0;border-radius:8px;background:#fff;color:#263b55;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
 .account-menu .account-menu-item:hover{background:#edf5ff;color:#1456a0}
@@ -1350,15 +1342,15 @@ body.erekon-authenticated .main .hero{
 
 /* HALAMAN VERIFIKASI: KARTU TETAP, HANYA TABEL YANG DIGESER */
 .card:has(#verifikasiTable) {
-  min-width: 0 !important;
-  overflow: visible !important;
+  min-width: 0;
+  overflow: visible;
 }
 #verifikasiTable {
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto !important;
+  overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 }
@@ -1367,9 +1359,6 @@ body.erekon-authenticated .main .hero{
   min-width: 680px;
 }
 @media (max-width:760px) {
-  .card:has(#verifikasiTable) {
-    overflow: visible !important;
-  }
   #verifikasiTable {
     touch-action: pan-x pan-y;
   }
@@ -1381,15 +1370,15 @@ body.erekon-authenticated .main .hero{
 
 /* HALAMAN MONITORING: KARTU RINGKASAN TETAP, HANYA TABEL YANG DIGESER */
 .card:has(#monitoringTable) {
-  min-width: 0 !important;
-  overflow: visible !important;
+  min-width: 0;
+  overflow: visible;
 }
 #monitoringTable {
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto !important;
+  overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 }
@@ -1398,9 +1387,6 @@ body.erekon-authenticated .main .hero{
   min-width: 680px;
 }
 @media (max-width:760px) {
-  .card:has(#monitoringTable) {
-    overflow: visible !important;
-  }
   #monitoringTable {
     touch-action: pan-x pan-y;
   }
