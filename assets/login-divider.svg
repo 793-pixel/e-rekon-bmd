@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 1280" width="864" height="1280">
+  <defs>
+    <filter id="blue-only" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        -4 0 4 0 -0.12"/>
+    </filter>
+  </defs>
+  <image href="image_27d4198a.png" width="864" height="1280" filter="url(#blue-only)"/>
+</svg>
