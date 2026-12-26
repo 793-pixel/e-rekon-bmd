@@ -1473,17 +1473,3 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 
 
-/* Pemisah lengkung PNG dari Photoshop pada halaman login */
-@media (min-width: 761px) {
-  .login-card::after {
-    content: "";
-    position: absolute;
-    left: calc(60% - 72px);
-    top: -19px;
-    width: 144px;
-    height: 1190px;
-    background: url("./assets/image.png") center top / 100% 100% no-repeat;
-    z-index: 21;
-    pointer-events: none;
-  }
-}
