@@ -1485,7 +1485,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-panel::before{
     content:"";
     position:absolute;
-    left:-1500px;
+    left:-1520px;
     top:48%;
     width:3000px;
     height:3000px;
