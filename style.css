@@ -1478,13 +1478,14 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-divider-art{
     position:absolute!important;
     z-index:40!important;
-    left:60%!important;
+    left:54%!important;
     top:50%!important;
     transform:translate(-50%,-50%)!important;
     display:block!important;
-    width:clamp(82px,10vw,142px)!important;
-    height:88vh!important;
-    max-height:920px!important;
+    width:auto!important;
+    height:90vh!important;
+    max-height:1000px!important;
+    max-width:none!important;
     object-fit:contain!important;
     pointer-events:none!important;
   }
