@@ -1486,7 +1486,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     content:"";
     position:absolute;
     left:-1500px;
-    top:50%;
+    top:48%;
     width:3000px;
     height:3000px;
     transform:translateY(-50%);
