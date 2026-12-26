@@ -1447,9 +1447,9 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 
 /* Rapatkan logo, garis pemisah, dan tulisan brand */
-#loginScreen .login-brand{gap:5px !important}
+#loginScreen .login-brand{gap:3px !important}
 #loginScreen .login-brand > div{padding-left:5px !important}
 @media(max-width:520px) and (orientation:portrait){
-  #loginScreen .login-brand{gap:5px !important}
+  #loginScreen .login-brand{gap:3px !important}
   #loginScreen .login-brand > div{padding-left:5px !important}
 }
