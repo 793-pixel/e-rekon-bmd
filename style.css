@@ -1462,9 +1462,15 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 }
 
 
-/* Geser kartu login sedikit ke kanan pada desktop */
-@media screen and (min-width:1024px){
+/* Pusatkan kartu login di dalam panel kanan pada desktop */
+@media screen and (min-width:901px){
+  #loginScreen .login-panel{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
   #loginScreen .login-floating-card{
-    transform:translateX(20px);
+    margin:auto;
+    transform:none;
   }
 }
