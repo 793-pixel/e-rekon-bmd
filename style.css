@@ -1425,3 +1425,22 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 /* Samakan dimensi tombol Preview dan Cetak */
 .bar-actions > .btn{width:82px;height:34px;min-width:82px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;}
+
+
+/* Garis pemisah vertikal antara logo kota dan identitas Sikayangan */
+#loginScreen .login-brand > div{
+  min-height:64px;
+  height:64px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding-left:16px;
+  border-left:4px solid #fff;
+}
+@media(max-width:520px) and (orientation:portrait){
+  #loginScreen .login-brand > div{
+    min-height:48px;
+    height:48px;
+    padding-left:11px;
+  }
+}
