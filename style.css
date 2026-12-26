@@ -1471,26 +1471,3 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   background-repeat:no-repeat,no-repeat !important;
 }
 
-
-/* Aksen lengkung biru transparan sebagai pemisah dua panel login */
-@media (min-width:901px){
-  #loginScreen .login-card{position:relative!important}
-  #loginScreen .login-divider-art{
-       position:absolute!important;
-       z-index:99!important;
-       left:54%!important;
-       top:50%!important;
-       transform:translate(-50%,-50%)!important;
-       display:block!important;
-       width:auto!important;
-       height:100vh!important;
-       max-height:1100px!important;
-       max-width:none!important;
-       object-fit:contain!important;
-       opacity:1!important;
-       pointer-events:none!important;
-     }
-}
-@media (max-width:900px){
-  #loginScreen .login-divider-art{display:none!important}
-}
