@@ -1478,11 +1478,11 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   .login-card::after {
     content: "";
     position: absolute;
-    left: calc(60% - 72px);
+    left: calc(60% - 115.2px);
     top: -19px;
-    width: 72px;
+    width: 115.2px;
     height: 1190px;
-    background: url("./assets/image.png") center top / 72px auto no-repeat;
+    background: url("./assets/image.png") center top / 115.2px auto no-repeat;
     z-index: 21;
     pointer-events: none;
   }
