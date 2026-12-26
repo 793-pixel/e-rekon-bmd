@@ -151,7 +151,7 @@
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
     <header class="bar"><div class="bar-left"><button class="menu-toggle" onclick="toggleMenu()" aria-label="Buka menu"><img src="./assets/bkad-browser-favicon.png?v=app-icon-20261225" alt=""></button><div><strong id="ptitle" style="color:var(--p);">Dashboard Sikayangan V.1</strong></div></div>
-      <div class="bar-actions"><button class="btn" onclick="cetakSemua('preview')">Preview Rekon</button><button class="btn btn-p" onclick="cetakSemua('print')">Cetak Paket BAR</button></div>
+      <div class="bar-actions"><button class="btn" onclick="cetakSemua('preview')">Preview</button><button class="btn btn-p" onclick="cetakSemua('print')">Cetak Paket BAR</button></div>
     </header>
     <div class="skpd-toolbar"><div class="active-skpd-control"><label for="activeSkpdSelect">SKPD AKTIF</label><select id="activeSkpdSelect" aria-label="Pilih SKPD aktif" onchange="gantiSkpdAktif(this.value)"><option value="">Memuat SKPD...</option></select><div class="skpd-nav-buttons"><button type="button" id="skpdPrevBtn" aria-label="SKPD sebelumnya" title="SKPD sebelumnya" onclick="ubahSkpdAktif(-1)">‹</button><button type="button" id="skpdNextBtn" aria-label="SKPD berikutnya" title="SKPD berikutnya" onclick="ubahSkpdAktif(1)">›</button></div></div></div>
     <div class="box" id="app"></div>
