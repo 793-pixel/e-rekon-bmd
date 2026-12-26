@@ -1470,32 +1470,3 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   background-size:auto,150% auto !important;
   background-repeat:no-repeat,no-repeat !important;
 }
-
-
-
-
-
-/* PEMBATAS LENGKUNG PHOTOSHOP: tampilkan PNG pada ukuran piksel aslinya */
-@media screen and (min-width:1024px){
-  #loginScreen .login-panel{
-    position:relative !important;
-    overflow:visible !important;
-    isolation:isolate;
-  }
-  #loginScreen .login-panel::before{
-    content:"";
-    position:absolute;
-    left:-1520px;
-    top:48%;
-    width:3000px;
-    height:3000px;
-    transform:translateY(-50%);
-    background-image:url("./assets/image.png");
-    background-position:center center;
-    background-repeat:no-repeat;
-    background-size:900px 900px;
-    z-index:0;
-    pointer-events:none;
-  }
-  #loginScreen .login-floating-card{position:relative !important;z-index:1 !important}
-}
