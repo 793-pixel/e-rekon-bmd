@@ -1435,7 +1435,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   flex-direction:column;
   justify-content:center;
   padding-left:16px;
-  border-left:4px solid #fff;
+  border-left:2px solid #fff;
 }
 @media(max-width:520px) and (orientation:portrait){
   #loginScreen .login-brand > div{
