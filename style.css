@@ -1506,3 +1506,8 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 @media(max-width:520px){
   #loginScreen .login-wave-divider{display:none}
 }
+
+/* Izinkan wave memanjang melewati batas kartu login pada desktop */
+@media(min-width:901px){
+  #loginScreen .login-card{overflow:visible}
+}
