@@ -1399,3 +1399,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 /* Identitas Sikayangan: Poppins 33px */
 #loginScreen .login-brand h1{font-family:'Poppins',sans-serif!important;font-size:33px!important;font-weight:400!important;}
+
+
+/* Samakan dimensi tombol Preview dan Cetak */
+.bar-actions > .btn{width:82px;height:34px;min-width:82px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;}
