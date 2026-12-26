@@ -1493,7 +1493,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     background-image:url("./assets/image.png");
     background-position:center center;
     background-repeat:no-repeat;
-    background-size:750px 750px;
+    background-size:900px 900px;
     z-index:0;
     pointer-events:none;
   }
