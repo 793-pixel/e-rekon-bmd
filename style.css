@@ -1318,7 +1318,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     margin: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    background: #f1f5f9 !important;
+    background: transparent !important;
   }
 
   /* Panel Kiri (Area Foto Bukit Khayangan 60%) */
@@ -1344,7 +1344,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     flex: 1 !important;
     width: 40% !important;
     min-height: 100vh !important;
-    background-color: #f1f5f9 !important;
+    background: rgba(6,25,48,.20) !important; backdrop-filter: blur(3px);
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
