@@ -1473,7 +1473,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 
 /* Aksen lengkung biru transparan sebagai pemisah dua panel login */
-@media (min-width:1024px){
+@media (min-width:901px){
   #loginScreen .login-card{position:relative!important}
   #loginScreen .login-divider-art{
        position:absolute!important;
@@ -1491,6 +1491,6 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
        pointer-events:none!important;
      }
 }
-@media (max-width:1023px){
+@media (max-width:900px){
   #loginScreen .login-divider-art{display:none!important}
 }
