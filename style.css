@@ -1494,7 +1494,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* Ornamen wave SVG sebagai pemisah dua panel login */
 #loginScreen .login-wave-divider{
   position:absolute;
-  z-index:2;
+  z-index:25 !important;
   top:0;
   left:54%;
   width:clamp(90px,12vw,160px);
