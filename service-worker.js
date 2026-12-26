@@ -13,7 +13,6 @@ const APP_SHELL = [
   "./assets/logo-spn.png",
   "./assets/bukit.jpg",
   "./assets/Bukit-Khayangan2.jpg",
-  "./assets/image.png",
   "./assets/login-building.jpg"
 ];
 
