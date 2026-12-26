@@ -1503,6 +1503,6 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   transform:translateX(-50%);
   pointer-events:none;
 }
-@media(max-width:900px){
+@media(max-width:520px){
   #loginScreen .login-wave-divider{display:none}
 }
