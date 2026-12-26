@@ -1489,3 +1489,20 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   margin-right:auto !important;
   transform:none !important;
 }
+
+
+/* Ornamen wave SVG sebagai pemisah dua panel login */
+#loginScreen .login-wave-divider{
+  position:absolute;
+  z-index:2;
+  top:0;
+  left:54%;
+  width:clamp(90px,12vw,160px);
+  height:100%;
+  object-fit:fill;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+@media(max-width:900px){
+  #loginScreen .login-wave-divider{display:none}
+}
