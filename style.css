@@ -1444,3 +1444,12 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     padding-left:11px;
   }
 }
+
+
+/* Rapatkan logo, garis pemisah, dan tulisan brand */
+#loginScreen .login-brand{gap:8px !important}
+#loginScreen .login-brand > div{padding-left:8px !important}
+@media(max-width:520px) and (orientation:portrait){
+  #loginScreen .login-brand{gap:6px !important}
+  #loginScreen .login-brand > div{padding-left:7px !important}
+}
