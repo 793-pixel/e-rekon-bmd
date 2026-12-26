@@ -1,12 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 864 1280" width="864" height="1280" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <filter id="blue-only" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
-      <feColorMatrix type="matrix" values="
-        1 0 0 0 0
-        1 0 0 0 0
-        0 0 1 0 0
-        -2 -2 4 0 -0.08"/>
-    </filter>
-  </defs>
-  <image x="0" y="0" width="864" height="1280" xlink:href="image_27d4198a.png" href="image_27d4198a.png" filter="url(#blue-only)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1280" width="400" height="1280">
+  <path fill="#2456bd" d="M306 54 L366 64 C342 108 319 164 307 231 C293 310 291 403 300 489 L292 555 C271 465 254 358 257 266 C259 178 276 99 306 54 Z"/>
+  <path fill="#173b91" d="M306 54 L366 64 C350 84 338 108 327 133 L270 121 C280 91 292 67 306 54 Z"/>
+  <path fill="#2456bd" d="M91 319 C99 438 130 580 143 712 C160 874 122 1001 35 1080 L111 1094 C191 972 202 842 181 691 C162 555 119 403 99 319 Z"/>
+  <path fill="#173b91" d="M91 319 C99 438 130 580 143 712 C151 813 141 914 111 1004 L35 1080 C122 1001 160 874 143 712 C130 580 99 438 91 319 Z"/>
 </svg>
