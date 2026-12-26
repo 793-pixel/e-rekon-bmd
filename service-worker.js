@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v141";
+const CACHE_NAME = "erekon-shell-v142";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,8 @@ const APP_SHELL = [
   "./assets/logo-spn.png",
   "./assets/bukit.jpg",
   "./assets/Bukit-Khayangan2.jpg",
-  "./assets/login-building.jpg"
+  "./assets/login-building.jpg",
+  "./assets/image.png"
 ];
 
 self.addEventListener("install", event => {
