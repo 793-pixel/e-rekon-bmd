@@ -421,7 +421,7 @@ button,.btn,.nav{touch-action:manipulation}
 #loginScreen .login-office strong{font-weight:800}
 #loginScreen .login-panel{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding:clamp(28px,4vw,58px);background:rgba(6,25,48,.20);backdrop-filter:blur(3px)}
 #loginScreen .login-panel{background:rgba(6,25,48,.20);backdrop-filter:blur(3px)}
-#loginScreen .login-floating-card{position:relative;isolation:isolate;width:min(480px,100%);margin:0 auto;padding:clamp(30px,3.4vw,46px);overflow:hidden;border:1px solid #f1f5f9;border-radius:18px;background:#fff;box-shadow:0 20px 35px -10px rgba(15,23,42,.12),0 4px 12px -2px rgba(15,23,42,.05)}
+#loginScreen .login-floating-card{position:relative;isolation:isolate;width:min(400px,100%);margin:0 auto;padding:clamp(30px,3.4vw,46px);overflow:hidden;border:1px solid #f1f5f9;border-radius:18px;background:#fff;box-shadow:0 20px 35px -10px rgba(15,23,42,.12),0 4px 12px -2px rgba(15,23,42,.05)}
 #loginScreen .card-top-accent{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 50%,#4f46e5 100%)}
 
 #loginScreen .login-lock{display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;margin:0 auto 12px;border:1px solid #cfe1f7;border-radius:13px;background:#eaf3ff;box-shadow:0 4px 12px rgba(23,96,173,.1)}
@@ -1483,8 +1483,8 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   justify-content:center !important;
 }
 #loginScreen .login-panel .login-floating-card{
-  width:min(480px,100%) !important;
-  max-width:480px !important;
+  width:min(400px,100%) !important;
+  max-width:400px !important;
   margin-left:auto !important;
   margin-right:auto !important;
   transform:none !important;
