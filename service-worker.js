@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v140";
+const CACHE_NAME = "erekon-shell-v141";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const APP_SHELL = [
   "./assets/logo-spn.png",
   "./assets/bukit.jpg",
   "./assets/Bukit-Khayangan2.jpg",
+  "./assets/image.png",
   "./assets/login-building.jpg"
 ];
 
