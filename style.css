@@ -1469,3 +1469,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     flex:0 0 40px !important;
   }
 }
+
+
+/* Posisi foto login: arahkan menara beratap biru ke pojok kanan bawah */
+#loginScreen .login-intro{background-position:72% 68% !important;}
