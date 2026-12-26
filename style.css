@@ -1453,3 +1453,19 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-brand{gap:2px !important}
   #loginScreen .login-brand > div{padding-left:5px !important}
 }
+
+
+/* Sesuaikan lebar elemen logo dengan rasio lambang agar ruang kosong samping hilang */
+#loginScreen .login-brand img{
+  width:53px !important;
+  height:64px !important;
+  flex:0 0 53px !important;
+  object-fit:contain !important;
+}
+@media(max-width:520px) and (orientation:portrait){
+  #loginScreen .login-brand img{
+    width:40px !important;
+    height:48px !important;
+    flex:0 0 40px !important;
+  }
+}
