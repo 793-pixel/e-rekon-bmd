@@ -1379,13 +1379,26 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   }
 }
 
-/* LOGIN SEMENTARA: LATAR HITAM SAMPAI GAMBAR PENGGUNA DITAMBAHKAN */
-#loginScreen,
-#loginScreen .login-card,
-#loginScreen .login-intro,
-#loginScreen .login-panel {
-  background: #000 !important;
+/* LATAR LOGIN: FOTO BUKIT KHAYANGAN */
+#loginScreen {
+  background-color: #061930 !important;
+  background-image: linear-gradient(115deg,rgba(4,24,48,.58),rgba(8,42,78,.34)),url("https://backpackerjakarta.com/wp-content/uploads/2016/09/Bukit-Khayangan2.jpg") !important;
+  background-position: center 52% !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+#loginScreen .login-card {
+  background: transparent !important;
   background-image: none !important;
+}
+#loginScreen .login-intro {
+  background: linear-gradient(110deg,rgba(5,27,57,.42),rgba(8,43,82,.22) 58%,rgba(8,43,82,.12)) !important;
+  background-image: none !important;
+}
+#loginScreen .login-panel {
+  background: rgba(6,25,48,.20) !important;
+  background-image: none !important;
+  backdrop-filter: blur(3px);
 }
 #loginScreen .login-intro {
   color: #fff !important;
