@@ -1460,3 +1460,11 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   background-size:auto,150% auto !important;
   background-repeat:no-repeat,no-repeat !important;
 }
+
+
+/* Geser kartu login sedikit ke kanan pada desktop */
+@media screen and (min-width:1024px){
+  #loginScreen .login-floating-card{
+    transform:translateX(20px);
+  }
+}
