@@ -1474,3 +1474,18 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     transform:none;
   }
 }
+
+/* Pastikan floating card selalu tepat di tengah login panel pada semua ukuran layar */
+#loginScreen .login-panel{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+#loginScreen .login-panel .login-floating-card{
+  width:min(480px,100%) !important;
+  max-width:480px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  transform:none !important;
+}
