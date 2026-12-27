@@ -34,6 +34,15 @@
     apiRecordPrint: function (a) { return { action: 'recordPrint', token: a[0], reportName: a[1] }; }
   };
   window.EREKON_API = {
+    passkey: async function (action, payload) {
+      var base = String(config.url || '').replace(/\\/$/, '');
+      if (!base || !/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(base)) throw new Error('Alamat proyek Supabase belum dikonfigurasi.');
+      var res = await fetch(base + '/functions/v1/erekon-passkey', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) });
+      var result;
+      try { result = await res.json(); } catch (_) { throw new Error('Respons server Passkey tidak dapat dibaca.'); }
+      if (!res.ok || (result && result.ok === false)) throw new Error(result && result.message || 'Autentikasi Passkey gagal.');
+      return result;
+    },
     request: async function (action, payload) {
       var res = await fetch(endpoint(), {
         method: 'POST',
