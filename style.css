@@ -1523,40 +1523,23 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   }
 }
 
-/* KURVA U CEKUNG KHUSUS LOGIN HP PORTRAIT — desktop tidak berubah */
+/* UJUNG FOTO LOGIN ROUNDED KHUSUS HP PORTRAIT — desktop tidak berubah */
 @media screen and (max-width:520px) and (orientation:portrait){
   #loginScreen .login-card{
     overflow:hidden;
   }
   #loginScreen .login-intro{
     z-index:1;
-    overflow:visible !important;
+    position:relative;
+    overflow:hidden !important;
     isolation:isolate;
-    padding-bottom:72px !important;
+    padding-bottom:42px !important;
+    border-radius:0 0 16px 16px !important;
   }
-  /* Garis batas foto turun di tengah dan naik di kedua sisi: bentuk U sesuai acuan */
+  /* Hilangkan pembentuk kurva; batas foto dibuat rounded alami. */
   #loginScreen .login-intro::after{
-    content:"";
-    display:block !important;
-    position:absolute;
-    z-index:0;
-    left:-18%;
-    bottom:-100px;
-    width:136%;
-    height:150px;
-    background:#fff;
-    /* Clip-path polygon agar bentuk U konsisten di Chrome Android */
-    -webkit-clip-path:polygon(
-      0 0, 10% 8%, 20% 20%, 30% 32%, 40% 40%,
-      50% 44%, 60% 40%, 70% 32%, 80% 20%, 90% 8%,
-      100% 0, 100% 100%, 0 100%
-    );
-    clip-path:polygon(
-      0 0, 10% 8%, 20% 20%, 30% 32%, 40% 40%,
-      50% 44%, 60% 40%, 70% 32%, 80% 20%, 90% 8%,
-      100% 0, 100% 100%, 0 100%
-    );
-    pointer-events:none;
+    content:none !important;
+    display:none !important;
   }
   #loginScreen .login-brand,
   #loginScreen .login-features,
