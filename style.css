@@ -1568,13 +1568,3 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* Hilangkan pita aksen biru di bagian atas floating card login */
 #loginScreen .login-floating-card .card-top-accent{display:none !important;}
 
-
-/* Pastikan foto benar-benar mengisi seluruh bidang intro pada HP portrait */
-@media screen and (max-width:520px) and (orientation:portrait){
-  #loginScreen .login-intro{
-    background-size:auto,100% 100% !important;
-    background-position:0 0,center center !important;
-    background-repeat:no-repeat,no-repeat !important;
-    background-color:transparent !important;
-  }
-}
