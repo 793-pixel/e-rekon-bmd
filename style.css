@@ -1511,3 +1511,14 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 @media(min-width:901px){
   #loginScreen .login-card{overflow:visible}
 }
+
+
+/* Mobile: foto Bukit Khayangan harus memenuhi seluruh area intro */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-intro{
+    background-size:auto,cover !important;
+    background-position:0 0,center center !important;
+    background-repeat:no-repeat,no-repeat !important;
+    background-color:#0b2545 !important;
+  }
+}
