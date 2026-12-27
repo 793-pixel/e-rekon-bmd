@@ -1681,11 +1681,13 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
    Khusus HP portrait: satu kartu bergantian pada satu slot di area kiri foto. */
 @media screen and (max-width:520px) and (orientation:portrait){
   #loginScreen .login-features{
-    position:relative !important;
+    position:absolute !important;
+    left:18px !important;
+    bottom:107px !important;
     display:block !important;
     height:48px !important;
     min-height:48px !important;
-    margin:50px 0 0 !important;
+    margin:0 !important;
     overflow:visible !important;
   }
   #loginScreen .login-features .login-feature{
