@@ -1711,8 +1711,8 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 }
 @keyframes sikayanganFeatureJourney{
   0%{opacity:1;visibility:visible;transform:translateX(-110vw)}
-  15%{opacity:1;visibility:visible;transform:translateX(0)}
-  25%{opacity:1;visibility:visible;transform:translateX(0)}
+  26.667%{opacity:1;visibility:visible;transform:translateX(0)}
+  30%{opacity:1;visibility:visible;transform:translateX(0)}
   33.333%{opacity:0;visibility:hidden;transform:translate(0,82px)}
   100%{opacity:0;visibility:hidden;transform:translate(0,82px)}
 }
