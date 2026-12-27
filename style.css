@@ -1339,7 +1339,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     align-items: center !important;
     justify-content: center !important;
     padding: 32px !important;
-    z-index: 20 !important;
+    z-index: auto !important;
   }
 
   /* Kartu Putih Melayang (Floating Card) yang Menumpuk Kurva Biru */
