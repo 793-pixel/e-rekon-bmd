@@ -1608,3 +1608,12 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     padding:34px 20px 30px !important;
   }
 }
+
+
+/* Sedikit longgarkan jarak antar elemen di dalam card khusus HP. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-subtitle{margin:6px 0 18px !important;}
+  #loginScreen .login-input-wrap{margin-bottom:14px !important;}
+  #loginScreen .login-forgot{margin:-2px 0 14px !important;}
+  #loginScreen .login-signature{margin-top:14px !important;}
+}
