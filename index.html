@@ -343,6 +343,9 @@
           }else{
             [load,save].forEach(function(item){if(item&&item.parentNode)item.parentNode.removeChild(item);});
           }
+          if(user.role==='admin'){
+            var passkeyRegister=document.createElement('button');passkeyRegister.type='button';passkeyRegister.className='btn account-menu-item';passkeyRegister.textContent='Daftarkan Passkey Admin';passkeyRegister.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');registerAdminPasskey();};menu.appendChild(passkeyRegister);
+          }
           var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){
             menu.hidden=true;menuButton.setAttribute('aria-expanded','false');
             var oldPassword=prompt('Masukkan password saat ini:');if(oldPassword===null)return;
@@ -438,6 +441,71 @@
         }else loadData(result.user);
       },function(err){btn.disabled=false;btn.textContent='MASUK';say(err&&err.message||'Login gagal.');});
     });
+    function passkeyBase64UrlToBuffer(value){
+      var s=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+      var binary=atob(s+'='.repeat((4-s.length%4)%4));
+      var bytes=new Uint8Array(binary.length);
+      for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+    function passkeyBufferToBase64Url(value){
+      var bytes=new Uint8Array(value);var binary='';
+      for(var i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+    }
+    function passkeyCredentialJSON(credential,registration){
+      var r=credential.response;
+      var response={clientDataJSON:passkeyBufferToBase64Url(r.clientDataJSON)};
+      if(registration){
+        response.attestationObject=passkeyBufferToBase64Url(r.attestationObject);
+        if(typeof r.getTransports==='function')response.transports=r.getTransports();
+      }else{
+        response.authenticatorData=passkeyBufferToBase64Url(r.authenticatorData);
+        response.signature=passkeyBufferToBase64Url(r.signature);
+        if(r.userHandle)response.userHandle=passkeyBufferToBase64Url(r.userHandle);
+      }
+      return {id:credential.id,rawId:passkeyBufferToBase64Url(credential.rawId),type:credential.type,
+        response:response,clientExtensionResults:credential.getClientExtensionResults?credential.getClientExtensionResults():{}};
+    }
+    async function registerAdminPasskey(){
+      try{
+        if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.create)throw new Error('Perangkat atau browser ini belum mendukung Passkey.');
+        var result=await window.EREKON_API.passkey('registrationOptions',{token:token});
+        var options=result.options;var publicKey=Object.assign({},options);
+        publicKey.challenge=passkeyBase64UrlToBuffer(options.challenge);
+        publicKey.user=Object.assign({},options.user,{id:passkeyBase64UrlToBuffer(options.user.id)});
+        publicKey.excludeCredentials=(options.excludeCredentials||[]).map(function(item){return Object.assign({},item,{id:passkeyBase64UrlToBuffer(item.id)});});
+        var credential=await navigator.credentials.create({publicKey:publicKey});
+        if(!credential)throw new Error('Pendaftaran Passkey dibatalkan.');
+        await window.EREKON_API.passkey('registrationVerify',{token:token,challenge:options.challenge,credential:passkeyCredentialJSON(credential,true)});
+        alert('Passkey Admin berhasil didaftarkan pada perangkat ini.');
+      }catch(error){alert(error&&error.message||'Pendaftaran Passkey gagal.');}
+    }
+    async function loginAdminPasskey(){
+      try{
+        if(unsafeContext)throw new Error('Buka aplikasi melalui tautan resmi Sikayangan pada tab browser langsung.');
+        if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.get)throw new Error('Perangkat atau browser ini belum mendukung Passkey.');
+        say('Menyiapkan autentikasi Admin...');
+        var result=await window.EREKON_API.passkey('authenticationOptions',{});
+        var options=result.options;var publicKey=Object.assign({},options);
+        publicKey.challenge=passkeyBase64UrlToBuffer(options.challenge);
+        if(options.allowCredentials)publicKey.allowCredentials=options.allowCredentials.map(function(item){return Object.assign({},item,{id:passkeyBase64UrlToBuffer(item.id)});});
+        var credential=await navigator.credentials.get({publicKey:publicKey});
+        if(!credential)throw new Error('Autentikasi Passkey dibatalkan.');
+        say('Memverifikasi identitas Admin...');
+        var verified=await window.EREKON_API.passkey('authenticationVerify',{challenge:options.challenge,credential:passkeyCredentialJSON(credential,false)});
+        if(!verified||!verified.ok||!verified.token||!verified.user||verified.user.role!=='admin')throw new Error('Verifikasi Admin gagal.');
+        token=verified.token;storeToken(token);loadData(verified.user);
+      }catch(error){say(error&&error.message||'Login Passkey gagal.');}
+    }
+    var roofLogin=document.querySelector('.login-lock');
+    if(roofLogin){
+      roofLogin.setAttribute('role','button');roofLogin.setAttribute('tabindex','0');
+      roofLogin.setAttribute('aria-label','Login Administrator dengan Passkey');roofLogin.title='Login Administrator dengan Passkey';
+      roofLogin.style.cursor='pointer';
+      roofLogin.addEventListener('click',loginAdminPasskey);
+      roofLogin.addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();loginAdminPasskey();}});
+    }
     function loadData(user){
       call('apiLoadApplicationData',[token],function(payload){
         var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
