@@ -1672,6 +1672,6 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* Penyesuaian eksperimen kartu login HP: sejajar kiri dengan logo dan lebih dekat ke identitas instansi. */
 @media screen and (max-width:520px) and (orientation:portrait){
   #loginScreen .login-features{
-    margin: auto 0 72px !important;
+    margin:50px 0 0 !important;
   }
 }
