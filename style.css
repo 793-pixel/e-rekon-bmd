@@ -1705,14 +1705,14 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     animation:sikayanganFeatureJourney 30s ease-in-out infinite;
     will-change:transform,opacity;
   }
-  #loginScreen .login-features .login-feature:nth-child(2){animation-delay:20s}
-  #loginScreen .login-features .login-feature:nth-child(3){animation-delay:10s}
+  #loginScreen .login-features .login-feature:nth-child(2){animation-delay:10s}
+  #loginScreen .login-features .login-feature:nth-child(3){animation-delay:20s}
   #loginScreen .login-office{z-index:6 !important}
 }
 @keyframes sikayanganFeatureJourney{
   0%{opacity:1;visibility:visible;transform:translateX(-110vw)}
-  13.333%{opacity:1;visibility:visible;transform:translateX(0)}
-  25%{opacity:1;visibility:visible;transform:translateX(0)}
+  16.667%{opacity:1;visibility:visible;transform:translateX(0)}
+  23.333%{opacity:1;visibility:visible;transform:translateX(0)}
   33.333%{opacity:0;visibility:hidden;transform:translate(0,82px)}
   100%{opacity:0;visibility:hidden;transform:translate(0,82px)}
 }
