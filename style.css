@@ -1625,3 +1625,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     bottom:68px !important;
   }
 }
+
+
+/* Hilangkan garis dekoratif di bawah tulisan Pengelolaan BMD pada intro login. */
+#loginScreen .login-brand-line{display:none !important;}
