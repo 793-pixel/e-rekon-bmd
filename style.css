@@ -1534,7 +1534,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     overflow:hidden !important;
     isolation:isolate;
     padding-bottom:42px !important;
-    border-radius:0 0 40px 40px !important;
+    border-radius:0 0 30px 30px !important;
   }
   /* Hilangkan pembentuk kurva; batas foto dibuat rounded alami. */
   #loginScreen .login-intro::after{
