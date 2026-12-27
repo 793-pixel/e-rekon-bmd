@@ -1675,3 +1675,44 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     margin:50px 0 0 !important;
   }
 }
+
+
+/* Carousel otomatis tiga kartu intro Sikayangan.
+   Khusus HP portrait: satu kartu bergantian pada satu slot di area kiri foto. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-features{
+    position:relative !important;
+    display:block !important;
+    height:48px !important;
+    min-height:48px !important;
+    margin:50px 0 0 !important;
+    overflow:visible !important;
+  }
+  #loginScreen .login-features .login-feature{
+    position:absolute !important;
+    inset:0 !important;
+    display:flex !important;
+    width:100% !important;
+    height:48px !important;
+    min-height:48px !important;
+    margin:0 !important;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(8px);
+    animation:sikayanganFeatureSlide 9s ease-in-out infinite;
+    will-change:opacity,transform;
+  }
+  #loginScreen .login-features .login-feature:nth-child(2){animation-delay:3s}
+  #loginScreen .login-features .login-feature:nth-child(3){animation-delay:6s}
+}
+@keyframes sikayanganFeatureSlide{
+  0%{opacity:0;visibility:hidden;transform:translateY(8px)}
+  6%{opacity:1;visibility:visible;transform:translateY(0)}
+  27%{opacity:1;visibility:visible;transform:translateY(0)}
+  33.333%{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  100%{opacity:0;visibility:hidden;transform:translateY(-6px)}
+}
+@media screen and (max-width:520px) and (orientation:portrait) and (prefers-reduced-motion:reduce){
+  #loginScreen .login-features .login-feature{animation:none !important;opacity:0;visibility:hidden}
+  #loginScreen .login-features .login-feature:first-child{opacity:1;visibility:visible}
+}
