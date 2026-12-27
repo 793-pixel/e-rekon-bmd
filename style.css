@@ -1563,3 +1563,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     box-shadow:0 16px 34px rgba(15,35,65,.14),0 3px 10px rgba(15,35,65,.06);
   }
 }
+
+
+/* Hilangkan pita aksen biru di bagian atas floating card login */
+#loginScreen .login-floating-card .card-top-accent{display:none !important;}
