@@ -1490,16 +1490,17 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   transform:none !important;
 }
 
-/* Wave 4 sebagai pemisah panel login */
+/* Wave 4 ditampilkan memenuhi kanvas halaman login */
 #loginScreen .login-wave-divider{
   position:absolute;
   z-index:25;
-  top:0;
-  left:60.3%;
-  width:clamp(300px,40vw,520px);
+  inset:0;
+  width:100%;
   height:100%;
+  max-width:none;
+  margin:0;
   object-fit:fill;
-  transform:translateX(-50%);
+  transform:none;
   pointer-events:none;
 }
 @media(max-width:520px){
