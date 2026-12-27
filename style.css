@@ -1579,3 +1579,28 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* Sikayangan mobile login: stabilkan tinggi foto dan posisi floating card
+   agar hasilnya konsisten saat PWA dibuka maupun setelah refresh. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-card{
+    height:100dvh !important;
+    min-height:100dvh !important;
+    grid-template-rows:340px minmax(0,1fr) !important;
+    align-content:stretch !important;
+  }
+  #loginScreen .login-intro{
+    height:340px !important;
+    min-height:340px !important;
+    max-height:340px !important;
+    flex:none !important;
+  }
+  #loginScreen .login-panel{
+    margin-top:-24px !important;
+    justify-content:flex-start !important;
+    padding:0 14px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #loginScreen .login-panel .login-floating-card{
+    padding:34px 20px 30px !important;
+  }
+}
