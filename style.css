@@ -1708,11 +1708,11 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-features .login-feature:nth-child(3){animation-delay:10s}
 }
 @keyframes sikayanganFeatureSlide{
-  0%{opacity:0;visibility:hidden;transform:translateY(8px)}
+  0%{opacity:1;visibility:hidden;transform:translateY(10px)}
   6%{opacity:1;visibility:visible;transform:translateY(0)}
   27%{opacity:1;visibility:visible;transform:translateY(0)}
-  33.333%{opacity:0;visibility:hidden;transform:translateY(-6px)}
-  100%{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  33.333%{opacity:1;visibility:hidden;transform:translateY(-10px)}
+  100%{opacity:1;visibility:hidden;transform:translateY(-10px)}
 }
 @media screen and (max-width:520px) and (orientation:portrait) and (prefers-reduced-motion:reduce){
   #loginScreen .login-features .login-feature{animation:none !important;opacity:0;visibility:hidden}
