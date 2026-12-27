@@ -1617,3 +1617,11 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-forgot{margin:-2px 0 14px !important;}
   #loginScreen .login-signature{margin-top:14px !important;}
 }
+
+
+/* Login office: naikkan identitas instansi dan garis sampingnya pada HP. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-office{
+    bottom:78px !important;
+  }
+}
