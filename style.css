@@ -1580,24 +1580,28 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   }
 }
 
-/* Sikayangan mobile login: tinggi foto mengikuti ukuran alaminya,
-   sedangkan floating card ditambatkan ke bawah dengan jarak yang terukur. */
+/* Sikayangan mobile login: foto 420px dan posisi card stabil
+   dengan alur dokumen, tidak bergantung pada sisa tinggi viewport. */
 @media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen{
+    align-items:flex-start !important;
+    overflow-y:auto !important;
+  }
   #loginScreen .login-card{
-    height:100dvh !important;
+    height:auto !important;
     min-height:100dvh !important;
-    grid-template-rows:auto minmax(0,1fr) !important;
-    align-content:stretch !important;
+    grid-template-rows:420px auto !important;
+    align-content:start !important;
   }
   #loginScreen .login-intro{
-    height:auto !important;
-    min-height:340px !important;
-    max-height:none !important;
+    height:420px !important;
+    min-height:420px !important;
+    max-height:420px !important;
     flex:none !important;
   }
   #loginScreen .login-panel{
     margin-top:-54px !important;
-    justify-content:flex-end !important;
+    justify-content:flex-start !important;
     padding:0 14px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #loginScreen .login-panel .login-floating-card{
