@@ -1580,7 +1580,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   }
 }
 
-/* Sikayangan mobile login: foto 420px dan posisi card stabil
+/* Sikayangan mobile login: foto 460px dan posisi card stabil
    dengan alur dokumen, tidak bergantung pada sisa tinggi viewport. */
 @media screen and (max-width:520px) and (orientation:portrait){
   #loginScreen{
@@ -1590,13 +1590,13 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #loginScreen .login-card{
     height:auto !important;
     min-height:100dvh !important;
-    grid-template-rows:420px auto !important;
+    grid-template-rows:460px auto !important;
     align-content:start !important;
   }
   #loginScreen .login-intro{
-    height:420px !important;
-    min-height:420px !important;
-    max-height:420px !important;
+    height:460px !important;
+    min-height:460px !important;
+    max-height:460px !important;
     flex:none !important;
   }
   #loginScreen .login-panel{
