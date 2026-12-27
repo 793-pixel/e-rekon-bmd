@@ -1434,6 +1434,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 @media(max-width:520px) and (orientation:portrait){
   #loginScreen .login-brand{gap:2px !important}
   #loginScreen .login-brand > div{padding-left:5px !important}
+  #loginScreen .login-brand h1{font-size:20px !important}
 }
 
 
