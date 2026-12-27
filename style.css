@@ -1553,7 +1553,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     padding:0 14px 24px !important;
     background:transparent !important;
   }
-  #loginScreen .login-floating-card{
+  #loginScreen .login-panel .login-floating-card{
     position:relative;
     z-index:4;
     width:min(320px, calc(100% - 12px)) !important;
