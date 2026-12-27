@@ -1522,3 +1522,49 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     background-color:#0b2545 !important;
   }
 }
+
+/* KURVA U BARU KHUSUS LOGIN HP PORTRAIT — desktop tidak berubah */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-card{
+    overflow:hidden;
+  }
+  #loginScreen .login-intro{
+    z-index:1;
+    overflow:visible !important;
+    isolation:isolate;
+    padding-bottom:72px !important;
+  }
+  /* Bidang putih melengkung membentuk transisi U di bawah foto */
+  #loginScreen .login-intro::after{
+    content:"";
+    display:block !important;
+    position:absolute;
+    z-index:0;
+    left:-18%;
+    bottom:-92px;
+    width:136%;
+    height:150px;
+    border-radius:50% 50% 0 0 / 68% 68% 0 0;
+    background:#fff;
+    pointer-events:none;
+  }
+  #loginScreen .login-brand,
+  #loginScreen .login-features,
+  #loginScreen .login-office{
+    z-index:2;
+  }
+  #loginScreen .login-panel{
+    z-index:2;
+    position:relative;
+    margin-top:-54px;
+    padding:0 14px 24px !important;
+    background:transparent !important;
+  }
+  #loginScreen .login-floating-card{
+    position:relative;
+    z-index:4;
+    margin:0 auto;
+    background:#fff;
+    box-shadow:0 16px 34px rgba(15,35,65,.14),0 3px 10px rgba(15,35,65,.06);
+  }
+}
