@@ -1568,3 +1568,14 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* Hilangkan pita aksen biru di bagian atas floating card login */
 #loginScreen .login-floating-card .card-top-accent{display:none !important;}
 
+
+
+/* Edge-to-edge Android PWA: lindungi konten dari area status dan navigasi */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-intro{
+    padding-top:calc(20px + env(safe-area-inset-top, 0px)) !important;
+  }
+  #loginScreen .login-panel{
+    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
