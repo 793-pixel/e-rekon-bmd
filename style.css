@@ -1633,3 +1633,37 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 /* Garis bawah pada nama Sikayangan di login intro. */
 #loginScreen .login-brand h1{text-decoration:underline !important;text-decoration-color:currentColor !important;text-decoration-thickness:1px;text-underline-offset:4px;}
+
+
+/* Eksperimen login HP: tiga kartu intro disusun vertikal dan dipadatkan.
+   Hanya berlaku pada layar HP portrait. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-features{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:6px !important;
+    width:min(280px,78%) !important;
+    max-width:280px !important;
+    margin:18px auto 0 !important;
+  }
+  #loginScreen .login-feature{
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:9px !important;
+    min-height:38px !important;
+    padding:5px 10px !important;
+    border-radius:8px !important;
+    font-size:10px !important;
+    line-height:1.2 !important;
+  }
+  #loginScreen .feature-icon{
+    flex:0 0 25px !important;
+    width:25px !important;
+    height:25px !important;
+  }
+  #loginScreen .feature-icon svg{
+    width:15px !important;
+    height:15px !important;
+  }
+}
