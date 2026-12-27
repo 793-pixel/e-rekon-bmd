@@ -419,9 +419,9 @@ button,.btn,.nav{touch-action:manipulation}
 #loginScreen .feature-icon svg{width:18px;height:18px}
 #loginScreen .login-office{position:absolute;z-index:1;left:clamp(28px,4vw,54px);bottom:25px;padding-left:11px;border-left:3px solid #fff;color:#fff;font-size:12px;line-height:1.45;text-shadow:0 1px 4px rgba(0,0,0,.35)}
 #loginScreen .login-office strong{font-weight:800}
-#loginScreen .login-panel{position:relative;z-index:100;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding:clamp(28px,4vw,58px);background:transparent;backdrop-filter:none}
+#loginScreen .login-panel{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding:clamp(28px,4vw,58px);background:transparent;backdrop-filter:none}
 #loginScreen .login-panel{background:transparent;backdrop-filter:none}
-#loginScreen .login-floating-card{position:relative;z-index:101;isolation:isolate;width:min(400px,100%);margin:0 auto;padding:clamp(30px,3.4vw,46px);overflow:hidden;border:1px solid #f1f5f9;border-radius:18px;background:#fff;box-shadow:0 20px 35px -10px rgba(15,23,42,.12),0 4px 12px -2px rgba(15,23,42,.05)}
+#loginScreen .login-floating-card{position:relative;z-index:4;isolation:isolate;width:min(400px,100%);margin:0 auto;padding:clamp(30px,3.4vw,46px);overflow:hidden;border:1px solid #f1f5f9;border-radius:18px;background:#fff;box-shadow:0 20px 35px -10px rgba(15,23,42,.12),0 4px 12px -2px rgba(15,23,42,.05)}
 #loginScreen .card-top-accent{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 50%,#4f46e5 100%)}
 
 #loginScreen .login-lock{display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;margin:0 auto 12px;border:1px solid #cfe1f7;border-radius:13px;background:#eaf3ff;box-shadow:0 4px 12px rgba(23,96,173,.1)}
@@ -1493,7 +1493,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* Wave 4 ditampilkan memenuhi kanvas halaman login */
 #loginScreen .login-wave-divider{
   position:absolute;
-  z-index:25;
+  z-index:2;
   top:0;
   left:150px;
   width:100%;
