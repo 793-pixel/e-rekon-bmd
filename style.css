@@ -501,8 +501,8 @@ button,.btn,.nav{touch-action:manipulation}
 
 /* Header desktop: turunkan isi 20px tanpa menggeser bingkai header. */
 @media screen and (min-width:761px){
-  body.erekon-authenticated .bar > .bar-left,
-  body.erekon-authenticated .bar > .bar-actions{transform:translateY(20px)}
+  body .bar > .bar-left,
+  body .bar > .bar-actions{transform:translateY(20px)}
 }
 
 /* Menu akun ringkas pada sudut kanan header */
@@ -985,13 +985,13 @@ button,.btn,.nav{touch-action:manipulation}
 
 /* Turunkan isi header HP 20px tanpa menggeser bingkai header. */
 @media screen and (max-width:760px){
-  body.erekon-authenticated .bar > .bar-left,
-  body.erekon-authenticated .bar > .bar-actions{transform:translateY(20px)}
+  body .bar > .bar-left,
+  body .bar > .bar-actions{transform:translateY(20px)}
 }
 
 /* HEADER MOBILE: judul, pemilih SKPD, notifikasi, dan akun dalam satu susunan. */
 @media screen and (max-width:760px){
-  body.erekon-authenticated .bar{
+  body .bar{
     position:sticky;
     top:0;
     z-index:30;
@@ -1004,7 +1004,7 @@ button,.btn,.nav{touch-action:manipulation}
     border-bottom:0;
     box-shadow:none;
   }
-  body.erekon-authenticated .bar-left{
+  body .bar-left{
     display:flex;
     flex-wrap:wrap;
     align-items:center;
@@ -1014,7 +1014,7 @@ button,.btn,.nav{touch-action:manipulation}
     margin:0;
     padding-right:0;
   }
-  body.erekon-authenticated .bar-left>.menu-toggle{
+  body .bar-left>.menu-toggle{
     display:grid;
     place-items:center;
     flex:0 0 38px;
@@ -1028,16 +1028,16 @@ button,.btn,.nav{touch-action:manipulation}
     padding:0;
     border-radius:11px;
   }
-  body.erekon-authenticated .bar-left>.menu-toggle:hover{background:#edf5ff;border-color:#9fc5ed}
-  body.erekon-authenticated .bar-left>.menu-toggle img{width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;flex:0 0 25px}
-  body.erekon-authenticated .bar-left>div:first-of-type{
+  body .bar-left>.menu-toggle:hover{background:#edf5ff;border-color:#9fc5ed}
+  body .bar-left>.menu-toggle img{width:25px;height:25px;max-width:25px;max-height:25px;object-fit:contain;flex:0 0 25px}
+  body .bar-left>div:first-of-type{
     flex:1 1 calc(100% - 52px);
     width:auto;
     min-width:0;
     max-width:100%;
     margin:0;
   }
-  body.erekon-authenticated .bar-left>div:first-of-type strong{
+  body .bar-left>div:first-of-type strong{
     display:block;
     font-size:14px;
     line-height:1.35;
@@ -1045,12 +1045,12 @@ button,.btn,.nav{touch-action:manipulation}
     white-space:normal;
     overflow-wrap:anywhere;
   }
-  body.erekon-authenticated .active-skpd-control label{
+  body .active-skpd-control label{
     font-size:9px;
     letter-spacing:.7px;
     line-height:1.2;
   }
-  body.erekon-authenticated .active-skpd-control select{
+  body .active-skpd-control select{
     display:block;
     width:100%;
     min-width:0;
@@ -1060,7 +1060,7 @@ button,.btn,.nav{touch-action:manipulation}
     font-size:12px;
     border-radius:9px;
   }
-  body.erekon-authenticated .bar-actions{
+  body .bar-actions{
     position:absolute;
     top:12px;
     right:12px;
@@ -1075,10 +1075,10 @@ button,.btn,.nav{touch-action:manipulation}
     gap:6px;
     z-index:20;
   }
-  body.erekon-authenticated .bar-actions>button.btn:not(#cloudSaveRetry),
-  body.erekon-authenticated .bar-actions .cloud-save-status{display:none}
-  body.erekon-authenticated .bar-actions .notification-wrap,
-  body.erekon-authenticated .bar-actions .account-menu-wrap{
+  body .bar-actions>button.btn:not(#cloudSaveRetry),
+  body .bar-actions .cloud-save-status{display:none}
+  body .bar-actions .notification-wrap,
+  body .bar-actions .account-menu-wrap{
     display:inline-flex;
     flex:0 0 36px;
     width:36px;
@@ -1086,35 +1086,35 @@ button,.btn,.nav{touch-action:manipulation}
     align-items:center;
     justify-content:center;
   }
-  body.erekon-authenticated .bar-actions .notification-toggle,
-  body.erekon-authenticated .bar-actions .account-menu-toggle{
+  body .bar-actions .notification-toggle,
+  body .bar-actions .account-menu-toggle{
     display:grid;
     width:34px;
     height:34px;
     place-items:center;
   }
-  body.erekon-authenticated .bar-actions .notification-panel{right:-42px;top:calc(100% + 8px)}
-  body.erekon-authenticated .bar-actions .account-menu{right:0;top:calc(100% + 8px)}
+  body .bar-actions .notification-panel{right:-42px;top:calc(100% + 8px)}
+  body .bar-actions .account-menu{right:0;top:calc(100% + 8px)}
 }
 @media screen and (max-width:380px){
-  body.erekon-authenticated .bar{padding:10px 96px 32px 11px}
-  body.erekon-authenticated .bar-left>div:first-of-type strong{font-size:13px}
-  body.erekon-authenticated .bar-actions{right:9px;gap:3px}
-  body.erekon-authenticated .bar-actions .notification-wrap,
-  body.erekon-authenticated .bar-actions .account-menu-wrap{flex-basis:34px;width:34px}
-  body.erekon-authenticated .bar-actions .notification-toggle,
-  body.erekon-authenticated .bar-actions .account-menu-toggle{width:32px;height:32px}
+  body .bar{padding:10px 96px 32px 11px}
+  body .bar-left>div:first-of-type strong{font-size:13px}
+  body .bar-actions{right:9px;gap:3px}
+  body .bar-actions .notification-wrap,
+  body .bar-actions .account-menu-wrap{flex-basis:34px;width:34px}
+  body .bar-actions .notification-toggle,
+  body .bar-actions .account-menu-toggle{width:32px;height:32px}
 }
 
 
 /* PEMILIH SKPD: satu aturan dasar, satu penyesuaian mobile. */
-body.erekon-authenticated .skpd-toolbar{
+body .skpd-toolbar{
   display:flex;
   align-items:center;
   width:100%;
   box-sizing:border-box;
 }
-body.erekon-authenticated .skpd-toolbar .active-skpd-control{
+body .skpd-toolbar .active-skpd-control{
   display:flex;
   flex:0 1 auto;
   flex-direction:row;
@@ -1126,8 +1126,8 @@ body.erekon-authenticated .skpd-toolbar .active-skpd-control{
   margin:0;
   padding:0;
 }
-body.erekon-authenticated .skpd-toolbar .active-skpd-control label{display:none}
-body.erekon-authenticated .skpd-toolbar .active-skpd-control select{
+body .skpd-toolbar .active-skpd-control label{display:none}
+body .skpd-toolbar .active-skpd-control select{
   display:block;
   flex:0 1 360px;
   width:min(360px,65vw);
@@ -1136,13 +1136,13 @@ body.erekon-authenticated .skpd-toolbar .active-skpd-control select{
   height:38px;
   box-sizing:border-box;
 }
-body.erekon-authenticated .skpd-nav-buttons{
+body .skpd-nav-buttons{
   display:inline-flex;
   flex:0 0 auto;
   align-items:center;
   gap:5px;
 }
-body.erekon-authenticated .skpd-nav-buttons button{
+body .skpd-nav-buttons button{
   display:grid;
   place-items:center;
   width:38px;
@@ -1158,26 +1158,26 @@ body.erekon-authenticated .skpd-nav-buttons button{
   cursor:pointer;
   box-shadow:0 1px 3px #17385b12;
 }
-body.erekon-authenticated .skpd-nav-buttons button:hover:not(:disabled){
+body .skpd-nav-buttons button:hover:not(:disabled){
   background:#eaf3ff;
   border-color:#8db8e5;
 }
-body.erekon-authenticated .skpd-nav-buttons button:disabled{
+body .skpd-nav-buttons button:disabled{
   opacity:.35;
   cursor:not-allowed;
   background:#f1f4f8;
 }
 @media(max-width:760px){
-  body.erekon-authenticated .skpd-toolbar .active-skpd-control{width:100%;gap:7px}
-  body.erekon-authenticated .skpd-toolbar .active-skpd-control select{
+  body .skpd-toolbar .active-skpd-control{width:100%;gap:7px}
+  body .skpd-toolbar .active-skpd-control select{
     flex:1 1 auto;
     width:1%;
     min-width:0;
     max-width:none;
     height:40px;
   }
-  body.erekon-authenticated .skpd-nav-buttons{gap:5px}
-  body.erekon-authenticated .skpd-nav-buttons button{width:36px;height:40px}
+  body .skpd-nav-buttons{gap:5px}
+  body .skpd-nav-buttons button{width:36px;height:40px}
 }
 
 /* DASHBOARD: margin dan jarak seluruh kartu/kolom dibuat konsisten. */
@@ -1210,18 +1210,18 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 /* Dashboard HP: geser baris SKPD aktif dan konten di bawahnya 25px. */
 @media screen and (max-width:760px){
-  body.erekon-authenticated:has(#app > .hero) .skpd-toolbar{margin-top:25px}
+  body:has(#app > .hero) .skpd-toolbar{margin-top:25px}
 }
 
 /* GUTTER KONTEN: header desktop, pemilih SKPD, dan area kerja sejajar. */
 @media screen and (min-width:761px){
-  body.erekon-authenticated .bar{padding-left:24px;padding-right:24px}
-  body.erekon-authenticated .skpd-toolbar{padding:10px 24px 0;margin:0}
-  body.erekon-authenticated .main>.box{padding:14px 24px 38px;margin:0;box-sizing:border-box}
+  body .bar{padding-left:24px;padding-right:24px}
+  body .skpd-toolbar{padding:10px 24px 0;margin:0}
+  body .main>.box{padding:14px 24px 38px;margin:0;box-sizing:border-box}
 }
 @media screen and (max-width:760px){
-  body.erekon-authenticated .skpd-toolbar{padding:8px 13px 0}
-  body.erekon-authenticated .main>.box{padding:10px 13px 22px}
+  body .skpd-toolbar{padding:8px 13px 0}
+  body .main>.box{padding:10px 13px 22px}
 }
 
 
@@ -1263,8 +1263,8 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 /* DASHBOARD HP: satu sumber aturan tinggi halaman dan jarak antarkomponen. */
 @media screen and (max-width:760px){
   body{min-height:100dvh;padding-bottom:68px}
-  body.erekon-authenticated .main{min-height:0}
-  body.erekon-authenticated .main > .box{padding:14px 13px 18px}
+  body .main{min-height:0}
+  body .main > .box{padding:14px 13px 18px}
   #app:has(> .hero) > .hero{
     min-height:104px;
     padding:10px 12px 14px;
