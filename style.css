@@ -1000,7 +1000,7 @@ button,.btn,.nav{touch-action:manipulation}
     align-items:stretch;
     gap:11px;
     padding:12px 108px 13px 13px;
-    background:transparent;
+    background:#fff;
     border-bottom:0;
     box-shadow:none;
   }
