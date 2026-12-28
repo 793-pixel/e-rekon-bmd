@@ -32,7 +32,7 @@ const { PDFDocument } = require("pdf-lib");
     process.stdout.write("Final URL: " + finalUrl + "; document type: " + documentType + "; navigation response type: " + responseHeaders["content-type"] + "\n");
     assert.ok(finalUrl.startsWith("https://793-pixel.github.io/e-rekon-bmd/"), "visual smoke should use the isolated GitHub Pages preview branch");
     assert.equal(documentType, "text/html", "browser document must be parsed as HTML");
-    assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
+    assert.match(await page.title(), /Sikayangan V\.1/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
     await page.locator("#loginRegisterLink a").click();
