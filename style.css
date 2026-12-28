@@ -1197,13 +1197,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   min-width:0;
   margin:0;
 }
-@media(max-width:760px){
-  #app:has(> .hero) > .hero { margin-bottom:10px; }
-  #app:has(> .hero) > .kpi-grid { gap:10px; margin-bottom:10px; }
-  #app:has(> .hero) > .dash-grid,
-  #app:has(> .hero) > .dash-lower { gap:10px; margin:0; }
-  #app:has(> .hero) > .dash-lower { margin-top:10px; }
-}
+/* Jarak dashboard HP dikendalikan satu blok khusus di bawah. */
 
 /* GUTTER KONTEN: header desktop, pemilih SKPD, dan area kerja sejajar. */
 @media screen and (min-width:761px){
@@ -1252,17 +1246,29 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #app:has(> .hero) > .hero .hero-tag{font-size:11px}
 }
 
-/* PENATAAN DASHBOARD HP: cegah isi header bertumpuk dengan hero dan seimbangkan ruang atas. */
+/* DASHBOARD HP: satu sumber aturan tinggi halaman dan jarak antarkomponen. */
 @media screen and (max-width:760px){
-  body.erekon-authenticated .main > .box{padding-top:14px}
+  body{min-height:100dvh;padding-bottom:68px}
+  body.erekon-authenticated .main{min-height:0}
+  body.erekon-authenticated .main > .box{padding:14px 13px 18px}
   #app:has(> .hero) > .hero{
     min-height:104px;
     padding:10px 12px 14px;
-    margin-bottom:12px;
+    margin:0 0 12px;
   }
-  #app:has(> .hero) > .kpi-grid{gap:12px;margin-bottom:12px}
-  #app:has(> .hero) > .dash-grid{gap:12px}
-  #app:has(> .hero) > .dash-lower{gap:12px;margin-top:12px}
+  #app:has(> .hero) > .kpi-grid{
+    gap:12px;
+    margin:0 0 12px;
+  }
+  #app:has(> .hero) > .dash-grid,
+  #app:has(> .hero) > .dash-lower{
+    gap:12px;
+    margin:0;
+    align-items:stretch;
+  }
+  #app:has(> .hero) > .dash-lower{margin-top:12px}
+  #app:has(> .hero) > .dash-grid > .card,
+  #app:has(> .hero) > .dash-lower > .card{margin:0;min-width:0}
 }
 
 /* HALAMAN VERIFIKASI: KARTU TETAP, HANYA TABEL YANG DIGESER */
