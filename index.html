@@ -662,7 +662,7 @@
     // Restore the authenticated session after a refresh or Android PWA relaunch.
     if(token){
       form.querySelector('button[type="submit"]').disabled=true;
-      say('Memulihkan sesi login...');
+      document.documentElement.classList.add('erekon-session-restoring');
       call('apiKeepAlive',[token],function(result){
         if(result&&result.ok&&result.user){loadData(result.user);}
         else{finishSessionRestore();token=null;clearStoredToken();say('Sesi tidak berlaku. Silakan login kembali.');}
