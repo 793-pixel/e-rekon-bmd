@@ -2322,7 +2322,7 @@ window.muatNamaOperatorDiizinkan=function(){
     if(!items||!items.length){el.innerHTML='<p style="color:#64748b;font-size:12px">Belum ada nama Operator yang diizinkan.</p>';return;}
     el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama Lengkap</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>'+(items||[]).map(function(item){
       var id=/^[0-9a-f-]{36}$/i.test(String(item.id||''))?String(item.id):'';
-      var status=item.alreadyRegistered?'Sudah memiliki akun':(item.active?'Siap mendaftar':'Dinonaktifkan');
+      var status=item.alreadyRegistered?(item.active?'Sudah memiliki akun':'Akun dinonaktifkan'): (item.active?'Siap mendaftar':'Dinonaktifkan');
       var action=!item.alreadyRegistered&&id?'<button class="btn" onclick="ubahStatusNamaOperator(&quot;'+id+'&quot;,'+(!item.active)+')">'+(item.active?'Nonaktifkan':'Aktifkan')+'</button> <button class="btn btn-er" onclick="hapusNamaOperatorDiizinkan(&quot;'+id+'&quot;)">Hapus</button>':'—';
       return '<tr><td>'+escapeHtmlApp(item.fullName)+'</td><td>'+status+'</td><td>'+action+'</td></tr>';
     }).join('')+'</tbody></table></div>';
