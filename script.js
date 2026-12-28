@@ -2284,7 +2284,34 @@ window.importMasterSkpdExcel = function(ev) {
 
 function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function adminCall(name,args,success){if(!window.EREKON_ADMIN_CALL){alert('Sesi administrator belum siap.');return;}window.EREKON_ADMIN_CALL(name,args,success,function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});}
-function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Daftar Nama Operator yang Diizinkan</h2></div><div class="g2"><div class="fg"><label>Nama lengkap sesuai data resmi</label><input id="eligibleOperatorName" maxlength="100" placeholder="Masukkan nama lengkap Operator"></div><div class="fg" style="display:flex;align-items:end"><button class="btn btn-p" onclick="tambahNamaOperatorDiizinkan()">Tambahkan Nama</button></div></div><p style="font-size:11px;color:#64748b">Nama yang dimasukkan di sini menjadi syarat pendaftaran akun Operator. Satu nama hanya dapat digunakan untuk satu akun.</p><div id="daftarNamaOperatorDiizinkan">Memuat daftar nama...</div></div><div class="card"><div class="ch"><h2>Persetujuan Akun Operator</h2><button class="btn" onclick="muatPermohonanOperator()">Muat Ulang</button></div><div id="permohonanOperator">Memuat permohonan...</div></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Daftar Nama Operator yang Diizinkan</h2></div><div class="g2"><div class="fg"><label>Nama lengkap sesuai data resmi</label><input id="eligibleOperatorName" maxlength="100" placeholder="Masukkan nama lengkap Operator"></div><div class="fg" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="tambahNamaOperatorDiizinkan()">Tambahkan Nama</button><label class="btn btn-ok" style="cursor:pointer">Impor Nama dari Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="imporNamaOperatorExcel(event)"></label></div></div><p style="font-size:11px;color:#64748b">Impor Excel (.xlsx/.xls) atau CSV. Letakkan nama lengkap pada kolom pertama, satu nama per baris. Nama yang sudah terdaftar akan dilewati.</p><div id="daftarNamaOperatorDiizinkan">Memuat daftar nama...</div></div><div class="card"><div class="ch"><h2>Persetujuan Akun Operator</h2><button class="btn" onclick="muatPermohonanOperator()">Muat Ulang</button></div><div id="permohonanOperator">Memuat permohonan...</div></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+window.imporNamaOperatorExcel=function(event){
+  var file=event.target.files&&event.target.files[0];if(!file)return;
+  var input=event.target;input.value='';
+  if(typeof XLSX==='undefined'){alert('Komponen pembaca Excel belum termuat.');return;}
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var workbook=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      var sheet=workbook.Sheets[workbook.SheetNames[0]];
+      var rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+      if(!rows.length){alert('File tidak berisi data.');return;}
+      var first=String((rows[0]||[])[0]||'').trim().toLowerCase();
+      var start=['nama','nama lengkap','nama operator','nama lengkap operator'].includes(first)?1:0;
+      var names=rows.slice(start).map(function(row){return String((row||[])[0]||'').trim().replace(/\s+/g,' ');}).filter(Boolean);
+      if(!names.length){alert('Kolom pertama belum berisi nama Operator.');return;}
+      if(names.length>500){alert('Maksimal 500 nama dalam satu kali impor.');return;}
+      if(!confirm('Ditemukan '+names.length+' nama. Lanjutkan impor?'))return;
+      adminCall('apiAdminBulkAddEligibleOperatorNames',[names],function(result){
+        var imported=Number(result&&result.imported)||0,skipped=Number(result&&result.skipped)||0;
+        alert('Impor selesai.\nNama baru ditambahkan: '+imported+'\nNama dilewati (sudah ada/duplikat): '+skipped);
+        muatNamaOperatorDiizinkan();
+      });
+    }catch(err){alert('File gagal dibaca: '+(err&&err.message||'format tidak sesuai'));}
+  };
+  reader.onerror=function(){alert('File gagal dibaca.');};
+  reader.readAsArrayBuffer(file);
+};
 window.muatNamaOperatorDiizinkan=function(){
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;
   adminCall('apiAdminListEligibleOperatorNames',[],function(items){
