@@ -1740,3 +1740,46 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
  #loginScreen .operator-register-view .login-input-wrap input{height:39px;min-height:39px}
  #loginScreen .operator-register-view .login-subtitle{margin:4px 0 10px}
 }
+
+
+/* Perapian khusus form pendaftaran pada HP portrait.
+   Form login dan seluruh tampilan desktop tetap menggunakan ukuran semula. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-floating-card:has(.operator-register-view:not([hidden])){
+    padding:20px 18px 16px !important;
+  }
+  #loginScreen .operator-register-view .login-lock{
+    width:40px !important;height:40px !important;min-height:40px !important;
+    margin-bottom:4px !important;
+  }
+  #loginScreen .operator-register-view .login-lock img{
+    width:26px !important;height:26px !important;
+  }
+  #loginScreen .operator-register-view h2{
+    line-height:1.15 !important;
+  }
+  #loginScreen .operator-register-view .login-subtitle{
+    margin:3px 0 8px !important;
+  }
+  #loginScreen .operator-register-view .login-form label{
+    margin-bottom:3px !important;
+  }
+  #loginScreen .operator-register-view .login-input-wrap{
+    margin-bottom:6px !important;
+  }
+  #loginScreen .operator-register-view .login-input-wrap input{
+    height:37px !important;min-height:37px !important;
+  }
+  #loginScreen .operator-register-view .login-submit{
+    min-height:40px !important;height:40px !important;margin-top:4px !important;
+  }
+  #loginScreen .operator-register-view .login-message{
+    min-height:0 !important;margin:3px 0 0 !important;
+  }
+  #loginScreen .operator-register-view .login-register-back{
+    margin:8px 0 0 !important;
+  }
+  #loginScreen .login-panel:has(.operator-register-view:not([hidden])){
+    padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
