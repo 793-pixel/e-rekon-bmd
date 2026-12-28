@@ -523,31 +523,6 @@
         alert('Passkey Admin berhasil didaftarkan pada perangkat ini.');
       }catch(error){alert(error&&error.message||'Pendaftaran Passkey gagal.');}
     }
-    async function loginAdminPasskey(){
-      try{
-        if(unsafeContext)throw new Error('Buka aplikasi melalui tautan resmi Sikayangan pada tab browser langsung.');
-        if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.get)throw new Error('Perangkat atau browser ini belum mendukung Passkey.');
-        say('Menyiapkan autentikasi Admin...');
-        var result=await window.EREKON_API.passkey('authenticationOptions',{});
-        var options=result.options;var publicKey=Object.assign({},options);
-        publicKey.challenge=passkeyBase64UrlToBuffer(options.challenge);
-        if(options.allowCredentials)publicKey.allowCredentials=options.allowCredentials.map(function(item){return Object.assign({},item,{id:passkeyBase64UrlToBuffer(item.id)});});
-        var credential=await navigator.credentials.get({publicKey:publicKey});
-        if(!credential)throw new Error('Autentikasi Passkey dibatalkan.');
-        say('Memverifikasi identitas Admin...');
-        var verified=await window.EREKON_API.passkey('authenticationVerify',{challenge:options.challenge,credential:passkeyCredentialJSON(credential,false)});
-        if(!verified||!verified.ok||!verified.token||!verified.user||verified.user.role!=='admin')throw new Error('Verifikasi Admin gagal.');
-        token=verified.token;storeToken(token);loadData(verified.user);
-      }catch(error){say(error&&error.message||'Login Passkey gagal.');}
-    }
-    var roofLogin=document.querySelector('.login-lock');
-    if(roofLogin){
-      roofLogin.setAttribute('role','button');roofLogin.setAttribute('tabindex','0');
-      roofLogin.setAttribute('aria-label','Login Administrator dengan Passkey');roofLogin.title='Login Administrator dengan Passkey';
-      roofLogin.style.cursor='pointer';
-      roofLogin.addEventListener('click',loginAdminPasskey);
-      roofLogin.addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();loginAdminPasskey();}});
-    }
     function loadData(user){
       call('apiLoadApplicationData',[token],function(payload){
         var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
