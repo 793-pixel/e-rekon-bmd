@@ -983,6 +983,12 @@ button,.btn,.nav{touch-action:manipulation}
   #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta>div{min-height:94px}
 }
 
+/* Turunkan isi header HP 20px tanpa menggeser bingkai header. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar > .bar-left,
+  body.erekon-authenticated .bar > .bar-actions{transform:translateY(20px)}
+}
+
 /* HEADER MOBILE: judul, pemilih SKPD, notifikasi, dan akun dalam satu susunan. */
 @media screen and (max-width:760px){
   body.erekon-authenticated .bar{
