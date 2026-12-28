@@ -804,10 +804,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { data: user, error: lookupError } = await db.from("erekon_users")
         .select("id,username").eq("id", userId).eq("role", "operator").maybeSingle();
       if (lookupError || !user) fail("Akun operator tidak ditemukan.", 404);
-      const { error: sessionError } = await db.from("erekon_sessions").delete().eq("user_id", userId);
-      if (sessionError) fail("Sesi akun operator gagal dicabut. Akun belum dihapus.", 500);
-      const { error: deleteError } = await db.from("erekon_users").delete().eq("id", userId).eq("role", "operator");
-      if (deleteError) fail("Akun operator tidak dapat dihapus. Periksa keterkaitan data akun tersebut.", 409);
+      const { data: deleted, error: deleteError } = await db.rpc("erekon_delete_operator", { p_user_id: userId });
+      if (deleteError || !deleted) fail(deleteError?.message || "Akun Operator gagal dihapus. Tidak ada perubahan yang diterapkan.", 409);
       await audit(admin, "user_deleted", "users", "Menghapus akun operator: " + user.username);
       return { ok: true };
     }
