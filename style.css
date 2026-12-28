@@ -1206,8 +1206,12 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   body.erekon-authenticated .main>.box{padding:14px 24px 38px;margin:0;box-sizing:border-box}
 }
 @media screen and (max-width:760px){
-  body.erekon-authenticated .skpd-toolbar{padding:8px 13px 0}
+  body.erekon-authenticated .skpd-toolbar{padding:28px 13px 0}
   body.erekon-authenticated .main>.box{padding:10px 13px 22px}
+}
+/* Dashboard HP: turunkan baris pemilih SKPD beserta seluruh isi di bawahnya. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated:has(#app > .hero) .skpd-toolbar{padding-top:28px}
 }
 
 
