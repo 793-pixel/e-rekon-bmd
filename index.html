@@ -286,7 +286,7 @@
         if(!result||!result.ok){message.textContent=result&&result.message||'Permohonan gagal dikirim.';return;}
         operatorRegisterForm.reset();
         message.style.color='#15803d';
-        message.textContent=result.message||'Permohonan berhasil dikirim dan menunggu persetujuan Administrator.';
+        message.textContent='Pendaftaran berhasil! Akun Anda saat ini sedang menunggu persetujuan Administrator. Silakan hubungi Administrator agar pendaftaran akun Anda segera disetujui.';
       },function(error){
         button.disabled=false;button.textContent='AJUKAN PENDAFTARAN';
         message.textContent=error&&error.message||'Permohonan gagal dikirim. Periksa koneksi lalu coba kembali.';
