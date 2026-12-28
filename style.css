@@ -1206,6 +1206,11 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 }
 /* Jarak dashboard HP dikendalikan satu blok khusus di bawah. */
 
+/* Dashboard HP: geser baris SKPD aktif dan konten di bawahnya 25px. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated:has(#app > .hero) .skpd-toolbar{margin-top:25px}
+}
+
 /* GUTTER KONTEN: header desktop, pemilih SKPD, dan area kerja sejajar. */
 @media screen and (min-width:761px){
   body.erekon-authenticated .bar{padding-left:24px;padding-right:24px}
