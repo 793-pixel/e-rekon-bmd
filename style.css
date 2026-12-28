@@ -1783,3 +1783,35 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
     padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+
+/* Perbaikan khusus bagian bawah floating card LOGIN pada HP.
+   Pastikan panel mengikuti tinggi isi dan halaman dapat digulir sampai tepi bawah card. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen{
+    height:auto !important;
+    min-height:100dvh !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    align-items:flex-start !important;
+  }
+  #loginScreen .login-card{
+    height:auto !important;
+    min-height:100dvh !important;
+    grid-template-rows:460px max-content !important;
+    align-content:start !important;
+  }
+  #loginScreen .login-panel{
+    height:auto !important;
+    min-height:max-content !important;
+    flex:0 0 auto !important;
+    align-self:stretch !important;
+    overflow:visible !important;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #loginScreen .login-floating-card:has(#authForm:not([hidden])){
+    flex:0 0 auto !important;
+    margin-bottom:8px !important;
+    padding-bottom:22px !important;
+  }
+}
