@@ -35,6 +35,15 @@ const { PDFDocument } = require("pdf-lib");
     assert.match(await page.title(), /Dashboard & Identitas BMD V\.2/);
     await page.waitForSelector("#authForm", { state: "visible", timeout: 15000 });
     assert.equal(await page.locator("#loginScreen").isVisible(), true, "login screen should be visible");
+    await page.locator("#loginRegisterLink a").click();
+    assert.equal(await page.locator("#operatorRegisterView").isVisible(), true, "Operator registration view should open");
+    assert.equal(await page.locator("#operatorRegisterForm input").count(), 4, "registration must contain exactly four fields");
+    assert.equal(await page.locator("#operatorRegisterForm #registerFullName").count(), 1, "registration must request full name");
+    assert.equal(await page.locator("#operatorRegisterForm #registerUsername").count(), 1, "registration must request username");
+    assert.equal(await page.locator("#operatorRegisterForm #registerPassword").count(), 1, "registration must request password");
+    assert.equal(await page.locator("#operatorRegisterForm #registerPasswordConfirm").count(), 1, "registration must request password confirmation");
+    await page.locator("#operatorRegisterView .login-register-back a").click();
+    assert.equal(await page.locator("#authForm").isVisible(), true, "login form should return after registration view closes");
     await page.waitForTimeout(4000);
     const logoState = await page.evaluate(() => {
       const image = document.querySelector(".login-brand img");
