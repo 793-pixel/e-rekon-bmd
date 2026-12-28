@@ -2323,7 +2323,7 @@ window.muatNamaOperatorDiizinkan=function(){
     el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama Lengkap</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>'+(items||[]).map(function(item){
       var id=/^[0-9a-f-]{36}$/i.test(String(item.id||''))?String(item.id):'';
       var status=item.alreadyRegistered?'Sudah memiliki akun':(item.active?'Siap mendaftar':'Dinonaktifkan');
-      var action=!item.alreadyRegistered&&id?'<button class="btn" onclick="ubahStatusNamaOperator(&quot;'+id+'&quot;,'+(!item.active)+')">'+(item.active?'Nonaktifkan':'Aktifkan')+'</button>':'—';
+      var action=!item.alreadyRegistered&&id?'<button class="btn" onclick="ubahStatusNamaOperator(&quot;'+id+'&quot;,'+(!item.active)+')">'+(item.active?'Nonaktifkan':'Aktifkan')+'</button> <button class="btn btn-er" onclick="hapusNamaOperatorDiizinkan(&quot;'+id+'&quot;,&quot;'+escapeHtmlApp(item.fullName).replace(/&quot;/g,'&amp;quot;')+'&quot;)">Hapus</button>':'—';
       return '<tr><td>'+escapeHtmlApp(item.fullName)+'</td><td>'+status+'</td><td>'+action+'</td></tr>';
     }).join('')+'</tbody></table></div>';
   });
@@ -2336,6 +2336,10 @@ window.tambahNamaOperatorDiizinkan=function(){
 window.ubahStatusNamaOperator=function(id,active){
   if(!confirm(active?'Aktifkan kembali nama ini untuk pendaftaran?':'Nonaktifkan nama ini dari pendaftaran?'))return;
   adminCall('apiAdminSetEligibleOperatorNameActive',[id,active],function(){muatNamaOperatorDiizinkan();});
+};
+window.hapusNamaOperatorDiizinkan=function(id,nama){
+  if(!confirm('Hapus nama "'+nama+'" dari daftar nama yang diizinkan? Tindakan ini tidak dapat dibatalkan.'))return;
+  adminCall('apiAdminDeleteEligibleOperatorName',[id],function(){muatNamaOperatorDiizinkan();});
 };
 window.muatPermohonanOperator=function(){
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;
