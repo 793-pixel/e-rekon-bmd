@@ -499,8 +499,9 @@ button,.btn,.nav{touch-action:manipulation}
 }
 
 
-/* Turunkan header aplikasi 20px tanpa mengubah jarak header ke hero. */
-body.erekon-authenticated .bar{margin-top:20px}
+/* Turunkan isi header 20px; bingkai header dan jarak ke hero tetap. */
+body.erekon-authenticated .bar > .bar-left,
+body.erekon-authenticated .bar > .bar-actions{transform:translateY(20px)}
 
 /* Menu akun ringkas pada sudut kanan header */
 .bar-actions{display:flex;align-items:center;gap:8px;min-width:0}
