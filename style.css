@@ -499,6 +499,9 @@ button,.btn,.nav{touch-action:manipulation}
 }
 
 
+/* Turunkan header aplikasi 20px tanpa mengubah jarak header ke hero. */
+body.erekon-authenticated .bar{margin-top:20px}
+
 /* Menu akun ringkas pada sudut kanan header */
 .bar-actions{display:flex;align-items:center;gap:8px;min-width:0}
 .cloud-save-status{font-size:10px;color:#64748b;margin-right:2px;white-space:nowrap}
@@ -1173,7 +1176,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   width:100%;
   min-width:0;
 }
-#app:has(> .hero) > .hero { margin-top:10px; margin-bottom:14px; }
+#app:has(> .hero) > .hero { margin-top:0; margin-bottom:14px; }
 #app:has(> .hero) > .kpi-grid {
   gap:14px;
   margin:0 0 14px;
