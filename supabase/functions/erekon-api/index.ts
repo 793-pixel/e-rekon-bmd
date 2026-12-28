@@ -108,6 +108,9 @@ function validatePassword(value: unknown): asserts value is string {
     fail("Password minimal 12 karakter dan maksimal 256 karakter.");
   }
 }
+function normalizeFullName(value: string): string {
+  return value.trim().replace(/\\s+/g, " ").toLocaleLowerCase("id-ID");
+}
 function validateIdentity(name: unknown, username: unknown) {
   if (typeof name !== "string" || !name.trim() || name.trim().length > 100) fail("Nama pengguna wajib diisi (maksimal 100 karakter).");
   if (typeof username !== "string" || !/^[a-z0-9._-]{4,40}$/i.test(username.trim())) {
@@ -120,7 +123,7 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
-async function handle(action: string, input: Record<string, unknown>, clientIpKey = "") {
+async function handle(action: string, input: Record<string, unknown>, clientIpKey = "", registrationIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
     case "login": {
@@ -578,6 +581,128 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(admin, "simda_cleared", "simda", "Administrator menghapus seluruh data Saldo Akhir SIMDA");
       return { ok: true, revision: Number(updated.revision), rows: identityRows };
     }
+    case "operatorRegister": {
+      const displayName = typeof input.displayName === "string" ? input.displayName.trim().replace(/\\s+/g, " ") : "";
+      const username = typeof input.username === "string" ? input.username.trim().toLowerCase() : "";
+      const password = typeof input.password === "string" ? input.password : "";
+      const registrationFailure = async () => {
+        if (registrationIpKey) await db.rpc("erekon_operator_registration_ip_failure", { p_ip_key: registrationIpKey });
+      };
+      validateIdentity(displayName, username);
+      validatePassword(password);
+      if (registrationIpKey) {
+        const { data: throttle, error: throttleError } = await db.rpc("erekon_operator_registration_ip_check", { p_ip_key: registrationIpKey });
+        if (throttleError) fail("Layanan pendaftaran sementara tidak tersedia. Coba kembali.", 503);
+        if (throttle?.blocked) fail("Terlalu banyak percobaan pendaftaran. Coba kembali setelah 15 menit.", 429);
+      }
+      const normalizedName = normalizeFullName(displayName);
+      const { data: eligible, error: eligibleError } = await db.from("erekon_operator_eligible_names")
+        .select("id,full_name,normalized_name,active,claimed_by")
+        .eq("normalized_name", normalizedName).eq("active", true).maybeSingle();
+      if (eligibleError) fail("Layanan pendaftaran sementara tidak tersedia.", 503);
+      if (!eligible || eligible.claimed_by) {
+        await registrationFailure();
+        fail("Nama lengkap tidak terdaftar atau sudah digunakan. Hubungi Administrator.", 403);
+      }
+      const { data: existingUser, error: existingUserError } = await db.from("erekon_users")
+        .select("id").eq("username", username).maybeSingle();
+      if (existingUserError) fail("Layanan pendaftaran sementara tidak tersedia.", 503);
+      if (existingUser) {
+        await registrationFailure();
+        fail("Username sudah digunakan. Silakan pilih username lain.", 409);
+      }
+      const { data: existingNameUser, error: existingNameError } = await db.from("erekon_users")
+        .select("id").eq("role", "operator").ilike("display_name", eligible.full_name).maybeSingle();
+      if (existingNameError) fail("Layanan pendaftaran sementara tidak tersedia.", 503);
+      if (existingNameUser) {
+        await registrationFailure();
+        fail("Nama ini sudah memiliki akun Operator. Hubungi Administrator.", 409);
+      }
+      const fields = await newPasswordFields(password);
+      const { error: insertError } = await db.from("erekon_operator_registration_requests").insert({
+        eligible_name_id: eligible.id, full_name: eligible.full_name, username,
+        ...fields, status: "pending",
+      });
+      if (insertError) {
+        await registrationFailure();
+        fail(insertError.code === "23505"
+          ? "Nama atau username sudah memiliki permohonan. Hubungi Administrator."
+          : "Permohonan pendaftaran gagal disimpan. Coba kembali.", insertError.code === "23505" ? 409 : 500);
+      }
+      await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
+      return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
+    }
+    case "adminListEligibleOperatorNames": {
+      await requireAdmin(token);
+      const { data, error } = await db.from("erekon_operator_eligible_names")
+        .select("id,full_name,active,claimed_by,claimed_at,created_at")
+        .order("created_at", { ascending: true });
+      if (error) fail("Daftar nama Operator gagal dimuat.", 500);
+      return (data || []).map((row) => ({
+        id: row.id, fullName: row.full_name, active: row.active,
+        alreadyRegistered: !!row.claimed_by, createdAt: row.created_at,
+      }));
+    }
+    case "adminAddEligibleOperatorName": {
+      const { user: admin } = await requireAdmin(token);
+      const fullName = typeof input.fullName === "string" ? input.fullName.trim().replace(/\\s+/g, " ") : "";
+      if (!fullName || fullName.length > 100) fail("Nama lengkap wajib diisi (maksimal 100 karakter).");
+      const normalizedName = normalizeFullName(fullName);
+      const { data, error } = await db.from("erekon_operator_eligible_names").insert({
+        full_name: fullName, normalized_name: normalizedName, created_by: admin.id,
+      }).select("id,full_name,active,created_at").single();
+      if (error) fail(error.code === "23505" ? "Nama tersebut sudah ada dalam daftar." : "Nama Operator gagal ditambahkan.", error.code === "23505" ? 409 : 500);
+      await audit(admin, "operator_eligible_name_added", "users", "Menambahkan nama yang diizinkan: " + fullName);
+      return { ok: true, item: { id: data.id, fullName: data.full_name, active: data.active, alreadyRegistered: false, createdAt: data.created_at } };
+    }
+    case "adminSetEligibleOperatorNameActive": {
+      const { user: admin } = await requireAdmin(token);
+      const id = String(input.id || "");
+      const active = input.active === true;
+      const { data, error } = await db.from("erekon_operator_eligible_names").update({ active })
+        .eq("id", id).is("claimed_by", null)
+        .select("id,full_name,active").maybeSingle();
+      if (error || !data) fail("Nama tidak ditemukan atau sudah digunakan oleh akun Operator.", 409);
+      await audit(admin, active ? "operator_eligible_name_activated" : "operator_eligible_name_deactivated", "users", data.full_name);
+      return { ok: true };
+    }
+    case "adminListOperatorRegistrationRequests": {
+      await requireAdmin(token);
+      const status = String(input.status || "pending");
+      if (!["pending", "approved", "rejected", "all"].includes(status)) fail("Filter status tidak valid.");
+      let query = db.from("erekon_operator_registration_requests")
+        .select("id,full_name,username,status,created_at,reviewed_at,rejection_reason")
+        .order("created_at", { ascending: false }).limit(100);
+      if (status !== "all") query = query.eq("status", status);
+      const { data, error } = await query;
+      if (error) fail("Daftar permohonan Operator gagal dimuat.", 500);
+      return (data || []).map((row) => ({
+        id: row.id, fullName: row.full_name, username: row.username,
+        status: row.status, createdAt: row.created_at,
+        reviewedAt: row.reviewed_at, rejectionReason: row.rejection_reason,
+      }));
+    }
+    case "adminReviewOperatorRegistration": {
+      const { user: admin } = await requireAdmin(token);
+      const requestId = String(input.requestId || "");
+      const decision = String(input.decision || "");
+      if (!requestId || !["approve", "reject"].includes(decision)) fail("Keputusan permohonan tidak valid.");
+      if (decision === "approve") {
+        const { data, error } = await db.rpc("erekon_approve_operator_registration", {
+          p_request_id: requestId, p_admin_id: admin.id,
+        });
+        if (error) fail(error.message || "Persetujuan akun gagal diproses.", 409);
+        await audit(admin, "operator_registration_approved", "users", "Menyetujui akun Operator: " + String(data?.username || ""));
+        return { ok: true, user: { username: data.username, displayName: data.displayName } };
+      }
+      const reason = typeof input.reason === "string" ? input.reason.trim().slice(0, 250) : "";
+      const { error } = await db.rpc("erekon_reject_operator_registration", {
+        p_request_id: requestId, p_admin_id: admin.id, p_reason: reason || null,
+      });
+      if (error) fail(error.message || "Penolakan permohonan gagal diproses.", 409);
+      await audit(admin, "operator_registration_rejected", "users", "Menolak permohonan akun Operator: " + requestId);
+      return { ok: true };
+    }
     case "adminListUsers": {
       await requireAdmin(token);
       const { data, error } = await db.from("erekon_users")
@@ -691,7 +816,8 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
     const ipAddress = trustedClientIp(req.headers);
     const clientIpKey = ipAddress ? await keyedIpHash("erekon-login-ip:" + ipAddress) : "";
-    const result = await handle(body.action, body, clientIpKey);
+    const registrationIpKey = ipAddress ? await keyedIpHash("erekon-registration-ip:" + ipAddress) : "";
+    const result = await handle(body.action, body, clientIpKey, registrationIpKey);
     return response(result, 200, origin);
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500;
