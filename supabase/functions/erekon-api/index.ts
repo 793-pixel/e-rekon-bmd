@@ -109,7 +109,7 @@ function validatePassword(value: unknown): asserts value is string {
   }
 }
 function normalizeFullName(value: string): string {
-  return value.trim().replace(/\\s+/g, " ").toLocaleLowerCase("id-ID");
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("id-ID");
 }
 function validateIdentity(name: unknown, username: unknown) {
   if (typeof name !== "string" || !name.trim() || name.trim().length > 100) fail("Nama pengguna wajib diisi (maksimal 100 karakter).");
@@ -582,7 +582,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       return { ok: true, revision: Number(updated.revision), rows: identityRows };
     }
     case "operatorRegister": {
-      const displayName = typeof input.displayName === "string" ? input.displayName.trim().replace(/\\s+/g, " ") : "";
+      const displayName = typeof input.displayName === "string" ? input.displayName.trim().replace(/\s+/g, " ") : "";
       const username = typeof input.username === "string" ? input.username.trim().toLowerCase() : "";
       const password = typeof input.password === "string" ? input.password : "";
       const registrationFailure = async () => {
@@ -645,7 +645,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
     }
     case "adminAddEligibleOperatorName": {
       const { user: admin } = await requireAdmin(token);
-      const fullName = typeof input.fullName === "string" ? input.fullName.trim().replace(/\\s+/g, " ") : "";
+      const fullName = typeof input.fullName === "string" ? input.fullName.trim().replace(/\s+/g, " ") : "";
       if (!fullName || fullName.length > 100) fail("Nama lengkap wajib diisi (maksimal 100 karakter).");
       const normalizedName = normalizeFullName(fullName);
       const { data, error } = await db.from("erekon_operator_eligible_names").insert({
