@@ -643,6 +643,33 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         alreadyRegistered: !!row.claimed_by, createdAt: row.created_at,
       }));
     }
+    case "adminBulkAddEligibleOperatorNames": {
+      const { user: admin } = await requireAdmin(token);
+      const rawNames = Array.isArray(input.names) ? input.names : [];
+      if (!rawNames.length || rawNames.length > 500) fail("Impor harus berisi 1 sampai 500 nama Operator.");
+      const seen = new Set<string>();
+      const names: Array<{ full_name: string; normalized_name: string; created_by: string }> = [];
+      for (const raw of rawNames) {
+        if (typeof raw !== "string") continue;
+        const fullName = raw.trim().replace(/\s+/g, " ");
+        if (!fullName) continue;
+        if (fullName.length > 100) fail("Ada nama yang melebihi 100 karakter: " + fullName.slice(0, 40));
+        const normalizedName = normalizeFullName(fullName);
+        if (seen.has(normalizedName)) continue;
+        seen.add(normalizedName);
+        names.push({ full_name: fullName, normalized_name: normalizedName, created_by: admin.id });
+      }
+      if (!names.length) fail("Tidak ditemukan nama Operator pada file Excel.");
+      const { data, error } = await db.from("erekon_operator_eligible_names")
+        .upsert(names, { onConflict: "normalized_name", ignoreDuplicates: true })
+        .select("id");
+      if (error) fail("Impor nama Operator gagal disimpan.", 500);
+      const imported = data?.length || 0;
+      const skipped = names.length - imported;
+      await audit(admin, "operator_eligible_names_imported", "users",
+        "Impor nama Operator: " + imported + " ditambahkan, " + skipped + " dilewati.");
+      return { ok: true, imported, skipped, received: rawNames.length };
+    }
     case "adminAddEligibleOperatorName": {
       const { user: admin } = await requireAdmin(token);
       const fullName = typeof input.fullName === "string" ? input.fullName.trim().replace(/\s+/g, " ") : "";
