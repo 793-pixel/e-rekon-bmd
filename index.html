@@ -93,6 +93,25 @@
           <button class="login-submit" id="authSubmit" type="submit">MASUK</button><p class="login-message" id="authMessage" role="status" aria-live="polite"></p>
           <div class="login-signature"><span></span><b>Sikayangan V.1</b><span></span></div>
           </form>
+          <p class="login-register-link" id="loginRegisterLink">Belum punya akun? <a href="#" onclick="showOperatorRegistration(event)">Daftar di sini</a></p>
+          <section class="operator-register-view" id="operatorRegisterView" hidden>
+            <div class="login-lock" aria-hidden="true"><img src="./assets/bkad-browser-favicon.png?v=login-favicon-optical-20261225" alt=""></div>
+            <h2>Daftar Akun Operator</h2>
+            <p class="login-subtitle">Pendaftaran khusus staf Bidang Aset BKAD.</p>
+            <form class="login-form" id="operatorRegisterForm" novalidate>
+              <label for="registerFullName">Nama Lengkap</label>
+              <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">👤</span><input id="registerFullName" name="fullName" type="text" maxlength="100" autocomplete="name" placeholder="Masukkan nama lengkap" required></div>
+              <label for="registerUsername">Username</label>
+              <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">＠</span><input id="registerUsername" name="username" type="text" maxlength="40" autocomplete="username" placeholder="Buat username" required></div>
+              <label for="registerPassword">Password</label>
+              <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">🔒</span><input id="registerPassword" name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="Minimal 12 karakter" required></div>
+              <label for="registerPasswordConfirm">Konfirmasi Password</label>
+              <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">🔒</span><input id="registerPasswordConfirm" name="passwordConfirm" type="password" maxlength="256" autocomplete="new-password" placeholder="Ulangi password" required></div>
+              <button class="login-submit" type="submit">AJUKAN PENDAFTARAN</button>
+              <p class="login-message" id="registerMessage" role="status" aria-live="polite"></p>
+            </form>
+            <p class="login-register-back"><a href="#" onclick="showLoginForm(event)">← Kembali ke halaman login</a></p>
+          </section>
         </div>
       </section>
     </div>
@@ -215,9 +234,33 @@
   </style>
   <script>
   (function(){
+    window.showOperatorRegistration=function(event){
+      if(event)event.preventDefault();
+      var loginForm=document.getElementById('authForm'),link=document.getElementById('loginRegisterLink'),view=document.getElementById('operatorRegisterView');
+      if(loginForm)loginForm.hidden=true;if(link)link.hidden=true;if(view)view.hidden=false;
+      var title=document.querySelector('#loginScreen .login-panel h2');if(title)title.hidden=true;
+      var subtitle=document.querySelector('#loginScreen .login-panel>.login-floating-card>.login-subtitle');if(subtitle)subtitle.hidden=true;
+      var first=document.getElementById('registerFullName');if(first)first.focus();
+    };
+    window.showLoginForm=function(event){
+      if(event)event.preventDefault();
+      var loginForm=document.getElementById('authForm'),link=document.getElementById('loginRegisterLink'),view=document.getElementById('operatorRegisterView');
+      if(loginForm)loginForm.hidden=false;if(link)link.hidden=false;if(view)view.hidden=true;
+      var title=document.querySelector('#loginScreen .login-panel h2');if(title)title.hidden=false;
+      var subtitle=document.querySelector('#loginScreen .login-panel>.login-floating-card>.login-subtitle');if(subtitle)subtitle.hidden=false;
+      var user=document.getElementById('authUsername');if(user)user.focus();
+    };
     window.toggleLoginPassword=function(){
       var field=document.getElementById('authPassword');
       var forgot=document.getElementById('loginForgotPassword');if(forgot)forgot.addEventListener('click',function(event){event.preventDefault();var message=document.getElementById('authMessage');if(message)message.textContent='Silakan hubungi Administrator Bidang Aset BKAD untuk reset password.';});
+      var registerForm=document.getElementById('operatorRegisterForm');
+      if(registerForm)registerForm.addEventListener('submit',function(event){
+        event.preventDefault();
+        var p=document.getElementById('registerPassword').value,cp=document.getElementById('registerPasswordConfirm').value,msg=document.getElementById('registerMessage');
+        if(p.length<12){msg.textContent='Password minimal 12 karakter.';return;}
+        if(p!==cp){msg.textContent='Konfirmasi password belum sama.';return;}
+        msg.textContent='Tampilan formulir tahap 1 selesai. Pengiriman pendaftaran akan diaktifkan pada tahap berikutnya.';
+      });
       var button=document.querySelector('.password-toggle');
       if(!field||!button)return;
       var visible=field.type==='password';
