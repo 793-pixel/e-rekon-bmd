@@ -782,11 +782,20 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { user: admin } = await requireAdmin(token);
       const userId = String(input.userId || "");
       const active = input.active === true;
-      const { data: user, error } = await db.from("erekon_users").update({ active })
-        .eq("id", userId).eq("role", "operator").select("*").maybeSingle();
-      if (error || !user) fail("Akun operator tidak ditemukan.", 404);
-      if (!active) await db.from("erekon_sessions").delete().eq("user_id", userId);
-      await audit(admin, active ? "user_activated" : "user_deactivated", "users", user.username);
+      let user: Record<string, unknown> | null = null;
+      if (!active) {
+        const { data, error } = await db.rpc("erekon_deactivate_operator", { p_user_id: userId });
+        if (error || !data) fail("Akun Operator gagal dinonaktifkan. Tidak ada perubahan yang diterapkan.", 409);
+        user = data as Record<string, unknown>;
+      } else {
+        const { data, error } = await db.from("erekon_users").update({ active: true })
+          .eq("id", userId).eq("role", "operator")
+          .select("id,display_name,username,role,active,must_change_password,created_at,last_login_at").maybeSingle();
+        if (error || !data) fail("Akun operator tidak ditemukan.", 404);
+        user = data as Record<string, unknown>;
+      }
+      await audit(admin, active ? "user_activated" : "user_deactivated_departed", "users",
+        String(user.username || "") + (active ? "" : " — akun dinonaktifkan, sesi dicabut, dan nama pendaftaran ditutup"));
       return { ok: true, user: publicUser(user) };
     }
     case "adminDeleteOperator": {
