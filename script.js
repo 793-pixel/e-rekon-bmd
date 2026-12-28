@@ -737,7 +737,7 @@ function vDash() {
   AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var kib=AKUN.filter(function(a){return a.k.indexOf('kib_')===0;});
-  var kibHtml=kib.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm.replace(/ \(KIB [A-F]\)/,''))+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
+  var kibHtml=kib.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm.replace(/ \(KIB [A-F]\)/,''))+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
   var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var mv=months.map(function(m){return {m:m,t:0,k:0};});
   AKUN.forEach(function(a){rekaps[a.k].rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(!isNaN(d.getTime())){var month=d.getMonth();mv[month].t+=Number(x.t||0);mv[month].k+=Number(x.k||0);}}});});
