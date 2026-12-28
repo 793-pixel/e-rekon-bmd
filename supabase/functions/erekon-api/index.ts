@@ -693,6 +693,19 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(admin, active ? "operator_eligible_name_activated" : "operator_eligible_name_deactivated", "users", data.full_name);
       return { ok: true };
     }
+    case "adminDeleteEligibleOperatorName": {
+      const { user: admin } = await requireAdmin(token);
+      const id = String(input.id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(id)) fail("ID nama Operator tidak valid.");
+      const { data, error } = await db.from("erekon_operator_eligible_names").delete()
+        .eq("id", id).is("claimed_by", null)
+        .select("id,full_name").maybeSingle();
+      if (error?.code === "23503") fail("Nama masih terkait dengan permohonan pendaftaran. Selesaikan atau tolak permohonan tersebut terlebih dahulu.", 409);
+      if (error) fail("Nama Operator gagal dihapus.", 500);
+      if (!data) fail("Nama tidak ditemukan atau sudah digunakan oleh akun Operator.", 409);
+      await audit(admin, "operator_eligible_name_deleted", "users", "Menghapus nama yang diizinkan: " + data.full_name);
+      return { ok: true };
+    }
     case "adminListOperatorRegistrationRequests": {
       await requireAdmin(token);
       const status = String(input.status || "pending");
