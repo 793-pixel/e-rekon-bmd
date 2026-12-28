@@ -251,15 +251,6 @@
     };
     window.toggleLoginPassword=function(){
       var field=document.getElementById('authPassword');
-      var forgot=document.getElementById('loginForgotPassword');if(forgot)forgot.addEventListener('click',function(event){event.preventDefault();var message=document.getElementById('authMessage');if(message)message.textContent='Silakan hubungi Administrator Bidang Aset BKAD untuk reset password.';});
-      var registerForm=document.getElementById('operatorRegisterForm');
-      if(registerForm)registerForm.addEventListener('submit',function(event){
-        event.preventDefault();
-        var p=document.getElementById('registerPassword').value,cp=document.getElementById('registerPasswordConfirm').value,msg=document.getElementById('registerMessage');
-        if(p.length<12){msg.textContent='Password minimal 12 karakter.';return;}
-        if(p!==cp){msg.textContent='Konfirmasi password belum sama.';return;}
-        msg.textContent='Tampilan formulir tahap 1 selesai. Pengiriman pendaftaran akan diaktifkan pada tahap berikutnya.';
-      });
       var button=document.querySelector('.password-toggle');
       if(!field||!button)return;
       var visible=field.type==='password';
@@ -269,6 +260,38 @@
       button.title=visible?'Sembunyikan password':'Tampilkan password';
       field.focus();
     };
+    var forgotLink=document.getElementById('loginForgotPassword');
+    if(forgotLink)forgotLink.addEventListener('click',function(event){
+      event.preventDefault();
+      var message=document.getElementById('authMessage');
+      if(message)message.textContent='Silakan hubungi Administrator Bidang Aset BKAD untuk reset password.';
+    });
+    var operatorRegisterForm=document.getElementById('operatorRegisterForm');
+    if(operatorRegisterForm)operatorRegisterForm.addEventListener('submit',function(event){
+      event.preventDefault();
+      var name=document.getElementById('registerFullName').value.trim();
+      var username=document.getElementById('registerUsername').value.trim().toLowerCase();
+      var password=document.getElementById('registerPassword').value;
+      var confirmPassword=document.getElementById('registerPasswordConfirm').value;
+      var message=document.getElementById('registerMessage');
+      var button=operatorRegisterForm.querySelector('button[type="submit"]');
+      message.style.color='#dc2626';
+      if(!name){message.textContent='Nama lengkap wajib diisi.';return;}
+      if(!/^[a-z0-9._-]{4,40}$/.test(username)){message.textContent='Username harus 4–40 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.';return;}
+      if(password.length<12||password.length>256){message.textContent='Password harus 12–256 karakter.';return;}
+      if(password!==confirmPassword){message.textContent='Konfirmasi password belum sama.';return;}
+      button.disabled=true;button.textContent='MENGIRIM...';message.textContent='Mengirim permohonan pendaftaran...';
+      call('apiOperatorRegister',[name,username,password],function(result){
+        button.disabled=false;button.textContent='AJUKAN PENDAFTARAN';
+        if(!result||!result.ok){message.textContent=result&&result.message||'Permohonan gagal dikirim.';return;}
+        operatorRegisterForm.reset();
+        message.style.color='#15803d';
+        message.textContent=result.message||'Permohonan berhasil dikirim dan menunggu persetujuan Administrator.';
+      },function(error){
+        button.disabled=false;button.textContent='AJUKAN PENDAFTARAN';
+        message.textContent=error&&error.message||'Permohonan gagal dikirim. Periksa koneksi lalu coba kembali.';
+      });
+    });
     document.addEventListener('DOMContentLoaded',function(){
       var button=document.querySelector('.password-toggle');
       if(button)button.addEventListener('click',function(event){
