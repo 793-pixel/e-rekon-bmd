@@ -1723,7 +1723,7 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
 
 
 /* Tahap 1 — tautan dan tampilan formulir pendaftaran Operator */
-#loginScreen .login-register-link{margin:12px 0 0;text-align:center;color:#64748b;font-size:11px}
+#loginScreen .login-register-link{margin:5px 0 0;text-align:center;color:#64748b;font-size:11px}
 #loginScreen .login-register-link a,#loginScreen .login-register-back a{color:#175da8;font-weight:700;text-decoration:none}
 #loginScreen .login-register-link a:hover,#loginScreen .login-register-back a:hover{text-decoration:underline}
 #loginScreen .operator-register-view[hidden],#loginScreen #authForm[hidden],#loginScreen #loginRegisterLink[hidden]{display:none!important}
