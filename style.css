@@ -1251,6 +1251,21 @@ body.erekon-authenticated .skpd-nav-buttons button:disabled{
   #app:has(> .hero) > .hero .hero-tag{font-size:11px}
 }
 
+/* PENATAAN DASHBOARD HP: cegah isi header bertumpuk dengan hero dan seimbangkan ruang atas. */
+@media screen and (max-width:760px){
+  body.erekon-authenticated .bar > .bar-left,
+  body.erekon-authenticated .bar > .bar-actions{transform:none}
+  body.erekon-authenticated .main > .box{padding-top:14px}
+  #app:has(> .hero) > .hero{
+    min-height:104px;
+    padding:10px 12px 14px;
+    margin-bottom:12px;
+  }
+  #app:has(> .hero) > .kpi-grid{gap:12px;margin-bottom:12px}
+  #app:has(> .hero) > .dash-grid{gap:12px}
+  #app:has(> .hero) > .dash-lower{gap:12px;margin-top:12px}
+}
+
 /* HALAMAN VERIFIKASI: KARTU TETAP, HANYA TABEL YANG DIGESER */
 .card:has(#verifikasiTable) {
   min-width: 0;
