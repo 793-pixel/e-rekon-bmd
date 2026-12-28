@@ -522,7 +522,7 @@ function render() {
   else if(view==='cetak') { pt.innerText="Cetak & Ekspor Paket BAR V.2"; el.innerHTML=vCetak(); }
   else if(view==='master_skpd') { pt.innerText="Master Data SKPD"; el.innerHTML=vSkpd(); }
   else if(view==='master_pejabat') { pt.innerText="Master Pejabat BKAD"; el.innerHTML=vPejabat(); }
-  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); }
+  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); muatNamaOperatorDiizinkan(); muatPermohonanOperator(); }
   else {
     var m = AKUN.find(function(a){ return a.k===view; });
     pt.innerText = "Mutasi " + m.gol + " - " + m.nm;
@@ -2284,7 +2284,57 @@ window.importMasterSkpdExcel = function(ev) {
 
 function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function adminCall(name,args,success){if(!window.EREKON_ADMIN_CALL){alert('Sesi administrator belum siap.');return;}window.EREKON_ADMIN_CALL(name,args,success,function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});}
-function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Tambah Akun Operator</h2></div><div class="g3"><div class="fg"><label>Nama Operator</label><input id="userNewName" maxlength="100"></div><div class="fg"><label>Username</label><input id="userNewUsername" maxlength="40"></div><div class="fg"><label>Password sementara</label><input id="userNewPassword" type="password" placeholder="Minimal 12 karakter"></div></div><button class="btn btn-p" onclick="buatAkunOperator()">Buat Akun</button><p style="font-size:11px;color:#64748b">Operator wajib mengganti password sementara saat login pertama.</p></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Daftar Nama Operator yang Diizinkan</h2></div><div class="g2"><div class="fg"><label>Nama lengkap sesuai data resmi</label><input id="eligibleOperatorName" maxlength="100" placeholder="Masukkan nama lengkap Operator"></div><div class="fg" style="display:flex;align-items:end"><button class="btn btn-p" onclick="tambahNamaOperatorDiizinkan()">Tambahkan Nama</button></div></div><p style="font-size:11px;color:#64748b">Nama yang dimasukkan di sini menjadi syarat pendaftaran akun Operator. Satu nama hanya dapat digunakan untuk satu akun.</p><div id="daftarNamaOperatorDiizinkan">Memuat daftar nama...</div></div><div class="card"><div class="ch"><h2>Persetujuan Akun Operator</h2><button class="btn" onclick="muatPermohonanOperator()">Muat Ulang</button></div><div id="permohonanOperator">Memuat permohonan...</div></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+window.muatNamaOperatorDiizinkan=function(){
+  if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;
+  adminCall('apiAdminListEligibleOperatorNames',[],function(items){
+    var el=document.getElementById('daftarNamaOperatorDiizinkan');if(!el)return;
+    if(!items||!items.length){el.innerHTML='<p style="color:#64748b;font-size:12px">Belum ada nama Operator yang diizinkan.</p>';return;}
+    el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama Lengkap</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>'+(items||[]).map(function(item){
+      var id=/^[0-9a-f-]{36}$/i.test(String(item.id||''))?String(item.id):'';
+      var status=item.alreadyRegistered?'Sudah memiliki akun':(item.active?'Siap mendaftar':'Dinonaktifkan');
+      var action=!item.alreadyRegistered&&id?'<button class="btn" onclick="ubahStatusNamaOperator(&quot;'+id+'&quot;,'+(!item.active)+')">'+(item.active?'Nonaktifkan':'Aktifkan')+'</button>':'—';
+      return '<tr><td>'+escapeHtmlApp(item.fullName)+'</td><td>'+status+'</td><td>'+action+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  });
+};
+window.tambahNamaOperatorDiizinkan=function(){
+  var input=document.getElementById('eligibleOperatorName');if(!input||!input.value.trim()){alert('Masukkan nama lengkap Operator.');return;}
+  var name=input.value.trim();
+  adminCall('apiAdminAddEligibleOperatorName',[name],function(){input.value='';muatNamaOperatorDiizinkan();});
+};
+window.ubahStatusNamaOperator=function(id,active){
+  if(!confirm(active?'Aktifkan kembali nama ini untuk pendaftaran?':'Nonaktifkan nama ini dari pendaftaran?'))return;
+  adminCall('apiAdminSetEligibleOperatorNameActive',[id,active],function(){muatNamaOperatorDiizinkan();});
+};
+window.muatPermohonanOperator=function(){
+  if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;
+  adminCall('apiAdminListOperatorRegistrationRequests',['pending'],function(rows){
+    var el=document.getElementById('permohonanOperator');if(!el)return;
+    if(!rows||!rows.length){el.innerHTML='<p style="color:#64748b;font-size:12px">Belum ada permohonan yang menunggu persetujuan.</p>';return;}
+    el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama Lengkap</th><th>Username</th><th>Tanggal Pengajuan</th><th>Tindakan</th></tr></thead><tbody>'+(rows||[]).map(function(row){
+      var id=/^[0-9a-f-]{36}$/i.test(String(row.id||''))?String(row.id):'';
+      var date=row.createdAt?new Date(row.createdAt).toLocaleString('id-ID'):'—';
+      var actions=id?'<button class="btn btn-p" onclick="tinjauPermohonanOperator(&quot;'+id+'&quot;,&quot;approve&quot;)">Setujui</button> <button class="btn btn-er" onclick="tinjauPermohonanOperator(&quot;'+id+'&quot;,&quot;reject&quot;)">Tolak</button>':'—';
+      return '<tr><td>'+escapeHtmlApp(row.fullName)+'</td><td>'+escapeHtmlApp(row.username)+'</td><td>'+escapeHtmlApp(date)+'</td><td>'+actions+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  });
+};
+window.tinjauPermohonanOperator=function(id,decision){
+  if(decision==='approve'){
+    if(!confirm('Setujui permohonan ini? Akun Operator akan langsung aktif dan dapat mengakses seluruh SKPD.'))return;
+    adminCall('apiAdminReviewOperatorRegistration',[id,'approve',''],function(result){
+      alert('Permohonan disetujui. Akun '+(result&&result.user&&result.user.username||'Operator')+' sudah aktif.');
+      muatPermohonanOperator();muatNamaOperatorDiizinkan();muatDaftarPengguna();
+    });
+    return;
+  }
+  var reason=prompt('Alasan penolakan (opsional):');if(reason===null)return;
+  if(!confirm('Tolak permohonan akun Operator ini?'))return;
+  adminCall('apiAdminReviewOperatorRegistration',[id,'reject',reason],function(){
+    alert('Permohonan ditolak.');muatPermohonanOperator();
+  });
+};
 window.muatDaftarPengguna=function(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return;adminCall('apiAdminListUsers',[],function(users){var el=document.getElementById('daftarPengguna');if(!el)return;el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login Terakhir</th><th>Tindakan</th></tr></thead><tbody>'+(users||[]).map(function(u){var dt=u.lastLoginAt?new Date(u.lastLoginAt).toLocaleString('id-ID'):'Belum pernah';var safeId=/^[0-9a-f-]{36}$/i.test(String(u.id||''))?String(u.id):'';var a=u.role==='operator'&&safeId?'<button class="btn" onclick="resetPasswordOperator(&quot;'+safeId+'&quot;)">Reset Password</button> <button class="btn" onclick="ubahStatusOperator(&quot;'+safeId+'&quot;,'+(!u.active)+')">'+(u.active?'Nonaktifkan':'Aktifkan')+'</button> <button class="btn btn-er" onclick="hapusAkunOperator(&quot;'+safeId+'&quot;)">Hapus Akun</button>':'Administrator';return '<tr><td>'+escapeHtmlApp(u.name)+'</td><td>'+escapeHtmlApp(u.username)+'</td><td>'+(u.active?'Aktif':'Nonaktif')+'</td><td>'+escapeHtmlApp(dt)+'</td><td>'+a+'</td></tr>';}).join('')+'</tbody></table></div>';});};
 window.buatAkunOperator=function(){var n=document.getElementById('userNewName'),u=document.getElementById('userNewUsername'),p=document.getElementById('userNewPassword');if(!n||!u||!p||!n.value.trim()||!u.value.trim()||p.value.length<12){alert('Lengkapi nama, username, dan password sementara minimal 12 karakter.');return;}adminCall('apiAdminCreateOperator',[n.value,u.value,p.value],function(){alert('Akun operator berhasil dibuat.');n.value='';u.value='';p.value='';muatDaftarPengguna();});};
 window.resetPasswordOperator=function(id){var p=prompt('Password sementara baru (minimal 12 karakter):');if(p===null)return;if(p.length<12){alert('Password minimal 12 karakter.');return;}adminCall('apiAdminResetOperatorPassword',[id,p],function(){alert('Password direset. Operator wajib menggantinya saat login.');muatDaftarPengguna();});};
