@@ -238,7 +238,7 @@
       if(event)event.preventDefault();
       var loginForm=document.getElementById('authForm'),link=document.getElementById('loginRegisterLink'),view=document.getElementById('operatorRegisterView');
       if(loginForm)loginForm.hidden=true;if(link)link.hidden=true;if(view)view.hidden=false;
-      var title=document.querySelector('#loginScreen .login-panel h2');if(title)title.hidden=true;
+      var title=document.querySelector('#loginScreen .login-floating-card > h2');if(title)title.hidden=true;
       var subtitle=document.querySelector('#loginScreen .login-panel>.login-floating-card>.login-subtitle');if(subtitle)subtitle.hidden=true;
       var first=document.getElementById('registerFullName');if(first)first.focus();
     };
