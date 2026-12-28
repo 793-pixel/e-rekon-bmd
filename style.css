@@ -240,7 +240,7 @@ th { background:#f8fafc; text-align:center; white-space:nowrap; }
 
 
 /* ===== E-REKON RESPONSIVE UI REFRESH ===== */
-.sb{width:258px;background:linear-gradient(180deg,#092b55,#0b3970);height:100vh;position:sticky;top:0;overflow-y:auto;box-shadow:4px 0 22px #0b2c5018;z-index:40}
+.sb{width:258px;background:#fff;height:100vh;position:sticky;top:0;overflow-y:auto;box-shadow:4px 0 22px #0b2c5018;z-index:40}
 .brand{background:linear-gradient(145deg,#0b2c59,#1558a1);padding:20px 16px 18px;border-bottom:1px solid #ffffff20}
 .brand img{width:66px;max-height:82px;filter:drop-shadow(0 3px 5px #0004)}
 .brand h1{letter-spacing:.3px}.brand p{font-size:10px;line-height:1.5}
