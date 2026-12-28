@@ -115,7 +115,6 @@
               <label for="registerPasswordConfirm">Konfirmasi Password</label>
               <div class="login-input-wrap"><span class="input-symbol" aria-hidden="true">🔒</span><input id="registerPasswordConfirm" name="passwordConfirm" type="password" maxlength="256" autocomplete="new-password" placeholder="Ulangi password" required></div>
               <button class="login-submit" type="submit">AJUKAN PENDAFTARAN</button>
-              <p class="login-message" id="registerMessage" role="status" aria-live="polite"></p>
             </form>
             <p class="login-register-back"><a href="#" onclick="showLoginForm(event)">← Kembali ke halaman login</a></p>
           </section>
@@ -290,6 +289,20 @@
       icon.textContent=selected.symbol;
       icon.className='registration-success-icon '+selected.className;
     }
+    window.showRegistrationMessagePopup=function(message,type,titleText){
+      var popup=document.getElementById('registrationSuccessPopup');
+      var title=document.getElementById('registrationSuccessTitle');
+      var text=document.getElementById('registrationSuccessText');
+      var close=document.getElementById('registrationSuccessClose');
+      if(!popup||!title||!text||!close)return;
+      var selectedType=type||'warning';
+      setLoginPopupIcon(selectedType);
+      title.textContent=titleText||(selectedType==='error'?'Pendaftaran Gagal':selectedType==='info'?'Mengirim Pendaftaran':'Periksa Data');
+      text.textContent=String(message||'Terjadi kesalahan. Silakan coba kembali.');
+      close.textContent='TUTUP';
+      popup.hidden=false;
+      close.focus();
+    };
     window.showLoginMessagePopup=function(message){
       var popup=document.getElementById('registrationSuccessPopup');
       var title=document.getElementById('registrationSuccessTitle');
@@ -311,7 +324,11 @@
     var registrationSuccessClose=document.getElementById('registrationSuccessClose');
     if(registrationSuccessClose)registrationSuccessClose.addEventListener('click',function(){
       if(registrationSuccessPopup)registrationSuccessPopup.hidden=true;
-      var loginUser=document.getElementById('authUsername');if(loginUser)loginUser.focus();
+      var registerView=document.getElementById('operatorRegisterView');
+      var registerName=document.getElementById('registerFullName');
+      var loginUser=document.getElementById('authUsername');
+      if(registerView&&!registerView.hidden&&registerName)registerName.focus();
+      else if(loginUser)loginUser.focus();
     });
     if(registrationSuccessPopup)registrationSuccessPopup.addEventListener('click',function(event){
       if(event.target===registrationSuccessPopup)registrationSuccessPopup.hidden=true;
@@ -326,19 +343,17 @@
       var username=document.getElementById('registerUsername').value.trim().toLowerCase();
       var password=document.getElementById('registerPassword').value;
       var confirmPassword=document.getElementById('registerPasswordConfirm').value;
-      var message=document.getElementById('registerMessage');
       var button=operatorRegisterForm.querySelector('button[type="submit"]');
-      message.style.color='#dc2626';
-      if(!name){message.textContent='Nama lengkap wajib diisi.';return;}
-      if(!/^[a-z0-9._-]{4,40}$/.test(username)){message.textContent='Username harus 4–40 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.';return;}
-      if(password.length<12||password.length>256){message.textContent='Password harus 12–256 karakter.';return;}
-      if(password!==confirmPassword){message.textContent='Konfirmasi password belum sama.';return;}
-      button.disabled=true;button.textContent='MENGIRIM...';message.textContent='Mengirim permohonan pendaftaran...';
+      if(!name){window.showRegistrationMessagePopup('Nama lengkap wajib diisi.','warning','Periksa Data');return;}
+      if(!/^[a-z0-9._-]{4,40}$/.test(username)){window.showRegistrationMessagePopup('Username harus 4–40 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.','warning','Periksa Data');return;}
+      if(password.length<12||password.length>256){window.showRegistrationMessagePopup('Password harus 12–256 karakter.','warning','Periksa Data');return;}
+      if(password!==confirmPassword){window.showRegistrationMessagePopup('Konfirmasi password belum sama.','warning','Periksa Data');return;}
+      button.disabled=true;button.textContent='MENGIRIM...';
+      window.showRegistrationMessagePopup('Permohonan pendaftaran sedang dikirim.','info','Mengirim Pendaftaran');
       call('apiOperatorRegister',[name,username,password],function(result){
         button.disabled=false;button.textContent='AJUKAN PENDAFTARAN';
-        if(!result||!result.ok){message.textContent=result&&result.message||'Permohonan gagal dikirim.';return;}
+        if(!result||!result.ok){window.showRegistrationMessagePopup(result&&result.message||'Permohonan gagal dikirim.','error','Pendaftaran Gagal');return;}
         operatorRegisterForm.reset();
-        message.textContent='';
         window.showLoginForm();
         var successPopup=document.getElementById('registrationSuccessPopup');
         if(successPopup){
@@ -351,7 +366,7 @@
         }
       },function(error){
         button.disabled=false;button.textContent='AJUKAN PENDAFTARAN';
-        message.textContent=error&&error.message||'Permohonan gagal dikirim. Periksa koneksi lalu coba kembali.';
+        window.showRegistrationMessagePopup(error&&error.message||'Permohonan gagal dikirim. Periksa koneksi lalu coba kembali.','error','Pendaftaran Gagal');
       });
     });
     document.addEventListener('DOMContentLoaded',function(){
