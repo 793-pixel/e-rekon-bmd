@@ -23,6 +23,7 @@
     apiAdminAddEligibleOperatorName: function (a) { return { action: 'adminAddEligibleOperatorName', token: a[0], fullName: a[1] }; },
     apiAdminBulkAddEligibleOperatorNames: function (a) { return { action: 'adminBulkAddEligibleOperatorNames', token: a[0], names: a[1] }; },
     apiAdminSetEligibleOperatorNameActive: function (a) { return { action: 'adminSetEligibleOperatorNameActive', token: a[0], id: a[1], active: a[2] }; },
+    apiAdminDeleteEligibleOperatorName: function (a) { return { action: 'adminDeleteEligibleOperatorName', token: a[0], id: a[1] }; },
     apiAdminListOperatorRegistrationRequests: function (a) { return { action: 'adminListOperatorRegistrationRequests', token: a[0], status: a[1] || 'pending' }; },
     apiAdminReviewOperatorRegistration: function (a) { return { action: 'adminReviewOperatorRegistration', token: a[0], requestId: a[1], decision: a[2], reason: a[3] || '' }; },
     apiAdminListUsers: function (a) { return { action: 'adminListUsers', token: a[0] }; },
