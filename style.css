@@ -818,6 +818,19 @@ button,.btn,.nav{touch-action:manipulation}
 #monitoringSummary .monitoring-metric.green .monitoring-metric-icon svg{width:27px;height:27px;stroke-width:4.2}
 #monitoringSummary .monitoring-metric-content{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-width:0}
 
+/* Kartu Operator mengikuti lebar kartu induk, bukan lebar viewport. */
+.card:has(> #monitoringSummary){container-type:inline-size}
+@container (max-width:560px){
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@container (max-width:380px){
+  #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-meta{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
 /* Struktur dan komponen Monitoring Operator. */
 #monitoringSummary:has(.operator-monitoring-status){display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;align-items:stretch;gap:8px}
 #monitoringSummary:has(.operator-monitoring-status) .operator-monitoring-status{
@@ -936,6 +949,8 @@ button,.btn,.nav{touch-action:manipulation}
 
 @media(max-width:760px){
   #monitoringSummary.dashboard-monitoring-summary{grid-template-columns:82px minmax(0,1fr);gap:7px}
+  /* Layout dua kolom 82px hanya untuk ringkasan Admin, bukan kartu Operator. */
+  #monitoringSummary.dashboard-monitoring-summary:has(.operator-monitoring-status){grid-template-columns:minmax(0,1fr);}
   .monitoring-donut{width:72px;height:72px}
   .monitoring-donut:before{inset:10px}
   .monitoring-donut-center strong{font-size:17px}
