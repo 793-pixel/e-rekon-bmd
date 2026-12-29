@@ -194,11 +194,11 @@ var JNS = {
     { l:'Penambahan / Perolehan Baru', a:'t' },
     { l:'Koreksi Tambah', a:'t' },
     { l:'Penghapusan (SK Kepala Daerah)', a:'k' },
-    { l:'Reklasifikasi Kembali ke Tanah (KIB A)', a:'k', to:'kib_a' },
+    { l:'Reklasifikasi Kembali ke Tanah', a:'k', to:'kib_a' },
     { l:'Reklasifikasi Kembali ke Peralatan & Mesin (KIB B)', a:'k', to:'kib_b' },
     { l:'Reklasifikasi Kembali ke Gedung & Bangunan (KIB C)', a:'k', to:'kib_c' },
     { l:'Reklasifikasi Kembali ke Jalan, Irigasi & Jaringan (KIB D)', a:'k', to:'kib_d' },
-    { l:'Reklasifikasi Kembali ke Aset Tetap Lainnya (KIB E)', a:'k', to:'kib_e' },
+    { l:'Reklasifikasi Kembali ke Aset Tetap Lainnya', a:'k', to:'kib_e' },
     { l:'Reklasifikasi Kembali ke KDP (KIB F)', a:'k', to:'kib_f' },
     { l:'Koreksi Kurang', a:'k' }
   ]
@@ -740,9 +740,9 @@ function vDash() {
   AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var komposisiAset=[
-    {k:'kib_a',nm:'Tanah (KIB A)'},{k:'kib_b',nm:'Peralatan dan Mesin (KIB B)'},
-    {k:'kib_c',nm:'Gedung dan Bangunan (KIB C)'},{k:'kib_d',nm:'Jalan, Irigasi dan Jaringan (KIB D)'},
-    {k:'kib_e',nm:'Aset Tetap Lainnya (KIB E)'},{k:'kib_f',nm:'Konstruksi Dalam Pengerjaan (KIB F)'},
+    {k:'kib_a',nm:'Tanah (KIB A)'},{k:'kib_b',nm:'Peralatan dan Mesin'},
+    {k:'kib_c',nm:'Gedung dan Bangunan'},{k:'kib_d',nm:'Jalan, Irigasi dan Jaringan'},
+    {k:'kib_e',nm:'Aset Tetap Lainnya (KIB E)'},{k:'kib_f',nm:'Konstruksi Dalam Pengerjaan'},
     {k:'aset_rb',nm:'Aset Rusak Berat'},{k:'aset_tb',nm:'Aset Tidak Berwujud'},
     {k:'aset_mp',nm:'Aset Dimanfaatkan Pihak Lain'}
   ];
