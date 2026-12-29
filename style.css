@@ -1899,7 +1899,17 @@ body .skpd-nav-buttons button:disabled{
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric.red{--metric-accent:#d95353}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric.muted{--metric-accent:#8494a8}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{position:static;flex:0 0 22px;width:22px;height:22px;transform:none;color:var(--metric-accent)}
-#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:20px;height:20px;stroke-width:2}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:23px;height:23px;stroke-width:2;fill:currentColor;stroke:none}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-clock{fill:none;stroke:currentColor}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-clock path{fill:none;stroke:currentColor}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-check path,
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-pause path{stroke:none;fill:#fff}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.blue .monitoring-metric-icon{color:#1675d1}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.green .monitoring-metric-icon{color:#0b9b50}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.purple .monitoring-metric-icon{color:#7654b8}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.amber .monitoring-metric-icon{color:#ef9c21}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.red .monitoring-metric-icon{color:#d83c35}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.muted .monitoring-metric-icon{color:#557da8}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-content{align-items:flex-start;gap:2px}
 #monitoringSummary .admin-monitoring-metrics .k-label{min-height:0;color:#687b92;font-size:8px;line-height:1.2;font-weight:700}
 #monitoringSummary .admin-monitoring-metrics .k-value{margin:0;color:#173b63;font-size:17px;line-height:1.05;font-weight:800}
