@@ -2188,7 +2188,7 @@ body .skpd-nav-buttons button:disabled{
     z-index:3 !important;
     top:0 !important;
     left:-4vw !important;
-    width:100% !important;
+    width:calc(100% + 4vw) !important;
     height:100% !important;
     max-width:none !important;
     margin:0 !important;
