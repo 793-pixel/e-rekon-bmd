@@ -63,16 +63,24 @@ const { PDFDocument } = require("pdf-lib");
       return { width: image.naturalWidth, height: image.naturalHeight };
     }, logoState.src);
     assert.ok(logoAsset.width > 0 && logoAsset.height > 0, "shared sidebar/PDF logo asset should load");
-    const desktopGrid = await page.evaluate(() =>
-      getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.match(/minmax\(/g).length
-    );
+    const desktopGrid = await page.evaluate(() => {
+      const card = document.querySelector(".login-card");
+      if (!card) throw new Error("Login card is missing from the desktop page");
+      const tracks = getComputedStyle(card).gridTemplateColumns.trim();
+      return tracks && tracks !== "none" ? tracks.split(/\s+/).length : 0;
+    });
     assert.equal(desktopGrid, 2, "desktop login layout should retain two columns");
     for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
       const mobileLayout = await page.evaluate(() => {
         const card = document.querySelector(".login-card").getBoundingClientRect();
         return {
-          columns: getComputedStyle(document.querySelector(".login-card")).gridTemplateColumns.match(/minmax\(/g).length,
+          columns: (() => {
+            const card = document.querySelector(".login-card");
+            if (!card) return 0;
+            const tracks = getComputedStyle(card).gridTemplateColumns.trim();
+            return tracks && tracks !== "none" ? tracks.split(/\s+/).length : 0;
+          })(),
           viewportWidth: window.innerWidth,
           cardLeft: card.left,
           cardRight: card.right,
@@ -89,8 +97,10 @@ const { PDFDocument } = require("pdf-lib");
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     const styleSource = fs.readFileSync("style.css", "utf8");
-    const backgroundUrl = styleSource.match(/url\("([^"]+\/assets\/bukit\.jpg)"\)/)?.[1];
-    assert.ok(backgroundUrl, "login/dashboard background image should use an explicit asset URL");
+    const backgroundUrl = styleSource.match(/url\(["']?([^"')]*Bukit-Khayangan2\.jpg)["']?\)/)?.[1];
+    assert.ok(backgroundUrl, "dashboard background should reference the current Bukit-Khayangan2.jpg asset");
+    assert.ok(styleSource.includes("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/main/assets/Bukit-Khayangan2.jpg"),
+      "desktop login background should reference the current Bukit-Khayangan2.jpg asset");
     const imageAssets = await page.evaluate(async (url) => {
       const image = new Image();
       image.src = url;
@@ -313,11 +323,11 @@ const { PDFDocument } = require("pdf-lib");
       const pathname = new URL(route.request().url()).pathname;
       const relative = pathname.replace(/^\/+/, "") || "index.html";
       const allowed = new Set(["index.html", "script.js", "style.css", "supabase-api.js", "supabase-config.js",
-        "assets/logo-spn.png", "assets/bukit.jpg", "assets/login-building.jpg"]);
+        "assets/logo-spn.png", "assets/Bukit-Khayangan2.jpg"]);
       if (!allowed.has(relative)) return route.fulfill({ status: 404, body: "Not Found" });
       const contentTypes = { "index.html": "text/html", "script.js": "application/javascript", "style.css": "text/css",
         "supabase-api.js": "application/javascript", "supabase-config.js": "application/javascript",
-        "assets/logo-spn.png": "image/png", "assets/bukit.jpg": "image/jpeg", "assets/login-building.jpg": "image/jpeg" };
+        "assets/logo-spn.png": "image/png", "assets/Bukit-Khayangan2.jpg": "image/jpeg" };
       const body = relative === "index.html" ? sessionHtml : fs.readFileSync(relative);
       await route.fulfill({ status: 200, contentType: contentTypes[relative], body });
     });
