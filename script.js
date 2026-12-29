@@ -511,7 +511,7 @@ function render() {
   var toolbar = document.querySelector('.skpd-toolbar');
   if (toolbar) toolbar.style.setProperty('display', view === 'dashboard' ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
-  if(view==='dashboard') { pt.innerHTML=""; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
+  if(view==='dashboard') { pt.innerText="Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
   else if(view==='verifikasi') { pt.innerText="Verifikasi Rekonsiliasi"; el.innerHTML=vVerifikasi(); muatStatusRekonsiliasi(); }
