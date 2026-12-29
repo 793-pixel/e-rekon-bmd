@@ -1430,18 +1430,7 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Pusatkan kartu login di dalam panel kanan pada desktop */
-@media screen and (min-width:901px){
-  #loginScreen .login-panel{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  #loginScreen .login-floating-card{
-    margin:auto;
-    transform:none;
-  }
-}
+/* Posisi kartu login ditangani oleh aturan responsif utama di bagian akhir. */
 
 /* Pastikan floating card selalu tepat di tengah login panel pada semua ukuran layar */
 #loginScreen .login-panel{
