@@ -1874,3 +1874,63 @@ body .skpd-nav-buttons button:disabled{
 #app:has(> .hero) > .dash-grid > .card .ch > .bdg{
   color:#fff !important;
 }
+
+
+/* Konsep 3: monitoring Admin elegan-minimalis, tanpa mengubah lebar kartu dashboard. */
+.admin-monitoring-card{padding:14px 16px!important;min-width:0;overflow:hidden}
+#monitoringSummary.admin-monitoring-layout{display:grid;grid-template-columns:minmax(145px,.72fr) minmax(0,1.8fr);gap:14px;align-items:stretch;width:100%;min-width:0;margin:0}
+.admin-monitoring-overview{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 14px 4px 2px;border-right:1px solid #dbe5f1}
+.admin-monitoring-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-monitoring-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#e8f2ff;color:#1765b3}
+.admin-monitoring-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-monitoring-brand h3{margin:0;color:#173b63;font-size:13px;line-height:1.25;font-weight:800}
+.admin-monitoring-period{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:6px;background:#e8f2ff;color:#17599c;font-size:9px;font-weight:700}
+.admin-monitoring-completion{display:flex;align-items:baseline;gap:5px;margin:12px 0 0 47px}
+.admin-monitoring-completion strong{color:#174f91;font-size:30px;line-height:1;font-weight:800;letter-spacing:-1px}
+.admin-monitoring-completion span{color:#1765b3;font-size:12px;font-weight:700}
+.admin-monitoring-subtitle{margin:5px 0 0 47px;color:#8393a8;font-size:9px;line-height:1.35}
+.admin-monitoring-data{display:flex;flex-direction:column;justify-content:center;min-width:0}
+#monitoringSummary .admin-monitoring-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto));gap:6px;width:100%;max-width:none}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;padding:6px 7px;border:1px solid #e3ebf5;border-left:3px solid var(--metric-accent,#9aa9ba);border-radius:8px;background:#f8fbff;box-shadow:none;text-align:left}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.blue{--metric-accent:#2676c9}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.green{--metric-accent:#15976c}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.purple{--metric-accent:#8b63c7}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.amber{--metric-accent:#d99420}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.red{--metric-accent:#d95353}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric.muted{--metric-accent:#8494a8}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{position:static;flex:0 0 22px;width:22px;height:22px;transform:none;color:var(--metric-accent)}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:20px;height:20px;stroke-width:2}
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-content{align-items:flex-start;gap:2px}
+#monitoringSummary .admin-monitoring-metrics .k-label{min-height:0;color:#687b92;font-size:8px;line-height:1.2;font-weight:700}
+#monitoringSummary .admin-monitoring-metrics .k-value{margin:0;color:#173b63;font-size:17px;line-height:1.05;font-weight:800}
+.admin-monitoring-table{margin-top:10px;min-width:0;overflow-x:auto}
+.admin-monitoring-table table{width:100%;min-width:0;border-collapse:collapse;font-size:10px}
+.admin-monitoring-table th{padding:6px 7px;background:#f0f5fb;color:#52677f;font-size:9px;text-align:left;white-space:nowrap}
+.admin-monitoring-table td{padding:6px 7px;border-bottom:1px solid #edf1f6;color:#34465d;vertical-align:middle}
+.admin-monitoring-table td:nth-child(2){max-width:160px;overflow-wrap:anywhere}
+.admin-monitoring-status-pill{display:inline-block;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap;background:#eef2f7;color:#64748b}
+.admin-monitoring-status-pill.status-selesai{background:#e3f7ed;color:#08794f}
+.admin-monitoring-status-pill.status-perlu_perbaikan{background:#fff0e8;color:#b45309}
+.admin-monitoring-status-pill.status-menunggu_verifikasi{background:#f1eaff;color:#7044a5}
+.admin-monitoring-status-pill.status-dalam_proses{background:#e7f2ff;color:#175ca6}
+.admin-monitoring-more{display:flex;align-items:center;gap:6px;margin:7px 0 0 auto;padding:4px 0;border:0;background:transparent;color:#1765b3;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:760px){
+ .admin-monitoring-card{padding:12px!important}
+ #monitoringSummary.admin-monitoring-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .admin-monitoring-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:0 0 9px;border-right:0;border-bottom:1px solid #dbe5f1}
+ .admin-monitoring-brand{grid-column:1;grid-row:1}
+ .admin-monitoring-completion{grid-column:2;grid-row:1;justify-content:flex-end;margin:0}
+ .admin-monitoring-completion strong{font-size:27px}
+ .admin-monitoring-subtitle{grid-column:1/-1;margin:5px 0 0 47px}
+ #monitoringSummary .admin-monitoring-metrics{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(45px,auto));gap:5px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric{gap:4px;padding:5px 4px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{flex-basis:17px;width:17px;height:17px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:17px;height:17px}
+ #monitoringSummary .admin-monitoring-metrics .k-label{font-size:7px}
+ #monitoringSummary .admin-monitoring-metrics .k-value{font-size:15px}
+ .admin-monitoring-table{margin-top:8px}
+ .admin-monitoring-table table{font-size:9px}
+ .admin-monitoring-table th,.admin-monitoring-table td{padding:5px 4px}
+ .admin-monitoring-table th:last-child,.admin-monitoring-table td:last-child{display:none}
+ .admin-monitoring-status-pill{font-size:8px;padding:3px 5px}
+}
