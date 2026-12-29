@@ -280,7 +280,7 @@ button,.btn,.nav{touch-action:manipulation}
 }
 @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-grid{grid-template-columns:1fr 1fr}.dash-lower{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
- body{display:block;min-height:100vh;padding-bottom:68px}.sb{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:min(290px,84vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:10px 0 30px #071d3a40}.sb.open{transform:translateX(0)}
+ body{display:block;min-height:100vh;padding-bottom:68px}.sb{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:min(260px,75vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:10px 0 30px #071d3a40}.sb.open{transform:translateX(0)}
  #mobileShade{display:block;position:fixed;inset:0;background:#071d3a80;z-index:35;opacity:0;visibility:hidden;transition:.2s}#mobileShade.show{opacity:1;visibility:visible}
  .main{width:100%;min-height:100vh}.bar{padding:10px 13px;gap:8px}.menu-toggle{display:inline-block}.bar-left{min-width:0;flex:1}.bar-left strong{font-size:13px}.bar-actions .optional-action{display:none}.bar-actions .btn{padding:7px 9px;font-size:10px}
  .box{padding:14px 12px 22px}.hero{padding:17px;border-radius:12px}.hero h2{font-size:18px}.hero p{font-size:10px}
