@@ -1995,5 +1995,6 @@ body .skpd-nav-buttons button:disabled{
   grid-column:2;
   width:auto;
   box-sizing:border-box;
+  margin-left:15px;
   text-align:left;
 }
