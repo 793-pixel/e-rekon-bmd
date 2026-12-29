@@ -1934,3 +1934,17 @@ body .skpd-nav-buttons button:disabled{
  .admin-monitoring-table th:last-child,.admin-monitoring-table td:last-child{display:none}
  .admin-monitoring-status-pill{font-size:8px;padding:3px 5px}
 }
+
+/* Dashboard Admin: status cards act as filters for the SKPD preview */
+#monitoringSummary .admin-monitoring-filter{width:100%;min-width:0;border:1px solid transparent;text-align:left;font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+#monitoringSummary .admin-monitoring-filter .monitoring-metric-content{display:flex;flex-direction:column;min-width:0}
+#monitoringSummary .admin-monitoring-filter .k-label,
+#monitoringSummary .admin-monitoring-filter .k-value{display:block}
+#monitoringSummary .admin-monitoring-filter:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(20,50,80,.09)}
+#monitoringSummary .admin-monitoring-filter.is-active{border-color:#3978b9;box-shadow:inset 0 0 0 1px #3978b9,0 2px 8px rgba(30,90,150,.10);background:#f4f8fd}
+.admin-monitoring-filter-caption{margin:8px 0 5px;color:#52657a;font-size:10px;font-weight:700}
+@media(max-width:760px){
+ #monitoringSummary .admin-monitoring-filter{padding:5px 4px}
+ #monitoringSummary .admin-monitoring-filter.is-active{box-shadow:inset 0 0 0 1px #3978b9}
+ .admin-monitoring-filter-caption{font-size:9px}
+}
