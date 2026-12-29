@@ -1868,3 +1868,9 @@ body .skpd-nav-buttons button:disabled{
   .kib-item{padding-left:20px !important;}
   .kib-item .dot{left:8px;top:8px;bottom:8px;height:auto;}
 }
+
+
+/* Badge KIB A–F pada kartu Komposisi Saldo: font putih di desktop dan HP. */
+#app:has(> .hero) > .dash-grid > .card:first-child .ch > .bdg{
+  color:#fff !important;
+}
