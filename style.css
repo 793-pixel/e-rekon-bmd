@@ -2220,3 +2220,32 @@ body .skpd-nav-buttons button:disabled{
   }
 }
 
+
+
+/* LOGIN DESKTOP: wave asli menjadi lapisan dekoratif panel kanan.
+   Posisi dihitung dari lebar panel, bukan dari lebar viewport. */
+@media screen and (min-width:901px){
+  #loginScreen .login-panel{
+    isolation:isolate !important;
+    overflow:visible !important;
+    background:transparent !important;
+  }
+  #loginScreen .login-panel .login-wave-divider{
+    display:block !important;
+    position:absolute !important;
+    z-index:0 !important;
+    top:0 !important;
+    left:-40% !important;
+    width:140% !important;
+    height:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    object-fit:fill !important;
+    transform:none !important;
+    pointer-events:none !important;
+  }
+  #loginScreen .login-panel .login-floating-card{
+    position:relative !important;
+    z-index:4 !important;
+  }
+}
