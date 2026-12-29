@@ -1939,11 +1939,11 @@ body .skpd-nav-buttons button:disabled{
  #monitoringSummary .admin-monitoring-metrics .k-label{font-size:7px}
  #monitoringSummary .admin-monitoring-metrics .k-value{font-size:15px}
  .admin-monitoring-table{margin-top:8px}
- .admin-monitoring-table table{font-size:9px}
- .admin-monitoring-table th{font-size:9px}
+ .admin-monitoring-table table{font-size:10px}
+ .admin-monitoring-table th{font-size:10px}
  .admin-monitoring-table th,.admin-monitoring-table td{padding:5px 4px}
  .admin-monitoring-table th:last-child,.admin-monitoring-table td:last-child{display:none}
- .admin-monitoring-status-pill{font-size:8px;padding:3px 5px}
+ .admin-monitoring-status-pill{font-size:9px;padding:3px 5px}
 }
 
 /* Dashboard Admin: status cards act as filters for the SKPD preview */
