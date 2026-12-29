@@ -1606,14 +1606,6 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Penyesuaian eksperimen kartu login HP: sejajar kiri dengan logo dan lebih dekat ke identitas instansi. */
-@media screen and (max-width:520px) and (orientation:portrait){
-  #loginScreen .login-features{
-    margin:50px 0 0 !important;
-  }
-}
-
-
 /* Carousel otomatis tiga kartu intro Sikayangan.
    Kartu masuk dari kiri, berhenti, lalu turun ke balik tulisan kantor. */
 @media screen and (max-width:520px) and (orientation:portrait){
