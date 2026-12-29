@@ -1981,9 +1981,19 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Nilai Aset Dimanfaatkan Pihak Lain sejajar dengan kolom nilai di atasnya. */
+/* Nilai Aset Dimanfaatkan Pihak Lain sejajar dengan kolom nilai item di atasnya. */
+#app:has(> .hero) .kib-list > .kib-item:last-child{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  column-gap:8px;
+}
+#app:has(> .hero) .kib-list > .kib-item:last-child .kib-name{
+  grid-column:1;
+}
 #app:has(> .hero) .kib-list > .kib-item:last-child b{
-  width:calc(50% - 4px);
+  grid-column:2;
+  width:auto;
   box-sizing:border-box;
-  text-align:right;
+  text-align:left;
 }
