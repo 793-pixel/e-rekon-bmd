@@ -1914,11 +1914,11 @@ body .skpd-nav-buttons button:disabled{
 #monitoringSummary .admin-monitoring-metrics .k-label{min-height:0;color:#687b92;font-size:8px;line-height:1.2;font-weight:700}
 #monitoringSummary .admin-monitoring-metrics .k-value{margin:0;color:#173b63;font-size:17px;line-height:1.05;font-weight:800}
 .admin-monitoring-table{margin-top:10px;min-width:0;overflow-x:auto}
-.admin-monitoring-table table{width:100%;min-width:0;border-collapse:collapse;font-size:10px}
-.admin-monitoring-table th{padding:6px 7px;background:#f0f5fb;color:#52677f;font-size:9px;text-align:left;white-space:nowrap}
+.admin-monitoring-table table{width:100%;min-width:0;border-collapse:collapse;font-size:11px}
+.admin-monitoring-table th{padding:6px 7px;background:#f0f5fb;color:#52677f;font-size:10px;text-align:left;white-space:nowrap}
 .admin-monitoring-table td{padding:6px 7px;border-bottom:1px solid #edf1f6;color:#34465d;vertical-align:middle}
 .admin-monitoring-table td:nth-child(2){max-width:160px;overflow-wrap:anywhere}
-.admin-monitoring-status-pill{display:inline-block;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap;background:#eef2f7;color:#64748b}
+.admin-monitoring-status-pill{display:inline-block;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;background:#eef2f7;color:#64748b}
 .admin-monitoring-status-pill.status-selesai{background:#e3f7ed;color:#08794f}
 .admin-monitoring-status-pill.status-perlu_perbaikan{background:#fff0e8;color:#b45309}
 .admin-monitoring-status-pill.status-menunggu_verifikasi{background:#f1eaff;color:#7044a5}
@@ -1940,6 +1940,7 @@ body .skpd-nav-buttons button:disabled{
  #monitoringSummary .admin-monitoring-metrics .k-value{font-size:15px}
  .admin-monitoring-table{margin-top:8px}
  .admin-monitoring-table table{font-size:9px}
+ .admin-monitoring-table th{font-size:9px}
  .admin-monitoring-table th,.admin-monitoring-table td{padding:5px 4px}
  .admin-monitoring-table th:last-child,.admin-monitoring-table td:last-child{display:none}
  .admin-monitoring-status-pill{font-size:8px;padding:3px 5px}
