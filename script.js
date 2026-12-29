@@ -641,7 +641,47 @@ function vAudit(){return '<div class="card"><div class="ch"><h2>Audit Aktivitas<
 function labelStatusRekon(s){return ({belum_mulai:"Belum",dalam_proses:"Dalam Proses",menunggu_verifikasi:"Menunggu Verifikasi",selesai:"Selesai",perlu_perbaikan:"Perlu Perbaikan"})[s]||"Belum";}
 window.adminMonitoringFilter=window.adminMonitoringFilter||"all";
 window.filterAdminMonitoringStatus=function(status){window.adminMonitoringFilter=status||"all";window.renderAdminMonitoringTable();document.querySelectorAll(".admin-monitoring-filter").forEach(function(el){el.classList.toggle("is-active",el.getAttribute("data-status")===window.adminMonitoringFilter);});};
-window.renderAdminMonitoringTable=function(){var mt=document.getElementById("monitoringTable");if(!mt||!document.querySelector(".admin-monitoring-card"))return;var rows=window.adminMonitoringRows||[];var selected=window.adminMonitoringFilter||"all";var filtered=selected==="all"?rows:rows.filter(function(x){return x.status.status===selected;});var shown=filtered.slice(0,3);var title=selected==="all"?"Seluruh SKPD":labelStatusRekon(selected);var table='<div class="admin-monitoring-filter-caption">'+title+' · '+filtered.length+' SKPD</div><table><thead><tr><th>Kode</th><th>Nama SKPD</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+(shown.length?shown.map(function(x){return '<tr><td>'+escapeHtmlApp(x.skpd.kode||"-")+'</td><td>'+escapeHtmlApp(x.skpd.nama)+'</td><td><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(x.status.status)+'">'+labelStatusRekon(x.status.status)+'</span></td><td>'+escapeHtmlApp(x.status.note||"-")+'</td></tr>';}).join(""):'<tr><td colspan="4" style="text-align:center;color:#64748b">Tidak ada SKPD pada status ini.</td></tr>')+'</tbody></table><button type="button" class="admin-monitoring-more" onclick="go(\'monitoring\')">Lihat semua SKPD <span aria-hidden="true">→</span></button>';mt.innerHTML=table;mt.style.display="";};
+window.renderAdminMonitoringTable=function(){var mt=document.getElementById("monitoringTable");if(!mt||!document.querySelector(".admin-monitoring-card"))return;var rows=window.adminMonitoringRows||[];var selected=window.adminMonitoringFilter||"all";var filtered=selected==="all"?rows:rows.filter(function(x){return x.status.status===selected;});var shown=filtered.slice(0,3);var title=selected==="all"?"Seluruh SKPD":labelStatusRekon(selected);var table='<div class="admin-monitoring-filter-caption">'+title+' · '+filtered.length+' SKPD</div><table><thead><tr><th>Kode</th><th>Nama SKPD</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+(shown.length?shown.map(function(x){return '<tr><td>'+escapeHtmlApp(x.skpd.kode||"-")+'</td><td>'+escapeHtmlApp(x.skpd.nama)+'</td><td><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(x.status.status)+'">'+labelStatusRekon(x.status.status)+'</span></td><td>'+escapeHtmlApp(x.status.note||"-")+'</td></tr>';}).join(""):'<tr><td colspan="4" style="text-align:center;color:#64748b">Tidak ada SKPD pada status ini.</td></tr>')+'</tbody></table><button type="button" class="admin-monitoring-more" onclick="bukaLaporanMonitoring()">Lihat SKPD Lengkap <span aria-hidden="true">→</span></button>';mt.innerHTML=table;mt.style.display="";};
+
+window.tutupLaporanMonitoring=function(){
+  var overlay=document.getElementById("adminMonitoringReport");
+  if(overlay)overlay.remove();
+  document.body.style.overflow="";
+  document.removeEventListener("keydown",window._monitoringReportEsc);
+};
+window.bukaLaporanMonitoring=function(){
+  var rows=Array.isArray(window.adminMonitoringRows)?window.adminMonitoringRows:[];
+  var period=escapeHtmlApp(periodeRekonsiliasiAktif());
+  var groups=[
+    {title:"SKPD Selesai Rekon",statuses:["selesai"]},
+    {title:"SKPD Dalam Proses",statuses:["menunggu_verifikasi","dalam_proses","perlu_perbaikan"]},
+    {title:"SKPD Belum Rekon",statuses:["belum_mulai"]}
+  ];
+  var statusLabel={menunggu_verifikasi:"Menunggu Verifikasi",dalam_proses:"Proses",perlu_perbaikan:"Perbaikan",selesai:"Selesai Rekon",belum_mulai:"Belum Rekon"};
+  function makeTable(group){
+    var list=rows.filter(function(x){return group.statuses.indexOf((x.status||{}).status||"belum_mulai")!==-1;});
+    var body=list.length?list.map(function(x){
+      var st=(x.status||{}).status||"belum_mulai";
+      var operator=(x.status||{}).operator_name||"—";
+      return '<tr><td>'+escapeHtmlApp(x.skpd.kode||"—")+'</td><td>'+escapeHtmlApp(x.skpd.nama||"—")+'</td><td><span class="monitoring-report-status status-'+escapeHtmlApp(st)+'">'+statusLabel[st]+'</span></td><td>'+escapeHtmlApp(operator)+'</td></tr>';
+    }).join(""):'<tr><td colspan="4" class="monitoring-report-empty">Tidak ada SKPD pada kelompok ini.</td></tr>';
+    return '<section class="monitoring-report-section"><div class="monitoring-report-section-head"><h2>'+group.title+'</h2><span>'+list.length+' SKPD</span></div><div class="monitoring-report-table-wrap"><table><thead><tr><th>Kode SKPD</th><th>Nama SKPD</th><th>Status</th><th>Operator</th></tr></thead><tbody>'+body+'</tbody></table></div></section>';
+  }
+  var existing=document.getElementById("adminMonitoringReport");
+  if(existing)existing.remove();
+  var overlay=document.createElement("div");
+  overlay.id="adminMonitoringReport";
+  overlay.className="monitoring-report-overlay";
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-modal","true");
+  overlay.setAttribute("aria-label","Laporan Monitoring Rekonsiliasi SKPD");
+  overlay.innerHTML='<div class="monitoring-report-sheet"><header class="monitoring-report-toolbar"><div><span class="monitoring-report-eyebrow">SIKAYANGAN · MONITORING</span><h1>Laporan Monitoring Rekonsiliasi SKPD</h1><p>Periode: '+period+'</p></div><button type="button" class="monitoring-report-close" onclick="tutupLaporanMonitoring()" aria-label="Tutup laporan">×</button></header><div class="monitoring-report-content">'+groups.map(makeTable).join("")+'</div><footer class="monitoring-report-footer"><span>Data status diperbarui dari server saat Dashboard memuat monitoring.</span><button type="button" onclick="tutupLaporanMonitoring()">Tutup Laporan</button></footer></div>';
+  overlay.addEventListener("click",function(event){if(event.target===overlay)window.tutupLaporanMonitoring();});
+  document.body.appendChild(overlay);
+  document.body.style.overflow="hidden";
+  window._monitoringReportEsc=function(event){if(event.key==="Escape")window.tutupLaporanMonitoring();};
+  document.addEventListener("keydown",window._monitoringReportEsc);
+};
 window.muatStatusRekonsiliasi=function(){
   if(!window.EREKON_GET_RECON_STATUSES)return;
   var period=periodeRekonsiliasiAktif();
