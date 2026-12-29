@@ -1979,3 +1979,11 @@ body .skpd-nav-buttons button:disabled{
   flex:0 0 auto;
   text-align:right;
 }
+
+
+/* Nilai Aset Dimanfaatkan Pihak Lain sejajar dengan kolom nilai di atasnya. */
+#app:has(> .hero) .kib-list > .kib-item:last-child b{
+  width:calc(50% - 4px);
+  box-sizing:border-box;
+  text-align:right;
+}
