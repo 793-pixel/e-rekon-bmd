@@ -345,6 +345,16 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note")
         .eq("period", period);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
+      const submittedIds = Array.from(new Set((data || []).map((row) => String(row.submitted_by || "")).filter(Boolean)));
+      const operatorNames = new Map<string, string>();
+      if (submittedIds.length) {
+        const { data: operators, error: operatorsError } = await db.from("erekon_users")
+          .select("id,display_name,role").in("id", submittedIds);
+        if (operatorsError) fail("Nama operator monitoring gagal dimuat.", 500);
+        for (const operator of operators || []) {
+          if (operator.role === "operator") operatorNames.set(String(operator.id), String(operator.display_name || ""));
+        }
+      }
       const statuses = await Promise.all((data || []).map(async (row) => {
         const skpdId = String(row.skpd_id);
         const identity = snapshot.id as Record<string, unknown>;
@@ -354,7 +364,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
         }));
         const changedAfterAction = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
-        return { ...row, status: changedAfterAction ? "dalam_proses" : row.status };
+        return { ...row, operator_name: operatorNames.get(String(row.submitted_by || "")) || "", status: changedAfterAction ? "dalam_proses" : row.status };
       }));
       return { skpd, statuses, revision: Number(state.revision) || 0 };
     }
