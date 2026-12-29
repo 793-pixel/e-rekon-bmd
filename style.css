@@ -2087,20 +2087,33 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Monitoring Admin: ubah 6 kotak status menjadi 2 kolom saat ruang kartu menyempit. */
-.admin-monitoring-data{
-  container-name:monitoring-data;
+/* Monitoring Admin: susunan mengikuti lebar kartu, bukan ukuran monitor. */
+.admin-monitoring-card{
+  container-name:monitoring-card;
   container-type:inline-size;
 }
-@container monitoring-data (max-width:440px){
+@container monitoring-card (max-width:600px){
+  #monitoringSummary.admin-monitoring-layout{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  #monitoringSummary .admin-monitoring-overview{
+    padding:0 0 10px;
+    border-right:0;
+    border-bottom:1px solid #dbe5f1;
+  }
+  #monitoringSummary .admin-monitoring-data{
+    width:100%;
+    min-width:0;
+  }
   #monitoringSummary .admin-monitoring-metrics{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-rows:repeat(3,minmax(48px,auto));
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(52px,auto));
     gap:7px;
   }
   #monitoringSummary .admin-monitoring-metrics .monitoring-metric{
-    gap:7px;
-    padding:7px 9px;
+    gap:6px;
+    padding:7px 8px;
   }
   #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{
     flex-basis:20px;
@@ -2117,5 +2130,12 @@ body .skpd-nav-buttons button:disabled{
   }
   #monitoringSummary .admin-monitoring-metrics .k-value{
     font-size:17px;
+  }
+}
+@container monitoring-card (max-width:430px){
+  #monitoringSummary .admin-monitoring-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(3,minmax(50px,auto));
+    gap:7px;
   }
 }
