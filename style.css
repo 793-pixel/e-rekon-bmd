@@ -455,6 +455,88 @@ button,.btn,.nav{touch-action:manipulation}
 @media(max-width:900px) and (max-height:520px) and (orientation:landscape){#loginScreen{align-items:flex-start;padding:8px;overflow-y:auto}#loginScreen .login-card{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);width:100%;max-width:980px;height:auto;min-height:calc(100dvh - 16px);margin:auto;border-radius:12px}#loginScreen .login-intro{padding:14px 15px 42px}#loginScreen .login-brand{gap:8px}#loginScreen .login-brand img{width:40px;height:40px;max-height:40px;flex:0 0 40px}#loginScreen .login-brand h1{font-size:18px}#loginScreen .login-brand p{font-size:8px}#loginScreen .login-features{gap:5px;margin:22px 0 0}#loginScreen .login-feature{gap:6px;min-height:37px;padding:5px 7px;font-size:9px}#loginScreen .feature-icon{flex-basis:25px;width:25px;height:25px}#loginScreen .login-office{left:15px;bottom:8px;font-size:8px}#loginScreen .login-panel{padding:10px}#loginScreen .login-floating-card{padding:22px 16px 16px;border-radius:12px}#loginScreen .login-lock{flex-basis:42px;width:42px;height:42px;margin-bottom:4px}#loginScreen .login-lock img{width:28px;height:28px}#loginScreen .login-panel h2{font-size:19px}#loginScreen .login-subtitle{margin:3px 0 8px;font-size:9px}#loginScreen .login-form label{font-size:9px;margin-bottom:3px}#loginScreen .login-input-wrap{margin-bottom:5px}#loginScreen .login-input-wrap input{height:32px;min-height:32px;font-size:10px}#loginScreen .login-forgot{margin:0 0 5px;font-size:8px}#loginScreen .login-submit{min-height:32px;height:32px;font-size:10px}#loginScreen .login-signature{margin-top:5px;gap:5px;font-size:7px}}
 @media(min-width:901px) and (max-height:720px){#loginScreen{align-items:flex-start}#loginScreen .login-card{height:auto;min-height:560px;margin:8px auto}#loginScreen .login-features{margin-bottom:100px}}
 @media(min-width:901px){#loginScreen{align-items:stretch;justify-content:stretch;padding:0}#loginScreen .login-card{width:100%;height:100%;min-height:0;max-width:none;margin:0;border-radius:0;box-shadow:none}}
+
+/* LOGIN BASE OVERRIDES
+   Seluruh identitas, warna, foto, dan posisi dasar login dikumpulkan di sini.
+   Penyesuaian khusus tablet/HP/desktop tetap berada pada blok responsifnya. */
+/* Latar foto login cukup satu kali pada pembungkus #loginScreen */
+#loginScreen{background:#0b2545 !important;}
+#loginScreen .login-card{background:#fff !important}
+/* Login: foto tetap pada intro kiri, panel formulir kanan putih polos */
+#loginScreen .login-intro{color:#fff !important;}
+#loginScreen .login-brand h1,
+#loginScreen .login-brand p{color:#fff !important}
+#loginScreen .login-feature{
+  color:#fff !important;
+  background:rgba(226,239,255,.22) !important;
+  border-color:rgba(255,255,255,.34) !important;
+  box-shadow:0 4px 12px rgba(4,25,52,.12) !important;
+  backdrop-filter:blur(8px) !important;
+}
+#loginScreen .feature-icon{
+  color:#fff !important;
+  background:rgba(255,255,255,.18) !important;
+}
+#loginScreen .login-office{
+  color:#fff !important;
+  border-left-color:#fff !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.35) !important;
+}
+#loginScreen .login-panel{
+  background:#fff !important;
+  background-image:none !important;
+  backdrop-filter:none !important;
+}
+
+/* Identitas Sikayangan: Poppins 33px */
+#loginScreen .login-brand h1{font-family:'Poppins',sans-serif!important;font-size:25px!important;font-weight:400!important;}
+
+/* Garis pemisah vertikal antara logo kota dan identitas Sikayangan */
+#loginScreen .login-brand > div{
+  min-height:64px;
+  height:64px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding-left:16px;
+  border-left:2px solid #fff;
+}
+
+/* Rapatkan logo, garis pemisah, dan tulisan brand */
+#loginScreen .login-brand{gap:2px !important}
+#loginScreen .login-brand > div{padding-left:5px !important}
+
+/* Sesuaikan lebar elemen logo dengan rasio lambang agar ruang kosong samping hilang */
+#loginScreen .login-brand img{
+  width:53px !important;
+  height:64px !important;
+  flex:0 0 53px !important;
+  object-fit:contain !important;
+}
+
+/* Foto login tunggal: satu sumber, satu posisi, zoom 150% */
+#loginScreen .login-intro{
+  background-image:linear-gradient(110deg,rgba(5,27,57,.42),rgba(8,43,82,.22) 58%,rgba(8,43,82,.12)),url("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/main/assets/Bukit-Khayangan2.jpg") !important;
+  background-position:0 0,55% 68% !important;
+  background-size:auto,150% auto !important;
+  background-repeat:no-repeat,no-repeat !important;
+}
+
+/* Pastikan floating card selalu tepat di tengah login panel pada semua ukuran layar */
+#loginScreen .login-panel{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+#loginScreen .login-panel .login-floating-card{
+  width:min(400px,100%) !important;
+  max-width:400px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  transform:none !important;
+}
+
 /* ==================== AKHIR HALAMAN LOGIN ==================== */
 
 
@@ -1332,55 +1414,18 @@ body .skpd-nav-buttons button:disabled{
 }
 /* Blok desktop legacy dihapus: layout aktif dikelola oleh aturan #loginScreen di bawah. */
 
-/* Latar foto login cukup satu kali pada pembungkus #loginScreen */
-#loginScreen{background:#0b2545 !important;}
-#loginScreen .login-card{background:#fff !important}
-/* Login: foto tetap pada intro kiri, panel formulir kanan putih polos */
-#loginScreen .login-intro{color:#fff !important;}
-#loginScreen .login-brand h1,
-#loginScreen .login-brand p{color:#fff !important}
-#loginScreen .login-feature{
-  color:#fff !important;
-  background:rgba(226,239,255,.22) !important;
-  border-color:rgba(255,255,255,.34) !important;
-  box-shadow:0 4px 12px rgba(4,25,52,.12) !important;
-  backdrop-filter:blur(8px) !important;
-}
-#loginScreen .feature-icon{
-  color:#fff !important;
-  background:rgba(255,255,255,.18) !important;
-}
-#loginScreen .login-office{
-  color:#fff !important;
-  border-left-color:#fff !important;
-  text-shadow:0 1px 4px rgba(0,0,0,.35) !important;
-}
-#loginScreen .login-panel{
-  background:#fff !important;
-  background-image:none !important;
-  backdrop-filter:none !important;
-}
 
 
 
-/* Identitas Sikayangan: Poppins 33px */
-#loginScreen .login-brand h1{font-family:'Poppins',sans-serif!important;font-size:25px!important;font-weight:400!important;}
+
+
 
 
 /* Samakan dimensi tombol Preview dan Cetak */
 .bar-actions > .btn{width:82px;height:34px;min-width:82px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;}
 
 
-/* Garis pemisah vertikal antara logo kota dan identitas Sikayangan */
-#loginScreen .login-brand > div{
-  min-height:64px;
-  height:64px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  padding-left:16px;
-  border-left:2px solid #fff;
-}
+
 @media(max-width:520px) and (orientation:portrait){
   #loginScreen .login-brand > div{
     min-height:48px;
@@ -1390,21 +1435,13 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Rapatkan logo, garis pemisah, dan tulisan brand */
-#loginScreen .login-brand{gap:2px !important}
-#loginScreen .login-brand > div{padding-left:5px !important}
+
 @media(max-width:520px) and (orientation:portrait){
   #loginScreen .login-brand h1{font-size:20px !important}
 }
 
 
-/* Sesuaikan lebar elemen logo dengan rasio lambang agar ruang kosong samping hilang */
-#loginScreen .login-brand img{
-  width:53px !important;
-  height:64px !important;
-  flex:0 0 53px !important;
-  object-fit:contain !important;
-}
+
 @media(max-width:520px) and (orientation:portrait){
   #loginScreen .login-brand img{
     width:40px !important;
@@ -1414,31 +1451,12 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Foto login tunggal: satu sumber, satu posisi, zoom 150% */
-#loginScreen .login-intro{
-  background-image:linear-gradient(110deg,rgba(5,27,57,.42),rgba(8,43,82,.22) 58%,rgba(8,43,82,.12)),url("https://raw.githubusercontent.com/793-pixel/e-rekon-bmd/main/assets/Bukit-Khayangan2.jpg") !important;
-  background-position:0 0,55% 68% !important;
-  background-size:auto,150% auto !important;
-  background-repeat:no-repeat,no-repeat !important;
-}
+
 
 
 /* Posisi kartu login ditangani oleh aturan responsif utama di bagian akhir. */
 
-/* Pastikan floating card selalu tepat di tengah login panel pada semua ukuran layar */
-#loginScreen .login-panel{
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
-  justify-content:center !important;
-}
-#loginScreen .login-panel .login-floating-card{
-  width:min(400px,100%) !important;
-  max-width:400px !important;
-  margin-left:auto !important;
-  margin-right:auto !important;
-  transform:none !important;
-}
+
 
 /* Aturan Wave 4 lama dihapus; wave aktif diatur pada blok LOGIN DESKTOP RESPONSIVE di bagian akhir. */
 
