@@ -1458,26 +1458,7 @@ body .skpd-nav-buttons button:disabled{
   transform:none !important;
 }
 
-/* Wave 4 ditampilkan memenuhi kanvas halaman login */
-#loginScreen .login-wave-divider{
-  position:absolute;
-  z-index:3;
-  top:0;
-  left:130px;
-  width:100%;
-  height:100%;
-  max-width:none;
-  margin:0;
-  object-fit:fill;
-  transform:none;
-  pointer-events:none;
-}
-@media(max-width:520px){
-  #loginScreen .login-wave-divider{display:none}
-}
-@media(min-width:901px){
-  #loginScreen .login-card{overflow:visible}
-}
+/* Aturan Wave 4 lama dihapus; wave aktif diatur pada blok LOGIN DESKTOP RESPONSIVE di bagian akhir. */
 
 
 /* Mobile: foto Bukit Khayangan harus memenuhi seluruh area intro */
