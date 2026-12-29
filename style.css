@@ -1998,3 +1998,10 @@ body .skpd-nav-buttons button:disabled{
   margin-left:15px;
   text-align:left;
 }
+
+
+/* Header HP: naikkan isi header 5px; desktop tetap. */
+@media screen and (max-width:760px){
+  body .bar > .bar-left,
+  body .bar > .bar-actions{transform:translateY(15px)}
+}
