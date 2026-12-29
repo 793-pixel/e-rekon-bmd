@@ -157,12 +157,12 @@ var view = 'dashboard';
 
 var AKUN = [
   { k:'persediaan', kd:'1.1.7', nm:'Persediaan', gol:'ASET LANCAR' },
-  { k:'kib_a', kd:'1.3.1', nm:'Tanah (KIB A)', gol:'ASET TETAP' },
-  { k:'kib_b', kd:'1.3.2', nm:'Peralatan dan Mesin (KIB B)', gol:'ASET TETAP' },
-  { k:'kib_c', kd:'1.3.3', nm:'Gedung dan Bangunan (KIB C)', gol:'ASET TETAP' },
-  { k:'kib_d', kd:'1.3.4', nm:'Jalan, Irigasi dan Jaringan (KIB D)', gol:'ASET TETAP' },
-  { k:'kib_e', kd:'1.3.5', nm:'Aset Tetap Lainnya (KIB E)', gol:'ASET TETAP' },
-  { k:'kib_f', kd:'1.3.6', nm:'Konstruksi Dalam Pengerjaan (KIB F)', gol:'ASET TETAP' },
+  { k:'kib_a', kd:'1.3.1', nm:'Tanah', gol:'ASET TETAP' },
+  { k:'kib_b', kd:'1.3.2', nm:'Peralatan dan Mesin', gol:'ASET TETAP' },
+  { k:'kib_c', kd:'1.3.3', nm:'Gedung dan Bangunan', gol:'ASET TETAP' },
+  { k:'kib_d', kd:'1.3.4', nm:'Jalan, Irigasi dan Jaringan', gol:'ASET TETAP' },
+  { k:'kib_e', kd:'1.3.5', nm:'Aset Tetap Lainnya', gol:'ASET TETAP' },
+  { k:'kib_f', kd:'1.3.6', nm:'Konstruksi Dalam Pengerjaan', gol:'ASET TETAP' },
   { k:'aset_mp', kd:'1.5.2', nm:'Aset Dimanfaatkan Pihak Lain', gol:'ASET LAINNYA' },
   { k:'aset_tb', kd:'1.5.3', nm:'Aset Tidak Berwujud', gol:'ASET LAINNYA' },
   { k:'aset_rb', kd:'1.5.4', nm:'Aset Lain-lain (Rusak Berat)', gol:'ASET LAINNYA' }
