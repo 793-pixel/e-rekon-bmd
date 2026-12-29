@@ -2051,3 +2051,15 @@ body .skpd-nav-buttons button:disabled{
  .monitoring-report-section{break-inside:avoid;box-shadow:none}
  .monitoring-report-footer{padding:8px 0}
 }
+
+/* Progres rekonsiliasi: bar ringkas dengan persentase sesuai tahapan. */
+.monitoring-progress{display:flex;align-items:center;gap:6px;min-width:66px;color:#64748b;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.monitoring-progress-track{display:block;width:42px;height:6px;overflow:hidden;border-radius:99px;background:#e8edf3}
+.monitoring-progress-track i{display:block;height:100%;border-radius:inherit;background:#4b91cf}
+.monitoring-progress.empty .monitoring-progress-track i{background:#a6b2c0}
+.monitoring-progress.complete{color:#08794f}
+.monitoring-progress.complete .monitoring-progress-track{background:#d9f1e4}
+.monitoring-progress.complete .monitoring-progress-track i{background:#15976c}
+.monitoring-report-table-wrap .monitoring-progress{font-size:11px}
+.monitoring-report-table-wrap .monitoring-progress-track{width:52px}
+@media(max-width:760px){.monitoring-progress{gap:4px;min-width:55px;font-size:9px}.monitoring-progress-track{width:29px;height:5px}}
