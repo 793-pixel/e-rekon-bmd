@@ -1961,4 +1961,4 @@ body .skpd-nav-buttons button:disabled{
 
 
 /* Identitas sidebar memakai keluarga font yang sama dengan login intro */
-.sb .brand h1{font-family:'Poppins',sans-serif!important;font-weight:400!important}
+.sb .brand h1{font-family:'Poppins',sans-serif!important;font-size:44px!important;line-height:1.15!important;font-weight:400!important}
