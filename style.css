@@ -1060,10 +1060,10 @@ button,.btn,.nav{touch-action:manipulation}
 @media screen and (max-width:760px){
   body .bar > .bar-left,
   body .bar > .bar-actions{transform:translateY(20px)}
-}
+
 
 /* HEADER MOBILE: judul, pemilih SKPD, notifikasi, dan akun dalam satu susunan. */
-@media screen and (max-width:760px){
+
   body .bar{
     position:sticky;
     top:0;
@@ -1284,10 +1284,10 @@ body .skpd-nav-buttons button:disabled{
 /* Dashboard HP: geser baris SKPD aktif dan konten di bawahnya 25px. */
 @media screen and (max-width:760px){
   body:has(#app > .hero) .skpd-toolbar{margin-top:25px}
-}
 
 
-@media screen and (max-width:760px){
+
+
   body .skpd-toolbar{padding:8px 13px 0}
   body .main>.box{padding:10px 13px 22px}
 }
@@ -1326,10 +1326,10 @@ body .skpd-nav-buttons button:disabled{
 }
 @media screen and (max-width:760px){
   #app:has(> .hero) > .hero .hero-tag{font-size:11px}
-}
+
 
 /* DASHBOARD HP: satu sumber aturan tinggi halaman dan jarak antarkomponen. */
-@media screen and (max-width:760px){
+
   body{min-height:100dvh;padding-bottom:68px}
   body .main{min-height:0}
   body .main > .box{padding:14px 13px 18px}
@@ -1427,11 +1427,11 @@ body .skpd-nav-buttons button:disabled{
     height:48px;
     padding-left:11px;
   }
-}
 
 
 
-@media(max-width:520px) and (orientation:portrait){
+
+
   #loginScreen .login-brand h1{font-size:20px !important}
 }
 
@@ -1464,10 +1464,10 @@ body .skpd-nav-buttons button:disabled{
     background-repeat:no-repeat,no-repeat !important;
     background-color:#0b2545 !important;
   }
-}
+
 
 /* UJUNG FOTO LOGIN ROUNDED KHUSUS HP PORTRAIT — desktop tidak berubah */
-@media screen and (max-width:520px) and (orientation:portrait){
+
   #loginScreen .login-card{
     overflow:hidden;
   }
@@ -1520,11 +1520,11 @@ body .skpd-nav-buttons button:disabled{
   #loginScreen .login-panel{
     padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   }
-}
+
 
 /* Sikayangan mobile login: foto 460px dan posisi card stabil
    dengan alur dokumen, tidak bergantung pada sisa tinggi viewport. */
-@media screen and (max-width:520px) and (orientation:portrait){
+
   #loginScreen{
     align-items:flex-start !important;
     overflow-y:auto !important;
@@ -1558,11 +1558,11 @@ body .skpd-nav-buttons button:disabled{
   #loginScreen .login-input-wrap{margin-bottom:14px !important;}
   #loginScreen .login-forgot{margin:-2px 0 14px !important;}
   #loginScreen .login-signature{margin-top:14px !important;}
-}
+
 
 
 /* Login office: naikkan identitas instansi dan garis sampingnya pada HP. */
-@media screen and (max-width:520px) and (orientation:portrait){
+
   #loginScreen .login-office{
     bottom:68px !important;
   }
@@ -1608,12 +1608,12 @@ body .skpd-nav-buttons button:disabled{
     width:15px !important;
     height:15px !important;
   }
-}
+
 
 
 /* Carousel otomatis tiga kartu intro Sikayangan.
    Kartu masuk dari kiri, berhenti, lalu turun ke balik tulisan kantor. */
-@media screen and (max-width:520px) and (orientation:portrait){
+
   #loginScreen .login-features{
     position:absolute !important;
     left:18px !important;
@@ -1714,12 +1714,12 @@ body .skpd-nav-buttons button:disabled{
   #loginScreen .login-panel:has(.operator-register-view:not([hidden])){
     padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
-}
+
 
 
 /* Perbaikan khusus bagian bawah floating card LOGIN pada HP.
    Pastikan panel mengikuti tinggi isi dan halaman dapat digulir sampai tepi bawah card. */
-@media screen and (max-width:520px) and (orientation:portrait){
+
   #loginScreen{
     height:auto !important;
     min-height:100dvh !important;
