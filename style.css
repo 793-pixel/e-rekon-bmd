@@ -1958,3 +1958,7 @@ body .skpd-nav-buttons button:disabled{
  #monitoringSummary .admin-monitoring-filter.is-active{box-shadow:inset 0 0 0 1px #3978b9}
  .admin-monitoring-filter-caption{font-size:9px}
 }
+
+
+/* Identitas sidebar memakai keluarga font yang sama dengan login intro */
+.sb .brand h1{font-family:'Poppins',sans-serif!important;font-weight:400!important}
