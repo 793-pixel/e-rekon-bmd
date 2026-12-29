@@ -2249,3 +2249,36 @@ body .skpd-nav-buttons button:disabled{
     z-index:4 !important;
   }
 }
+
+/* LOGIN DESKTOP: gunakan kanvas vertikal Wave_5 sebagai sisi dekoratif panel kanan.
+   Rasio SVG dipertahankan; tepi kanvas menempel pada batas panel. */
+@media screen and (min-width:901px){
+  #loginScreen .login-panel{
+    position:relative !important;
+    isolation:isolate !important;
+    overflow:visible !important;
+    background:#fff !important;
+    z-index:2 !important;
+  }
+  #loginScreen .login-panel .login-wave-divider{
+    display:block !important;
+    position:absolute !important;
+    z-index:1 !important;
+    top:0 !important;
+    left:calc(-1 * min(32.54dvh, 290px)) !important;
+    width:min(32.54dvh, 290px) !important;
+    height:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    object-fit:fill !important;
+    transform:none !important;
+    pointer-events:none !important;
+  }
+  #loginScreen .login-panel .login-floating-card{
+    position:relative !important;
+    z-index:4 !important;
+  }
+}
+@media screen and (max-width:900px){
+  #loginScreen .login-panel .login-wave-divider{display:none !important;}
+}
