@@ -2063,3 +2063,14 @@ body .skpd-nav-buttons button:disabled{
 .monitoring-report-table-wrap .monitoring-progress{font-size:11px}
 .monitoring-report-table-wrap .monitoring-progress-track{width:52px}
 @media(max-width:760px){.monitoring-progress{gap:4px;min-width:55px;font-size:9px}.monitoring-progress-track{width:29px;height:5px}}
+
+/* DASHBOARD DESKTOP: manfaatkan ruang monitor lebar tanpa mengubah halaman lain. */
+@media screen and (min-width:761px){
+  body .main > #app:has(> .hero){
+    width:100%;
+    max-width:1900px;
+    margin-left:auto;
+    margin-right:auto;
+    box-sizing:border-box;
+  }
+}
