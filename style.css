@@ -2074,3 +2074,14 @@ body .skpd-nav-buttons button:disabled{
     box-sizing:border-box;
   }
 }
+
+/* SELURUH HALAMAN DESKTOP: lebar konten konsisten hingga 1900px dan tetap di tengah. */
+@media screen and (min-width:761px){
+  body .main > .box{
+    width:100%;
+    max-width:1900px;
+    margin-left:auto;
+    margin-right:auto;
+    box-sizing:border-box;
+  }
+}
