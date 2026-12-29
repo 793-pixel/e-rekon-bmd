@@ -1962,3 +1962,20 @@ body .skpd-nav-buttons button:disabled{
 
 /* Identitas sidebar memakai keluarga font yang sama dengan login intro */
 .sb .brand h1{font-family:'Poppins',sans-serif!important;font-size:20px!important;line-height:1.15!important;font-weight:400!important;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important}
+
+
+/* Komposisi Saldo: item terakhir memakai lebar penuh agar tidak menyisakan ruang kosong. */
+#app:has(> .hero) .kib-list > .kib-item:last-child{
+  grid-column:1 / -1;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+#app:has(> .hero) .kib-list > .kib-item:last-child .kib-name{
+  min-width:0;
+}
+#app:has(> .hero) .kib-list > .kib-item:last-child b{
+  flex:0 0 auto;
+  text-align:right;
+}
