@@ -1912,7 +1912,7 @@ body .skpd-nav-buttons button:disabled{
 .monitoring-report-status.status-menunggu_verifikasi{background:#f0eaff;color:#6941a5}
 .monitoring-report-status.status-dalam_proses{background:#e8f3ff;color:#1e65a6}
 .monitoring-report-status.status-perlu_perbaikan{background:#fff0e7;color:#b45b22}
-.monitoring-report-empty{text-align:center!important;color:#8795a7!important;padding:22px!important}
+.monitoring-report-empty{text-align:center;color:#8795a7;padding:22px}
 .monitoring-report-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 26px 20px;color:#7a899b;font-size:10px}
 .monitoring-report-footer button{border:0;background:#173d65;color:#fff;border-radius:9px;padding:9px 16px;font-size:11px;font-weight:700;cursor:pointer}
 @media(max-width:640px){
