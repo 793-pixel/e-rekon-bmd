@@ -739,8 +739,14 @@ function vDash() {
   // Hitung rekap tiap akun sekali; gunakan kembali hasilnya untuk KPI, KIB, dan grafik.
   AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
-  var kib=AKUN.filter(function(a){return a.k.indexOf('kib_')===0;});
-  var kibHtml=kib.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b'];return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm.replace(/ \(KIB [A-F]\)/,''))+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
+  var komposisiAset=[
+    {k:'kib_a',nm:'Tanah (KIB A)'},{k:'kib_b',nm:'Peralatan dan Mesin (KIB B)'},
+    {k:'kib_c',nm:'Gedung dan Bangunan (KIB C)'},{k:'kib_d',nm:'Jalan, Irigasi dan Jaringan (KIB D)'},
+    {k:'kib_e',nm:'Aset Tetap Lainnya (KIB E)'},{k:'kib_f',nm:'Konstruksi Dalam Pengerjaan (KIB F)'},
+    {k:'aset_rb',nm:'Aset Rusak Berat'},{k:'aset_tb',nm:'Aset Tidak Berwujud'},
+    {k:'aset_mp',nm:'Aset Dimanfaatkan Pihak Lain'}
+  ];
+  var kibHtml=komposisiAset.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b','#d97706','#64748b','#0d9488'];return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm)+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
   var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var mv=months.map(function(m){return {m:m,t:0,k:0};});
   AKUN.forEach(function(a){rekaps[a.k].rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(!isNaN(d.getTime())){var month=d.getMonth();mv[month].t+=Number(x.t||0);mv[month].k+=Number(x.k||0);}}});});
@@ -751,7 +757,7 @@ function vDash() {
   var balance=totalSel===0;
   return '<div id="operatorReconNotice" style="display:none;margin-bottom:14px"></div><section class="hero"><h2>Selamat Datang di Sikayangan V.1</h2><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
   '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rpMutasi(totalAkhir,2)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rpMutasi(totalTambah,2)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rpMutasi(totalKurang,2)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rpMutasi(totalSel,2))+'</div></div></div>'+
-  '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo per KIB</h2><span class="bdg">KIB A–F</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+
+  '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo Aset</h2><span class="bdg">9 Kelompok Aset</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+
   '<div class="card admin-monitoring-card"><div id="monitoringSummary" class="kpi-grid dashboard-monitoring-summary">Memuat data monitoring...</div><div id="monitoringTable" class="table-wrap admin-monitoring-table" style="display:none"></div></div></div>'+
   '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Mutasi Terakhir</h2></div>'+act+'</div>'+
   '<div class="card"><div class="ch"><h2>Identitas BAR</h2></div><p style="font-size:12px;color:#64748b">Periksa nomor, tanggal, periode, dan para pihak sebelum mencetak atau mengajukan verifikasi.</p><button class="btn btn-p" onclick="go(\'identitas\')">Buka Identitas BAR</button><button class="btn" style="margin-left:6px" onclick="go(\'cetak\')">Cetak Paket BAR</button></div>'+
