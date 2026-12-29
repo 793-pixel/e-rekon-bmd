@@ -1342,7 +1342,6 @@ body .skpd-nav-buttons button:disabled{
 #loginScreen .login-intro{color:#fff !important;}
 #loginScreen .login-brand h1,
 #loginScreen .login-brand p{color:#fff !important}
-#loginScreen .login-brand-line{background:#fff !important}
 #loginScreen .login-feature{
   color:#fff !important;
   background:rgba(226,239,255,.22) !important;
@@ -1499,8 +1498,7 @@ body .skpd-nav-buttons button:disabled{
 }
 
 
-/* Hilangkan pita aksen biru di bagian atas floating card login */
-#loginScreen .login-floating-card .card-top-accent{display:none !important;}
+/* Aturan card-top-accent dihapus: elemennya sudah tidak ada pada HTML login. */
 
 
 
