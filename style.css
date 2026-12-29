@@ -2085,3 +2085,37 @@ body .skpd-nav-buttons button:disabled{
     box-sizing:border-box;
   }
 }
+
+
+/* Monitoring Admin: ubah 6 kotak status menjadi 2 kolom saat ruang kartu menyempit. */
+.admin-monitoring-data{
+  container-name:monitoring-data;
+  container-type:inline-size;
+}
+@container monitoring-data (max-width:440px){
+  #monitoringSummary .admin-monitoring-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(3,minmax(48px,auto));
+    gap:7px;
+  }
+  #monitoringSummary .admin-monitoring-metrics .monitoring-metric{
+    gap:7px;
+    padding:7px 9px;
+  }
+  #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{
+    flex-basis:20px;
+    width:20px;
+    height:20px;
+  }
+  #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{
+    width:20px;
+    height:20px;
+  }
+  #monitoringSummary .admin-monitoring-metrics .k-label{
+    font-size:9px;
+    line-height:1.25;
+  }
+  #monitoringSummary .admin-monitoring-metrics .k-value{
+    font-size:17px;
+  }
+}
