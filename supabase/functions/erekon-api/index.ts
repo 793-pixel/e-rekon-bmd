@@ -123,6 +123,79 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
+async function createReconciliationNotifications(eventKey: string, skpdId: string, period: string, eventType: string, title: string, message: string, note: string | null, actor: Record<string, unknown>, recipientUserIds: string[] = []) {
+  const actorId = String(actor.id || "");
+  const actorName = String(actor.display_name || actor.username || "Pengguna");
+  const { error: adminError } = await db.from("erekon_notifications").upsert({
+    event_key: eventKey + ":admin", recipient_role: "admin", skpd_id: skpdId, period,
+    event_type: eventType, title, message, note, actor_user_id: actorId || null, actor_name: actorName,
+  }, { onConflict: "event_key", ignoreDuplicates: true });
+  if (adminError) console.error("Admin notification insert failed:", adminError.message);
+  const { data: responsibility, error: responsibilityError } = await db.from("erekon_skpd_responsibilities")
+    .select("eligible_operator_name_id,eligible:erekon_operator_eligible_names(id,full_name,claimed_by)")
+    .eq("skpd_id", skpdId).maybeSingle();
+  if (responsibilityError) console.error("SKPD responsibility lookup failed:", responsibilityError.message);
+  const recipients = new Map<string, Record<string, string>>();
+  for (const id of recipientUserIds) if (id && id !== actorId) recipients.set("user:" + id, { recipient_user_id: id });
+  if (responsibility?.eligible) {
+    const eligible = responsibility.eligible as Record<string, unknown>;
+    const claimedBy = String(eligible.claimed_by || "");
+    if (claimedBy && claimedBy !== actorId) recipients.set("user:" + claimedBy, { recipient_user_id: claimedBy });
+    else if (!claimedBy) recipients.set("eligible:" + String(eligible.id), { recipient_eligible_name_id: String(eligible.id) });
+  }
+  for (const [key, recipient] of recipients) {
+    const { error } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":" + key, recipient_role: "operator", ...recipient,
+      skpd_id: skpdId, period, event_type: eventType, title, message, note,
+      actor_user_id: actorId || null, actor_name: actorName,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (error) console.error("Operator notification insert failed:", error.message);
+  }
+}
+
+async function listUserNotifications(user: Record<string, unknown>, limit: number) {
+  const userId = String(user.id);
+  let rows: Array<Record<string, unknown>> = [];
+  if (user.role === "admin") {
+    const { data, error } = await db.from("erekon_notifications").select("*")
+      .eq("recipient_role", "admin").order("created_at", { ascending: false }).limit(limit);
+    if (error) fail("Notifikasi gagal dimuat.", 500);
+    rows = data || [];
+  } else {
+    const { data: eligible, error: eligibleError } = await db.from("erekon_operator_eligible_names")
+      .select("id").eq("claimed_by", userId);
+    if (eligibleError) fail("Identitas Operator gagal diperiksa.", 500);
+    const ids = (eligible || []).map((x) => String(x.id));
+    const results = await Promise.all([
+      db.from("erekon_notifications").select("*").eq("recipient_role", "operator")
+        .eq("recipient_user_id", userId).order("created_at", { ascending: false }).limit(limit),
+      ...(ids.length ? [db.from("erekon_notifications").select("*").eq("recipient_role", "operator")
+        .in("recipient_eligible_name_id", ids).order("created_at", { ascending: false }).limit(limit)] : []),
+    ]);
+    for (const result of results) {
+      if (result.error) fail("Notifikasi Operator gagal dimuat.", 500);
+      rows.push(...(result.data || []));
+    }
+    rows = Array.from(new Map(rows.map((row) => [String(row.id), row])).values())
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
+  }
+  const ids = rows.map((row) => String(row.id));
+  const readMap = new Set<string>();
+  if (ids.length) {
+    const { data: reads, error } = await db.from("erekon_notification_reads").select("notification_id")
+      .eq("user_id", userId).in("notification_id", ids);
+    if (error) fail("Status baca notifikasi gagal dimuat.", 500);
+    for (const read of reads || []) readMap.add(String(read.notification_id));
+  }
+  return rows.map((row) => ({
+    id: row.id, kind: row.event_type === "reconciliation_approved" ? "success"
+      : row.event_type === "reconciliation_returned" || row.event_type === "reconciliation_changed_after_submission" ? "warning" : "info",
+    title: row.title, message: row.message, note: row.note || "",
+    when: row.created_at, action: row.event_type, skpdId: row.skpd_id,
+    period: row.period, actor: row.actor_name, isRead: readMap.has(String(row.id)),
+  }));
+}
+
 async function handle(action: string, input: Record<string, unknown>, clientIpKey = "", registrationIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
