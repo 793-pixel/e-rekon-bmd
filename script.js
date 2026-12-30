@@ -758,7 +758,7 @@ window.muatNotifikasi=function(){
     list.innerHTML=items.length?items.map(function(n){
       var clickable=!!n.skpdId;
       return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(clickable?' notification-clickable"':'"')+
-        (clickable?' role="button" tabindex="0" onclick="bukaNotifikasiSKPD(\\''+escapeHtmlApp(n.skpdId)+'\\',\\''+escapeHtmlApp(user.role)+'\\',\\''+escapeHtmlApp(n.action)+'\\')"':'')+
+        (clickable?' role="button" tabindex="0" onclick="bukaNotifikasiSKPD(\''+escapeHtmlApp(n.skpdId)+'\',\''+escapeHtmlApp(user.role)+'\',\''+escapeHtmlApp(n.action)+'\')"':'')+
         '<b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+
         (n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+
         '<small>'+escapeHtmlApp(n.when?new Date(n.when).toLocaleString("id-ID"):period)+'</small></article>';
