@@ -344,6 +344,12 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }, { onConflict: "skpd_id,period" });
       if (error) fail("Pengajuan verifikasi gagal disimpan.", 500);
       await audit(user, "reconciliation_submitted", "reconciliation", "Mengajukan verifikasi: " + String(skpd.nama) + " · " + period);
+      await createReconciliationNotifications(
+        "submitted:" + skpdId + ":" + period + ":" + Date.now(), skpdId, period,
+        "reconciliation_submitted", "Pengajuan rekonsiliasi",
+        String(skpd.nama) + " · " + period + " · diajukan oleh " + String(user.display_name),
+        null, user, [String(user.id)],
+      );
       return { ok: true, status: "menunggu_verifikasi" };
     }
     case "operatorGetOwnReconciliationStatus": {
@@ -479,6 +485,15 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (error) fail("Hasil verifikasi gagal disimpan.", 500);
       await audit(admin, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
         "reconciliation", (decision === "approve" ? "Menyetujui " : "Mengembalikan ") + skpdId + " · " + period + (note ? " · " + note : ""));
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const skpdName = String(skpdRows.find((row) => String(row.id) === skpdId)?.nama || skpdId);
+      await createReconciliationNotifications(
+        (decision === "approve" ? "approved:" : "returned:") + skpdId + ":" + period + ":" + Date.now(),
+        skpdId, period, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
+        decision === "approve" ? "Rekonsiliasi disetujui" : "Pengajuan perlu diperbaiki",
+        skpdName + " · " + period + (decision === "approve" ? " · disetujui oleh Admin" : " · dikembalikan oleh Admin"),
+        decision === "return" ? note : null, admin, current.submitted_by ? [String(current.submitted_by)] : [],
+      );
       return { ok: true, status: nextStatus };
     }
     case "adminGetReconciliationNotifications": {
