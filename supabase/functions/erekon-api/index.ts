@@ -607,7 +607,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const {user}=await session(token);if(user.role!=="operator")fail("Unggah BAR hanya dapat dilakukan Operator.",403);
       const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160);
       const fileSize=Number(input.fileSize||0),mimeType=String(input.mimeType||"");
-      if(!skpdId||!period||!fileName.toLowerCase().endsWith(".pdf")||mimeType!=="application/pdf"||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
+      if(!skpdId||!period||!fileName.toLowerCase().endsWith(".pdf")||(mimeType!==""&&mimeType!=="application/pdf")||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
@@ -647,7 +647,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const {error:updateError}=await db.from("erekon_reconciliation_status").update({status:next,bar_status:approved?"disetujui":"perlu_perbaikan",bar_verified_by:admin.id,bar_verified_at:new Date().toISOString(),bar_note:approved?null:note,note:approved?null:note,updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);
       if(updateError)fail("Verifikasi BAR gagal disimpan.",500);
       await audit(admin,approved?"reconciliation_bar_approved":"reconciliation_bar_returned","reconciliation",(approved?"Mengesahkan BAR ":"Meminta perbaikan BAR ")+skpdId+" · "+period+(note?" · "+note:""));
-      const skpdRows=Array.isArray(snapshot.skpd)?snapshot.skpd as Array<Record<string,unknown>>:[],skpdName=String(skpds.find(x=>String(x.id)===skpdId)?.nama||skpdId);
+      const skpdRows=Array.isArray(snapshot.skpd)?snapshot.skpd as Array<Record<string,unknown>>:[],skpdName=String(skpdRows.find(x=>String(x.id)===skpdId)?.nama||skpdId);
       await createReconciliationNotifications((approved?"bar-approved:":"bar-returned:")+skpdId+":"+period+":"+Date.now(),skpdId,period,approved?"reconciliation_bar_approved":"reconciliation_bar_returned",approved?"BAR disahkan":"BAR perlu diperbaiki",skpdName+" · "+period+(approved?" · BAR disahkan Admin; rekon selesai":" · dokumen BAR perlu diperbaiki"),approved?null:note,admin,current.bar_uploaded_by?[String(current.bar_uploaded_by)]:[],false);
       return {ok:true,status:next};
     }
