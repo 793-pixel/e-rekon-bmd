@@ -522,7 +522,7 @@ function render() {
   else if(view==='cetak') { pt.innerText="Cetak & Ekspor Paket BAR V.2"; el.innerHTML=vCetak(); }
   else if(view==='master_skpd') { pt.innerText="Master Data SKPD"; el.innerHTML=vSkpd(); }
   else if(view==='master_pejabat') { pt.innerText="Master Pejabat BKAD"; el.innerHTML=vPejabat(); }
-  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); muatNamaOperatorDiizinkan(); muatPermohonanOperator(); }
+  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); muatNamaOperatorDiizinkan(); muatPermohonanOperator(); muatPenanggungJawabSKPD(); }
   else {
     var m = AKUN.find(function(a){ return a.k===view; });
     pt.innerText = "Mutasi " + m.gol + " - " + m.nm;
@@ -730,6 +730,12 @@ window.muatAuditAktivitas=function(){
   window.EREKON_GET_AUDIT_LOG(200,function(rows){rows=Array.isArray(rows)?rows:[];target.innerHTML=rows.length?'<table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+escapeHtmlApp(x.at?new Date(x.at).toLocaleString("id-ID"):"-")+'</td><td><b>'+escapeHtmlApp(x.name||"Tidak dikenal")+'</b><br><small>'+escapeHtmlApp(x.username||"-")+'</small></td><td>'+escapeHtmlApp(x.action||"-")+'</td><td>'+escapeHtmlApp(x.module||"-")+'</td><td>'+escapeHtmlApp(x.detail||"-")+'</td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada catatan aktivitas.</p>';},function(err){target.innerHTML='<p style="color:#b91c1c;padding:12px">'+escapeHtmlApp(err&&err.message||"Audit gagal dimuat.")+'</p>';});
 };
 
+window.bukaNotifikasiSKPD=function(skpdId,role,action){
+  var panel=document.getElementById('notificationPanel');if(panel)panel.hidden=true;
+  if(role==='admin')go(action==='reconciliation_submitted'?'verifikasi':'monitoring');
+  else go('saldo_akhir');
+  if(skpdId)window.gantiSkpdAktif(skpdId);
+};
 window.muatNotifikasi=function(){
   var list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
   if(!list)return;
@@ -750,9 +756,9 @@ window.muatNotifikasi=function(){
     var unread=items.filter(function(n){return !n.isRead;}).length;
     if(count){count.textContent=unread?String(unread):"0";count.hidden=!unread;}
     list.innerHTML=items.length?items.map(function(n){
-      var openVerify=user.role==="admin"&&n.action==="reconciliation_submitted";
-      return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(openVerify?' notification-clickable"':'"')+
-        (openVerify?' role="button" tabindex="0" onclick="go(\'verifikasi\');var p=document.getElementById(\'notificationPanel\');if(p)p.hidden=true;"':'')+
+      var clickable=!!n.skpdId;
+      return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(clickable?' notification-clickable"':'"')+
+        (clickable?' role="button" tabindex="0" onclick="bukaNotifikasiSKPD(\\''+escapeHtmlApp(n.skpdId)+'\\',\\''+escapeHtmlApp(user.role)+'\\',\\''+escapeHtmlApp(n.action)+'\\')"':'')+
         '<b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+
         (n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+
         '<small>'+escapeHtmlApp(n.when?new Date(n.when).toLocaleString("id-ID"):period)+'</small></article>';
