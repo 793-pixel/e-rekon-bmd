@@ -607,7 +607,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const {user}=await session(token);if(user.role!=="operator")fail("Unggah BAR hanya dapat dilakukan Operator.",403);
       const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160);
       const fileSize=Number(input.fileSize||0),mimeType=String(input.mimeType||"");
-      if(!skpdId||!period||!fileName.toLowerCase().endsWith(".pdf")||(mimeType!==""&&mimeType!=="application/pdf")||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
+      if(!skpdId||!period||!fileName.toLowerCase().endsWith(".pdf")||!["","application/pdf","application/octet-stream","application/x-pdf"].includes(mimeType.toLowerCase())||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
@@ -623,7 +623,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang untuk SKPD tersebut.",403);
       const folder=path.slice(0,path.lastIndexOf("/")),basename=path.slice(path.lastIndexOf("/") + 1),{data:objects,error:listError}=await db.storage.from("erekon-pdf").list(folder,{search:basename});
       const object=(objects||[]).find(x=>x.name===basename);if(listError||!object)fail("File BAR belum ditemukan di penyimpanan. Coba unggah kembali.",409);
-      const storedSize=Number((object.metadata||{}).size||0),storedType=String((object.metadata||{}).mimetype||"");if(storedSize!==fileSize||(storedType&&storedType!=="application/pdf"))fail("File BAR yang tersimpan tidak sesuai dengan data unggahan.",409);
+      const storedSize=Number((object.metadata||{}).size||0),storedType=String((object.metadata||{}).mimetype||"");if(storedSize!==fileSize||(storedType&&!["application/pdf","application/octet-stream","application/x-pdf"].includes(storedType.toLowerCase())))fail("File BAR yang tersimpan tidak sesuai dengan data unggahan.",409);
       const {error:updateError}=await db.from("erekon_reconciliation_status").update({status:"menunggu_verifikasi_bar",bar_object_path:path,bar_file_name:fileName,bar_file_size:storedSize,bar_uploaded_by:user.id,bar_uploaded_at:new Date().toISOString(),bar_status:"menunggu_verifikasi",bar_verified_by:null,bar_verified_at:null,bar_note:null,updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);
       if(updateError)fail("Dokumen BAR tersimpan, tetapi status unggahan gagal diperbarui. Hubungi Admin.",500);
       await audit(user,"reconciliation_bar_uploaded","reconciliation","Mengunggah BAR "+skpdId+" · "+period+" · "+fileName);
