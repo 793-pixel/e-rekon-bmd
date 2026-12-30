@@ -590,6 +590,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         }
       }
       let operatorWorkflowChanged = false;
+      let workflowStatusBefore: Record<string, unknown> | null = null;
       if (user.role === "operator") {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
@@ -609,6 +610,13 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const afterIdentity = after.id as Record<string, unknown>;
         operatorWorkflowChanged = JSON.stringify(beforeScope) !== JSON.stringify(afterScope) ||
           ["no", "tgl", "per"].some((key) => String(beforeIdentity[key] ?? "") !== String(afterIdentity[key] ?? ""));
+        if (operatorWorkflowChanged && activeId) {
+          const activePeriodBefore = String(afterIdentity.per || "") + (String(afterIdentity.tgl || "").slice(0, 4) ? " " + String(afterIdentity.tgl).slice(0, 4) : "");
+          const { data: previousStatus } = await db.from("erekon_reconciliation_status")
+            .select("status,submitted_by,submitted_at,submitted_fingerprint")
+            .eq("skpd_id", activeId).eq("period", activePeriodBefore).maybeSingle();
+          workflowStatusBefore = previousStatus as Record<string, unknown> | null;
+        }
       }
       const { data: result, error } = await db.rpc("erekon_save_application_data", {
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
@@ -627,6 +635,24 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
             verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
           }, { onConflict: "skpd_id,period" });
           if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
+          const skpdName = String((savedData.skpd as Array<Record<string, unknown>>).find((row) => String(row.id) === activeSkpd)?.nama || activeSkpd);
+          if (workflowStatusBefore && workflowStatusBefore.submitted_fingerprint &&
+              ["menunggu_verifikasi", "selesai", "perlu_perbaikan"].includes(String(workflowStatusBefore.status))) {
+            await createReconciliationNotifications(
+              "changed-after-submit:" + activeSkpd + ":" + activePeriod + ":" + String(workflowStatusBefore.submitted_at || Date.now()),
+              activeSkpd, activePeriod, "reconciliation_changed_after_submission",
+              "Data berubah setelah diajukan",
+              skpdName + " · " + activePeriod + " · data diubah oleh " + String(user.display_name) + "; pengajuan perlu diperiksa ulang.",
+              null, user, [String(user.id), String(workflowStatusBefore.submitted_by || "")],
+            );
+          } else {
+            await createReconciliationNotifications(
+              "started:" + activeSkpd + ":" + activePeriod, activeSkpd, activePeriod,
+              "reconciliation_work_started", "Pekerjaan rekonsiliasi dimulai",
+              skpdName + " · " + activePeriod + " · pekerjaan dimulai oleh " + String(user.display_name),
+              null, user, [String(user.id)],
+            );
+          }
         }
       }
       return result;
