@@ -224,6 +224,12 @@ async function listUserNotifications(user: Record<string, unknown>, limit: numbe
     rows = Array.from(new Map(rows.map((row) => [String(row.id), row])).values())
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
   }
+  // Hide legacy activity/self-notifications that predate the quieter routing rules.
+  // Keep the underlying notification and audit records intact for traceability.
+  rows = rows.filter((row) =>
+    !["reconciliation_work_started", "reconciliation_other_operator_work"].includes(String(row.event_type)) &&
+    (!row.actor_user_id || String(row.actor_user_id) !== userId)
+  );
   const ids = rows.map((row) => String(row.id));
   const readMap = new Set<string>();
   if (ids.length) {
