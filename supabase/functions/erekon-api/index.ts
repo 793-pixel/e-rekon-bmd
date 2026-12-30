@@ -1015,12 +1015,28 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       validateIdentity(input.displayName, input.username);
       validatePassword(input.temporaryPassword);
       const username = String(input.username).trim().toLowerCase();
+      const normalizedDisplayName = normalizeFullName(String(input.displayName).trim());
+      const { data: eligibleName, error: eligibleLookupError } = await db.from("erekon_operator_eligible_names")
+        .select("id,claimed_by,active").eq("normalized_name", normalizedDisplayName).maybeSingle();
+      if (eligibleLookupError) fail("Kecocokan nama Operator gagal diperiksa.", 500);
+      if (eligibleName && (eligibleName.active !== true || eligibleName.claimed_by)) {
+        fail("Nama ini sudah terhubung atau tidak aktif pada daftar Operator yang diizinkan.", 409);
+      }
       const fields = await newPasswordFields(input.temporaryPassword);
       const { data: user, error } = await db.from("erekon_users").insert({
         display_name: String(input.displayName).trim(), username, role: "operator", active: true,
         ...fields, must_change_password: true,
       }).select("*").single();
       if (error) fail(error.code === "23505" ? "Username sudah digunakan." : "Akun operator gagal dibuat.", 409);
+      if (eligibleName) {
+        const { error: claimError } = await db.from("erekon_operator_eligible_names")
+          .update({ claimed_by: user.id, claimed_at: new Date().toISOString() })
+          .eq("id", eligibleName.id).is("claimed_by", null);
+        if (claimError) {
+          await db.from("erekon_users").delete().eq("id", user.id);
+          fail("Akun gagal dihubungkan ke nama Operator. Tidak ada akun baru yang disimpan.", 409);
+        }
+      }
       await audit(admin, "user_created", "users", "Membuat akun operator: " + username);
       await createGeneralNotification("operator-created:" + String(user.id), "operator_account_created",
         "Akun Operator dibuat", "Akun " + String(user.display_name) + " (" + username + ") telah dibuat oleh Admin.",
