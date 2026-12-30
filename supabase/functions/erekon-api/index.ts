@@ -233,6 +233,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
     }
     case "operatorSubmitReconciliation": {
       const { user } = await session(token);
+      if (user.role !== "operator") fail("Pengajuan rekonsiliasi hanya dapat dilakukan oleh Operator.", 403);
       const skpdId = String(input.skpdId || "").trim();
       const period = String(input.period || "").trim();
       if (!skpdId || !period || period.length > 40) fail("SKPD dan periode wajib dipilih.");

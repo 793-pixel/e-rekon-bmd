@@ -31,4 +31,25 @@ assert.ok(backup.includes("secrets.BACKUP_ENCRYPTION_PASSPHRASE"));
 assert.ok(backup.includes("--cipher-algo AES256"));
 assert.ok(backup.includes("retention-days: 90"));
 assert.ok(backup.includes('cron: "0 17 * * *"'));
+
+const submitHandler = api.slice(
+  api.indexOf('case "operatorSubmitReconciliation":'),
+  api.indexOf('case "adminGetAuditLog":')
+);
+assert.match(submitHandler, /if \(user\.role !== "operator"\) fail\(/,
+  "only Operator may submit reconciliation for verification");
+assert.doesNotMatch(
+  fs.readFileSync("index.html", "utf8"),
+  /<p class="login-subtitle">\s*\.\s*<\/p>/,
+  "login page must not render the stray subtitle dot"
+);
+const passkeySource = fs.readFileSync("supabase/functions/erekon-passkey/index.ts", "utf8");
+assert.match(passkeySource, /user\.role !== "admin"/,
+  "Passkey registration and login must remain Admin-only");
+assert.match(passkeySource, /requireUserVerification: true/,
+  "Passkey must require user verification");
+assert.match(passkeySource, /expectedOrigin: APP_ORIGIN/,
+  "Passkey must validate the expected origin");
+assert.match(passkeySource, /expectedRPID: RP_ID/,
+  "Passkey must validate the relying-party ID");
 process.stdout.write("OK: session, password, request-size, IP throttle, hosting headers and encrypted-backup checks passed.\n");
