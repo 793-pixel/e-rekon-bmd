@@ -1751,7 +1751,7 @@ body .skpd-nav-buttons button:disabled{
 
 /* Komposisi KIB HP: sisakan ruang untuk garis warna di kiri nama dan nilai. */
 @media screen and (max-width:760px){
-  .kib-item{padding-left:20px !important;}
+  .kib-item{padding-left:20px;}
   .kib-item .dot{left:8px;top:8px;bottom:8px;height:auto;}
 }
 
