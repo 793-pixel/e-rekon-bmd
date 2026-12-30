@@ -228,8 +228,9 @@ async function listUserNotifications(user: Record<string, unknown>, limit: numbe
     for (const read of reads || []) readMap.add(String(read.notification_id));
   }
   return rows.map((row) => ({
-    id: row.id, kind: row.event_type === "reconciliation_approved" ? "success"
-      : row.event_type === "reconciliation_returned" || row.event_type === "reconciliation_changed_after_submission" ? "warning" : "info",
+    id: row.id, kind: row.event_type === "reconciliation_approved" || row.event_type === "operator_registration_approved" || row.event_type === "operator_account_activated" ? "success"
+      : ["reconciliation_returned", "reconciliation_changed_after_submission", "operator_registration_rejected",
+        "operator_password_reset", "operator_account_deactivated", "operator_account_deleted"].includes(String(row.event_type)) ? "warning" : "info",
     title: row.title, message: row.message, note: row.note || "",
     when: row.created_at, action: row.event_type, skpdId: row.skpd_id,
     period: row.period, actor: row.actor_name, isRead: readMap.has(String(row.id)),
