@@ -1848,7 +1848,7 @@ body .skpd-nav-buttons button:disabled{
 
 
 /* Identitas sidebar memakai keluarga font yang sama dengan login intro */
-.sb .brand h1{font-family:'Poppins',sans-serif!important;font-size:20px!important;line-height:1.15!important;font-weight:400!important;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important}
+.sb .brand h1{font-family:'Poppins',sans-serif;font-size:20px;line-height:1.15;font-weight:400;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
 
 /* Komposisi Saldo: item terakhir memakai lebar penuh agar tidak menyisakan ruang kosong. */
