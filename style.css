@@ -556,7 +556,7 @@ button,.btn,.nav{touch-action:manipulation}
   /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
      Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
   .saldo-fixed-scrollbar {
-    display: none !important;
+    display: none;
   }
   .saldo-scroll {
     overflow: visible;
