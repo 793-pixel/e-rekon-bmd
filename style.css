@@ -1758,7 +1758,7 @@ body .skpd-nav-buttons button:disabled{
 
 /* Badge KIB A–F pada kartu Komposisi Saldo: font putih di desktop dan HP. */
 #app:has(> .hero) > .dash-grid > .card .ch > .bdg{
-  color:#fff !important;
+  color:#fff;
 }
 
 
