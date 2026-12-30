@@ -646,6 +646,21 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
               skpdName + " · " + activePeriod + " · data diubah oleh " + String(user.display_name) + "; pengajuan perlu diperiksa ulang.",
               null, user, [String(user.id), String(workflowStatusBefore.submitted_by || "")],
             );
+          } else if (workflowStatusBefore && String(workflowStatusBefore.status) === "dalam_proses") {
+            const { data: ownership } = await db.from("erekon_skpd_responsibilities")
+              .select("eligible:erekon_operator_eligible_names(claimed_by)")
+              .eq("skpd_id", activeSkpd).maybeSingle();
+            const eligibleValue = ownership?.eligible as unknown;
+            const eligibleRow = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown> | null;
+            if (String(eligibleRow?.claimed_by || "") !== String(user.id)) {
+              await createReconciliationNotifications(
+                "other-operator-work:" + activeSkpd + ":" + activePeriod + ":" + String(user.id),
+                activeSkpd, activePeriod, "reconciliation_other_operator_work",
+                "Operator lain mengerjakan SKPD",
+                skpdName + " · " + activePeriod + " · pekerjaan dilakukan oleh " + String(user.display_name),
+                null, user, [String(user.id)],
+              );
+            }
           } else {
             await createReconciliationNotifications(
               "started:" + activeSkpd + ":" + activePeriod, activeSkpd, activePeriod,
