@@ -807,7 +807,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           : "Permohonan pendaftaran gagal disimpan. Coba kembali.", insertError.code === "23505" ? 409 : 500);
       }
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
-      await createGeneralNotification("registration-requested:" + String(data.id), "operator_registration_requested",
+      await createGeneralNotification("registration-requested:" + String(eligible.id) + ":" + username, "operator_registration_requested",
         "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
         null);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
