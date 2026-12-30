@@ -136,7 +136,7 @@ async function createReconciliationNotifications(eventKey: string, skpdId: strin
     .eq("skpd_id", skpdId).maybeSingle();
   if (responsibilityError) console.error("SKPD responsibility lookup failed:", responsibilityError.message);
   const recipients = new Map<string, Record<string, string>>();
-  for (const id of recipientUserIds) if (id && id !== actorId) recipients.set("user:" + id, { recipient_user_id: id });
+  for (const id of recipientUserIds) if (id) recipients.set("user:" + id, { recipient_user_id: id });
   if (responsibility?.eligible) {
     const eligible = responsibility.eligible as Record<string, unknown>;
     const claimedBy = String(eligible.claimed_by || "");
