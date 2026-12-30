@@ -808,6 +808,70 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
     }
+    case "adminListSkpdResponsibilities": {
+      await requireAdmin(token);
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data Master SKPD gagal dimuat.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const [{ data: assignments, error: assignmentError }, { data: operators, error: operatorError }] = await Promise.all([
+        db.from("erekon_skpd_responsibilities").select("skpd_id,eligible_operator_name_id"),
+        db.from("erekon_operator_eligible_names").select("id,full_name,active,claimed_by").order("full_name"),
+      ]);
+      if (assignmentError || operatorError) fail("Daftar penanggung jawab SKPD gagal dimuat.", 500);
+      const assignmentMap = new Map((assignments || []).map((row) => [String(row.skpd_id), String(row.eligible_operator_name_id)]));
+      const operatorMap = new Map((operators || []).map((row) => [String(row.id), row]));
+      return skpdRows.filter((row) => assignmentMap.has(String(row.id))).map((row) => {
+        const operator = operatorMap.get(assignmentMap.get(String(row.id)) || "");
+        return { skpdId: String(row.id), skpdName: String(row.nama || row.id),
+          eligibleNameId: String(operator?.id || ""), operatorName: String(operator?.full_name || "Belum ditetapkan"),
+          active: operator?.active === true, accountCreated: !!operator?.claimed_by };
+      }).sort((a, b) => a.skpdName.localeCompare(b.skpdName, "id"));
+    }
+    case "adminSetSkpdResponsibility": {
+      const { user: admin } = await requireAdmin(token);
+      const skpdId = String(input.skpdId || "").trim();
+      const eligibleId = String(input.eligibleOperatorNameId || "").trim();
+      if (!skpdId || !/^[0-9a-f-]{36}$/i.test(eligibleId)) fail("SKPD atau nama Operator tidak valid.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data Master SKPD gagal diperiksa.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const skpd = skpdRows.find((row) => String(row.id) === skpdId);
+      if (!skpd) fail("SKPD tidak ditemukan dalam Master SKPD.", 404);
+      const { data: operator, error: operatorError } = await db.from("erekon_operator_eligible_names")
+        .select("id,full_name,active,claimed_by").eq("id", eligibleId).maybeSingle();
+      if (operatorError || !operator || operator.active !== true) fail("Nama Operator tidak ditemukan atau tidak aktif.", 409);
+      const { data: previous, error: previousError } = await db.from("erekon_skpd_responsibilities")
+        .select("eligible_operator_name_id").eq("skpd_id", skpdId).maybeSingle();
+      if (previousError) fail("Penanggung jawab sebelumnya gagal diperiksa.", 500);
+      if (previous?.eligible_operator_name_id === eligibleId) return { ok: true, unchanged: true };
+      const { data: oldOperator } = previous
+        ? await db.from("erekon_operator_eligible_names").select("id,full_name,claimed_by")
+          .eq("id", previous.eligible_operator_name_id).maybeSingle()
+        : { data: null };
+      const { error: saveError } = await db.from("erekon_skpd_responsibilities").upsert({
+        skpd_id: skpdId, eligible_operator_name_id: eligibleId, assigned_by: admin.id, updated_at: new Date().toISOString(),
+      }, { onConflict: "skpd_id" });
+      if (saveError) fail("Perubahan penanggung jawab gagal disimpan.", 500);
+      const recipients: Array<{ userId?: string; eligibleNameId?: string }> = [];
+      if (oldOperator) recipients.push(oldOperator.claimed_by
+        ? { userId: String(oldOperator.claimed_by) } : { eligibleNameId: String(oldOperator.id) });
+      recipients.push(operator.claimed_by
+        ? { userId: String(operator.claimed_by) } : { eligibleNameId: String(operator.id) });
+      const oldName = String(oldOperator?.full_name || "Belum ditetapkan");
+      await createGeneralNotification(
+        "responsibility-changed:" + skpdId + ":" + Date.now(), "skpd_responsibility_changed",
+        "Penanggung jawab SKPD berubah",
+        String(skpd.nama || skpdId) + " · penanggung jawab sebelumnya: " + oldName + " · penanggung jawab baru: " + String(operator.full_name) + " · diubah oleh Admin.",
+        admin, recipients, skpdId,
+      );
+      await audit(admin, "skpd_responsibility_changed", "users",
+        String(skpd.nama || skpdId) + ": " + oldName + " → " + String(operator.full_name));
+      return { ok: true, oldOperator: oldName, newOperator: String(operator.full_name) };
+    }
     case "adminListEligibleOperatorNames": {
       await requireAdmin(token);
       const { data, error } = await db.from("erekon_operator_eligible_names")
