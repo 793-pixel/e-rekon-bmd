@@ -138,7 +138,7 @@ async function createReconciliationNotifications(eventKey: string, skpdId: strin
     .eq("skpd_id", skpdId).maybeSingle();
   if (responsibilityError) console.error("SKPD responsibility lookup failed:", responsibilityError.message);
   const recipients = new Map<string, Record<string, string>>();
-  for (const id of recipientUserIds) if (id) recipients.set("user:" + id, { recipient_user_id: id });
+  for (const id of recipientUserIds) if (id && id !== actorId) recipients.set("user:" + id, { recipient_user_id: id });
   if (responsibility?.eligible) {
     const eligibleValue = responsibility.eligible as unknown;
     const eligible = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown>;
@@ -792,7 +792,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
       await createGeneralNotification("registration-requested:" + String(eligible.id) + ":" + username, "operator_registration_requested",
         "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
-        null, true);
+        null, [], null, true);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
     }
     case "adminListSkpdResponsibilities": {
