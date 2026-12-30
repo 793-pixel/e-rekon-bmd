@@ -248,6 +248,51 @@ async function listUserNotifications(user: Record<string, unknown>, limit: numbe
   }));
 }
 
+
+function roundReconciliation4(value: unknown): number { return Number(Number(value || 0).toFixed(4)); }
+function reconciliationDifferences(snapshot: Record<string, unknown>, skpdId: string) {
+ const scope=((snapshot.dataSkpd||{}) as Record<string,Record<string,unknown>>)[skpdId]||{};
+ const opening=(scope.awal||{}) as Record<string,unknown>,manual=(scope.peng||{}) as Record<string,unknown>,mut=(scope.mut||{}) as Record<string,unknown[]>;
+ const skpds=Array.isArray(snapshot.skpd)?snapshot.skpd as Array<Record<string,unknown>>:[],skpd=skpds.find(x=>String(x.id)===skpdId);
+ if(!skpd)fail("SKPD tidak ditemukan saat memeriksa selisih.");
+ const simda=snapshot.simda&&typeof snapshot.simda==="object"?snapshot.simda as Record<string,unknown>:{};
+ const simdaRows=Array.isArray(simda.rows)?simda.rows as Array<Record<string,unknown>>:[],simdaRow=simdaRows.find(x=>String(x.kode||"").trim()===String(skpd.kode||"").trim());
+ const assets=["kib_a","kib_b","kib_c","kib_d","kib_e","kib_f","aset_tb"],keys=["persediaan",...assets,"aset_rb","aset_mp","akum_amortisasi_atb","akum_penyusutan_aset_lainnya"];
+ const map:Record<string,string>={kib_a:"tanah",kib_b:"peralatan_mesin",kib_c:"gedung_bangunan",kib_d:"jalan_irigasi_jaringan",kib_e:"aset_tetap_lainnya",kib_f:"konstruksi_dalam_pengerjaan",aset_rb:"aset_rb",aset_tb:"aset_tb",akum_amortisasi_atb:"akum_amortisasi_atb",akum_penyusutan_aset_lainnya:"akum_penyusutan_aset_lainnya"};
+ const labels:Record<string,string>={persediaan:"Persediaan",kib_a:"Tanah",kib_b:"Peralatan dan Mesin",kib_c:"Gedung dan Bangunan",kib_d:"Jalan, Irigasi dan Jaringan",kib_e:"Aset Tetap Lainnya",kib_f:"KDP",aset_rb:"Aset Rusak Berat",aset_mp:"Dimanfaatkan Pihak Lain",aset_tb:"Aset Tidak Berwujud",akum_amortisasi_atb:"Akumulasi Amortisasi ATB",akum_penyusutan_aset_lainnya:"Akumulasi Penyusutan Aset Lainnya"};
+ const source=(k:string)=>Array.isArray(mut[k])?mut[k]:[];
+ const rowsFor=(k:string)=>{
+  const rows:Record<string,unknown>[]=source(k).filter(x=>x&&typeof x==="object") as Record<string,unknown>[];
+  if(k==="aset_rb"||k==="aset_mp")for(const src of assets)for(const raw of source(src)){const x=raw as Record<string,unknown>;if(x&&String(x.to)===k)rows.push({t:x.k,k:0});}
+  if(assets.includes(k)){
+   for(const src of ["aset_rb","aset_mp"])for(const raw of source(src)){const x=raw as Record<string,unknown>;if(x&&String(x.to)===k)rows.push({t:x.k,k:0});}
+   for(const src of assets)if(src!==k)for(const raw of source(src)){const x=raw as Record<string,unknown>;if(x&&x.internalReclass&&String(x.to)===k)rows.push({t:x.k,k:0});}
+  }
+  return rows;
+ };
+ const diffs:string[]=[];
+ for(const k of keys){let add=0,less=0;for(const x of rowsFor(k)){add+=Number(x.t||0);less+=Number(x.k||0);}
+  const end=roundReconciliation4(Number(opening[k]||0)+add-less);let compare=Number(manual[k]||0);
+  if(k!=="persediaan"&&simdaRow&&simdaRow.masterOnly!==true){if(k==="aset_mp")compare=Number(simdaRow.sewa||0)+Number(simdaRow.pinjam_pakai||0)+Number(simdaRow.pdam||0);else if(map[k])compare=Number(simdaRow[map[k]]||0);}
+  if(roundReconciliation4(end-compare)!==0)diffs.push(labels[k]||k);
+ }
+ return diffs;
+}
+async function canOperatorManageReconciliationBar(userId:string,row:Record<string,unknown>,skpdId:string){
+ if(String(row.submitted_by||"")===userId)return true;
+ const {data,error}=await db.from("erekon_skpd_responsibilities").select("eligible:erekon_operator_eligible_names(claimed_by)").eq("skpd_id",skpdId).maybeSingle();
+ if(error)fail("Penanggung jawab SKPD gagal diperiksa.",500);
+ const v=data?.eligible as unknown,x=(Array.isArray(v)?v[0]:v) as Record<string,unknown>|null;
+ return !!x&&String(x.claimed_by||"")===userId;
+}
+function barObjectPath(skpdId:string,period:string){
+ const upper=period.toLocaleUpperCase("id-ID"),year=upper.match(/20\\d{2}/)?.[0];if(!year)fail("Tahun pada periode rekonsiliasi tidak valid.");
+ const folder=upper.includes("TAHUNAN")?"Rekon-Tahunan":upper.includes("SEMESTER I")||upper.includes("SEMESTER 1")?"Rekon-Semester-1":upper.includes("SEMESTER II")||upper.includes("SEMESTER 2")?"Rekon-Semester-2":"";
+ if(!folder)fail("Jenis periode BAR tidak dikenali.");
+ const safe=skpdId.replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100);if(!safe)fail("Identitas SKPD tidak valid.");
+ return year+"/"+folder+"/"+safe+".pdf";
+}
+
 async function handle(action: string, input: Record<string, unknown>, clientIpKey = "", registrationIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
@@ -374,6 +419,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }
       const skpd = skpdRows.find((row) => String(row.id) === skpdId);
       if (!skpd) fail("SKPD tidak ditemukan pada Master SKPD.");
+      const differences = reconciliationDifferences(snapshot, skpdId);
+      if (differences.length) fail("Pengajuan belum dapat dilakukan karena masih ada selisih dengan SIMDA: " + differences.slice(0,5).join(", ") + (differences.length>5 ? " dan " + (differences.length-5) + " akun lainnya." : "."),409);
       const submittedFingerprint = await sha256(JSON.stringify({
         skpdId, period,
         scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
@@ -381,7 +428,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }));
       const { data: current } = await db.from("erekon_reconciliation_status")
         .select("status,submitted_fingerprint").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
-      if (current?.status === "menunggu_verifikasi" && current.submitted_fingerprint === submittedFingerprint) {
+      if (["menunggu_verifikasi","disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(current?.status||"")) && current?.submitted_fingerprint === submittedFingerprint) {
         fail("Rekonsiliasi sudah menunggu verifikasi administrator.");
       }
       if (current?.status === "selesai" && current.submitted_fingerprint === submittedFingerprint) {
@@ -392,7 +439,10 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         submitted_revision: Number(state.revision) || 0,
         submitted_fingerprint: submittedFingerprint,
         submitted_by: user.id, submitted_at: new Date().toISOString(),
-        verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
+        verified_by: null, verified_at: null, note: null,
+        bar_object_path: null, bar_file_name: null, bar_file_size: null, bar_uploaded_by: null, bar_uploaded_at: null,
+        bar_status: "belum_diunggah", bar_verified_by: null, bar_verified_at: null, bar_note: null,
+        updated_at: new Date().toISOString(),
       }, { onConflict: "skpd_id,period" });
       if (error) fail("Pengajuan verifikasi gagal disimpan.", 500);
       await audit(user, "reconciliation_submitted", "reconciliation", "Mengajukan verifikasi: " + String(skpd.nama) + " · " + period);
@@ -429,8 +479,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
       }));
       const changed = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
-      return { skpd: { id: skpd.id, nama: skpd.nama }, ...row,
-        status: changed ? "dalam_proses" : row.status, period };
+      const status = changed ? (["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : row.status;
+      return { skpd: { id: skpd.id, nama: skpd.nama }, ...row, status, period };
     }
     case "operatorGetOwnReconciliationStatuses": {
       const { user } = await session(token);
@@ -474,7 +524,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const snapshot = state.data as Record<string, unknown>;
       const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
       const { data, error } = await db.from("erekon_reconciliation_status")
-        .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note")
+        .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note,bar_object_path,bar_file_name,bar_file_size,bar_uploaded_at,bar_status,bar_verified_at,bar_note")
         .eq("period", period);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
       const submittedIds = Array.from(new Set((data || []).map((row) => String(row.submitted_by || "")).filter(Boolean)));
@@ -496,7 +546,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
         }));
         const changedAfterAction = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
-        return { ...row, operator_name: operatorNames.get(String(row.submitted_by || "")) || "", status: changedAfterAction ? "dalam_proses" : row.status };
+        const status = changedAfterAction ? (["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : row.status;
+        return { ...row, operator_name: operatorNames.get(String(row.submitted_by || "")) || "", status };
       }));
       return { skpd, statuses, revision: Number(state.revision) || 0 };
     }
@@ -529,10 +580,13 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         }).eq("skpd_id", skpdId).eq("period", period);
         fail("Data SKPD telah berubah setelah diajukan. Status dikembalikan ke Dalam Proses.");
       }
-      const nextStatus = decision === "approve" ? "selesai" : "perlu_perbaikan";
+      const nextStatus = decision === "approve" ? "disetujui_menunggu_bar" : "perlu_perbaikan";
       const { error } = await db.from("erekon_reconciliation_status").update({
         status: nextStatus, verified_by: admin.id, verified_at: new Date().toISOString(),
-        note: decision === "return" ? note : null, updated_at: new Date().toISOString(),
+        note: decision === "return" ? note : null,
+        bar_object_path: null, bar_file_name: null, bar_file_size: null, bar_uploaded_by: null, bar_uploaded_at: null,
+        bar_status: "belum_diunggah", bar_verified_by: null, bar_verified_at: null, bar_note: null,
+        updated_at: new Date().toISOString(),
       }).eq("skpd_id", skpdId).eq("period", period);
       if (error) fail("Hasil verifikasi gagal disimpan.", 500);
       await audit(admin, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
@@ -547,6 +601,55 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         decision === "return" ? note : null, admin, current.submitted_by ? [String(current.submitted_by)] : [], false,
       );
       return { ok: true, status: nextStatus };
+    }
+
+    case "operatorCreateBarUpload": {
+      const {user}=await session(token);if(user.role!=="operator")fail("Unggah BAR hanya dapat dilakukan Operator.",403);
+      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160);
+      const fileSize=Number(input.fileSize||0),mimeType=String(input.mimeType||"");
+      if(!skpdId||!period||!fileName.toLowerCase().endsWith(".pdf")||mimeType!=="application/pdf"||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
+      const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
+      if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
+      if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
+      const path=barObjectPath(skpdId,period),{data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUploadUrl(path,{upsert:true});
+      if(signedError||!signed?.signedUrl)fail("Tautan unggah BAR gagal dibuat.",500);return {ok:true,signedUrl:signed.signedUrl,path,fileName};
+    }
+    case "operatorConfirmBarUpload": {
+      const {user}=await session(token);if(user.role!=="operator")fail("Konfirmasi unggah BAR hanya dapat dilakukan Operator.",403);
+      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),path=String(input.path||""),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160),fileSize=Number(input.fileSize||0);
+      if(path!==barObjectPath(skpdId,period)||!fileName.toLowerCase().endsWith(".pdf")||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>52428800)fail("Data dokumen BAR tidak valid.");
+      const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
+      if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("Status SKPD tidak mengizinkan unggah BAR.",409);
+      if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang untuk SKPD tersebut.",403);
+      const folder=path.slice(0,path.lastIndexOf("/")),basename=path.slice(path.lastIndexOf("/") + 1),{data:objects,error:listError}=await db.storage.from("erekon-pdf").list(folder,{search:basename});
+      const object=(objects||[]).find(x=>x.name===basename);if(listError||!object)fail("File BAR belum ditemukan di penyimpanan. Coba unggah kembali.",409);
+      const storedSize=Number((object.metadata||{}).size||0),storedType=String((object.metadata||{}).mimetype||"");if(storedSize!==fileSize||(storedType&&storedType!=="application/pdf"))fail("File BAR yang tersimpan tidak sesuai dengan data unggahan.",409);
+      const {error:updateError}=await db.from("erekon_reconciliation_status").update({status:"menunggu_verifikasi_bar",bar_object_path:path,bar_file_name:fileName,bar_file_size:storedSize,bar_uploaded_by:user.id,bar_uploaded_at:new Date().toISOString(),bar_status:"menunggu_verifikasi",bar_verified_by:null,bar_verified_at:null,bar_note:null,updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);
+      if(updateError)fail("Dokumen BAR tersimpan, tetapi status unggahan gagal diperbarui. Hubungi Admin.",500);
+      await audit(user,"reconciliation_bar_uploaded","reconciliation","Mengunggah BAR "+skpdId+" · "+period+" · "+fileName);return {ok:true,status:"menunggu_verifikasi_bar",fileName};
+    }
+    case "adminGetBarDownloadUrl": {
+      await requireAdmin(token);const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim();
+      const {data:row,error}=await db.from("erekon_reconciliation_status").select("bar_object_path,bar_file_name,bar_status").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
+      if(error||!row||!row.bar_object_path||!["menunggu_verifikasi","perlu_perbaikan","disetujui"].includes(String(row.bar_status)))fail("Dokumen BAR belum tersedia.",404);
+      const {data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUrl(String(row.bar_object_path),300);
+      if(signedError||!signed?.signedUrl)fail("Tautan dokumen BAR gagal dibuat.",500);return {ok:true,signedUrl:signed.signedUrl,fileName:row.bar_file_name};
+    }
+    case "adminVerifyBar": {
+      const {user:admin}=await requireAdmin(token),skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),decision=String(input.decision||""),note=String(input.note||"").trim().slice(0,1000);
+      if(!skpdId||!period||!["approve","return"].includes(decision))fail("Permintaan verifikasi BAR tidak valid.");if(decision==="return"&&!note)fail("Catatan perbaikan dokumen BAR wajib diisi.");
+      const {data:current,error:currentError}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
+      if(currentError||!current||current.status!=="menunggu_verifikasi_bar"||current.bar_status!=="menunggu_verifikasi"||!current.bar_object_path)fail("Dokumen BAR tidak ditemukan atau tidak lagi menunggu verifikasi.",409);
+      const {data:currentData,error:dataError}=await db.from("erekon_application_state").select("data").eq("singleton",true).maybeSingle();if(dataError||!currentData)fail("Data aplikasi tidak dapat diperiksa.",500);
+      const snapshot=currentData.data as Record<string,unknown>,identity=snapshot.id as Record<string,unknown>,fingerprint=await sha256(JSON.stringify({skpdId,period,scope:((snapshot.dataSkpd as Record<string,unknown>)||{})[skpdId]||null,identity:{no:identity.no||"",tgl:identity.tgl||"",per:identity.per||""}}));
+      if(!current.submitted_fingerprint||current.submitted_fingerprint!==fingerprint){await db.from("erekon_reconciliation_status").update({status:"perlu_perbaikan",bar_status:"perlu_perbaikan",note:"Data berubah setelah persetujuan. Operator harus memperbaiki dan mengajukan ulang.",bar_note:"Dokumen BAR tidak dapat disahkan karena data rekonsiliasi telah berubah.",updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);fail("Data rekonsiliasi berubah setelah disetujui. Status dikembalikan ke Perlu Perbaikan.");}
+      const approved=decision==="approve",next=approved?"selesai":"disetujui_menunggu_bar";
+      const {error:updateError}=await db.from("erekon_reconciliation_status").update({status:next,bar_status:approved?"disetujui":"perlu_perbaikan",bar_verified_by:admin.id,bar_verified_at:new Date().toISOString(),bar_note:approved?null:note,note:approved?null:note,updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);
+      if(updateError)fail("Verifikasi BAR gagal disimpan.",500);
+      await audit(admin,approved?"reconciliation_bar_approved":"reconciliation_bar_returned","reconciliation",(approved?"Mengesahkan BAR ":"Meminta perbaikan BAR ")+skpdId+" · "+period+(note?" · "+note:""));
+      const skpdRows=Array.isArray(snapshot.skpd)?snapshot.skpd as Array<Record<string,unknown>>:[],skpdName=String(skpds.find(x=>String(x.id)===skpdId)?.nama||skpdId);
+      await createReconciliationNotifications((approved?"bar-approved:":"bar-returned:")+skpdId+":"+period+":"+Date.now(),skpdId,period,approved?"reconciliation_bar_approved":"reconciliation_bar_returned",approved?"BAR disahkan":"BAR perlu diperbaiki",skpdName+" · "+period+(approved?" · BAR disahkan Admin; rekon selesai":" · dokumen BAR perlu diperbaiki"),approved?null:note,admin,current.bar_uploaded_by?[String(current.bar_uploaded_by)]:[],false);
+      return {ok:true,status:next};
     }
     case "adminGetReconciliationNotifications": {
       const { user } = await requireAdmin(token);
