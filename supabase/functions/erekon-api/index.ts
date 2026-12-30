@@ -123,6 +123,80 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
+async function createReconciliationNotifications(eventKey: string, skpdId: string, period: string, eventType: string, title: string, message: string, note: string | null, actor: Record<string, unknown>, recipientUserIds: string[] = []) {
+  const actorId = String(actor.id || "");
+  const actorName = String(actor.display_name || actor.username || "Pengguna");
+  const { error: adminError } = await db.from("erekon_notifications").upsert({
+    event_key: eventKey + ":admin", recipient_role: "admin", skpd_id: skpdId, period,
+    event_type: eventType, title, message, note, actor_user_id: actorId || null, actor_name: actorName,
+  }, { onConflict: "event_key", ignoreDuplicates: true });
+  if (adminError) console.error("Admin notification insert failed:", adminError.message);
+  const { data: responsibility, error: responsibilityError } = await db.from("erekon_skpd_responsibilities")
+    .select("eligible_operator_name_id,eligible:erekon_operator_eligible_names(id,full_name,claimed_by)")
+    .eq("skpd_id", skpdId).maybeSingle();
+  if (responsibilityError) console.error("SKPD responsibility lookup failed:", responsibilityError.message);
+  const recipients = new Map<string, Record<string, string>>();
+  for (const id of recipientUserIds) if (id) recipients.set("user:" + id, { recipient_user_id: id });
+  if (responsibility?.eligible) {
+    const eligibleValue = responsibility.eligible as unknown;
+    const eligible = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown>;
+    const claimedBy = String(eligible.claimed_by || "");
+    if (claimedBy && claimedBy !== actorId) recipients.set("user:" + claimedBy, { recipient_user_id: claimedBy });
+    else if (!claimedBy) recipients.set("eligible:" + String(eligible.id), { recipient_eligible_name_id: String(eligible.id) });
+  }
+  for (const [key, recipient] of recipients) {
+    const { error } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":" + key, recipient_role: "operator", ...recipient,
+      skpd_id: skpdId, period, event_type: eventType, title, message, note,
+      actor_user_id: actorId || null, actor_name: actorName,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (error) console.error("Operator notification insert failed:", error.message);
+  }
+}
+
+async function listUserNotifications(user: Record<string, unknown>, limit: number) {
+  const userId = String(user.id);
+  let rows: Array<Record<string, unknown>> = [];
+  if (user.role === "admin") {
+    const { data, error } = await db.from("erekon_notifications").select("*")
+      .eq("recipient_role", "admin").order("created_at", { ascending: false }).limit(limit);
+    if (error) fail("Notifikasi gagal dimuat.", 500);
+    rows = data || [];
+  } else {
+    const { data: eligible, error: eligibleError } = await db.from("erekon_operator_eligible_names")
+      .select("id").eq("claimed_by", userId);
+    if (eligibleError) fail("Identitas Operator gagal diperiksa.", 500);
+    const ids = (eligible || []).map((x) => String(x.id));
+    const results = await Promise.all([
+      db.from("erekon_notifications").select("*").eq("recipient_role", "operator")
+        .eq("recipient_user_id", userId).order("created_at", { ascending: false }).limit(limit),
+      ...(ids.length ? [db.from("erekon_notifications").select("*").eq("recipient_role", "operator")
+        .in("recipient_eligible_name_id", ids).order("created_at", { ascending: false }).limit(limit)] : []),
+    ]);
+    for (const result of results) {
+      if (result.error) fail("Notifikasi Operator gagal dimuat.", 500);
+      rows.push(...(result.data || []));
+    }
+    rows = Array.from(new Map(rows.map((row) => [String(row.id), row])).values())
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
+  }
+  const ids = rows.map((row) => String(row.id));
+  const readMap = new Set<string>();
+  if (ids.length) {
+    const { data: reads, error } = await db.from("erekon_notification_reads").select("notification_id")
+      .eq("user_id", userId).in("notification_id", ids);
+    if (error) fail("Status baca notifikasi gagal dimuat.", 500);
+    for (const read of reads || []) readMap.add(String(read.notification_id));
+  }
+  return rows.map((row) => ({
+    id: row.id, kind: row.event_type === "reconciliation_approved" ? "success"
+      : row.event_type === "reconciliation_returned" || row.event_type === "reconciliation_changed_after_submission" ? "warning" : "info",
+    title: row.title, message: row.message, note: row.note || "",
+    when: row.created_at, action: row.event_type, skpdId: row.skpd_id,
+    period: row.period, actor: row.actor_name, isRead: readMap.has(String(row.id)),
+  }));
+}
+
 async function handle(action: string, input: Record<string, unknown>, clientIpKey = "", registrationIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
@@ -271,6 +345,12 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }, { onConflict: "skpd_id,period" });
       if (error) fail("Pengajuan verifikasi gagal disimpan.", 500);
       await audit(user, "reconciliation_submitted", "reconciliation", "Mengajukan verifikasi: " + String(skpd.nama) + " · " + period);
+      await createReconciliationNotifications(
+        "submitted:" + skpdId + ":" + period + ":" + Date.now(), skpdId, period,
+        "reconciliation_submitted", "Pengajuan rekonsiliasi",
+        String(skpd.nama) + " · " + period + " · diajukan oleh " + String(user.display_name),
+        null, user, [String(user.id)],
+      );
       return { ok: true, status: "menunggu_verifikasi" };
     }
     case "operatorGetOwnReconciliationStatus": {
@@ -406,47 +486,52 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (error) fail("Hasil verifikasi gagal disimpan.", 500);
       await audit(admin, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
         "reconciliation", (decision === "approve" ? "Menyetujui " : "Mengembalikan ") + skpdId + " · " + period + (note ? " · " + note : ""));
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const skpdName = String(skpdRows.find((row) => String(row.id) === skpdId)?.nama || skpdId);
+      await createReconciliationNotifications(
+        (decision === "approve" ? "approved:" : "returned:") + skpdId + ":" + period + ":" + Date.now(),
+        skpdId, period, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
+        decision === "approve" ? "Rekonsiliasi disetujui" : "Pengajuan perlu diperbaiki",
+        skpdName + " · " + period + (decision === "approve" ? " · disetujui oleh Admin" : " · dikembalikan oleh Admin"),
+        decision === "return" ? note : null, admin, current.submitted_by ? [String(current.submitted_by)] : [],
+      );
       return { ok: true, status: nextStatus };
     }
     case "adminGetReconciliationNotifications": {
-      await requireAdmin(token);
+      const { user } = await requireAdmin(token);
       const limit = Math.max(1, Math.min(Number(input.limit) || 100, 300));
-      const { data: state, error: stateError } = await db.from("erekon_application_state")
-        .select("data").eq("singleton", true).maybeSingle();
-      if (stateError || !state) fail("Data SKPD tidak dapat dimuat untuk notifikasi.", 500);
-      const snapshot = state.data as Record<string, unknown>;
-      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
-      const skpdNames = new Map(skpdRows.map((row) => [String(row.id), String(row.nama || "SKPD")]));
-      const { data, error } = await db.from("erekon_audit_logs")
-        .select("occurred_at,display_name,username,action,detail")
-        .eq("module", "reconciliation")
-        .in("action", ["reconciliation_submitted", "reconciliation_approved", "reconciliation_returned"])
-        .order("occurred_at", { ascending: false }).limit(limit);
-      if (error) fail("Riwayat notifikasi rekonsiliasi gagal dimuat.", 500);
-      return (data || []).map((row) => {
-        const detail = String(row.detail || "");
-        const parts = detail.split(" · ");
-        const action = String(row.action || "");
-        const rawTarget = detail.replace(/^(Mengajukan verifikasi: |Menyetujui |Mengembalikan )/, "").split(" · ")[0];
-        const skpdName = skpdNames.get(rawTarget) || rawTarget || "SKPD";
-        const period = parts.length > 1 ? parts[1] : "";
-        const note = action === "reconciliation_returned" && parts.length > 2 ? parts.slice(2).join(" · ") : "";
-        const title = action === "reconciliation_submitted" ? "Pengajuan rekonsiliasi"
-          : action === "reconciliation_approved" ? "Rekonsiliasi disetujui"
-          : "Rekonsiliasi dikembalikan";
-        const verb = action === "reconciliation_submitted" ? "mengajukan rekonsiliasi"
-          : action === "reconciliation_approved" ? "menyetujui rekonsiliasi"
-          : "mengembalikan rekonsiliasi untuk diperbaiki";
-        return {
-          kind: action === "reconciliation_approved" ? "success" : action === "reconciliation_returned" ? "warning" : "info",
-          title,
-          message: skpdName + (period ? " · " + period : "") + " · " + verb + " oleh " + String(row.display_name || row.username || "Pengguna"),
-          note,
-          when: row.occurred_at,
-          actor: row.display_name || row.username || "Pengguna",
-          action,
-        };
-      });
+      return await listUserNotifications(user, limit);
+    }
+    case "operatorGetNotifications": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const limit = Math.max(1, Math.min(Number(input.limit) || 100, 300));
+      return await listUserNotifications(user, limit);
+    }
+    case "markNotificationsRead": {
+      const { user } = await session(token);
+      const ids = Array.isArray(input.ids) ? input.ids.map(String).filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 300) : [];
+      if (!ids.length) return { ok: true, marked: 0 };
+      let query = db.from("erekon_notifications").select("id").in("id", ids);
+      if (user.role === "admin") {
+        query = query.eq("recipient_role", "admin");
+      } else {
+        const { data: eligible, error: eligibleError } = await db.from("erekon_operator_eligible_names")
+          .select("id").eq("claimed_by", user.id);
+        if (eligibleError) fail("Identitas Operator gagal diperiksa.", 500);
+        const eligibleIds = (eligible || []).map((x) => String(x.id));
+        const filters = ["recipient_user_id.eq." + String(user.id)];
+        if (eligibleIds.length) filters.push("recipient_eligible_name_id.in.(" + eligibleIds.join(",") + ")");
+        query = query.eq("recipient_role", "operator").or(filters.join(","));
+      }
+      const { data: allowed, error: allowedError } = await query;
+      if (allowedError) fail("Akses notifikasi tidak dapat diverifikasi.", 500);
+      const rows = (allowed || []).map((row) => ({ notification_id: row.id, user_id: user.id }));
+      if (rows.length) {
+        const { error } = await db.from("erekon_notification_reads").upsert(rows, { onConflict: "notification_id,user_id" });
+        if (error) fail("Status baca notifikasi gagal disimpan.", 500);
+      }
+      return { ok: true, marked: rows.length };
     }
     case "adminGetAuditLog": {
       await requireAdmin(token);
@@ -506,6 +591,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         }
       }
       let operatorWorkflowChanged = false;
+      let workflowStatusBefore: Record<string, unknown> | null = null;
       if (user.role === "operator") {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
@@ -525,6 +611,13 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const afterIdentity = after.id as Record<string, unknown>;
         operatorWorkflowChanged = JSON.stringify(beforeScope) !== JSON.stringify(afterScope) ||
           ["no", "tgl", "per"].some((key) => String(beforeIdentity[key] ?? "") !== String(afterIdentity[key] ?? ""));
+        if (operatorWorkflowChanged && activeId) {
+          const activePeriodBefore = String(afterIdentity.per || "") + (String(afterIdentity.tgl || "").slice(0, 4) ? " " + String(afterIdentity.tgl).slice(0, 4) : "");
+          const { data: previousStatus } = await db.from("erekon_reconciliation_status")
+            .select("status,submitted_by,submitted_at,submitted_fingerprint")
+            .eq("skpd_id", activeId).eq("period", activePeriodBefore).maybeSingle();
+          workflowStatusBefore = previousStatus as Record<string, unknown> | null;
+        }
       }
       const { data: result, error } = await db.rpc("erekon_save_application_data", {
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
@@ -543,6 +636,39 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
             verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
           }, { onConflict: "skpd_id,period" });
           if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
+          const skpdName = String((savedData.skpd as Array<Record<string, unknown>>).find((row) => String(row.id) === activeSkpd)?.nama || activeSkpd);
+          if (workflowStatusBefore && workflowStatusBefore.submitted_fingerprint &&
+              ["menunggu_verifikasi", "selesai", "perlu_perbaikan"].includes(String(workflowStatusBefore.status))) {
+            await createReconciliationNotifications(
+              "changed-after-submit:" + activeSkpd + ":" + activePeriod + ":" + String(workflowStatusBefore.submitted_at || Date.now()),
+              activeSkpd, activePeriod, "reconciliation_changed_after_submission",
+              "Data berubah setelah diajukan",
+              skpdName + " · " + activePeriod + " · data diubah oleh " + String(user.display_name) + "; pengajuan perlu diperiksa ulang.",
+              null, user, [String(user.id), String(workflowStatusBefore.submitted_by || "")],
+            );
+          } else if (workflowStatusBefore && String(workflowStatusBefore.status) === "dalam_proses") {
+            const { data: ownership } = await db.from("erekon_skpd_responsibilities")
+              .select("eligible:erekon_operator_eligible_names(claimed_by)")
+              .eq("skpd_id", activeSkpd).maybeSingle();
+            const eligibleValue = ownership?.eligible as unknown;
+            const eligibleRow = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown> | null;
+            if (String(eligibleRow?.claimed_by || "") !== String(user.id)) {
+              await createReconciliationNotifications(
+                "other-operator-work:" + activeSkpd + ":" + activePeriod + ":" + String(user.id),
+                activeSkpd, activePeriod, "reconciliation_other_operator_work",
+                "Operator lain mengerjakan SKPD",
+                skpdName + " · " + activePeriod + " · pekerjaan dilakukan oleh " + String(user.display_name),
+                null, user, [String(user.id)],
+              );
+            }
+          } else {
+            await createReconciliationNotifications(
+              "started:" + activeSkpd + ":" + activePeriod, activeSkpd, activePeriod,
+              "reconciliation_work_started", "Pekerjaan rekonsiliasi dimulai",
+              skpdName + " · " + activePeriod + " · pekerjaan dimulai oleh " + String(user.display_name),
+              null, user, [String(user.id)],
+            );
+          }
         }
       }
       return result;

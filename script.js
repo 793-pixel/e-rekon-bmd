@@ -697,7 +697,7 @@ window.muatStatusRekonsiliasi=function(){
     var dashboardTable=!!document.querySelector(".admin-monitoring-card");window.adminMonitoringRows=rows;if(dashboardTable){window.renderAdminMonitoringTable();}var visibleRows=dashboardTable?[]:rows;var table='<table><thead><tr><th>Kode</th><th>Nama SKPD</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+visibleRows.map(function(x){return '<tr><td>'+escapeHtmlApp(x.skpd.kode||"-")+'</td><td>'+escapeHtmlApp(x.skpd.nama)+'</td><td><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(x.status.status)+'">'+labelStatusRekon(x.status.status)+'</span></td><td>'+escapeHtmlApp(x.status.note||"-")+'</td></tr>';}).join("")+'</tbody></table>';
     var mt=document.getElementById("monitoringTable");if(mt&&!dashboardTable){mt.innerHTML=table;mt.style.display="";}
     var vt=document.getElementById("verifikasiTable");
-    if(vt){var pending=rows.filter(function(x){return x.status.status==="menunggu_verifikasi";});vt.innerHTML=pending.length?'<table><thead><tr><th>SKPD</th><th>Diajukan</th><th>Tindakan</th></tr></thead><tbody>'+pending.map(function(x){var sid=String(x.skpd.id).replace(/'/g,"\\'");return '<tr><td><b>'+escapeHtmlApp(x.skpd.nama)+'</b><br><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></td><td>'+escapeHtmlApp(x.status.submitted_at?new Date(x.status.submitted_at).toLocaleString("id-ID"):"-")+'</td><td><button class="btn btn-p" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'approve\')">Setujui</button> <button class="btn" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'return\')">Kembalikan</button></td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada pengajuan menunggu verifikasi.</p>';}
+    if(vt){var pending=rows.filter(function(x){return x.status.status==="menunggu_verifikasi";});vt.innerHTML=pending.length?'<table><thead><tr><th>SKPD</th><th>Diajukan</th><th>Tindakan</th></tr></thead><tbody>'+pending.map(function(x){var sid=String(x.skpd.id).replace(/'/g,"\'");return '<tr><td><b>'+escapeHtmlApp(x.skpd.nama)+'</b><br><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></td><td>'+escapeHtmlApp(x.status.submitted_at?new Date(x.status.submitted_at).toLocaleString("id-ID"):"-")+'</td><td><button class="btn btn-p" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'approve\')">Setujui</button> <button class="btn" onclick="verifikasiRekonsiliasi(\''+sid+'\',\''+escapeHtmlApp(period)+'\',\'return\')">Kembalikan</button></td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada pengajuan menunggu verifikasi.</p>';}
   },function(err){var m=escapeHtmlApp(err&&err.message||"Monitoring gagal dimuat.");["monitoringTable","verifikasiTable"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='<p style="color:#b91c1c;padding:12px">'+m+'</p>';});});
 };
 window.muatDashboardMonitoringOperator=function(){
@@ -738,41 +738,36 @@ window.muatNotifikasi=function(){
   function show(items){
     items=items||[];
     var panel=document.getElementById("notificationPanel");
-    var readKey="erekon_notifications_read_"+String(user.id||user.username||user.email||user.role||"user");
-    var seen={};
-    try{seen=JSON.parse(localStorage.getItem(readKey)||"{}")||{};}catch(_){seen={};}
-    function key(n){return [n.title||"",n.message||"",n.note||"",n.when||period].join("|");}
-    if(panel&&!panel.hidden){
-      items.forEach(function(n){seen[key(n)]=true;});
-      try{localStorage.setItem(readKey,JSON.stringify(seen));}catch(_){}
+    if(panel&&!panel.hidden&&window.EREKON_MARK_NOTIFICATIONS_READ){
+      var ids=items.filter(function(n){return n.id&&!n.isRead;}).map(function(n){return n.id;});
+      if(ids.length){
+        window.EREKON_MARK_NOTIFICATIONS_READ(ids,function(){
+          items.forEach(function(n){n.isRead=true;});
+          if(count){count.hidden=true;count.textContent="0";}
+        },function(err){console.warn("Status baca notifikasi belum tersimpan:",err);});
+      }
     }
-    var unread=items.filter(function(n){return !seen[key(n)];}).length;
+    var unread=items.filter(function(n){return !n.isRead;}).length;
     if(count){count.textContent=unread?String(unread):"0";count.hidden=!unread;}
-    list.innerHTML=items.length?items.map(function(n){var openVerify=user.role==="admin"&&(n.action==="reconciliation_submitted"||/menunggu\s+verifikasi/i.test(String(n.title||"")+" "+String(n.message||"")));return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(openVerify?' notification-clickable"':'"')+(openVerify?' role="button" tabindex="0" onclick="go(\'verifikasi\');var p=document.getElementById(\'notificationPanel\');if(p)p.hidden=true;"':'')+'><b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+(n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+(openVerify?'<small style="color:#1767b6;font-weight:700">Ketuk untuk membuka Verifikasi Rekonsiliasi</small>':'<small>'+escapeHtmlApp(n.when||period)+'</small>')+'</article>';}).join(""):'<p class="notification-empty">Belum ada notifikasi rekonsiliasi.</p>';
+    list.innerHTML=items.length?items.map(function(n){
+      var openVerify=user.role==="admin"&&n.action==="reconciliation_submitted";
+      return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(openVerify?' notification-clickable"':'"')+
+        (openVerify?' role="button" tabindex="0" onclick="go(\'verifikasi\');var p=document.getElementById(\'notificationPanel\');if(p)p.hidden=true;"':'')+
+        '<b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+
+        (n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+
+        '<small>'+escapeHtmlApp(n.when?new Date(n.when).toLocaleString("id-ID"):period)+'</small></article>';
+    }).join(""):'<p class="notification-empty">Belum ada notifikasi.</p>';
   }
   if(user.role==="admin"){
     if(!window.EREKON_GET_RECON_NOTIFICATIONS){show([]);return;}
-    window.EREKON_GET_RECON_NOTIFICATIONS(150,function(items){
-      show((items||[]).map(function(n){return {
-        kind:n.kind||"info",title:n.title||"Aktivitas rekonsiliasi",
-        message:n.message||"",note:n.note||"",
-        when:n.when?new Date(n.when).toLocaleString("id-ID"):period,
-        action:n.action||""
-      };}));
-    },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
+    window.EREKON_GET_RECON_NOTIFICATIONS(150,show,function(err){
+      list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';
+    });
   }else{
     if(!window.EREKON_GET_MY_RECON_STATUSES){show([]);return;}
-    window.EREKON_GET_MY_RECON_STATUSES(period,function(data){
-      var rows=(data&&data.items)||[];
-      show(rows.map(function(x){
-        var pending=x.status==="menunggu_verifikasi";
-        return {kind:pending?"info":(x.status==="selesai"?"success":"warning"),
-          title:pending?"Menunggu verifikasi":(x.status==="selesai"?"Rekonsiliasi disetujui":"Pengajuan perlu diperbaiki"),
-          message:(x.skpd&&x.skpd.nama||"SKPD")+" · "+labelStatusRekon(x.status)+" · "+period,
-          note:x.status==="perlu_perbaikan"?(x.note||""):"",
-          when:(x.verified_at||x.submitted_at)?new Date(x.verified_at||x.submitted_at).toLocaleString("id-ID"):period};
-      }));
-    },function(err){list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';});
+    window.EREKON_GET_MY_RECON_STATUSES(period,function(items){show(items||[]);},function(err){
+      list.innerHTML='<p class="notification-empty">'+escapeHtmlApp(err&&err.message||"Notifikasi gagal dimuat.")+'</p>';
+    });
   }
 };
 function vDash() {
