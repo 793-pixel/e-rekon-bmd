@@ -727,7 +727,7 @@ function htmlOperatorBarSection(data){
 }
 window.unggahBarRekon=function(input){
  var file=input&&input.files&&input.files[0];if(!file)return;
- if(file.type!=="application/pdf"&&!/\\.pdf$/i.test(file.name)){alert("Dokumen BAR harus berformat PDF.");input.value="";return;}
+ if(file.type!=="application/pdf"&&!String(file.name||"").toLowerCase().endsWith(".pdf")){alert("File BAR harus berformat PDF (.pdf).");input.value="";return;}
  if(file.size>52428800){alert("Ukuran PDF maksimal 50 MB.");input.value="";return;}
  var skpdId=String(db.id.skpd||""),period=periodeRekonsiliasiAktif();
  if(!confirm("Unggah "+file.name+" sebagai BAR untuk SKPD ini dan periode "+period+"?")){input.value="";return;}
