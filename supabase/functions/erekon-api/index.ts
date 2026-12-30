@@ -825,12 +825,17 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (assignmentError || operatorError) fail("Daftar penanggung jawab SKPD gagal dimuat.", 500);
       const assignmentMap = new Map((assignments || []).map((row) => [String(row.skpd_id), String(row.eligible_operator_name_id)]));
       const operatorMap = new Map((operators || []).map((row) => [String(row.id), row]));
-      return skpdRows.filter((row) => assignmentMap.has(String(row.id))).map((row) => {
+      const rows = skpdRows.filter((row) => assignmentMap.has(String(row.id))).map((row) => {
         const operator = operatorMap.get(assignmentMap.get(String(row.id)) || "");
         return { skpdId: String(row.id), skpdName: String(row.nama || row.id),
           eligibleNameId: String(operator?.id || ""), operatorName: String(operator?.full_name || "Belum ditetapkan"),
           active: operator?.active === true, accountCreated: !!operator?.claimed_by };
       }).sort((a, b) => a.skpdName.localeCompare(b.skpdName, "id"));
+      const assignedIds = new Set(rows.map((row) => row.eligibleNameId));
+      const operatorChoices = (operators || []).filter((row) => assignedIds.has(String(row.id)) && row.active === true)
+        .map((row) => ({ id: String(row.id), name: String(row.full_name), accountCreated: !!row.claimed_by }))
+        .sort((a, b) => a.name.localeCompare(b.name, "id"));
+      return { assignments: rows, operators: operatorChoices };
     }
     case "adminSetSkpdResponsibility": {
       const { user: admin } = await requireAdmin(token);
