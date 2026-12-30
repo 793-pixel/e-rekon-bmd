@@ -806,6 +806,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           : "Permohonan pendaftaran gagal disimpan. Coba kembali.", insertError.code === "23505" ? 409 : 500);
       }
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
+      await createGeneralNotification("registration-requested:" + String(data.id), "operator_registration_requested",
+        "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
+        null);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
     }
     case "adminListSkpdResponsibilities": {
@@ -973,14 +976,25 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         });
         if (error) fail(error.message || "Persetujuan akun gagal diproses.", 409);
         await audit(admin, "operator_registration_approved", "users", "Menyetujui akun Operator: " + String(data?.username || ""));
+        const approvedUsername = String(data?.username || "");
+        const { data: approvedUser } = await db.from("erekon_users").select("id").eq("username", approvedUsername).maybeSingle();
+        await createGeneralNotification("registration-approved:" + requestId, "operator_registration_approved",
+          "Akun Operator disetujui", "Akun " + approvedUsername + " telah disetujui dan dapat digunakan.", admin,
+          approvedUser?.id ? [{ userId: String(approvedUser.id) }] : []);
         return { ok: true, user: { username: data.username, displayName: data.displayName } };
       }
+      const { data: rejectedRequest } = await db.from("erekon_operator_registration_requests")
+        .select("full_name,username").eq("id", requestId).maybeSingle();
       const reason = typeof input.reason === "string" ? input.reason.trim().slice(0, 250) : "";
       const { error } = await db.rpc("erekon_reject_operator_registration", {
         p_request_id: requestId, p_admin_id: admin.id, p_reason: reason || null,
       });
       if (error) fail(error.message || "Penolakan permohonan gagal diproses.", 409);
       await audit(admin, "operator_registration_rejected", "users", "Menolak permohonan akun Operator: " + requestId);
+      await createGeneralNotification("registration-rejected:" + requestId, "operator_registration_rejected",
+        "Permohonan akun Operator ditolak",
+        String(rejectedRequest?.full_name || rejectedRequest?.username || "Permohonan Operator") +
+          (reason ? " · alasan: " + reason : " · tanpa alasan tambahan."), admin);
       return { ok: true };
     }
     case "adminListUsers": {
@@ -1003,6 +1017,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }).select("*").single();
       if (error) fail(error.code === "23505" ? "Username sudah digunakan." : "Akun operator gagal dibuat.", 409);
       await audit(admin, "user_created", "users", "Membuat akun operator: " + username);
+      await createGeneralNotification("operator-created:" + String(user.id), "operator_account_created",
+        "Akun Operator dibuat", "Akun " + String(user.display_name) + " (" + username + ") telah dibuat oleh Admin.",
+        admin, [{ userId: String(user.id) }]);
       return { ok: true, user: publicUser(user) };
     }
     case "adminResetOperatorPassword": {
@@ -1016,6 +1033,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (error || !user) fail("Akun operator tidak ditemukan atau gagal diperbarui.", 404);
       await db.from("erekon_sessions").delete().eq("user_id", userId);
       await audit(admin, "password_reset", "users", "Reset password operator: " + user.username);
+      await createGeneralNotification("operator-password-reset:" + userId + ":" + Date.now(), "operator_password_reset",
+        "Password akun direset", "Password akun Operator " + user.username + " telah direset oleh Admin. Gunakan password sementara yang diberikan Admin.",
+        admin, [{ userId }]);
       return { ok: true };
     }
     case "adminSetOperatorActive": {
@@ -1036,6 +1056,12 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }
       await audit(admin, active ? "user_activated" : "user_deactivated_departed", "users",
         String(user.username || "") + (active ? "" : " — akun dinonaktifkan, sesi dicabut, dan nama pendaftaran ditutup"));
+      await createGeneralNotification("operator-status:" + userId + ":" + (active ? "active:" : "inactive:") + Date.now(),
+        active ? "operator_account_activated" : "operator_account_deactivated",
+        active ? "Akun Operator diaktifkan" : "Akun Operator dinonaktifkan",
+        "Akun Operator " + String(user.display_name || user.username || "") +
+          (active ? " telah diaktifkan kembali." : " dinonaktifkan oleh Admin; akses login telah dicabut."),
+        admin, [{ userId }]);
       return { ok: true, user: publicUser(user) };
     }
     case "adminDeleteOperator": {
@@ -1047,6 +1073,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { data: deleted, error: deleteError } = await db.rpc("erekon_delete_operator", { p_user_id: userId });
       if (deleteError || !deleted) fail(deleteError?.message || "Akun Operator gagal dihapus. Tidak ada perubahan yang diterapkan.", 409);
       await audit(admin, "user_deleted", "users", "Menghapus akun operator: " + user.username);
+      await createGeneralNotification("operator-deleted:" + userId + ":" + Date.now(), "operator_account_deleted",
+        "Akun Operator dihapus", "Akun Operator " + user.username + " telah dihapus oleh Admin.", admin);
       return { ok: true };
     }
     case "bootstrapAdmin": {
