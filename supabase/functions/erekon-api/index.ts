@@ -626,7 +626,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const storedSize=Number((object.metadata||{}).size||0),storedType=String((object.metadata||{}).mimetype||"");if(storedSize!==fileSize||(storedType&&storedType!=="application/pdf"))fail("File BAR yang tersimpan tidak sesuai dengan data unggahan.",409);
       const {error:updateError}=await db.from("erekon_reconciliation_status").update({status:"menunggu_verifikasi_bar",bar_object_path:path,bar_file_name:fileName,bar_file_size:storedSize,bar_uploaded_by:user.id,bar_uploaded_at:new Date().toISOString(),bar_status:"menunggu_verifikasi",bar_verified_by:null,bar_verified_at:null,bar_note:null,updated_at:new Date().toISOString()}).eq("skpd_id",skpdId).eq("period",period);
       if(updateError)fail("Dokumen BAR tersimpan, tetapi status unggahan gagal diperbarui. Hubungi Admin.",500);
-      await audit(user,"reconciliation_bar_uploaded","reconciliation","Mengunggah BAR "+skpdId+" · "+period+" · "+fileName);return {ok:true,status:"menunggu_verifikasi_bar",fileName};
+      await audit(user,"reconciliation_bar_uploaded","reconciliation","Mengunggah BAR "+skpdId+" · "+period+" · "+fileName);
+      await createReconciliationNotifications("bar-uploaded:"+skpdId+":"+period+":"+Date.now(),skpdId,period,"reconciliation_bar_uploaded","BAR menunggu verifikasi","Dokumen BAR untuk SKPD "+skpdId+" · "+period+" telah diunggah dan menunggu pemeriksaan Admin.",null,user,[],true);
+      return {ok:true,status:"menunggu_verifikasi_bar",fileName};
     }
     case "adminGetBarDownloadUrl": {
       await requireAdmin(token);const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim();
