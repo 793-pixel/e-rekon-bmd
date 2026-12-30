@@ -42,6 +42,10 @@
     apiOperatorGetOwnReconciliationStatuses: function (a) { return { action: "operatorGetNotifications", token: a[0], limit: 150 }; },
     apiAdminGetReconciliationStatuses: function (a) { return { action: 'adminGetReconciliationStatuses', token: a[0], period: a[1] }; },
     apiAdminVerifyReconciliation: function (a) { return { action: 'adminVerifyReconciliation', token: a[0], skpdId: a[1], period: a[2], decision: a[3], note: a[4] }; },
+    apiOperatorCreateBarUpload: function (a) { return { action: 'operatorCreateBarUpload', token: a[0], skpdId: a[1], period: a[2], fileName: a[3], fileSize: a[4], mimeType: a[5] }; },
+    apiOperatorConfirmBarUpload: function (a) { return { action: 'operatorConfirmBarUpload', token: a[0], skpdId: a[1], period: a[2], path: a[3], fileName: a[4], fileSize: a[5] }; },
+    apiAdminGetBarDownloadUrl: function (a) { return { action: 'adminGetBarDownloadUrl', token: a[0], skpdId: a[1], period: a[2] }; },
+    apiAdminVerifyBar: function (a) { return { action: 'adminVerifyBar', token: a[0], skpdId: a[1], period: a[2], decision: a[3], note: a[4] }; },
     apiRecordPrint: function (a) { return { action: 'recordPrint', token: a[0], reportName: a[1] }; }
   };
   window.EREKON_API = {
