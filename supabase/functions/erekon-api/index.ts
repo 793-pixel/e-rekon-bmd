@@ -123,20 +123,22 @@ async function newPasswordFields(password: string) {
   return { password_salt: salt, password_hash: await passwordHash(password, salt), password_iterations: PASSWORD_ITERATIONS };
 }
 
-async function createReconciliationNotifications(eventKey: string, skpdId: string, period: string, eventType: string, title: string, message: string, note: string | null, actor: Record<string, unknown>, recipientUserIds: string[] = []) {
+async function createReconciliationNotifications(eventKey: string, skpdId: string, period: string, eventType: string, title: string, message: string, note: string | null, actor: Record<string, unknown>, recipientUserIds: string[] = [], notifyAdmin = true) {
   const actorId = String(actor.id || "");
   const actorName = String(actor.display_name || actor.username || "Pengguna");
-  const { error: adminError } = await db.from("erekon_notifications").upsert({
-    event_key: eventKey + ":admin", recipient_role: "admin", skpd_id: skpdId, period,
-    event_type: eventType, title, message, note, actor_user_id: actorId || null, actor_name: actorName,
-  }, { onConflict: "event_key", ignoreDuplicates: true });
-  if (adminError) console.error("Admin notification insert failed:", adminError.message);
+  if (notifyAdmin) {
+    const { error: adminError } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":admin", recipient_role: "admin", skpd_id: skpdId, period,
+      event_type: eventType, title, message, note, actor_user_id: actorId || null, actor_name: actorName,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (adminError) console.error("Admin notification insert failed:", adminError.message);
+  }
   const { data: responsibility, error: responsibilityError } = await db.from("erekon_skpd_responsibilities")
     .select("eligible_operator_name_id,eligible:erekon_operator_eligible_names(id,full_name,claimed_by)")
     .eq("skpd_id", skpdId).maybeSingle();
   if (responsibilityError) console.error("SKPD responsibility lookup failed:", responsibilityError.message);
   const recipients = new Map<string, Record<string, string>>();
-  for (const id of recipientUserIds) if (id) recipients.set("user:" + id, { recipient_user_id: id });
+  for (const id of recipientUserIds) if (id && id !== actorId) recipients.set("user:" + id, { recipient_user_id: id });
   if (responsibility?.eligible) {
     const eligibleValue = responsibility.eligible as unknown;
     const eligible = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown>;
@@ -160,6 +162,7 @@ async function createGeneralNotification(
   actor: Record<string, unknown> | null,
   recipients: Array<{ userId?: string; eligibleNameId?: string }> = [],
   skpdId: string | null = null,
+  notifyAdmin = false,
 ) {
   const actorId = String(actor?.id || "");
   const actorName = String(actor?.display_name || actor?.username || "Sistem");
@@ -167,10 +170,12 @@ async function createGeneralNotification(
     skpd_id: skpdId, period: null, event_type: eventType, title, message, note: null,
     actor_user_id: actorId || null, actor_name: actorName,
   };
-  const { error: adminError } = await db.from("erekon_notifications").upsert({
-    event_key: eventKey + ":admin", recipient_role: "admin", ...base,
-  }, { onConflict: "event_key", ignoreDuplicates: true });
-  if (adminError) console.error("Admin event notification insert failed:", adminError.message);
+  if (notifyAdmin) {
+    const { error: adminError } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":admin", recipient_role: "admin", ...base,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (adminError) console.error("Admin event notification insert failed:", adminError.message);
+  }
   const unique = new Map<string, { recipient_user_id?: string; recipient_eligible_name_id?: string }>();
   for (const recipient of recipients) {
     if (recipient.userId) unique.set("user:" + recipient.userId, { recipient_user_id: recipient.userId });
@@ -389,7 +394,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         "submitted:" + skpdId + ":" + period + ":" + Date.now(), skpdId, period,
         "reconciliation_submitted", "Pengajuan rekonsiliasi",
         String(skpd.nama) + " · " + period + " · diajukan oleh " + String(user.display_name),
-        null, user, [String(user.id)],
+        null, user, [],
       );
       return { ok: true, status: "menunggu_verifikasi" };
     }
@@ -533,7 +538,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         skpdId, period, decision === "approve" ? "reconciliation_approved" : "reconciliation_returned",
         decision === "approve" ? "Rekonsiliasi disetujui" : "Pengajuan perlu diperbaiki",
         skpdName + " · " + period + (decision === "approve" ? " · disetujui oleh Admin" : " · dikembalikan oleh Admin"),
-        decision === "return" ? note : null, admin, current.submitted_by ? [String(current.submitted_by)] : [],
+        decision === "return" ? note : null, admin, current.submitted_by ? [String(current.submitted_by)] : [], false,
       );
       return { ok: true, status: nextStatus };
     }
@@ -684,29 +689,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
               activeSkpd, activePeriod, "reconciliation_changed_after_submission",
               "Data berubah setelah diajukan",
               skpdName + " · " + activePeriod + " · data diubah oleh " + String(user.display_name) + "; pengajuan perlu diperiksa ulang.",
-              null, user, [String(user.id), String(workflowStatusBefore.submitted_by || "")],
-            );
-          } else if (workflowStatusBefore && String(workflowStatusBefore.status) === "dalam_proses") {
-            const { data: ownership } = await db.from("erekon_skpd_responsibilities")
-              .select("eligible:erekon_operator_eligible_names(claimed_by)")
-              .eq("skpd_id", activeSkpd).maybeSingle();
-            const eligibleValue = ownership?.eligible as unknown;
-            const eligibleRow = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown> | null;
-            if (String(eligibleRow?.claimed_by || "") !== String(user.id)) {
-              await createReconciliationNotifications(
-                "other-operator-work:" + activeSkpd + ":" + activePeriod + ":" + String(user.id),
-                activeSkpd, activePeriod, "reconciliation_other_operator_work",
-                "Operator lain mengerjakan SKPD",
-                skpdName + " · " + activePeriod + " · pekerjaan dilakukan oleh " + String(user.display_name),
-                null, user, [String(user.id)],
-              );
-            }
-          } else {
-            await createReconciliationNotifications(
-              "started:" + activeSkpd + ":" + activePeriod, activeSkpd, activePeriod,
-              "reconciliation_work_started", "Pekerjaan rekonsiliasi dimulai",
-              skpdName + " · " + activePeriod + " · pekerjaan dimulai oleh " + String(user.display_name),
-              null, user, [String(user.id)],
+              null, user, [String(workflowStatusBefore.submitted_by || "")], false,
             );
           }
         }
@@ -809,7 +792,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
       await createGeneralNotification("registration-requested:" + String(eligible.id) + ":" + username, "operator_registration_requested",
         "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
-        null);
+        null, [], null, true);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
     }
     case "adminListSkpdResponsibilities": {
