@@ -605,7 +605,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
 
     case "operatorCreateBarUpload": {
       const {user}=await session(token);if(user.role!=="operator")fail("Unggah BAR hanya dapat dilakukan Operator.",403);
-      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160);
+      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160);
       const fileSize=Number(input.fileSize||0),mimeType=String(input.mimeType||"");
       const barUploadChecks={hasSkpdId:!!skpdId,hasPeriod:!!period,fileNameLength:fileName.length,fileNameEndsPdf:fileName.toLowerCase().endsWith(".pdf"),rawFileSizeType:typeof input.fileSize,fileSize,fileSizeIsSafeInteger:Number.isSafeInteger(fileSize),fileSizeInRange:fileSize>=1&&fileSize<=52428800,mimeTypeLength:mimeType.length};const barUploadReason=!skpdId?"missing_skpd_id":!period?"missing_period":!barUploadChecks.fileNameEndsPdf?"invalid_pdf_filename":!barUploadChecks.fileSizeIsSafeInteger?"invalid_file_size_type":fileSize<1?"empty_file":fileSize>52428800?"file_over_50mb":null;console.warn("[BAR_UPLOAD_DIAG]",JSON.stringify({reason:barUploadReason,...barUploadChecks}));if(barUploadReason)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
@@ -616,7 +616,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
     }
     case "operatorConfirmBarUpload": {
       const {user}=await session(token);if(user.role!=="operator")fail("Konfirmasi unggah BAR hanya dapat dilakukan Operator.",403);
-      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),path=String(input.path||""),fileName=String(input.fileName||"").replace(/[\\/\\u0000-\\u001f]/g,"_").trim().slice(0,160),fileSize=Number(input.fileSize||0);
+      const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),path=String(input.path||""),fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160),fileSize=Number(input.fileSize||0);
       const expectedPath=barObjectPath(skpdId,period),barConfirmChecks={pathMatches:path===expectedPath,path,expectedPath,fileName,fileNameEndsPdf:fileName.toLowerCase().endsWith(".pdf"),fileSize,fileSizeIsSafeInteger:Number.isSafeInteger(fileSize),fileSizeInRange:fileSize>=1&&fileSize<=52428800};
       const barConfirmReason=!barConfirmChecks.pathMatches?"path_mismatch":!barConfirmChecks.fileNameEndsPdf?"invalid_pdf_filename":!barConfirmChecks.fileSizeIsSafeInteger?"invalid_file_size_type":fileSize<1?"empty_file":fileSize>52428800?"file_over_50mb":null;
       console.warn("[BAR_CONFIRM_DIAG]",JSON.stringify({reason:barConfirmReason,...barConfirmChecks}));
