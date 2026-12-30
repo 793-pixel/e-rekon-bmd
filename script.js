@@ -522,7 +522,7 @@ function render() {
   else if(view==='cetak') { pt.innerText="Cetak & Ekspor Paket BAR V.2"; el.innerHTML=vCetak(); }
   else if(view==='master_skpd') { pt.innerText="Master Data SKPD"; el.innerHTML=vSkpd(); }
   else if(view==='master_pejabat') { pt.innerText="Master Pejabat BKAD"; el.innerHTML=vPejabat(); }
-  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); muatNamaOperatorDiizinkan(); muatPermohonanOperator(); }
+  else if(view==='users') { pt.innerText="Manajemen Pengguna"; el.innerHTML=vManajemenPengguna(); muatDaftarPengguna(); muatNamaOperatorDiizinkan(); muatPermohonanOperator(); muatPenanggungJawabSKPD(); }
   else {
     var m = AKUN.find(function(a){ return a.k===view; });
     pt.innerText = "Mutasi " + m.gol + " - " + m.nm;
@@ -730,6 +730,12 @@ window.muatAuditAktivitas=function(){
   window.EREKON_GET_AUDIT_LOG(200,function(rows){rows=Array.isArray(rows)?rows:[];target.innerHTML=rows.length?'<table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+escapeHtmlApp(x.at?new Date(x.at).toLocaleString("id-ID"):"-")+'</td><td><b>'+escapeHtmlApp(x.name||"Tidak dikenal")+'</b><br><small>'+escapeHtmlApp(x.username||"-")+'</small></td><td>'+escapeHtmlApp(x.action||"-")+'</td><td>'+escapeHtmlApp(x.module||"-")+'</td><td>'+escapeHtmlApp(x.detail||"-")+'</td></tr>';}).join("")+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada catatan aktivitas.</p>';},function(err){target.innerHTML='<p style="color:#b91c1c;padding:12px">'+escapeHtmlApp(err&&err.message||"Audit gagal dimuat.")+'</p>';});
 };
 
+window.bukaNotifikasiSKPD=function(skpdId,role,action){
+  var panel=document.getElementById('notificationPanel');if(panel)panel.hidden=true;
+  if(role==='admin')go(action==='reconciliation_submitted'?'verifikasi':'monitoring');
+  else go('saldo_akhir');
+  if(skpdId)window.gantiSkpdAktif(skpdId);
+};
 window.muatNotifikasi=function(){
   var list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
   if(!list)return;
@@ -750,9 +756,9 @@ window.muatNotifikasi=function(){
     var unread=items.filter(function(n){return !n.isRead;}).length;
     if(count){count.textContent=unread?String(unread):"0";count.hidden=!unread;}
     list.innerHTML=items.length?items.map(function(n){
-      var openVerify=user.role==="admin"&&n.action==="reconciliation_submitted";
-      return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(openVerify?' notification-clickable"':'"')+
-        (openVerify?' role="button" tabindex="0" onclick="go(\'verifikasi\');var p=document.getElementById(\'notificationPanel\');if(p)p.hidden=true;"':'')+
+      var clickable=!!n.skpdId;
+      return '<article class="notification-item '+escapeHtmlApp(n.kind||"info")+(clickable?' notification-clickable"':'"')+
+        (clickable?' role="button" tabindex="0" onclick="bukaNotifikasiSKPD(\''+escapeHtmlApp(n.skpdId)+'\',\''+escapeHtmlApp(user.role)+'\',\''+escapeHtmlApp(n.action)+'\')"':'')+
         '<b>'+escapeHtmlApp(n.title||"Notifikasi")+'</b>'+escapeHtmlApp(n.message||"")+
         (n.note?'<div style="margin-top:6px;padding:8px;background:#fff7ed;border-radius:7px"><strong>Catatan Admin:</strong> '+escapeHtmlApp(n.note)+'</div>':'')+
         '<small>'+escapeHtmlApp(n.when?new Date(n.when).toLocaleString("id-ID"):period)+'</small></article>';
@@ -2330,7 +2336,46 @@ window.importMasterSkpdExcel = function(ev) {
 
 function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function adminCall(name,args,success){if(!window.EREKON_ADMIN_CALL){alert('Sesi administrator belum siap.');return;}window.EREKON_ADMIN_CALL(name,args,success,function(e){alert(e&&e.message?e.message:'Permintaan gagal.');});}
-function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Daftar Nama Operator yang Diizinkan</h2></div><div class="g2"><div class="fg"><label>Nama lengkap sesuai data resmi</label><input id="eligibleOperatorName" maxlength="100" placeholder="Masukkan nama lengkap Operator"></div><div class="fg" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="tambahNamaOperatorDiizinkan()">Tambahkan Nama</button><button class="btn" onclick="unduhTemplateNamaOperator()">Unduh Template</button><label class="btn btn-ok" style="cursor:pointer">Impor Nama dari Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="imporNamaOperatorExcel(event)"></label></div></div><p style="font-size:11px;color:#64748b">Impor Excel (.xlsx/.xls) atau CSV. Letakkan nama lengkap pada kolom pertama, satu nama per baris. Nama yang sudah terdaftar akan dilewati.</p><div id="daftarNamaOperatorDiizinkan">Memuat daftar nama...</div></div><div class="card"><div class="ch"><h2>Persetujuan Akun Operator</h2><button class="btn" onclick="muatPermohonanOperator()">Muat Ulang</button></div><div id="permohonanOperator">Memuat permohonan...</div></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+function vManajemenPengguna(){if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=='admin')return '<div class="card">Akses ditolak.</div>';return '<div class="card"><div class="ch"><h2>Daftar Nama Operator yang Diizinkan</h2></div><div class="g2"><div class="fg"><label>Nama lengkap sesuai data resmi</label><input id="eligibleOperatorName" maxlength="100" placeholder="Masukkan nama lengkap Operator"></div><div class="fg" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="tambahNamaOperatorDiizinkan()">Tambahkan Nama</button><button class="btn" onclick="unduhTemplateNamaOperator()">Unduh Template</button><label class="btn btn-ok" style="cursor:pointer">Impor Nama dari Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="imporNamaOperatorExcel(event)"></label></div></div><p style="font-size:11px;color:#64748b">Impor Excel (.xlsx/.xls) atau CSV. Letakkan nama lengkap pada kolom pertama, satu nama per baris. Nama yang sudah terdaftar akan dilewati.</p><div id="daftarNamaOperatorDiizinkan">Memuat daftar nama...</div></div><div class="card"><div class="ch"><h2>Penanggung Jawab SKPD</h2><button class="btn" onclick="muatPenanggungJawabSKPD()">Muat Ulang</button></div><p style="font-size:12px;color:#64748b">Setiap SKPD memiliki satu penanggung jawab utama. Operator lain tetap dapat membantu pekerjaan. Penugasan dapat disimpan meskipun akun Operator belum dibuat atau diaktifkan.</p><div class="fg"><label>Cari SKPD atau nama penanggung jawab</label><input id="filterPenanggungJawab" placeholder="Ketik nama SKPD atau Operator..." oninput="filterPenanggungJawabSKPD()"></div><div id="daftarPenanggungJawabSKPD">Memuat penugasan...</div></div><div class="card"><div class="ch"><h2>Persetujuan Akun Operator</h2><button class="btn" onclick="muatPermohonanOperator()">Muat Ulang</button></div><div id="permohonanOperator">Memuat permohonan...</div></div><div class="card"><div class="ch"><h2>Daftar Pengguna</h2><button class="btn" onclick="muatDaftarPengguna()">Muat Ulang</button></div><div id="daftarPengguna">Memuat...</div></div><div class="card"><div class="ch"><h2>Audit Aktivitas Terbaru</h2><button class="btn" onclick="muatAuditPengguna()">Muat Audit</button></div><div id="auditPengguna">Klik Muat Audit.</div></div>';}
+window._penanggungJawabSKPDData=null;
+window.muatPenanggungJawabSKPD=function(){
+  var el=document.getElementById('daftarPenanggungJawabSKPD');if(!el)return;
+  el.innerHTML='<p style="color:#64748b;font-size:12px">Memuat penugasan...</p>';
+  adminCall('apiAdminListSkpdResponsibilities',[],function(data){
+    window._penanggungJawabSKPDData=data||{assignments:[],operators:[]};
+    window.renderPenanggungJawabSKPD();
+  });
+};
+window.renderPenanggungJawabSKPD=function(){
+  var el=document.getElementById('daftarPenanggungJawabSKPD'),data=window._penanggungJawabSKPDData;
+  if(!el||!data)return;
+  var rows=data.assignments||[],operators=data.operators||[];
+  if(!rows.length){el.innerHTML='<p style="color:#64748b;font-size:12px">Belum ada penugasan SKPD.</p>';return;}
+  el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>SKPD</th><th>Penanggung Jawab</th><th>Status Akun</th></tr></thead><tbody>'+rows.map(function(row){
+    var options=operators.map(function(op){return '<option value="'+escapeHtmlApp(op.id)+'" '+(op.id===row.eligibleNameId?'selected':'')+'>'+escapeHtmlApp(op.name)+'</option>';}).join('');
+    return '<tr data-responsibility-row data-search="'+escapeHtmlApp((row.skpdName+' '+row.operatorName).toLowerCase())+'"><td>'+escapeHtmlApp(row.skpdName)+'</td><td><select aria-label="Penanggung jawab '+escapeHtmlApp(row.skpdName)+'" data-skpd-id="'+escapeHtmlApp(row.skpdId)+'" onchange="ubahPenanggungJawabSKPD(this)">'+options+'</select></td><td>'+(row.accountCreated?'Akun sudah terdaftar':'Akun belum dibuat / belum terdaftar')+'</td></tr>';
+  }).join('')+'</tbody></table></div><p style="font-size:11px;color:#64748b;margin-top:8px">Jumlah SKPD dengan penugasan: '+rows.length+'. SKPD yang memang tidak menjalani rekonsiliasi tidak ditampilkan.</p>';
+  window.filterPenanggungJawabSKPD();
+};
+window.filterPenanggungJawabSKPD=function(){
+  var input=document.getElementById('filterPenanggungJawab'),q=input?input.value.trim().toLowerCase():'';
+  document.querySelectorAll('[data-responsibility-row]').forEach(function(row){row.hidden=!!q&&row.getAttribute('data-search').indexOf(q)<0;});
+};
+window.ubahPenanggungJawabSKPD=function(select){
+  if(!select)return;
+  var skpdId=select.getAttribute('data-skpd-id'),nextId=select.value;
+  var row=(window._penanggungJawabSKPDData&&window._penanggungJawabSKPDData.assignments||[]).find(function(x){return x.skpdId===skpdId;});
+  if(!row||row.eligibleNameId===nextId)return;
+  var oldId=row.eligibleNameId,oldName=row.operatorName;
+  var next=(window._penanggungJawabSKPDData.operators||[]).find(function(x){return x.id===nextId;});
+  if(!confirm('Alihkan tanggung jawab '+row.skpdName+' dari '+oldName+' kepada '+(next?next.name:'Operator baru')+'? Admin dan kedua penanggung jawab akan menerima notifikasi.')){select.value=oldId;return;}
+  select.disabled=true;
+  adminCall('apiAdminSetSkpdResponsibility',[skpdId,nextId],function(){
+    alert('Penanggung jawab SKPD berhasil diperbarui. Notifikasi telah dikirim ke Admin dan penanggung jawab terkait.');
+    muatPenanggungJawabSKPD();
+  });
+  setTimeout(function(){if(select.isConnected)select.disabled=false;},5000);
+};
 window.unduhTemplateNamaOperator=function(){
   downloadWorkbook('Template_Nama_Operator.xlsx',['Nama Lengkap'],[],'Nama Operator');
 };

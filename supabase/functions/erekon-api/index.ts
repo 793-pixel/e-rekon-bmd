@@ -154,6 +154,45 @@ async function createReconciliationNotifications(eventKey: string, skpdId: strin
   }
 }
 
+
+async function createGeneralNotification(
+  eventKey: string, eventType: string, title: string, message: string,
+  actor: Record<string, unknown> | null,
+  recipients: Array<{ userId?: string; eligibleNameId?: string }> = [],
+  skpdId: string | null = null,
+) {
+  const actorId = String(actor?.id || "");
+  const actorName = String(actor?.display_name || actor?.username || "Sistem");
+  const base = {
+    skpd_id: skpdId, period: null, event_type: eventType, title, message, note: null,
+    actor_user_id: actorId || null, actor_name: actorName,
+  };
+  const { error: adminError } = await db.from("erekon_notifications").upsert({
+    event_key: eventKey + ":admin", recipient_role: "admin", ...base,
+  }, { onConflict: "event_key", ignoreDuplicates: true });
+  if (adminError) console.error("Admin event notification insert failed:", adminError.message);
+  const unique = new Map<string, { recipient_user_id?: string; recipient_eligible_name_id?: string }>();
+  for (const recipient of recipients) {
+    if (recipient.userId) unique.set("user:" + recipient.userId, { recipient_user_id: recipient.userId });
+    else if (recipient.eligibleNameId) unique.set("eligible:" + recipient.eligibleNameId, { recipient_eligible_name_id: recipient.eligibleNameId });
+  }
+  for (const [key, recipient] of unique) {
+    const { error } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":" + key, recipient_role: "operator", ...recipient, ...base,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (error) console.error("Operator event notification insert failed:", error.message);
+  }
+}
+
+async function operatorNotificationRecipient(eligibleNameId: string) {
+  const { data, error } = await db.from("erekon_operator_eligible_names")
+    .select("id,claimed_by").eq("id", eligibleNameId).maybeSingle();
+  if (error || !data) return null;
+  return data.claimed_by
+    ? { userId: String(data.claimed_by) }
+    : { eligibleNameId: String(data.id) };
+}
+
 async function listUserNotifications(user: Record<string, unknown>, limit: number) {
   const userId = String(user.id);
   let rows: Array<Record<string, unknown>> = [];
@@ -189,8 +228,9 @@ async function listUserNotifications(user: Record<string, unknown>, limit: numbe
     for (const read of reads || []) readMap.add(String(read.notification_id));
   }
   return rows.map((row) => ({
-    id: row.id, kind: row.event_type === "reconciliation_approved" ? "success"
-      : row.event_type === "reconciliation_returned" || row.event_type === "reconciliation_changed_after_submission" ? "warning" : "info",
+    id: row.id, kind: row.event_type === "reconciliation_approved" || row.event_type === "operator_registration_approved" || row.event_type === "operator_account_activated" ? "success"
+      : ["reconciliation_returned", "reconciliation_changed_after_submission", "operator_registration_rejected",
+        "operator_password_reset", "operator_account_deactivated", "operator_account_deleted"].includes(String(row.event_type)) ? "warning" : "info",
     title: row.title, message: row.message, note: row.note || "",
     when: row.created_at, action: row.event_type, skpdId: row.skpd_id,
     period: row.period, actor: row.actor_name, isRead: readMap.has(String(row.id)),
@@ -767,7 +807,79 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           : "Permohonan pendaftaran gagal disimpan. Coba kembali.", insertError.code === "23505" ? 409 : 500);
       }
       await audit(null, "operator_registration_requested", "auth", "Permohonan akun Operator baru: " + username);
+      await createGeneralNotification("registration-requested:" + String(eligible.id) + ":" + username, "operator_registration_requested",
+        "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
+        null);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
+    }
+    case "adminListSkpdResponsibilities": {
+      await requireAdmin(token);
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data Master SKPD gagal dimuat.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const [{ data: assignments, error: assignmentError }, { data: operators, error: operatorError }] = await Promise.all([
+        db.from("erekon_skpd_responsibilities").select("skpd_id,eligible_operator_name_id"),
+        db.from("erekon_operator_eligible_names").select("id,full_name,active,claimed_by").order("full_name"),
+      ]);
+      if (assignmentError || operatorError) fail("Daftar penanggung jawab SKPD gagal dimuat.", 500);
+      const assignmentMap = new Map((assignments || []).map((row) => [String(row.skpd_id), String(row.eligible_operator_name_id)]));
+      const operatorMap = new Map((operators || []).map((row) => [String(row.id), row]));
+      const rows = skpdRows.filter((row) => assignmentMap.has(String(row.id))).map((row) => {
+        const operator = operatorMap.get(assignmentMap.get(String(row.id)) || "");
+        return { skpdId: String(row.id), skpdName: String(row.nama || row.id),
+          eligibleNameId: String(operator?.id || ""), operatorName: String(operator?.full_name || "Belum ditetapkan"),
+          active: operator?.active === true, accountCreated: !!operator?.claimed_by };
+      }).sort((a, b) => a.skpdName.localeCompare(b.skpdName, "id"));
+      const assignedIds = new Set(rows.map((row) => row.eligibleNameId));
+      const operatorChoices = (operators || []).filter((row) => assignedIds.has(String(row.id)) && row.active === true)
+        .map((row) => ({ id: String(row.id), name: String(row.full_name), accountCreated: !!row.claimed_by }))
+        .sort((a, b) => a.name.localeCompare(b.name, "id"));
+      return { assignments: rows, operators: operatorChoices };
+    }
+    case "adminSetSkpdResponsibility": {
+      const { user: admin } = await requireAdmin(token);
+      const skpdId = String(input.skpdId || "").trim();
+      const eligibleId = String(input.eligibleOperatorNameId || "").trim();
+      if (!skpdId || !/^[0-9a-f-]{36}$/i.test(eligibleId)) fail("SKPD atau nama Operator tidak valid.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data Master SKPD gagal diperiksa.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const skpd = skpdRows.find((row) => String(row.id) === skpdId);
+      if (!skpd) fail("SKPD tidak ditemukan dalam Master SKPD.", 404);
+      const { data: operator, error: operatorError } = await db.from("erekon_operator_eligible_names")
+        .select("id,full_name,active,claimed_by").eq("id", eligibleId).maybeSingle();
+      if (operatorError || !operator || operator.active !== true) fail("Nama Operator tidak ditemukan atau tidak aktif.", 409);
+      const { data: previous, error: previousError } = await db.from("erekon_skpd_responsibilities")
+        .select("eligible_operator_name_id").eq("skpd_id", skpdId).maybeSingle();
+      if (previousError) fail("Penanggung jawab sebelumnya gagal diperiksa.", 500);
+      if (previous?.eligible_operator_name_id === eligibleId) return { ok: true, unchanged: true };
+      const { data: oldOperator } = previous
+        ? await db.from("erekon_operator_eligible_names").select("id,full_name,claimed_by")
+          .eq("id", previous.eligible_operator_name_id).maybeSingle()
+        : { data: null };
+      const { error: saveError } = await db.from("erekon_skpd_responsibilities").upsert({
+        skpd_id: skpdId, eligible_operator_name_id: eligibleId, assigned_by: admin.id, updated_at: new Date().toISOString(),
+      }, { onConflict: "skpd_id" });
+      if (saveError) fail("Perubahan penanggung jawab gagal disimpan.", 500);
+      const recipients: Array<{ userId?: string; eligibleNameId?: string }> = [];
+      if (oldOperator) recipients.push(oldOperator.claimed_by
+        ? { userId: String(oldOperator.claimed_by) } : { eligibleNameId: String(oldOperator.id) });
+      recipients.push(operator.claimed_by
+        ? { userId: String(operator.claimed_by) } : { eligibleNameId: String(operator.id) });
+      const oldName = String(oldOperator?.full_name || "Belum ditetapkan");
+      await createGeneralNotification(
+        "responsibility-changed:" + skpdId + ":" + Date.now(), "skpd_responsibility_changed",
+        "Penanggung jawab SKPD berubah",
+        String(skpd.nama || skpdId) + " · penanggung jawab sebelumnya: " + oldName + " · penanggung jawab baru: " + String(operator.full_name) + " · diubah oleh Admin.",
+        admin, recipients, skpdId,
+      );
+      await audit(admin, "skpd_responsibility_changed", "users",
+        String(skpd.nama || skpdId) + ": " + oldName + " → " + String(operator.full_name));
+      return { ok: true, oldOperator: oldName, newOperator: String(operator.full_name) };
     }
     case "adminListEligibleOperatorNames": {
       await requireAdmin(token);
@@ -870,14 +982,25 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         });
         if (error) fail(error.message || "Persetujuan akun gagal diproses.", 409);
         await audit(admin, "operator_registration_approved", "users", "Menyetujui akun Operator: " + String(data?.username || ""));
+        const approvedUsername = String(data?.username || "");
+        const { data: approvedUser } = await db.from("erekon_users").select("id").eq("username", approvedUsername).maybeSingle();
+        await createGeneralNotification("registration-approved:" + requestId, "operator_registration_approved",
+          "Akun Operator disetujui", "Akun " + approvedUsername + " telah disetujui dan dapat digunakan.", admin,
+          approvedUser?.id ? [{ userId: String(approvedUser.id) }] : []);
         return { ok: true, user: { username: data.username, displayName: data.displayName } };
       }
+      const { data: rejectedRequest } = await db.from("erekon_operator_registration_requests")
+        .select("full_name,username").eq("id", requestId).maybeSingle();
       const reason = typeof input.reason === "string" ? input.reason.trim().slice(0, 250) : "";
       const { error } = await db.rpc("erekon_reject_operator_registration", {
         p_request_id: requestId, p_admin_id: admin.id, p_reason: reason || null,
       });
       if (error) fail(error.message || "Penolakan permohonan gagal diproses.", 409);
       await audit(admin, "operator_registration_rejected", "users", "Menolak permohonan akun Operator: " + requestId);
+      await createGeneralNotification("registration-rejected:" + requestId, "operator_registration_rejected",
+        "Permohonan akun Operator ditolak",
+        String(rejectedRequest?.full_name || rejectedRequest?.username || "Permohonan Operator") +
+          (reason ? " · alasan: " + reason : " · tanpa alasan tambahan."), admin);
       return { ok: true };
     }
     case "adminListUsers": {
@@ -893,13 +1016,32 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       validateIdentity(input.displayName, input.username);
       validatePassword(input.temporaryPassword);
       const username = String(input.username).trim().toLowerCase();
+      const normalizedDisplayName = normalizeFullName(String(input.displayName).trim());
+      const { data: eligibleName, error: eligibleLookupError } = await db.from("erekon_operator_eligible_names")
+        .select("id,claimed_by,active").eq("normalized_name", normalizedDisplayName).maybeSingle();
+      if (eligibleLookupError) fail("Kecocokan nama Operator gagal diperiksa.", 500);
+      if (eligibleName && (eligibleName.active !== true || eligibleName.claimed_by)) {
+        fail("Nama ini sudah terhubung atau tidak aktif pada daftar Operator yang diizinkan.", 409);
+      }
       const fields = await newPasswordFields(input.temporaryPassword);
       const { data: user, error } = await db.from("erekon_users").insert({
         display_name: String(input.displayName).trim(), username, role: "operator", active: true,
         ...fields, must_change_password: true,
       }).select("*").single();
       if (error) fail(error.code === "23505" ? "Username sudah digunakan." : "Akun operator gagal dibuat.", 409);
+      if (eligibleName) {
+        const { error: claimError } = await db.from("erekon_operator_eligible_names")
+          .update({ claimed_by: user.id, claimed_at: new Date().toISOString() })
+          .eq("id", eligibleName.id).is("claimed_by", null);
+        if (claimError) {
+          await db.from("erekon_users").delete().eq("id", user.id);
+          fail("Akun gagal dihubungkan ke nama Operator. Tidak ada akun baru yang disimpan.", 409);
+        }
+      }
       await audit(admin, "user_created", "users", "Membuat akun operator: " + username);
+      await createGeneralNotification("operator-created:" + String(user.id), "operator_account_created",
+        "Akun Operator dibuat", "Akun " + String(user.display_name) + " (" + username + ") telah dibuat oleh Admin.",
+        admin, [{ userId: String(user.id) }]);
       return { ok: true, user: publicUser(user) };
     }
     case "adminResetOperatorPassword": {
@@ -913,6 +1055,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (error || !user) fail("Akun operator tidak ditemukan atau gagal diperbarui.", 404);
       await db.from("erekon_sessions").delete().eq("user_id", userId);
       await audit(admin, "password_reset", "users", "Reset password operator: " + user.username);
+      await createGeneralNotification("operator-password-reset:" + userId + ":" + Date.now(), "operator_password_reset",
+        "Password akun direset", "Password akun Operator " + user.username + " telah direset oleh Admin. Gunakan password sementara yang diberikan Admin.",
+        admin, [{ userId }]);
       return { ok: true };
     }
     case "adminSetOperatorActive": {
@@ -933,6 +1078,12 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }
       await audit(admin, active ? "user_activated" : "user_deactivated_departed", "users",
         String(user.username || "") + (active ? "" : " — akun dinonaktifkan, sesi dicabut, dan nama pendaftaran ditutup"));
+      await createGeneralNotification("operator-status:" + userId + ":" + (active ? "active:" : "inactive:") + Date.now(),
+        active ? "operator_account_activated" : "operator_account_deactivated",
+        active ? "Akun Operator diaktifkan" : "Akun Operator dinonaktifkan",
+        "Akun Operator " + String(user.display_name || user.username || "") +
+          (active ? " telah diaktifkan kembali." : " dinonaktifkan oleh Admin; akses login telah dicabut."),
+        admin, [{ userId }]);
       return { ok: true, user: publicUser(user) };
     }
     case "adminDeleteOperator": {
@@ -944,6 +1095,8 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const { data: deleted, error: deleteError } = await db.rpc("erekon_delete_operator", { p_user_id: userId });
       if (deleteError || !deleted) fail(deleteError?.message || "Akun Operator gagal dihapus. Tidak ada perubahan yang diterapkan.", 409);
       await audit(admin, "user_deleted", "users", "Menghapus akun operator: " + user.username);
+      await createGeneralNotification("operator-deleted:" + userId + ":" + Date.now(), "operator_account_deleted",
+        "Akun Operator dihapus", "Akun Operator " + user.username + " telah dihapus oleh Admin.", admin);
       return { ok: true };
     }
     case "bootstrapAdmin": {
