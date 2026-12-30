@@ -460,32 +460,32 @@ button,.btn,.nav{touch-action:manipulation}
    Seluruh identitas, warna, foto, dan posisi dasar login dikumpulkan di sini.
    Penyesuaian khusus tablet/HP/desktop tetap berada pada blok responsifnya. */
 /* Latar foto login cukup satu kali pada pembungkus #loginScreen */
-#loginScreen{background:#0b2545 !important;}
-#loginScreen .login-card{background:#fff !important}
+#loginScreen{background:#0b2545;}
+#loginScreen .login-card{background:#fff}
 /* Login: foto tetap pada intro kiri, panel formulir kanan putih polos */
-#loginScreen .login-intro{color:#fff !important;}
+#loginScreen .login-intro{color:#fff;}
 #loginScreen .login-brand h1,
-#loginScreen .login-brand p{color:#fff !important}
+#loginScreen .login-brand p{color:#fff}
 #loginScreen .login-feature{
-  color:#fff !important;
-  background:rgba(226,239,255,.22) !important;
-  border-color:rgba(255,255,255,.34) !important;
-  box-shadow:0 4px 12px rgba(4,25,52,.12) !important;
-  backdrop-filter:blur(8px) !important;
+  color:#fff;
+  background:rgba(226,239,255,.22);
+  border-color:rgba(255,255,255,.34);
+  box-shadow:0 4px 12px rgba(4,25,52,.12);
+  backdrop-filter:blur(8px);
 }
 #loginScreen .feature-icon{
-  color:#fff !important;
-  background:rgba(255,255,255,.18) !important;
+  color:#fff;
+  background:rgba(255,255,255,.18);
 }
 #loginScreen .login-office{
-  color:#fff !important;
-  border-left-color:#fff !important;
-  text-shadow:0 1px 4px rgba(0,0,0,.35) !important;
+  color:#fff;
+  border-left-color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.35);
 }
 #loginScreen .login-panel{
-  background:#fff !important;
-  background-image:none !important;
-  backdrop-filter:none !important;
+  background:#fff;
+  background-image:none;
+  backdrop-filter:none;
 }
 
 /* Identitas Sikayangan: Poppins 33px */
