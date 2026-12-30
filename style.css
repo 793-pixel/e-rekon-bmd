@@ -2170,3 +2170,15 @@ body .skpd-nav-buttons button:disabled{
   }
 }
 
+
+
+/* LOGIN HP: pertegas kesan floating tanpa mengubah ukuran atau alur layout. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  #loginScreen .login-floating-card:has(#authForm:not([hidden])){
+    transform:translateY(-7px);
+    border:1px solid rgba(255,255,255,.98) !important;
+    box-shadow:0 28px 55px rgba(8,27,52,.34),
+               0 12px 24px rgba(8,27,52,.20),
+               0 2px 6px rgba(8,27,52,.12) !important;
+  }
+}
