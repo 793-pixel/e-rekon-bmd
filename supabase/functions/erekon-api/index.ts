@@ -138,7 +138,8 @@ async function createReconciliationNotifications(eventKey: string, skpdId: strin
   const recipients = new Map<string, Record<string, string>>();
   for (const id of recipientUserIds) if (id) recipients.set("user:" + id, { recipient_user_id: id });
   if (responsibility?.eligible) {
-    const eligible = responsibility.eligible as Record<string, unknown>;
+    const eligibleValue = responsibility.eligible as unknown;
+    const eligible = (Array.isArray(eligibleValue) ? eligibleValue[0] : eligibleValue) as Record<string, unknown>;
     const claimedBy = String(eligible.claimed_by || "");
     if (claimedBy && claimedBy !== actorId) recipients.set("user:" + claimedBy, { recipient_user_id: claimedBy });
     else if (!claimedBy) recipients.set("eligible:" + String(eligible.id), { recipient_eligible_name_id: String(eligible.id) });
