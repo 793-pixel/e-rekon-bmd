@@ -287,7 +287,7 @@ async function canOperatorManageReconciliationBar(userId:string,row:Record<strin
 }
 function barObjectPath(skpdId:string,period:string){
  const upper=period.toLocaleUpperCase("id-ID"),year=upper.match(/20\\d{2}/)?.[0];if(!year)fail("Tahun pada periode rekonsiliasi tidak valid.");
- const folder=upper.includes("TAHUNAN")?"Rekon-Tahunan":upper.includes("SEMESTER I")||upper.includes("SEMESTER 1")?"Rekon-Semester-1":upper.includes("SEMESTER II")||upper.includes("SEMESTER 2")?"Rekon-Semester-2":"";
+ const folder=upper.includes("TAHUNAN")?"Rekon Tahunan":upper.includes("SEMESTER I")||upper.includes("SEMESTER 1")?"Rekon Smt 1":upper.includes("SEMESTER II")||upper.includes("SEMESTER 2")?"Rekon Smt 2":"";
  if(!folder)fail("Jenis periode BAR tidak dikenali.");
  const safe=skpdId.replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100);if(!safe)fail("Identitas SKPD tidak valid.");
  return year+"/"+folder+"/"+safe+".pdf";
@@ -428,7 +428,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }));
       const { data: current } = await db.from("erekon_reconciliation_status")
         .select("status,submitted_fingerprint").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
-      if (["menunggu_verifikasi","disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(current?.status||"")) && current?.submitted_fingerprint === submittedFingerprint) {
+      if (["menunggu_verifikasi","disetujui_menunggu_bar","menunggu_verifikasi_bar"].includes(String(current?.status||"")) && current?.submitted_fingerprint === submittedFingerprint) {
         fail("Rekonsiliasi sudah menunggu verifikasi administrator.");
       }
       if (current?.status === "selesai" && current.submitted_fingerprint === submittedFingerprint) {
