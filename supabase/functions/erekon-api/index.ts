@@ -154,6 +154,45 @@ async function createReconciliationNotifications(eventKey: string, skpdId: strin
   }
 }
 
+
+async function createGeneralNotification(
+  eventKey: string, eventType: string, title: string, message: string,
+  actor: Record<string, unknown> | null,
+  recipients: Array<{ userId?: string; eligibleNameId?: string }> = [],
+  skpdId: string | null = null,
+) {
+  const actorId = String(actor?.id || "");
+  const actorName = String(actor?.display_name || actor?.username || "Sistem");
+  const base = {
+    skpd_id: skpdId, period: null, event_type: eventType, title, message, note: null,
+    actor_user_id: actorId || null, actor_name: actorName,
+  };
+  const { error: adminError } = await db.from("erekon_notifications").upsert({
+    event_key: eventKey + ":admin", recipient_role: "admin", ...base,
+  }, { onConflict: "event_key", ignoreDuplicates: true });
+  if (adminError) console.error("Admin event notification insert failed:", adminError.message);
+  const unique = new Map<string, { recipient_user_id?: string; recipient_eligible_name_id?: string }>();
+  for (const recipient of recipients) {
+    if (recipient.userId) unique.set("user:" + recipient.userId, { recipient_user_id: recipient.userId });
+    else if (recipient.eligibleNameId) unique.set("eligible:" + recipient.eligibleNameId, { recipient_eligible_name_id: recipient.eligibleNameId });
+  }
+  for (const [key, recipient] of unique) {
+    const { error } = await db.from("erekon_notifications").upsert({
+      event_key: eventKey + ":" + key, recipient_role: "operator", ...recipient, ...base,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (error) console.error("Operator event notification insert failed:", error.message);
+  }
+}
+
+async function operatorNotificationRecipient(eligibleNameId: string) {
+  const { data, error } = await db.from("erekon_operator_eligible_names")
+    .select("id,claimed_by").eq("id", eligibleNameId).maybeSingle();
+  if (error || !data) return null;
+  return data.claimed_by
+    ? { userId: String(data.claimed_by) }
+    : { eligibleNameId: String(data.id) };
+}
+
 async function listUserNotifications(user: Record<string, unknown>, limit: number) {
   const userId = String(user.id);
   let rows: Array<Record<string, unknown>> = [];
