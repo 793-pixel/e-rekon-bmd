@@ -532,7 +532,7 @@ function vOperatorTabNav(items, activeKey, title, hint) {
       var active = item.k === activeKey;
       var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
       var parts = item.label.split(' · ');
-      return '<button type="button" role="tab" aria-selected="'+(active?'true':'false')+'" class="operator-tab'+(active?' active':'')+'" onclick="go(\\''+item.k+'\\',null)"><span class="operator-tab-code">'+parts[0]+'</span><span class="operator-tab-name">'+(parts[1]||'')+'</span><span class="operator-tab-count">'+count+'</span></button>';
+      return '<button type="button" role="tab" aria-selected="'+(active?'true':'false')+'" class="operator-tab'+(active?' active':'')+'" onclick="go(\''+item.k+'\',null)"><span class="operator-tab-code">'+parts[0]+'</span><span class="operator-tab-name">'+(parts[1]||'')+'</span><span class="operator-tab-count">'+count+'</span></button>';
     }).join('') + '</div></div>';
 }
 function vOperatorMutasi() {
