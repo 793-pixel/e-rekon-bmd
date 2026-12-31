@@ -768,7 +768,7 @@ window.muatAuditAktivitas=function(){
 
 window.bukaNotifikasiSKPD=function(skpdId,role,action){
   var panel=document.getElementById('notificationPanel');if(panel)panel.hidden=true;
-  if(role==='admin')go(action==='reconciliation_submitted'?'verifikasi':'monitoring');
+  if(role==='admin')go(action==='reconciliation_submitted'||action==='reconciliation_bar_uploaded'?'verifikasi':'monitoring');
   else go('saldo_akhir');
   if(skpdId)window.gantiSkpdAktif(skpdId);
 };
