@@ -2209,7 +2209,7 @@ body .skpd-nav-buttons button:disabled{
 }
 .operator-tab {
   position:relative; appearance:none; border:1px solid #cbd5e1; border-radius:7px;
-  background:#f8fafc; color:#334155; padding:10px 30px 10px 12px;
+  background:#f8fafc; color:#334155; padding:10px 12px;
   min-width:112px; min-height:58px; font-size:12px; font-weight:650; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; line-height:1.35; gap:2px;
@@ -2235,5 +2235,5 @@ body .skpd-nav-buttons button:disabled{
 }
 @media(max-width:640px) {
   .operator-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-  .operator-tab { min-height:58px; padding:9px 25px 9px 7px; font-size:11px; }
+  .operator-tab { min-height:58px; padding:9px 7px; font-size:11px; }
 }
