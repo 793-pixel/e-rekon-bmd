@@ -528,12 +528,12 @@ function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEac
 
 function vOperatorMutasi() {
   var items = [
-    {k:'kib_a', code:'KIB A', name:'Tanah', color:'#1456a0', tint:'#eaf2fc'},
-    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin', color:'#287b9b', tint:'#edf7fa'},
-    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan', color:'#0e8b72', tint:'#eaf7f2'},
-    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan', color:'#4773b8', tint:'#eef3fb'},
-    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya', color:'#63804b', tint:'#f1f6ec'},
-    {k:'kib_f', code:'KIB F', name:'Konstruksi Dalam Pengerjaan'}
+    {k:'kib_a', code:'KIB A', name:'Tanah', color:'#1765b5', tint:'#d7e8fa'},
+    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin', color:'#087f9b', tint:'#d2edf3'},
+    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan', color:'#078568', tint:'#d2eee4'},
+    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan', color:'#365fc1', tint:'#dce4fa'},
+    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya', color:'#64852d', tint:'#e5eed2'},
+    {k:'kib_f', code:'KIB F', name:'Konstruksi Dalam Pengerjaan', color:'#526d91', tint:'#dce5f0'}
   ];
   return '<div class="card"><div class="ch"><h2>Mutasi Aset</h2><span class="bdg">Pilih kelompok KIB</span></div><div class="g3">' +
     items.map(function(item) {
