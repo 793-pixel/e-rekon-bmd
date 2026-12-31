@@ -2199,3 +2199,29 @@ body .skpd-nav-buttons button:disabled{
 .operator-bar-upload b{color:#173b66;font-size:13px}
 .operator-bar-upload p{margin:0;color:#475569;font-size:12px;line-height:1.5}
 .operator-bar-upload small{color:#64748b;font-size:11px}
+
+
+/* KARTU KIB OPERATOR — palet biru Sikayangan dengan aksen hijau */
+.operator-kib-card {
+  position:relative; overflow:hidden; cursor:pointer;
+  min-height:142px; padding:16px; margin:0;
+  border:1px solid var(--bd); border-left:4px solid var(--kib-accent);
+  border-radius:10px; background:linear-gradient(135deg,var(--kib-tint) 0%,#fff 78%);
+  box-shadow:0 2px 7px rgba(9,43,85,.045);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.operator-kib-card:hover,.operator-kib-card:focus-visible {
+  transform:translateY(-2px); box-shadow:0 7px 18px rgba(9,43,85,.10);
+  outline:2px solid color-mix(in srgb,var(--kib-accent) 22%,transparent); outline-offset:1px;
+}
+.operator-kib-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:18px; }
+.operator-kib-code { color:var(--kib-accent); font-size:13px; font-weight:700; letter-spacing:.35px; }
+.operator-kib-count { color:#52647b; background:rgba(255,255,255,.82); border:1px solid rgba(20,86,160,.10); border-radius:20px; padding:3px 8px; font-size:10px; white-space:nowrap; }
+.operator-kib-name { color:var(--tx); font-size:14px; font-weight:700; line-height:1.4; min-height:40px; }
+.operator-kib-action { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:9px; border-top:1px solid rgba(20,86,160,.10); color:var(--p); font-size:11px; font-weight:600; }
+@media(max-width:640px) {
+  .operator-kib-card { min-height:132px; padding:12px; }
+  .operator-kib-top { margin-bottom:13px; }
+  .operator-kib-name { font-size:12px; }
+  .operator-kib-action { font-size:10px; }
+}
