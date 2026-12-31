@@ -823,7 +823,7 @@ window.muatNotifikasi=function(){
 function vDash() {
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
   var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0,rekaps={};
-  // Hitung rekap tiap akun sekali; gunakan kembali hasilnya untuk KPI, KIB, dan grafik.
+  // Hitung rekap tiap akun sekali; gunakan kembali hasilnya untuk KPI dan KIB.
   AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var komposisiAset=[
