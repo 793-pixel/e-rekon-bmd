@@ -514,7 +514,7 @@ function render() {
   if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
-  else if(view==='verifikasi') { pt.innerText="Verifikasi Rekonsiliasi"; el.innerHTML=vVerifikasi(); muatStatusRekonsiliasi(); }
+  else if(view==='verifikasi') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
   else if(view==='audit') { pt.innerText="Audit Aktivitas"; el.innerHTML=vAudit(); muatAuditAktivitas(); }
   else if(view==='saldo_awal') { pt.innerText="Lampiran 1: Saldo Awal BMD"; el.innerHTML=vAwal(); }
   else if(view==='saldo_akhir') { pt.innerText="Lampiran 2: Saldo Akhir & Rekon"; el.innerHTML=vAkhir(); }
@@ -636,8 +636,8 @@ window.ajukanVerifikasi=function(){
   var done=function(ok,error){if(!ok)return alert("Pengajuan dibatalkan karena data belum tersimpan. "+(error&&error.message||""));window.EREKON_SUBMIT_RECON(db.id.skpd,periodeRekonsiliasiAktif(),function(){alert("Pengajuan berhasil. Status: Menunggu Verifikasi.");render();},function(err){alert(err&&err.message||"Pengajuan gagal.");});};
   if(window.EREKON_WAIT_FOR_SAVE)window.EREKON_WAIT_FOR_SAVE(done);else done(true);
 };
-function vMonitoring(){return '<div class="card"><div class="ch"><h2>Monitoring Rekonsiliasi SKPD</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Status Selesai Rekon hanya setelah hasil disetujui dan BAR bertanda tangan kedua pihak diverifikasi Admin.</p><div id="monitoringTable" class="table-wrap">Memuat data...</div></div>';}
-function vVerifikasi(){return '<div class="card"><div class="ch"><h2>Verifikasi Rekonsiliasi dan BAR</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Persetujuan hasil rekon belum berarti selesai. Periksa BAR bertanda tangan sebelum mengesahkan penyelesaian.</p><div id="verifikasiTable" class="table-wrap">Memuat pengajuan...</div></div>';}
+function vMonitoring(){return '<div class="card"><div class="ch"><h2>Verifikasi Rekonsiliasi dan BAR</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Persetujuan hasil rekon belum berarti selesai. Periksa BAR bertanda tangan sebelum mengesahkan penyelesaian.</p><div id="verifikasiTable" class="table-wrap">Memuat pengajuan...</div></div><div class="card"><div class="ch"><h2>Monitoring Rekonsiliasi SKPD</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Status Selesai Rekon hanya setelah hasil disetujui dan BAR bertanda tangan kedua pihak diverifikasi Admin.</p><div id="monitoringTable" class="table-wrap">Memuat data...</div></div>';}
+function vVerifikasi(){return vMonitoring();}
 function vAudit(){return '<div class="card"><div class="ch"><h2>Audit Aktivitas</h2><button class="btn" onclick="muatAuditAktivitas()">Muat Ulang</button></div><p style="font-size:12px;color:#64748b">Riwayat login, perubahan data, pengelolaan pengguna, verifikasi, dan pencetakan.</p><div id="auditTable" class="table-wrap">Memuat audit aktivitas...</div></div>';}
 function labelStatusRekon(s){return ({belum_mulai:"Belum Rekon",dalam_proses:"Dalam Proses",menunggu_verifikasi:"Menunggu Verifikasi",disetujui_menunggu_bar:"Disetujui – Menunggu BAR",menunggu_verifikasi_bar:"Menunggu Verifikasi BAR",selesai:"Selesai Rekon",perlu_perbaikan:"Perlu Perbaikan"})[s]||"Belum Rekon";}
 function persentaseProgresRekon(status){return ({belum_mulai:0,dalam_proses:25,perlu_perbaikan:40,menunggu_verifikasi:65,disetujui_menunggu_bar:80,menunggu_verifikasi_bar:90,selesai:100})[status]??0;}
@@ -776,7 +776,7 @@ window.muatAuditAktivitas=function(){
 
 window.bukaNotifikasiSKPD=function(skpdId,role,action){
   var panel=document.getElementById('notificationPanel');if(panel)panel.hidden=true;
-  if(role==='admin')go(action==='reconciliation_submitted'||action==='reconciliation_bar_uploaded'?'verifikasi':'monitoring');
+  if(role==='admin')go('monitoring');
   else go('saldo_akhir');
   if(skpdId)window.gantiSkpdAktif(skpdId);
 };
