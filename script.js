@@ -406,6 +406,24 @@ function rekap(k) {
     rows: rows
   };
 }
+window.bukaNotifikasiOperator = function(el) {
+  document.querySelectorAll('.nav-link').forEach(function(n){ n.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  toggleMenu(false);
+  var button = document.querySelector('.notification-toggle');
+  if (button) button.click();
+};
+window.bukaProfilOperator = function(el) {
+  document.querySelectorAll('.nav-link').forEach(function(n){ n.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  toggleMenu(false);
+  var button = document.querySelector('.account-menu-toggle');
+  if (button) button.click();
+};
+window.keluarOperatorSidebar = function() {
+  var button = document.querySelector('.account-logout');
+  if (button) button.click();
+};
 window.go = function(v, el) {
   var currentUser = window.EREKON_CURRENT_USER;
   if (currentUser && currentUser.role === 'operator' && ['master_skpd','master_pejabat','users'].indexOf(v) !== -1) {
@@ -507,11 +525,42 @@ window.ubahSkpdAktif = function(arah) {
 window.toggleNavGroup = function(id, btn) { var g=document.getElementById(id); if(!g)return; g.classList.toggle('open'); if(btn)btn.classList.toggle('open',g.classList.contains('open')); };
 function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document.getElementById('mobileShade');if(!sb||!sh)return;var open=typeof force==='boolean'?force:!sb.classList.contains('open');sb.classList.toggle('open',open);sh.classList.toggle('show',open);}
 function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEach(function(b){b.classList.remove('active')});if(el)el.classList.add('active');}
+
+function vOperatorMutasi() {
+  var items = [
+    {k:'kib_a', code:'KIB A', name:'Tanah'},
+    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin'},
+    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan'},
+    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan'},
+    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya'},
+    {k:'kib_f', code:'KIB F', name:'Konstruksi Dalam Pengerjaan'}
+  ];
+  return '<div class="card"><div class="ch"><h2>Mutasi Aset</h2><span class="bdg">Pilih kelompok KIB</span></div><div class="g3">' +
+    items.map(function(item) {
+      var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
+      return '<div class="card" role="button" tabindex="0" style="cursor:pointer" onclick="go(&quot;'+item.k+'&quot;,null)"><div class="ch"><h3>'+item.code+'</h3><span class="bdg">'+count+' data</span></div><b>'+item.name+'</b><div style="margin-top:12px;color:#64748b;font-size:12px">Buka formulir mutasi →</div></div>';
+    }).join('') + '</div></div>';
+}
+function vOperatorAsetLainnya() {
+  var items = [
+    {k:'aset_rb', name:'Aset Rusak Berat'},
+    {k:'aset_tb', name:'Aset Tidak Berwujud'},
+    {k:'aset_mp', name:'Dimanfaatkan Pihak Lain'}
+  ];
+  return '<div class="card"><div class="ch"><h2>Aset Lainnya</h2><span class="bdg">Pilih kelompok aset</span></div><div class="g3">' +
+    items.map(function(item) {
+      var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
+      return '<div class="card" role="button" tabindex="0" style="cursor:pointer" onclick="go(&quot;'+item.k+'&quot;,null)"><div class="ch"><h3>'+item.name+'</h3><span class="bdg">'+count+' data</span></div><div style="margin-top:12px;color:#64748b;font-size:12px">Buka formulir →</div></div>';
+    }).join('') + '</div></div>';
+}
+
 function render() {
   var toolbar = document.querySelector('.skpd-toolbar');
   if (toolbar) toolbar.style.setProperty('display', view === 'dashboard' ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
   if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
+  else if(view==='operator_mutasi') { pt.innerText="Mutasi Aset"; el.innerHTML=vOperatorMutasi(); }
+  else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
   else if(view==='verifikasi') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
@@ -530,8 +579,14 @@ function render() {
   }
   var user = window.EREKON_CURRENT_USER;
   var isAdminUser = !!user && user.role === 'admin';
+  var isOperatorUser = !!user && user.role === 'operator';
+  document.querySelectorAll('[data-operator-only="true"]').forEach(function(item) {
+    item.style.display = isOperatorUser ? '' : 'none';
+  });
   var monitoringGroup = document.getElementById('group-monitoring');
-  if (monitoringGroup) monitoringGroup.style.display = '';
+  if (monitoringGroup) monitoringGroup.style.display = isAdminUser ? '' : 'none';
+  var rekonsiliasiGroup = document.getElementById('group-rekonsiliasi');
+  if (rekonsiliasiGroup) rekonsiliasiGroup.style.display = isAdminUser ? '' : 'none';
   var systemGroup = document.getElementById('group-sistem');
   if (systemGroup) systemGroup.style.display = isAdminUser ? '' : 'none';
   document.querySelectorAll('[data-admin-only="true"]').forEach(function(item) {
