@@ -559,7 +559,9 @@ function vOperatorAsetLainnya() {
 
 function render() {
   var toolbar = document.querySelector('.skpd-toolbar');
-  if (toolbar) toolbar.style.setProperty('display', view === 'dashboard' ? 'flex' : 'none', 'important');
+  var currentUser = window.EREKON_CURRENT_USER || {};
+  var showSkpdToolbar = view === 'dashboard' || currentUser.role === 'operator';
+  if (toolbar) toolbar.style.setProperty('display', showSkpdToolbar ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
   if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='operator_mutasi') { pt.innerText="Mutasi Aset"; el.innerHTML=vOperatorMutasi(); }
