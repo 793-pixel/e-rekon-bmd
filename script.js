@@ -709,20 +709,28 @@ window.muatStatusRekonsiliasi=function(){
         var sid=JSON.stringify(String(x.skpd.id)),pid=JSON.stringify(period);
         return `<tr><td><b>${escapeHtmlApp(x.skpd.nama)}</b><br><small>${escapeHtmlApp(x.skpd.kode||"")}</small></td><td><b>Berita Acara Rekonsiliasi</b><br><small>${escapeHtmlApp(x.status.bar_file_name||"PDF")}</small></td><td>${escapeHtmlApp(x.status.bar_uploaded_at?new Date(x.status.bar_uploaded_at).toLocaleString("id-ID"):"-")}</td><td><button class="btn" onclick='bukaDokumenBAR(${sid},${pid})'>Lihat / Unduh BAR</button> <button class="btn btn-p" onclick='verifikasiBAR(${sid},${pid},"approve")'>Sahkan BAR</button> <button class="btn" onclick='verifikasiBAR(${sid},${pid},"return")'>Minta Perbaikan</button></td></tr>`;
       }).join("");
+      var archiveBars=rows.filter(function(x){return !!x.status.bar_object_path&&["disetujui","perlu_perbaikan"].includes(String(x.status.bar_status||""));});
+      var archiveHtml=archiveBars.map(function(x){
+        var sid=JSON.stringify(String(x.skpd.id)),pid=JSON.stringify(period);
+        return '<tr><td><b>'+escapeHtmlApp(x.skpd.nama)+'</b><br><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></td><td>'+escapeHtmlApp(x.status.bar_file_name||"PDF BAR")+'</td><td>'+escapeHtmlApp(x.status.bar_verified_at?new Date(x.status.bar_verified_at).toLocaleString("id-ID"):(x.status.bar_uploaded_at?new Date(x.status.bar_uploaded_at).toLocaleString("id-ID"):"-"))+'</td><td><button class="btn" onclick=\'bukaDokumenBAR('+sid+','+pid+')\'>Lihat / Unduh BAR</button></td></tr>';
+      }).join("");
       var allRows=reconHtml+barHtml;
-      vt.innerHTML=allRows?'<table><thead><tr><th>SKPD</th><th>Dokumen / Tahap</th><th>Waktu</th><th>Tindakan</th></tr></thead><tbody>'+allRows+'</tbody></table>':'<p style="padding:14px;color:#64748b">Belum ada hasil atau dokumen BAR yang menunggu verifikasi.</p>';
+      var pendingTable=allRows?'<table><thead><tr><th>SKPD</th><th>Dokumen / Tahap</th><th>Waktu</th><th>Tindakan</th></tr></thead><tbody>'+allRows+'</tbody></table>':'<p style="padding:14px;color:#64748b">Tidak ada verifikasi yang menunggu saat ini.</p>';
+      var archiveTable='<section class="bar-archive-section"><h3>Arsip BAR · '+escapeHtmlApp(period)+'</h3>'+(archiveHtml?'<div class="table-wrap"><table><thead><tr><th>SKPD</th><th>Dokumen</th><th>Waktu</th><th>Aksi</th></tr></thead><tbody>'+archiveHtml+'</tbody></table></div>':'<p style="padding:14px;color:#64748b">Belum ada BAR yang disahkan atau dikembalikan pada periode ini.</p>')+'</section>';
+      vt.innerHTML=pendingTable+archiveTable;
     }
   },function(err){var m=escapeHtmlApp(err&&err.message||"Monitoring gagal dimuat.");["monitoringTable","verifikasiTable"].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='<p style="color:#b91c1c;padding:12px">'+m+'</p>';});});
 };
 function htmlOperatorBarSection(data){
  var status=data&&data.status||"",barStatus=data&&data.bar_status||"belum_diunggah";
+ var viewBar=data&&data.bar_object_path?'<button type="button" class="btn" onclick="bukaDokumenBAR(db.id.skpd,periodeRekonsiliasiAktif())">Lihat / Unduh PDF BAR</button>':"";
  if(status==="disetujui_menunggu_bar"){
-  if(barStatus==="menunggu_verifikasi")return '<div class="operator-bar-upload"><b>Berita Acara Rekonsiliasi</b><p>BAR sudah diunggah dan sedang menunggu verifikasi Admin.</p><small>'+escapeHtmlApp(data.bar_file_name||"Dokumen PDF")+'</small></div>';
+  if(barStatus==="menunggu_verifikasi")return '<div class="operator-bar-upload"><b>Berita Acara Rekonsiliasi</b><p>BAR sudah diunggah dan sedang menunggu verifikasi Admin.</p><small>'+escapeHtmlApp(data.bar_file_name||"Dokumen PDF")+'</small>'+viewBar+'</div>';
   var note=barStatus==="perlu_perbaikan"?(data.bar_note||data.note||"Dokumen perlu diperbaiki."):"Unggah BAR lengkap yang sudah ditandatangani kedua pihak.";
-  return '<div class="operator-bar-upload"><b>Unggah Berita Acara Rekonsiliasi</b><p>'+escapeHtmlApp(note)+'</p><label class="btn btn-p" for="operatorBarFile">Pilih PDF BAR</label><input id="operatorBarFile" type="file" accept="application/pdf,.pdf" style="display:none" onchange="unggahBarRekon(this)"><small>1 SKPD · 1 PDF · Maksimal 50 MB</small></div>';
+  return '<div class="operator-bar-upload"><b>Unggah Berita Acara Rekonsiliasi</b><p>'+escapeHtmlApp(note)+'</p>'+viewBar+'<label class="btn btn-p" for="operatorBarFile">Pilih PDF BAR</label><input id="operatorBarFile" type="file" accept="application/pdf,.pdf" style="display:none" onchange="unggahBarRekon(this)"><small>1 SKPD · 1 PDF · Maksimal 50 MB</small></div>';
  }
- if(status==="menunggu_verifikasi_bar")return '<div class="operator-bar-upload"><b>BAR Menunggu Verifikasi Admin</b><p>'+escapeHtmlApp(data.bar_file_name||"Dokumen BAR")+'</p></div>';
- if(status==="selesai")return '<div class="operator-bar-upload"><b>BAR telah disahkan</b><p>'+escapeHtmlApp(data.bar_file_name||"Dokumen BAR")+' · Rekon selesai.</p></div>';
+ if(status==="menunggu_verifikasi_bar")return '<div class="operator-bar-upload"><b>BAR Menunggu Verifikasi Admin</b><p>'+escapeHtmlApp(data.bar_file_name||"Dokumen BAR")+'</p>'+viewBar+'</div>';
+ if(status==="selesai")return '<div class="operator-bar-upload"><b>BAR telah disahkan</b><p>'+escapeHtmlApp(data.bar_file_name||"Dokumen BAR")+' · Rekon selesai.</p>'+viewBar+'</div>';
  return "";
 }
 window.unggahBarRekon=function(input){
