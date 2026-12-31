@@ -285,11 +285,17 @@ async function canOperatorManageReconciliationBar(userId:string,row:Record<strin
  const v=data?.eligible as unknown,x=(Array.isArray(v)?v[0]:v) as Record<string,unknown>|null;
  return !!x&&String(x.claimed_by||"")===userId;
 }
-function barObjectPath(skpdId:string,period:string){
+async function barObjectPath(skpdId:string,period:string){
  const upper=period.toLocaleUpperCase("id-ID"),year=upper.match(/20\d{2}/)?.[0];if(!year)fail("Tahun pada periode rekonsiliasi tidak valid.");
  const folder=upper.includes("TAHUNAN")?"Rekon Tahunan":upper.includes("SEMESTER I")||upper.includes("SEMESTER 1")?"Rekon Smt 1":upper.includes("SEMESTER II")||upper.includes("SEMESTER 2")?"Rekon Smt 2":"";
  if(!folder)fail("Jenis periode BAR tidak dikenali.");
- const safe=skpdId.replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100);if(!safe)fail("Identitas SKPD tidak valid.");
+ const {data:state,error}=await db.from("erekon_application_state").select("data").eq("singleton",true).maybeSingle();
+ if(error||!state)fail("Master SKPD gagal dibaca untuk penamaan dokumen BAR.",500);
+ const skpdRows=Array.isArray((state.data as Record<string,unknown>)?.skpd)?(state.data as Record<string,unknown>).skpd as Array<Record<string,unknown>>:[];
+ const skpdName=String(skpdRows.find(x=>String(x.id)===skpdId)?.nama||"").trim();
+ if(!skpdName)fail("Nama SKPD tidak ditemukan di Master SKPD.",404);
+ const safe=skpdName.replace(/[\\/:*?"<>|#%{}\[\]^\x00-\x1F]/g,"_").replace(/\s+/g," ").replace(/[. ]+$/g,"").slice(0,180);
+ if(!safe)fail("Nama SKPD tidak valid untuk nama file BAR.");
  return year+"/"+folder+"/"+safe+".pdf";
 }
 
@@ -301,13 +307,22 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const password = typeof input.password === "string" ? input.password : "";
       if (!/^[a-z0-9._-]{4,40}$/.test(username) || password.length > 256) fail("Username atau password tidak sesuai.", 401);
       const ipKey = clientIpKey;
-      const { data: throttle, error: throttleError } = await db.rpc("erekon_login_check", { p_username_key: username });
-      if (throttleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
-      if (throttle?.blocked) fail("Terlalu banyak percobaan login. Coba kembali setelah 15 menit.", 429);
-      if (ipKey) {
-        const { data: ipThrottle, error: ipThrottleError } = await db.rpc("erekon_login_ip_check", { p_ip_key: ipKey });
-        if (ipThrottleError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
-        if (ipThrottle?.blocked) fail("Terlalu banyak percobaan login dari jaringan ini. Coba kembali setelah 15 menit.", 429);
+      // Username and trusted-IP throttles are independent; check them in parallel.
+      const usernameThrottlePromise = db.rpc("erekon_login_check", { p_username_key: username });
+      const ipThrottlePromise = ipKey
+        ? db.rpc("erekon_login_ip_check", { p_ip_key: ipKey })
+        : Promise.resolve({ data: null, error: null });
+      const [usernameThrottleResult, ipThrottleResult] = await Promise.all([
+        usernameThrottlePromise, ipThrottlePromise,
+      ]);
+      if (usernameThrottleResult.error || ipThrottleResult.error) {
+        fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      }
+      if (usernameThrottleResult.data?.blocked) {
+        fail("Terlalu banyak percobaan login. Coba kembali setelah 15 menit.", 429);
+      }
+      if (ipThrottleResult.data?.blocked) {
+        fail("Terlalu banyak percobaan login dari jaringan ini. Coba kembali setelah 15 menit.", 429);
       }
       const { data: user } = await db.from("erekon_users").select("*").eq("username", username).maybeSingle();
       const candidate = user
@@ -322,11 +337,16 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         if (failureError || ipFailureError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
         fail("Username atau password tidak sesuai.", 401);
       }
-      const { error: successError } = await db.rpc("erekon_login_success", { p_username_key: username });
-      const { error: ipSuccessError } = ipKey
-        ? await db.rpc("erekon_login_ip_success", { p_ip_key: ipKey })
-        : { error: null };
-      if (successError || ipSuccessError) fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      // Clear both independent throttle records concurrently after valid credentials.
+      const [usernameSuccessResult, ipSuccessResult] = await Promise.all([
+        db.rpc("erekon_login_success", { p_username_key: username }),
+        ipKey
+          ? db.rpc("erekon_login_ip_success", { p_ip_key: ipKey })
+          : Promise.resolve({ error: null }),
+      ]);
+      if (usernameSuccessResult.error || ipSuccessResult.error) {
+        fail("Layanan autentikasi sementara tidak tersedia. Coba kembali.", 503);
+      }
       // Upgrade legacy password hashes after successful verification; existing accounts remain compatible.
       const storedIterations = Number(user.password_iterations) || LEGACY_PASSWORD_ITERATIONS;
       if (storedIterations < PASSWORD_ITERATIONS) {
@@ -334,17 +354,23 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const { error: rehashError } = await db.from("erekon_users").update(upgraded).eq("id", user.id);
         if (rehashError) console.warn("Password hash upgrade deferred:", rehashError.message);
       }
-      // Remove only expired opaque sessions; active sessions are never touched.
-      const { error: cleanupError } = await db.from("erekon_sessions")
-        .delete().lte("expires_at", new Date().toISOString());
-      if (cleanupError) console.warn("Expired session cleanup skipped:", cleanupError.message);
       const rawToken = hex(crypto.getRandomValues(new Uint8Array(32)).buffer) + hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
       const tokenHash = await sha256(rawToken);
       const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60000).toISOString();
-      const { error } = await db.from("erekon_sessions").insert({ token_hash: tokenHash, user_id: user.id, expires_at: expiresAt });
-      if (error) fail("Sesi login gagal dibuat. Silakan coba kembali.", 500);
-      await db.from("erekon_users").update({ last_login_at: new Date().toISOString() }).eq("id", user.id);
-      await audit(user, "login", "auth", "Login berhasil");
+
+      // Session creation and expired-session cleanup are independent.
+      const [sessionInsert, cleanupResult] = await Promise.all([
+        db.from("erekon_sessions").insert({ token_hash: tokenHash, user_id: user.id, expires_at: expiresAt }),
+        db.from("erekon_sessions").delete().lte("expires_at", new Date().toISOString()),
+      ]);
+      if (sessionInsert.error) fail("Sesi login gagal dibuat. Silakan coba kembali.", 500);
+      if (cleanupResult.error) console.warn("Expired session cleanup skipped:", cleanupResult.error.message);
+
+      // Keep the login audit and last-login timestamp, without serial database waits.
+      await Promise.all([
+        db.from("erekon_users").update({ last_login_at: new Date().toISOString() }).eq("id", user.id),
+        audit(user, "login", "auth", "Login berhasil"),
+      ]);
       return { ok: true, token: rawToken, user: publicUser(user), mustChangePassword: !!user.must_change_password, expiresInMinutes: SESSION_MINUTES };
     }
     case "keepAlive": {
@@ -468,7 +494,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const skpd = skpdRows.find((row) => String(row.id) === skpdId);
       if (!skpd) fail("SKPD tidak ditemukan pada Master SKPD.", 404);
       const { data: row, error } = await db.from("erekon_reconciliation_status")
-        .select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint")
+        .select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint,bar_object_path,bar_file_name,bar_status,bar_uploaded_at,bar_verified_at")
         .eq("skpd_id", skpdId).eq("period", period).maybeSingle();
       if (error) fail("Notifikasi rekonsiliasi gagal dimuat.", 500);
       if (!row) return { skpd: { id: skpd.id, nama: skpd.nama }, status: "belum_mulai", period, note: null };
@@ -611,13 +637,13 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
-      const path=barObjectPath(skpdId,period),{data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUploadUrl(path,{upsert:true});
+      const path=await barObjectPath(skpdId,period),{data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUploadUrl(path,{upsert:true});
       if(signedError||!signed?.signedUrl)fail("Tautan unggah BAR gagal dibuat.",500);return {ok:true,signedUrl:signed.signedUrl,path,fileName};
     }
     case "operatorConfirmBarUpload": {
       const {user}=await session(token);if(user.role!=="operator")fail("Konfirmasi unggah BAR hanya dapat dilakukan Operator.",403);
       const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),path=String(input.path||""),fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160),fileSize=Number(input.fileSize||0);
-      const expectedPath=barObjectPath(skpdId,period),barConfirmChecks={pathMatches:path===expectedPath,path,expectedPath,fileName,fileNameEndsPdf:fileName.toLowerCase().endsWith(".pdf"),fileSize,fileSizeIsSafeInteger:Number.isSafeInteger(fileSize),fileSizeInRange:fileSize>=1&&fileSize<=52428800};
+      const expectedPath=await barObjectPath(skpdId,period),barConfirmChecks={pathMatches:path===expectedPath,path,expectedPath,fileName,fileNameEndsPdf:fileName.toLowerCase().endsWith(".pdf"),fileSize,fileSizeIsSafeInteger:Number.isSafeInteger(fileSize),fileSizeInRange:fileSize>=1&&fileSize<=52428800};
       const barConfirmReason=!barConfirmChecks.pathMatches?"path_mismatch":!barConfirmChecks.fileNameEndsPdf?"invalid_pdf_filename":!barConfirmChecks.fileSizeIsSafeInteger?"invalid_file_size_type":fileSize<1?"empty_file":fileSize>52428800?"file_over_50mb":null;
       console.warn("[BAR_CONFIRM_DIAG]",JSON.stringify({reason:barConfirmReason,...barConfirmChecks}));
       if(barConfirmReason)fail("Data dokumen BAR tidak valid.");
@@ -632,6 +658,20 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await audit(user,"reconciliation_bar_uploaded","reconciliation","Mengunggah BAR "+skpdId+" · "+period+" · "+fileName);
       await createReconciliationNotifications("bar-uploaded:"+skpdId+":"+period+":"+Date.now(),skpdId,period,"reconciliation_bar_uploaded","BAR menunggu verifikasi","Dokumen BAR untuk SKPD "+skpdId+" · "+period+" telah diunggah dan menunggu pemeriksaan Admin.",null,user,[],true);
       return {ok:true,status:"menunggu_verifikasi_bar",fileName};
+    }
+    case "operatorGetBarDownloadUrl": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const skpdId = String(input.skpdId || "").trim(), period = String(input.period || "").trim();
+      if (!skpdId || !period) fail("Identitas SKPD dan periode wajib diisi.");
+      const { data: row, error } = await db.from("erekon_reconciliation_status")
+        .select("skpd_id,period,bar_object_path,bar_file_name,bar_status")
+        .eq("skpd_id", skpdId).eq("period", period).maybeSingle();
+      if (error || !row || !row.bar_object_path || !["menunggu_verifikasi","perlu_perbaikan","disetujui"].includes(String(row.bar_status))) fail("Dokumen BAR belum tersedia.", 404);
+      if (!await canOperatorManageReconciliationBar(String(user.id), row, skpdId)) fail("Akun Operator ini tidak berwenang melihat BAR untuk SKPD tersebut.", 403);
+      const { data: signed, error: signedError } = await db.storage.from("erekon-pdf").createSignedUrl(String(row.bar_object_path), 300);
+      if (signedError || !signed?.signedUrl) fail("Tautan dokumen BAR gagal dibuat.", 500);
+      return { ok: true, signedUrl: signed.signedUrl, fileName: row.bar_file_name };
     }
     case "adminGetBarDownloadUrl": {
       await requireAdmin(token);const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim();
@@ -1248,9 +1288,15 @@ Deno.serve(async (req) => {
     try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
     catch (_) { fail("Format JSON permintaan tidak valid.", 400); }
     if (!body || typeof body !== "object" || typeof body.action !== "string") fail("Permintaan tidak valid.");
-    const ipAddress = trustedClientIp(req.headers);
-    const clientIpKey = ipAddress ? await keyedIpHash("erekon-login-ip:" + ipAddress) : "";
-    const registrationIpKey = ipAddress ? await keyedIpHash("erekon-registration-ip:" + ipAddress) : "";
+    // Hash only the trusted client-IP key needed by this action.
+    // Avoid doing both HMAC operations for every API request.
+    const needsLoginIp = body.action === "login";
+    const needsRegistrationIp = body.action === "operatorRegister";
+    const ipAddress = (needsLoginIp || needsRegistrationIp) ? trustedClientIp(req.headers) : "";
+    const clientIpKey = needsLoginIp && ipAddress
+      ? await keyedIpHash("erekon-login-ip:" + ipAddress) : "";
+    const registrationIpKey = needsRegistrationIp && ipAddress
+      ? await keyedIpHash("erekon-registration-ip:" + ipAddress) : "";
     const result = await handle(body.action, body, clientIpKey, registrationIpKey);
     return response(result, 200, origin);
   } catch (error) {
