@@ -528,17 +528,17 @@ function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEac
 
 function vOperatorMutasi() {
   var items = [
-    {k:'kib_a', code:'KIB A', name:'Tanah'},
-    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin'},
-    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan'},
-    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan'},
-    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya'},
+    {k:'kib_a', code:'KIB A', name:'Tanah', color:'#1456a0', tint:'#eaf2fc'},
+    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin', color:'#287b9b', tint:'#edf7fa'},
+    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan', color:'#0e8b72', tint:'#eaf7f2'},
+    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan', color:'#4773b8', tint:'#eef3fb'},
+    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya', color:'#63804b', tint:'#f1f6ec'},
     {k:'kib_f', code:'KIB F', name:'Konstruksi Dalam Pengerjaan'}
   ];
   return '<div class="card"><div class="ch"><h2>Mutasi Aset</h2><span class="bdg">Pilih kelompok KIB</span></div><div class="g3">' +
     items.map(function(item) {
       var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
-      return '<div class="card" role="button" tabindex="0" style="cursor:pointer" onclick="go(&quot;'+item.k+'&quot;,null)"><div class="ch"><h3>'+item.code+'</h3><span class="bdg">'+count+' data</span></div><b>'+item.name+'</b><div style="margin-top:12px;color:#64748b;font-size:12px">Buka formulir mutasi →</div></div>';
+      return '<div class="operator-kib-card" role="button" tabindex="0" style="--kib-accent:'+item.color+';--kib-tint:'+item.tint+'" onclick="go(&quot;'+item.k+'&quot;,null)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();go(\''+item.k+'\',null)}"><div class="operator-kib-top"><span class="operator-kib-code">'+item.code+'</span><span class="operator-kib-count">'+count+' data</span></div><div class="operator-kib-name">'+item.name+'</div><div class="operator-kib-action">Buka formulir mutasi <span aria-hidden="true">→</span></div></div>';
     }).join('') + '</div></div>';
 }
 function vOperatorAsetLainnya() {
