@@ -2204,13 +2204,14 @@ body .skpd-nav-buttons button:disabled{
 /* TAB KELOMPOK ASET OPERATOR */
 .operator-tab-card { padding-bottom:12px; }
 .operator-tabs {
-  display:flex; align-items:stretch; gap:7px; flex-wrap:wrap;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  align-items:stretch; gap:7px; width:100%;
   border-bottom:1px solid #dbe5f1; padding:2px 0 10px;
 }
 .operator-tab {
   position:relative; appearance:none; border:1px solid #cbd5e1; border-radius:7px;
   background:#f8fafc; color:#334155; padding:10px 12px;
-  min-width:112px; min-height:58px; font-size:12px; font-weight:650; cursor:pointer;
+  width:100%; min-width:0; min-height:58px; font-size:12px; font-weight:650; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; line-height:1.35; gap:2px;
   transition:background .15s ease,border-color .15s ease,color .15s ease;
@@ -2234,6 +2235,6 @@ body .skpd-nav-buttons button:disabled{
   border-style:dashed; background:#fbfdff;
 }
 @media(max-width:640px) {
-  .operator-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .operator-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
   .operator-tab { min-height:58px; padding:9px 7px; font-size:11px; }
 }
