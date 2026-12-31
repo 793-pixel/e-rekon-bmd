@@ -834,11 +834,7 @@ function vDash() {
     {k:'aset_mp',nm:'Aset Dimanfaatkan Pihak Lain'}
   ];
   var kibHtml=komposisiAset.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b','#d97706','#64748b','#0d9488'];return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm)+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
-  var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  var mv=months.map(function(m){return {m:m,t:0,k:0};});
-  AKUN.forEach(function(a){rekaps[a.k].rows.forEach(function(x){if(x.tgl){var d=new Date(x.tgl+'T00:00:00');if(!isNaN(d.getTime())){var month=d.getMonth();mv[month].t+=Number(x.t||0);mv[month].k+=Number(x.k||0);}}});});
-  var max=Math.max.apply(null,mv.map(function(x){return Math.max(x.t,x.k)}).concat([1]));
-  var bars=mv.map(function(x){return '<div class="chart-col" title="'+x.m+' | Tambah Rp '+rpMutasi(x.t,2)+' | Kurang Rp '+rpMutasi(x.k,2)+'"><div style="display:flex;align-items:end;gap:2px;height:100%;width:100%;justify-content:center"><div class="chart-bar" style="height:'+Math.max(3,x.t/max*100)+'%"></div><div class="chart-bar" style="height:'+Math.max(3,x.k/max*100)+'%;background:linear-gradient(180deg,#ffc45a,#e99a16)"></div></div><small>'+x.m+'</small></div>';}).join('');
+
   var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
   var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rpMutasi(Number(z.x.t||0)+Number(z.x.k||0),2)+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
   var balance=totalSel===0;
