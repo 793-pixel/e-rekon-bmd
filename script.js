@@ -526,32 +526,34 @@ window.toggleNavGroup = function(id, btn) { var g=document.getElementById(id); i
 function toggleMenu(force){var sb=document.getElementById('sidebar'),sh=document.getElementById('mobileShade');if(!sb||!sh)return;var open=typeof force==='boolean'?force:!sb.classList.contains('open');sb.classList.toggle('open',open);sh.classList.toggle('show',open);}
 function setBottom(el){document.querySelectorAll('.mobile-bottom button').forEach(function(b){b.classList.remove('active')});if(el)el.classList.add('active');}
 
+function vOperatorTabNav(items, activeKey, title, hint) {
+  return '<div class="card operator-tab-card"><div class="ch"><h2>'+title+'</h2><span class="bdg">'+hint+'</span></div><div class="operator-tabs" role="tablist">' +
+    items.map(function(item) {
+      var active = item.k === activeKey;
+      var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
+      return '<button type="button" role="tab" aria-selected="'+(active?'true':'false')+'" class="operator-tab'+(active?' active':'')+'" onclick="go(\''+item.k+'\',null)">'+item.label+'<span>'+count+'</span></button>';
+    }).join('') + '</div></div>';
+}
 function vOperatorMutasi() {
   var items = [
-    {k:'kib_a', code:'KIB A', name:'Tanah', color:'#1765b5', tint:'#1765b5'},
-    {k:'kib_b', code:'KIB B', name:'Peralatan dan Mesin', color:'#08758f', tint:'#08758f'},
-    {k:'kib_c', code:'KIB C', name:'Gedung dan Bangunan', color:'#08765e', tint:'#08765e'},
-    {k:'kib_d', code:'KIB D', name:'Jalan, Irigasi dan Jaringan', color:'#3155ac', tint:'#3155ac'},
-    {k:'kib_e', code:'KIB E', name:'Aset Tetap Lainnya', color:'#547522', tint:'#547522'},
-    {k:'kib_f', code:'KIB F', name:'Konstruksi Dalam Pengerjaan', color:'#344f73', tint:'#344f73'}
+    {k:'kib_a', label:'KIB A · Tanah'},
+    {k:'kib_b', label:'KIB B · Peralatan dan Mesin'},
+    {k:'kib_c', label:'KIB C · Gedung dan Bangunan'},
+    {k:'kib_d', label:'KIB D · Jalan, Irigasi dan Jaringan'},
+    {k:'kib_e', label:'KIB E · Aset Tetap Lainnya'},
+    {k:'kib_f', label:'KIB F · Konstruksi Dalam Pengerjaan'}
   ];
-  return '<div class="card"><div class="ch"><h2>Mutasi Aset</h2><span class="bdg">Pilih kelompok KIB</span></div><div class="g3">' +
-    items.map(function(item) {
-      var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
-      return '<div class="operator-kib-card" role="button" tabindex="0" style="--kib-accent:'+item.color+';--kib-tint:'+item.tint+'" onclick="go(&quot;'+item.k+'&quot;,null)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();go(\''+item.k+'\',null)}"><div class="operator-kib-top"><span class="operator-kib-code">'+item.code+'</span><span class="operator-kib-count">'+count+' data</span></div><div class="operator-kib-name">'+item.name+'</div><div class="operator-kib-action">Buka formulir mutasi <span aria-hidden="true">→</span></div></div>';
-    }).join('') + '</div></div>';
+  return vOperatorTabNav(items, null, 'Mutasi Aset', 'Pilih kelompok KIB') +
+    '<div class="card operator-tab-hint">Pilih tab KIB di atas untuk membuka formulir dan rincian mutasi.</div>';
 }
 function vOperatorAsetLainnya() {
   var items = [
-    {k:'aset_rb', name:'Aset Rusak Berat'},
-    {k:'aset_tb', name:'Aset Tidak Berwujud'},
-    {k:'aset_mp', name:'Dimanfaatkan Pihak Lain'}
+    {k:'aset_rb', label:'Rusak Berat'},
+    {k:'aset_tb', label:'ATB'},
+    {k:'aset_mp', label:'Dimanfaatkan Pihak Lain'}
   ];
-  return '<div class="card"><div class="ch"><h2>Aset Lainnya</h2><span class="bdg">Pilih kelompok aset</span></div><div class="g3">' +
-    items.map(function(item) {
-      var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
-      return '<div class="card" role="button" tabindex="0" style="cursor:pointer" onclick="go(&quot;'+item.k+'&quot;,null)"><div class="ch"><h3>'+item.name+'</h3><span class="bdg">'+count+' data</span></div><div style="margin-top:12px;color:#64748b;font-size:12px">Buka formulir →</div></div>';
-    }).join('') + '</div></div>';
+  return vOperatorTabNav(items, null, 'Aset Lainnya', 'Pilih kelompok aset') +
+    '<div class="card operator-tab-hint">Pilih tab untuk membuka formulir dan rincian aset.</div>';
 }
 
 function render() {
@@ -1032,7 +1034,20 @@ function vMutasi(m) {
     var daftar=document.getElementById('daftar-aset-penghapusan');
     if(daftar&&!daftar.children.length)window.tambahBarisAsetPenghapusan();
   },0);
-  return formHtml +
+  var operatorTabs = '';
+  if (window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'operator') {
+    var kibTabs = [
+      {k:'kib_a',label:'KIB A · Tanah'},{k:'kib_b',label:'KIB B · Peralatan dan Mesin'},
+      {k:'kib_c',label:'KIB C · Gedung dan Bangunan'},{k:'kib_d',label:'KIB D · Jalan, Irigasi dan Jaringan'},
+      {k:'kib_e',label:'KIB E · Aset Tetap Lainnya'},{k:'kib_f',label:'KIB F · Konstruksi Dalam Pengerjaan'}
+    ];
+    var asetTabs = [
+      {k:'aset_rb',label:'Rusak Berat'},{k:'aset_tb',label:'ATB'},{k:'aset_mp',label:'Dimanfaatkan Pihak Lain'}
+    ];
+    if (m.k.indexOf('kib_') === 0) operatorTabs = vOperatorTabNav(kibTabs, m.k, 'Mutasi Aset', 'Kelompok KIB');
+    else if (['aset_rb','aset_tb','aset_mp'].indexOf(m.k) !== -1) operatorTabs = vOperatorTabNav(asetTabs, m.k, 'Aset Lainnya', 'Kelompok aset');
+  }
+  return operatorTabs + formHtml +
     '<div class="card"><div class="ch"><h2>Rincian '+m.nm+'</h2><span class="mutation-balance"><span>Awal: Rp '+rp(r.aw)+'</span><span>Akhir: Rp '+rp(r.ap)+'</span></span></div>' +
     '<div class="mutation-table-scroll"><table class="mutation-table"><thead><tr><th style="width:40px;">No</th><th style="width:95px;">Tgl</th><th style="width:120px;">Dokumen</th><th>Uraian</th><th style="width:180px;">Jenis</th><th style="width:165px;">Tambah</th><th style="width:165px;">Kurang</th><th style="width:110px;">Aksi</th></tr></thead><tbody>'+trs+'</tbody>' +
 
