@@ -52,7 +52,7 @@
   <title>Sikayangan V.1</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="./supabase-config.js"></script>
-  <script src="./supabase-api.js?v=bar-upload-20261230"></script>
+  <script src="./supabase-api.js?v=bar-archive-20261231"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -516,7 +516,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?v=bar-upload-20261230-fix3';
+        sc.src='./script.js?v=bar-archive-20261231';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
