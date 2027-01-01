@@ -711,20 +711,14 @@ function render() {
 
 function initSaldoScroll() {
   var targetViews = ['saldo_awal', 'saldo_akhir', 'saldo_simda'];
-  var fixed = document.getElementById('saldoFixedScroll');
 
-  if (targetViews.indexOf(view) === -1) {
-    if (fixed) fixed.style.display = 'none';
-    return;
-  }
+  if (targetViews.indexOf(view) === -1) return;
 
   var app = document.getElementById('app');
-  var table = app.querySelector('table.saldo-table');
+  if (!app) return;
 
-  if (!table) {
-    if (fixed) fixed.style.display = 'none';
-    return;
-  }
+  var table = app.querySelector('table.saldo-table');
+  if (!table) return;
 
   var wrap = table.parentElement;
 
@@ -733,42 +727,10 @@ function initSaldoScroll() {
     newWrap.className = 'saldo-scroll';
     table.parentNode.insertBefore(newWrap, table);
     newWrap.appendChild(table);
-    wrap = newWrap;
   }
 
   table.classList.add('saldo-simda-table');
-
-  if (!fixed) {
-    fixed = document.createElement('div');
-    fixed.id = 'saldoFixedScroll';
-    fixed.className = 'saldo-fixed-scrollbar';
-
-    var inner = document.createElement('div');
-    inner.className = 'saldo-fixed-scrollbar-inner';
-
-    fixed.appendChild(inner);
-    document.body.appendChild(fixed);
-  }
-
-  var inner = fixed.firstElementChild;
-  inner.style.width = table.scrollWidth + 'px';
-
-  var overflow = wrap.scrollWidth > wrap.clientWidth + 1;
-  fixed.style.display = overflow ? 'block' : 'none';
-
-  wrap.onscroll = function() {
-    if (fixed.scrollLeft !== wrap.scrollLeft) {
-      fixed.scrollLeft = wrap.scrollLeft;
-    }
-  };
-
-  fixed.onscroll = function() {
-    if (wrap.scrollLeft !== fixed.scrollLeft) {
-      wrap.scrollLeft = fixed.scrollLeft;
-    }
-  };
 }
-
 
 function periodeRekonsiliasiAktif() {
   var tahun = String(db.id.tgl || "").slice(0, 4);
