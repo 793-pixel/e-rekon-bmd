@@ -806,6 +806,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       }
       let operatorWorkflowChanged = false;
       let workflowStatusBefore: Record<string, unknown> | null = null;
+      let snapshotBeforeAudit: Record<string, unknown> | null = null;
       if (user.role === "operator") {
         const { data: current, error: currentError } = await db.from("erekon_application_state")
           .select("data,revision").eq("singleton", true).maybeSingle();
@@ -813,6 +814,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         if (Number(current.revision) !== expected) {
           fail("Data aplikasi telah diperbarui pengguna lain. Muat ulang sebelum menyimpan.", 409);
         }
+        snapshotBeforeAudit = current.data as Record<string, unknown>;
         if (!operatorSnapshotAllowed(current.data, input.data as Record<string, unknown>)) {
           fail("Operator hanya dapat mengubah mutasi dan saldo akhir yang diizinkan. Master SKPD, saldo awal, SIMDA, identitas resmi, dan pengaturan aplikasi hanya dapat diubah administrator.", 403);
         }
@@ -824,6 +826,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const beforeIdentity = before.id as Record<string, unknown>;
         const afterIdentity = after.id as Record<string, unknown>;
         operatorWorkflowChanged = JSON.stringify(beforeScope) !== JSON.stringify(afterScope) ||
+          JSON.stringify(before.identitasBAR || {}) !== JSON.stringify(after.identitasBAR || {}) ||
           ["no", "tgl", "per"].some((key) => String(beforeIdentity[key] ?? "") !== String(afterIdentity[key] ?? ""));
         if (operatorWorkflowChanged && activeId) {
           const activePeriodBefore = String(afterIdentity.per || "") + (String(afterIdentity.tgl || "").slice(0, 4) ? " " + String(afterIdentity.tgl).slice(0, 4) : "");
@@ -833,10 +836,35 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           workflowStatusBefore = previousStatus as Record<string, unknown> | null;
         }
       }
+      if (user.role === "admin" && expected > 0) {
+        const { data: currentForAudit, error: auditReadError } = await db.from("erekon_application_state")
+          .select("data,revision").eq("singleton", true).maybeSingle();
+        if (auditReadError) fail("Data aplikasi gagal diperiksa sebelum pencatatan audit.", 500);
+        if (currentForAudit && Number(currentForAudit.revision) === expected) snapshotBeforeAudit = currentForAudit.data as Record<string, unknown>;
+      }
       const { data: result, error } = await db.rpc("erekon_save_application_data", {
         p_actor_user_id: user.id, p_next_data: input.data, p_expected_revision: expected,
       });
       if (error) fail(error.message || "Data gagal disimpan.", 409);
+      if (snapshotBeforeAudit) {
+        const beforeMap = snapshotBeforeAudit.identitasBAR && typeof snapshotBeforeAudit.identitasBAR === "object" ? snapshotBeforeAudit.identitasBAR as Record<string, Record<string, unknown>> : {};
+        const afterSnapshot = input.data as Record<string, unknown>;
+        const afterMap = afterSnapshot.identitasBAR && typeof afterSnapshot.identitasBAR === "object" ? afterSnapshot.identitasBAR as Record<string, Record<string, unknown>> : {};
+        const changedScopes = new Set([...Object.keys(beforeMap), ...Object.keys(afterMap)]);
+        const skpdRows = Array.isArray(afterSnapshot.skpd) ? afterSnapshot.skpd as Array<Record<string, unknown>> : [];
+        for (const scopeKey of changedScopes) {
+          if (JSON.stringify(beforeMap[scopeKey] || null) === JSON.stringify(afterMap[scopeKey] || null)) continue;
+          const splitAt = scopeKey.indexOf("::"), skpdId = splitAt >= 0 ? scopeKey.slice(0, splitAt) : scopeKey;
+          const period = splitAt >= 0 ? scopeKey.slice(splitAt + 2) : "Periode tidak diketahui";
+          const skpdName = String(skpdRows.find((row) => String(row.id) === skpdId)?.nama || skpdId);
+          const beforeRoles = beforeMap[scopeKey] || {}, afterRoles = afterMap[scopeKey] || {};
+          const roleNames: Record<string, string> = { kepalaSkpd:"Kepala SKPD", pengurusPengguna:"Pengurus Barang Pengguna", pengurusPengelola:"Pengurus Barang Pengelola", kepalaBkad:"Kepala BKAD" };
+          const changedRoles = [...new Set([...Object.keys(beforeRoles), ...Object.keys(afterRoles)])]
+            .filter((role) => JSON.stringify(beforeRoles[role] || null) !== JSON.stringify(afterRoles[role] || null))
+            .map((role) => roleNames[role] || role);
+          await audit(user, "bar_identity_updated", "identitas_bar", "Identitas BAR disesuaikan · " + skpdName + " · " + period + " · " + (changedRoles.join(", ") || "identitas pejabat"));
+        }
+      }
       if (user.role === "operator" && operatorWorkflowChanged) {
         const savedData = input.data as Record<string, unknown>;
         const savedIdentity = savedData.id as Record<string, unknown>;
