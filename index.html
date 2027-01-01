@@ -493,7 +493,7 @@
         };
         window.EREKON_GET_GROUP_BAR_URL=function(groupId,period,success,failure){
           if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}
-          var base=String((window.EREKON_SUPABASE_CONFIG||{}).url||'').replace(/\\/$/,'');
+          var base=String((window.EREKON_SUPABASE_CONFIG||{}).url||'').replace(/\/$/,'');
           if(!base){if(failure)failure(new Error('Alamat Supabase belum dikonfigurasi.'));return;}
           fetch(base+'/functions/v1/erekon-bar-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token,groupId:String(groupId||''),period:String(period||'')})})
             .then(async function(res){if(!res.ok){var msg='Preview BAR gabungan gagal dibuka.';try{var body=await res.json();msg=body.message||msg;}catch(_){}throw new Error(msg);}
