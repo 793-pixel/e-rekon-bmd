@@ -1062,7 +1062,6 @@ window.toggleTransferField = function(targetChanged) {
   var targetKey=j&&j.internalReclass?(j.dynamicTarget?(document.getElementById('mtarget')?document.getElementById('mtarget').value:''):j.to):'';
   var targetName=document.getElementById('mnamatujuan');
   if(targetName&&j&&j.internalReclass){var oldTargetKib=targetName.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){targetName.value='';targetName.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(targetName,targetKey);}else{targetName.dataset.masterKib='';targetName.dataset.kodeBarang='';}}
-  if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan'),function(input){var oldTargetKib=input.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){input.value='';input.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(input,targetKey);}else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});
   var pw=document.getElementById('pemanfaatan-party-wrap'), kibKeys=['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
   var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&(j.asal==='sewa'||j.asal==='pinjam')));
   if(pw)pw.style.display=perluPihak?'block':'none';
@@ -1073,6 +1072,7 @@ window.toggleTransferField = function(targetChanged) {
   if(pwg)pwg.style.display=isPenghapusan?'grid':'none';
   var singleAsset=document.getElementById('mutasi-single-asset-fields'),batchAsset=document.getElementById('mutasi-batch-penghapusan'),batchMutasi=document.getElementById('mutasi-batch-mutasi');
   var batchActive=!!(batchMutasi&&batchMutasi.getAttribute('data-active')==='1'),addAssetButton=document.getElementById('mutasi-add-asset-button');
+  if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan'),function(input){var oldTargetKib=input.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){input.value='';input.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(input,targetKey);}else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});
   if(singleAsset)singleAsset.style.display=(isPenghapusan||batchActive)?'none':'grid';
   if(batchAsset)batchAsset.style.display=isPenghapusan?'block':'none';
   if(batchMutasi)batchMutasi.style.display=(!isPenghapusan&&batchActive)?'block':'none';
