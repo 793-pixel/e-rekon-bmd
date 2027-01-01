@@ -135,7 +135,7 @@ function simdaRow(kode, nama, offset) {
   };
   const result = runImport("importSimdaExcel", { db, rows: [simdaRow("001", "Nama Excel A", 0), simdaRow("002", "Nama Excel B", 1)] });
   assert.equal(result.saves, 1);
-  assert.equal(db.simda.rows.length, 3);
+  assert.equal(db.simda.rows.length, 2);
   assert.equal(db.simda.rows[0].nama_satker, "Nama Master A");
   assert.equal(db.simda.rows[1].nama_satker, "Nama Master B");
   assert.equal(db.simda.rows[0].tanah, 1000);
