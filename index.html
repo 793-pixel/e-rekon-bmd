@@ -137,7 +137,7 @@
     <div class="nav-link" data-operator-only="true" onclick="go('persediaan',this)"><span class="nav-ico">▧</span>Persediaan</div>
     <div class="nav-link" data-operator-only="true" onclick="go('operator_mutasi',this)"><span class="nav-ico">▥</span>Aset Tetap</div>
     <div class="nav-link" data-operator-only="true" onclick="go('operator_aset_lainnya',this)"><span class="nav-ico">◇</span>Aset Lainnya</div>
-    <div class="nav-link" data-operator-only="true" onclick="bukaNotifikasiOperator(this)"><span class="nav-ico">♧</span>Notifikasi</div>
+    <div class="nav-link" data-operator-only="true" onclick="go('operator_monitoring',this)"><span class="nav-ico">◷</span>Monitoring Rekonsiliasi</div>
     <div class="grp" data-operator-only="true">Akun</div>
     <div class="nav-link" data-operator-only="true" onclick="bukaProfilOperator(this)"><span class="nav-ico">♙</span>Profil Akun</div>
     <div class="nav-link" data-operator-only="true" onclick="keluarOperatorSidebar()"><span class="nav-ico">↪</span>Keluar</div>
@@ -460,6 +460,7 @@
         window.EREKON_MARK_NOTIFICATIONS_READ=function(ids,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiMarkNotificationsRead",[token,ids||[]],success,failure);};
         window.EREKON_GET_MY_RECON_STATUS=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetOwnReconciliationStatus",[token,skpdId,period],success,failure);};
         window.EREKON_GET_MY_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetOwnReconciliationStatuses",[token,period],success,failure);};
+        window.EREKON_GET_ASSIGNED_RECON_MONITORING=function(period,success,failure){if(!token){if(failure)failure(new Error("Sesi tidak tersedia."));return;}call("apiOperatorGetAssignedReconciliationMonitoring",[token,period],success,failure);};
         window.EREKON_GET_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminGetReconciliationStatuses',[token,period],success,failure);};
         window.EREKON_SUBMIT_RECON=function(skpdId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiSubmitReconciliation',[token,skpdId,period],success,failure);};
         window.EREKON_VERIFY_RECON=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyReconciliation',[token,skpdId,period,decision,note||''],success,failure);};
