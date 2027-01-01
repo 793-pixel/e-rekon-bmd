@@ -366,6 +366,39 @@ button,.btn,.nav{touch-action:manipulation}
   min-width: 220px;
 }
 
+/* Prioritas sticky mobile: samakan offset dengan lebar kolom Kode aktual. */
+@media screen and (max-width:760px) {
+  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(1),
+  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(1) {
+    left:0;
+    width:48px;
+    min-width:48px;
+    max-width:48px;
+  }
+  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(2),
+  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(2) {
+    left:48px;
+    width:116px;
+    min-width:116px;
+    max-width:116px;
+  }
+}
+@media screen and (max-width:400px) {
+  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(1),
+  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(1) {
+    width:44px;
+    min-width:44px;
+    max-width:44px;
+  }
+  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(2),
+  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(2) {
+    left:44px;
+    width:104px;
+    min-width:104px;
+    max-width:104px;
+  }
+}
+
 /* SALDO AKHIR & REKON — tabel adaptif khusus layar HP */
 @media screen and (max-width:760px) {
   .saldo-rekon-card .saldo-scroll {
