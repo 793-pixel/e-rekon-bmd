@@ -2217,7 +2217,10 @@ body .skpd-nav-buttons button:disabled{
   text-align:center; line-height:1.35; gap:2px;
   transition:background .15s ease,border-color .15s ease,color .15s ease;
 }
+.operator-tab.has-icon { min-height:108px; gap:4px; padding:9px 10px 8px; }
+.operator-tab-icon { display:block; width:38px; height:38px; flex:0 0 38px; }
 .operator-tab-code { font-size:12px; font-weight:800; letter-spacing:.25px; }
+.operator-tab.has-icon .operator-tab-name { max-width:100%; line-height:1.25; }
 .operator-tab-name { font-size:11px; font-weight:600; }
 .operator-tab-count {
   position:absolute; top:5px; right:6px;
@@ -2238,6 +2241,8 @@ body .skpd-nav-buttons button:disabled{
 @media(max-width:640px) {
   .operator-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
   .operator-tab { min-height:58px; padding:9px 7px; font-size:11px; }
+  .operator-tab.has-icon { min-height:104px; padding:8px 6px 7px; }
+  .operator-tab-icon { width:36px; height:36px; flex-basis:36px; }
 }
 
 /* Monitoring Rekonsiliasi Operator */
