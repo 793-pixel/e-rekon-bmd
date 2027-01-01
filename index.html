@@ -481,6 +481,27 @@
         window.EREKON_SUBMIT_GROUP_RECON=function(groupId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiOperatorSubmitGroupReconciliation',[token,groupId,period],success,failure);};
         window.EREKON_GET_GROUP_RECON_STATUSES=function(period,success,failure){if(!token){if(failure)failure(new Error('Sesi administrator tidak tersedia.'));return;}call('apiAdminGetGroupReconciliationStatuses',[token,period],success,failure);};
         window.EREKON_VERIFY_GROUP_RECON=function(groupId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi administrator tidak tersedia.'));return;}call('apiAdminVerifyGroupReconciliation',[token,groupId,period,decision,note||''],success,failure);};
+        window.EREKON_UPLOAD_GROUP_BAR=function(file,groupId,period,success,failure){
+          if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}
+          var fileName=String(file&&file.name||'BAR-Gabungan.pdf');
+          call('apiOperatorCreateGroupBarUpload',[token,groupId,period,fileName,file.size,file.type],function(upload){
+            fetch(upload.signedUrl,{method:'PUT',headers:{'Content-Type':'application/pdf','x-upsert':'true'},body:file})
+              .then(async function(res){if(!res.ok){var msg='File BAR gabungan gagal diunggah.';try{var body=await res.json();msg=body.message||body.error||msg;}catch(_){}throw new Error(msg);}})
+              .then(function(){call('apiOperatorConfirmGroupBarUpload',[token,groupId,period,upload.path,upload.fileName||fileName,file.size],success,failure);})
+              .catch(function(err){if(failure)failure(err);});
+          },failure);
+        };
+        window.EREKON_GET_GROUP_BAR_URL=function(groupId,period,success,failure){
+          if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}
+          var base=String((window.EREKON_SUPABASE_CONFIG||{}).url||'').replace(/\\/$/,'');
+          if(!base){if(failure)failure(new Error('Alamat Supabase belum dikonfigurasi.'));return;}
+          fetch(base+'/functions/v1/erekon-bar-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token,groupId:String(groupId||''),period:String(period||'')})})
+            .then(async function(res){if(!res.ok){var msg='Preview BAR gabungan gagal dibuka.';try{var body=await res.json();msg=body.message||msg;}catch(_){}throw new Error(msg);}
+              var type=String(res.headers.get('Content-Type')||'').toLowerCase();if(type.indexOf('application/pdf')!==0)throw new Error('Server tidak mengirim dokumen PDF.');
+              var blob=await res.blob();if(!blob.size||blob.size>=50000000)throw new Error('Ukuran dokumen BAR gabungan tidak valid.');return URL.createObjectURL(blob);})
+            .then(function(url){if(success)success({signedUrl:url});}).catch(function(err){if(failure)failure(err);});
+        };
+        window.EREKON_VERIFY_GROUP_BAR=function(groupId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi administrator tidak tersedia.'));return;}call('apiAdminVerifyGroupBar',[token,groupId,period,decision,note||''],success,failure);};
         window.EREKON_VERIFY_RECON=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyReconciliation',[token,skpdId,period,decision,note||''],success,failure);};
         window.EREKON_UPLOAD_BAR=function(file,skpdId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}var uploadFileName=String(file&&file.name||'BAR');if(!/\.pdf$/i.test(uploadFileName)&&String(file&&file.type||'').toLowerCase()==='application/pdf')uploadFileName+='.pdf';call('apiOperatorCreateBarUpload',[token,skpdId,period,uploadFileName,file.size,file.type],function(upload){fetch(upload.signedUrl,{method:'PUT',headers:{'Content-Type':'application/pdf','x-upsert':'true'},body:file}).then(async function(res){if(!res.ok){var msg='File BAR gagal diunggah.';try{var body=await res.json();msg=body.message||body.error||msg;}catch(_){}throw new Error(msg);}}).then(function(){call('apiOperatorConfirmBarUpload',[token,skpdId,period,upload.path,upload.fileName||uploadFileName,file.size],success,failure);}).catch(function(err){if(failure)failure(err);});},failure);};
         window.EREKON_GET_BAR_URL=function(skpdId,period,success,failure){
