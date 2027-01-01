@@ -2765,7 +2765,7 @@ function buildHalamanBA(s, p, ttd) {
       '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(p.kbNip)+'</td></tr>' +
       '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(p.kbGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>Pengurus Barang Pengelola</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala Bidang Pengelolaan Barang Milik Daerah</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengurus Barang Pengelola, selanjutnya sebagai PIHAK KEDUA.</td></tr>' +
     '</table>' +
     '<p class="ba-p">PIHAK PERTAMA dan PIHAK KEDUA telah melaksanakan rekonsiliasi data BMD dengan membandingkan data laporan BMD dengan laporan Neraca per <b>'+tglNeraca+'</b> Dengan hasil sebagaimana dalam Lampiran</p>' +
