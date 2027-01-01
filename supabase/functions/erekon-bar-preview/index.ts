@@ -4,7 +4,6 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_ORIGIN = "https://793-pixel.github.io";
 const MAX_BAR_BYTES = 50 * 1024 * 1024;
-
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
 function jsonError(message: string, status: number, origin: string | null) {
@@ -28,7 +27,8 @@ async function getSession(token: string) {
   const { data: user, error: userError } = await db.from("erekon_users").select("id,display_name,username,role,active,must_change_password").eq("id", record.user_id).eq("active", true).maybeSingle();
   if (userError || !user) fail("Akun tidak aktif. Silakan login kembali.", 401);
   if (user.must_change_password) fail("Password sementara wajib diganti sebelum menggunakan aplikasi.", 403);
-  await db.from("erekon_sessions").update({ expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(), last_seen_at: new Date().toISOString() }).eq("token_hash", tokenHash);
+  const { error: sessionUpdateError } = await db.from("erekon_sessions").update({ expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(), last_seen_at: new Date().toISOString() }).eq("token_hash", tokenHash);
+  if (sessionUpdateError) fail("Sesi gagal diperiksa. Silakan coba kembali.", 500);
   return user as Record<string, unknown>;
 }
 async function operatorMayViewBar(userId: string, skpdId: string) {
@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const actorName = String(user.display_name || user.username || "Pengguna").slice(0, 100);
     const { error: auditError } = await db.from("erekon_audit_logs").insert({ user_id: user.id, display_name: actorName, username: user.username, action: "reconciliation_bar_previewed", module: "reconciliation", detail: "Melihat preview BAR " + skpdId + " · " + period + " · " + String(row.bar_file_name || "BAR.pdf").slice(0, 160) });
     if (auditError) fail("Aktivitas preview BAR gagal dicatat. Dokumen tidak ditampilkan.", 500);
-    const safeName = String(row.bar_file_name || "BAR.pdf").replace(/[\\r\\n\\"]/g, "_").slice(0, 160);
+    const safeName = String(row.bar_file_name || "BAR.pdf").replace(/[\r\n"]/g, "_").slice(0, 160);
     return new Response(file.stream(), { status: 200, headers: {
       "Content-Type": "application/pdf", "Content-Disposition": "inline; filename=\"BAR.pdf\"; filename*=UTF-8''" + encodeURIComponent(safeName),
       "Content-Length": String(file.size), "Cache-Control": "private, no-store, max-age=0", "Pragma": "no-cache",
