@@ -506,11 +506,7 @@ window.bukaNotifikasiOperator = function(el) {
   if (button) button.click();
 };
 window.bukaProfilOperator = function(el) {
-  document.querySelectorAll('.nav-link').forEach(function(n){ n.classList.remove('active'); });
-  if (el) el.classList.add('active');
-  toggleMenu(false);
-  var button = document.querySelector('.account-menu-toggle');
-  if (button) button.click();
+  window.go('profil', el || null);
 };
 window.keluarOperatorSidebar = function() {
   var button = document.querySelector('.account-logout');
@@ -659,7 +655,36 @@ function render() {
   var showSkpdToolbar = view === 'dashboard' || currentUser.role === 'operator';
   if (toolbar) toolbar.style.setProperty('display', showSkpdToolbar ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
-  if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
+function vProfilAkun() {
+  var user = window.EREKON_CURRENT_USER || {};
+  var role = user.role === 'admin' ? 'Administrator' : 'Operator';
+  var nama = escapeHtmlApp(user.name || user.fullName || '-');
+  var username = escapeHtmlApp(user.username || '-');
+  var status = String(user.status || user.accountStatus || 'active').toLowerCase();
+  var statusLabel = /inactive|nonaktif|disabled/.test(status) ? 'Nonaktif' : /pending|menunggu/.test(status) ? 'Menunggu Persetujuan' : 'Aktif';
+  var skpd = null;
+  if (user.role === 'operator') {
+    var skpdId = user.skpdId != null ? user.skpdId : (user.skpd_id != null ? user.skpd_id : (db.id ? db.id.skpd : null));
+    skpd = (db.skpd || []).find(function(item) { return String(item.id) === String(skpdId); }) || null;
+  }
+  var initials = String(user.name || user.username || 'U').trim().split(/\\s+/).slice(0,2).map(function(part){return part.charAt(0).toUpperCase();}).join('');
+  return '<div class="profile-page">' +
+    '<section class="card profile-hero"><div class="profile-avatar">'+escapeHtmlApp(initials || 'U')+'</div><div class="profile-hero-copy"><span class="profile-eyebrow">PROFIL PENGGUNA</span><h2>'+nama+'</h2><p>'+escapeHtmlApp(role)+'</p><span class="profile-status '+(statusLabel==='Aktif'?'is-active':'')+'">'+escapeHtmlApp(statusLabel)+'</span></div></section>' +
+    '<section class="card profile-section"><h3>Informasi Akun</h3><div class="profile-details">' +
+      '<div class="profile-detail"><span>Nama lengkap</span><strong>'+nama+'</strong></div>' +
+      '<div class="profile-detail"><span>Username</span><strong>'+username+'</strong></div>' +
+      '<div class="profile-detail"><span>Peran akun</span><strong>'+escapeHtmlApp(role)+'</strong></div>' +
+      (user.role === 'operator' ? '<div class="profile-detail"><span>SKPD penugasan</span><strong>'+escapeHtmlApp(skpd ? skpd.nama : 'Belum terhubung')+'</strong></div>' : '') +
+      '<div class="profile-detail"><span>Status akun</span><strong>'+escapeHtmlApp(statusLabel)+'</strong></div>' +
+    '</div><p class="profile-note">Informasi identitas ditampilkan sesuai data akun dan tidak dapat diubah dari halaman ini.</p></section>' +
+    '<section class="card profile-section"><h3>Keamanan Akun</h3><div class="profile-action-row"><div><strong>Kata sandi</strong><p>Perbarui kata sandi untuk menjaga keamanan akun.</p></div><button type="button" class="btn btn-p" onclick="window.gantiPasswordAkun&&window.gantiPasswordAkun()">Ganti Password</button></div></section>' +
+    (user.role === 'admin' ? '<section class="card profile-section profile-admin-actions"><h3>Tindakan Administrator</h3><p class="profile-note">Fitur administrasi tetap tersedia melalui tombol tindakan di header.</p><div id="profileAdminActions"></div></section>' : '') +
+    '<section class="profile-logout"><button type="button" class="btn profile-logout-button" onclick="keluarOperatorSidebar()"><span aria-hidden="true">↪</span> Keluar dari Akun</button></section>' +
+  '</div>';
+}
+
+  if(view==='profil') { pt.innerText="Profil Akun"; el.innerHTML=vProfilAkun(); }
+  else if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='operator_mutasi') { pt.innerText="Aset Tetap"; el.innerHTML=vOperatorMutasi(); }
   else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
   else if(view==='operator_monitoring') { pt.innerText="Monitoring Rekonsiliasi"; el.innerHTML=vOperatorMonitoring(); muatOperatorMonitoring(); }
@@ -684,6 +709,9 @@ function render() {
   var isOperatorUser = !!user && user.role === 'operator';
   document.querySelectorAll('[data-operator-only="true"]').forEach(function(item) {
     item.style.display = isOperatorUser ? '' : 'none';
+  });
+  document.querySelectorAll('[data-account-menu="true"]').forEach(function(item) {
+    item.style.display = (isAdminUser || isOperatorUser) ? '' : 'none';
   });
   var monitoringGroup = document.getElementById('group-monitoring');
   if (monitoringGroup) monitoringGroup.style.display = isAdminUser ? '' : 'none';
