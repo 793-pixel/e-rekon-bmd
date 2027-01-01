@@ -2603,3 +2603,6 @@ body .skpd-export-actions>.btn{
     font-size:10px;
   }
 }
+
+/* Badge biru: samakan warna teks menjadi putih di seluruh halaman. */
+.bdg{color:#fff}
