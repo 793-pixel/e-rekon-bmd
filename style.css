@@ -309,7 +309,7 @@ button,.btn,.nav{touch-action:manipulation}
   .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
   @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px} }
 
-/* SCROLLBAR HORIZONTAL SALDO */
+/* SATU AREA SCROLL HORIZONTAL UNTUK TABEL SALDO */
 .saldo-scroll {
   width: 100%;
   max-width: 100%;
@@ -317,27 +317,11 @@ button,.btn,.nav{touch-action:manipulation}
   display: block;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .card:has(.saldo-scroll) {
   overflow: visible;
-}
-
-.saldo-fixed-scrollbar {
-  position: fixed;
-  left: 258px;
-  right: 0;
-  bottom: 0;
-  height: 17px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: #f1f5f9;
-  border-top: 1px solid #cbd5e1;
-  z-index: 29;
-}
-
-.saldo-fixed-scrollbar-inner {
-  height: 1px;
 }
 
 /* KOLOM TETAP TABEL SIMDA */
@@ -380,12 +364,6 @@ button,.btn,.nav{touch-action:manipulation}
 .saldo-simda-table tbody td:nth-child(2) {
   left: 70px;
   min-width: 220px;
-}
-@media(max-width:760px) {
-  .saldo-fixed-scrollbar {
-    left: 0;
-    bottom: 62px;
-  }
 }
 
 /* SALDO AKHIR & REKON — tabel adaptif khusus layar HP */
@@ -735,11 +713,6 @@ button,.btn,.nav{touch-action:manipulation}
     scrollbar-width: none;
   }
   *::-webkit-scrollbar {
-    display: none;
-  }
-  /* Scrollbar tabel saldo dibuat untuk layar, bukan untuk PDF.
-     Elemen fixed scrollbar dibuat di luar #print-area oleh JavaScript. */
-  .saldo-fixed-scrollbar {
     display: none;
   }
   .saldo-scroll {
