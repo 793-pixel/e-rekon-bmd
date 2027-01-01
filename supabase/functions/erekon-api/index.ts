@@ -543,6 +543,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const status = (statuses || []).find(x => String(x.group_id) === String(group.id));
         return { id: String(group.id), name: String(group.name), isOwner: eligibleIds.has(String(group.operator_eligible_name_id)),
           members: groupMembers, status: String(status?.status || "belum_mulai"), barStatus: String(status?.bar_status || "belum_diunggah"),
+          barFileName: status?.bar_file_name || null, barUploadedAt: status?.bar_uploaded_at || null, barNote: status?.bar_note || null,
           submittedAt: status?.submitted_at || null, note: status?.note || null };
       }) };
     }
@@ -626,6 +627,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         return { id: String(group.id), name: String(group.name), operatorName: String(operator?.full_name || "Belum ditetapkan"),
           operatorClaimed: !!operator?.claimed_by, status: String(status?.status || "belum_mulai"),
           submittedAt: status?.submitted_at || null, note: status?.note || null, barStatus: String(status?.bar_status || "belum_diunggah"),
+          barFileName: status?.bar_file_name || null, barUploadedAt: status?.bar_uploaded_at || null, barNote: status?.bar_note || null,
           members: groupMembers };
       }) };
     }
