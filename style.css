@@ -2430,3 +2430,26 @@ body .skpd-nav-buttons button:disabled{
 .operator-monitoring-progress-head{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:6px}.operator-monitoring-progress-head b{color:#334155}.operator-monitoring-progress{height:7px;background:#edf1f6;border-radius:10px;overflow:hidden}.operator-monitoring-progress i{display:block;height:100%;background:#3985d6;border-radius:10px}
 .operator-monitoring-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:#64748b;margin:11px 0}.operator-monitoring-meta .has-doc{color:#16803d}.operator-monitoring-doc{display:flex;align-items:center;gap:9px;border-top:1px solid #edf1f6;padding-top:11px;min-width:0}.operator-monitoring-doc-icon{display:grid;place-items:center;flex:0 0 34px;height:38px;border-radius:7px;background:#fff0f0;color:#c52d35;font-size:10px;font-weight:800}.operator-monitoring-doc>div{display:grid;gap:3px;min-width:0;flex:1}.operator-monitoring-doc>div>b{font-size:11px;color:#334155;overflow-wrap:anywhere}.operator-monitoring-doc>div>small{font-size:10px;color:#64748b}.operator-monitoring-doc .btn{white-space:nowrap;flex:0 0 auto}.operator-monitoring-no-doc{border-top:1px solid #edf1f6;padding-top:11px;font-size:11px;color:#94a3b8}.operator-monitoring-note{margin-top:10px;padding:9px 10px;border-radius:8px;background:#fff8ed;color:#8a4b08;font-size:11px;line-height:1.5}.operator-monitoring-empty{padding:20px;text-align:center;color:#64748b;font-size:12px}
 @media(max-width:900px){.operator-monitoring-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.operator-monitoring-total{grid-column:1/-1}.operator-monitoring-list{grid-template-columns:1fr}}@media(max-width:520px){.operator-monitoring-intro{flex-direction:column}.operator-monitoring-total{gap:11px;padding:12px}.operator-monitoring-total strong{font-size:27px}.operator-monitoring-total small{max-width:112px;text-align:right;line-height:1.4}.operator-monitoring-row-head{flex-direction:column}.operator-monitoring-doc{flex-wrap:wrap}.operator-monitoring-doc .btn{margin-left:43px}}
+
+/* Saldo Akhir & Rekon: label TOTAL ikut terkunci bersama kolom identitas saat scroll HP. */
+@media screen and (max-width:760px) {
+  .saldo-rekon-card .saldo-table tfoot td:first-child {
+    position:sticky;
+    left:0;
+    z-index:6;
+    width:164px;
+    min-width:164px;
+    max-width:164px;
+    box-sizing:border-box;
+    background:#f1f5f9;
+    background-clip:padding-box;
+    box-shadow:2px 0 3px rgba(15,23,42,.08);
+  }
+}
+@media screen and (max-width:400px) {
+  .saldo-rekon-card .saldo-table tfoot td:first-child {
+    width:148px;
+    min-width:148px;
+    max-width:148px;
+  }
+}
