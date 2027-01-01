@@ -2840,7 +2840,56 @@ function vPejabat() {
     '</div></section></div>';
 }
 function vCetak() {
-  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak Halaman Utama BA V.2 dan tepat 9 lampiran: Saldo Awal, Saldo Akhir, serta 7 lampiran rincian aset.</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
+  var group = groupBARForSkpd(db.id.skpd);
+  var mode = window.barMode || (group ? 'gabungan' : 'tunggal');
+  return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak Halaman Utama BA V.2 dan tepat 9 lampiran: Saldo Awal, Saldo Akhir, serta 7 lampiran rincian aset.</p>' +
+    (group ? '<div class="fg"><label>Mode Nilai BAR — '+escapeHtmlApp(group.name)+'</label><select id="barModeSelect" onchange="window.barMode=this.value"><option value="gabungan" '+(mode==='gabungan'?'selected':'')+'>Nilai Gabungan — seluruh anggota kelompok</option><option value="tunggal" '+(mode==='tunggal'?'selected':'')+'>Nilai SKPD Tunggal — SKPD aktif</option></select></div>' : '') +
+    '<button class="btn btn-p" onclick="cetakSemua(\'preview\')">Preview Paket BAR</button> <button class="btn" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
+}
+function groupBARForSkpd(skpdId) {
+  var groups = [
+    { id:'bagian-umum', name:'Bagian Umum', members:['s1797258102940-jlyas','s1797258102940-3tsz8','s1797258102940-z8q7b'], representative:'s1797258102940-3tsz8' },
+    { id:'dinas-pendidikan', name:'Dinas Pendidikan', members:['s1797258102940-k3cij','s1797258102940-79trd','s1797258102940-os3t9','s1797258102940-p5ba6','s1797258102940-9pkgj','s1797258102940-tccf9','s1797258102940-d7672','s1797258102940-e4rr4','s1797258102940-gzpgk','s1797258102940-sg5pa','s1797258102940-dnh0j','s1797258102940-c3646','s1797258102940-non2j','s1797258102940-q395s'], representative:'s1797258102940-k3cij' },
+    { id:'bkad', name:'Badan Keuangan dan Aset Daerah', members:['s1797258102940-87lhr','s1797258102940-ogq8k'], representative:'s1797258102940-87lhr' }
+  ];
+  return groups.find(function(g){return g.members.some(function(id){return String(id)===String(skpdId);});}) || null;
+}
+function gabungNilaiBAR(values) {
+  if (values.every(function(v){return typeof v==='number' && isFinite(v);})) return values.reduce(function(a,b){return a+b;},0);
+  if (values.every(Array.isArray)) return values.reduce(function(a,b){return a.concat(b);},[]);
+  if (values.every(function(v){return v && typeof v==='object' && !Array.isArray(v);})) {
+    var out={}; values.forEach(function(v){Object.keys(v).forEach(function(k){(out[k]||(out[k]=[])).push(v[k]);});});
+    Object.keys(out).forEach(function(k){out[k]=gabungNilaiBAR(out[k]);}); return out;
+  }
+  return values[0];
+}
+function siapkanScopeBARKelompok(group) {
+  var previous={id:db.id.skpd,skpd:db.skpd,simda:db.simda};
+  var representative=(db.skpd||[]).find(function(s){return String(s.id)===String(group.representative);});
+  if(!representative) throw new Error('SKPD perwakilan kelompok tidak ditemukan pada Master SKPD.');
+  var records=group.members.map(function(id){
+    var skpd=(db.skpd||[]).find(function(s){return String(s.id)===String(id);});
+    var data=db.dataSkpd&&db.dataSkpd[id];
+    if(!skpd||!data) throw new Error('Data anggota '+(skpd?skpd.nama:id)+' belum tersedia pada perangkat BAR. Pastikan seluruh data anggota termuat.');
+    return data;
+  });
+  var aggregate={};
+  ['awal','peng','ket','mut','cat'].forEach(function(key){
+    var vals=records.map(function(r){return r[key]||{};});
+    aggregate[key]=gabungNilaiBAR(vals);
+  });
+  var syntheticId='__erekon_bar_group__'+group.id;
+  var synthetic=Object.assign({},representative,{id:syntheticId,kode:'__BAR_GROUP_'+group.id+'__',nama:group.name});
+  var simdaRows=(previous.simda&&Array.isArray(previous.simda.rows)?previous.simda.rows:[]);
+  var sourceRows=group.members.map(function(id){var s=(previous.skpd||[]).find(function(x){return String(x.id)===String(id);});return s&&simdaRows.find(function(r){return String(r.kode||'').trim()===String(s.kode||'').trim()&&!r.masterOnly;});});
+  var mappings=['tanah','peralatan_mesin','gedung_bangunan','jalan_irigasi_jaringan','aset_tetap_lainnya','konstruksi_dalam_pengerjaan','aset_rb','aset_tb','akum_amortisasi_atb','akum_penyusutan_aset_lainnya','sewa','pinjam_pakai','pdam'];
+  var sumRow={kode:synthetic.kode};
+  mappings.forEach(function(k){sumRow[k]=sourceRows.reduce(function(total,row){return total+Number(row&&row[k]||0);},0);});
+  db.skpd=previous.skpd.concat([synthetic]);
+  db.dataSkpd[syntheticId]=aggregate;
+  db.simda=Object.assign({},previous.simda||{},{rows:simdaRows.concat([sumRow])});
+  db.id.skpd=syntheticId;
+  return function(){db.id.skpd=previous.id;db.skpd=previous.skpd;db.simda=previous.simda;delete db.dataSkpd[syntheticId];};
 }
 function hariIndo(s) {
   if (!s) return "-";
@@ -3438,7 +3487,13 @@ window.cetakSemua = function(mode) {
       alert('Belum ada Master SKPD. Impor Master SKPD terlebih dahulu sebelum mencetak paket BAR.');
       return;
     }
+    var originalSkpdId = db.id.skpd;
+    var group = groupBARForSkpd(originalSkpdId);
+    var selectedMode = window.barMode || (group ? 'gabungan' : 'tunggal');
+    var restoreGroupScope = null;
+    if (group && selectedMode === 'gabungan') restoreGroupScope = siapkanScopeBARKelompok(group);
     var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0];
+    if (group && selectedMode === 'gabungan') s = Object.assign({},s,{nama:group.name});
     var p = db.pj || {};
     var identitas = identitasBARUntukCetak(s, p), kepala = identitas.kepalaSkpd, pengelola = identitas.pengurusPengelola;
     var sBAR = Object.assign({}, s, { ka:kepala.nama, kaNip:kepala.nip, kaGol:kepala.gol, jabatanBAR:kepala.jabatan });
@@ -3454,6 +3509,7 @@ window.cetakSemua = function(mode) {
       { no:8, k:'kib_f', nm:'Konstruksi Dalam Pengerjaan', lra:'LRA Belanja Konstruksi Dalam Pengerjaan' },
       { no:9, keys:['aset_rb','aset_tb','aset_mp'], nm:'Aset Lainnya', lra:'LRA Belanja Aset Lainnya' }
     ].forEach(function(la) { h += buildLampMatriks(la, ttd); });
+    if (restoreGroupScope) { restoreGroupScope(); restoreGroupScope = null; }
     if (!h || !h.replace(/\s/g, '').length) {
       throw new Error('Isi dokumen BAR kosong. Periksa data dan fungsi pembentuk lampiran.');
     }
@@ -3493,6 +3549,7 @@ window.cetakSemua = function(mode) {
       catch (auditError) { console.warn('Audit cetak tidak tercatat:', auditError); }
     }
   } catch (err) {
+    if (typeof restoreGroupScope === 'function') { try { restoreGroupScope(); } catch (restoreError) { console.error('Pemulihan scope BAR gagal:',restoreError); } }
     area.innerHTML = '';
     window.onafterprint = null;
     console.error('Gagal menyiapkan Paket BAR:', err);
