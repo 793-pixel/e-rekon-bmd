@@ -2569,3 +2569,33 @@ body .skpd-nav-buttons button:disabled{
 .profile-logout-button:hover{background:#fff5f4!important}
 .account-actions-toggle{display:grid;place-items:center;width:28px;height:30px;border:1px solid #d7e2ef;border-radius:9px;background:#fff;color:#52657d;font-size:21px;line-height:1;cursor:pointer}
 @media(max-width:760px){.profile-hero{padding:17px;gap:13px}.profile-avatar{width:56px;height:56px;flex-basis:56px;border-radius:18px;font-size:19px}.profile-section{padding:16px}.profile-details{grid-template-columns:1fr}.profile-action-row{align-items:flex-start;flex-direction:column}.profile-action-row .btn{width:100%}.profile-logout-button{width:100%}}
+
+
+/* Tombol dokumen berada tepat di kanan navigasi SKPD aktif. */
+body .skpd-export-actions{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:6px;
+  margin-left:2px;
+}
+body .skpd-export-actions>.btn{
+  width:76px;
+  min-width:76px;
+  height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 8px;
+  box-sizing:border-box;
+}
+@media(max-width:760px){
+  body .skpd-toolbar .skpd-export-actions{gap:4px;margin-left:0}
+  body .skpd-toolbar .skpd-export-actions>.btn{
+    width:58px;
+    min-width:58px;
+    height:40px;
+    padding:0 4px;
+    font-size:10px;
+  }
+}
