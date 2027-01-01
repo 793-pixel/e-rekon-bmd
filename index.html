@@ -515,6 +515,7 @@
           var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
           var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
           var who=document.createElement('div');who.className='account-menu-user';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');menu.appendChild(who);
+          var viewAccount=document.createElement('button');viewAccount.type='button';viewAccount.className='btn account-menu-item account-view-profile';viewAccount.textContent='Lihat akun';viewAccount.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};menu.appendChild(viewAccount);
           var load=document.querySelector('.bar-actions .optional-action label, .bar-actions label.optional-action');
           var save=document.querySelector('.bar-actions [onclick="expJSON()"]');
           if(user.role==='admin'){
@@ -535,7 +536,6 @@
           };
           var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');window.gantiPasswordAkun();};menu.appendChild(changePassword);
           var out=document.createElement('button');out.type='button';out.className='btn account-menu-item account-logout';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};menu.appendChild(out);
-          var viewAccount=document.createElement('button');viewAccount.type='button';viewAccount.className='btn account-menu-item account-view-profile';viewAccount.textContent='Lihat akun';viewAccount.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};menu.appendChild(viewAccount);
           menuButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
           menuButton.setAttribute('aria-label','Buka menu Profil dan tindakan akun');menuButton.title='Profil dan tindakan akun';
           menuWrap.appendChild(menuButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
