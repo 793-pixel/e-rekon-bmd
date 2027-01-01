@@ -535,11 +535,10 @@
           };
           var changePassword=document.createElement('button');changePassword.type='button';changePassword.className='btn account-menu-item';changePassword.textContent='Ganti Password';changePassword.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');window.gantiPasswordAkun();};menu.appendChild(changePassword);
           var out=document.createElement('button');out.type='button';out.className='btn account-menu-item account-logout';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};menu.appendChild(out);
-          menuButton.onclick=function(event){event.stopPropagation();menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};
-          menuButton.setAttribute('aria-label','Buka Profil Akun');menuButton.title='Profil Akun';
-          var actionsButton=document.createElement('button');actionsButton.type='button';actionsButton.className='account-actions-toggle';actionsButton.setAttribute('aria-label','Buka tindakan akun');actionsButton.title='Tindakan akun';actionsButton.textContent='⋯';
-          actionsButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
-          menuWrap.appendChild(menuButton);menuWrap.appendChild(actionsButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
+          var viewAccount=document.createElement('button');viewAccount.type='button';viewAccount.className='btn account-menu-item account-view-profile';viewAccount.textContent='Lihat akun';viewAccount.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};menu.appendChild(viewAccount);
+          menuButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
+          menuButton.setAttribute('aria-label','Buka menu Profil dan tindakan akun');menuButton.title='Profil dan tindakan akun';
+          menuWrap.appendChild(menuButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
           menu.addEventListener('click',function(event){event.stopPropagation();});
           document.addEventListener('click',function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');});
           document.addEventListener("click",function(){notifPanel.hidden=true;});
@@ -549,7 +548,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?profile-skpd-numbered-list-20270101';
+        sc.src='./script.js?profile-dropdown-menu-20270101';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
