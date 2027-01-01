@@ -935,7 +935,8 @@ window.muatStatusKelompok=function(){
     return '<li><b>'+escapeHtmlApp(m.skpdName)+'</b> — '+(check.check_status==="sesuai"?'Sesuai SIMDA':check.check_status==="selisih"?'Selisih: '+escapeHtmlApp(diff.join(", ")):'Belum diperiksa')+'</li>';
    }).join("");
    var actions=g.status==="menunggu_verifikasi"?'<button class="btn btn-p" onclick="verifikasiGroupRekonsiliasi('+JSON.stringify(g.id)+',\'approve\')">Setujui hasil gabungan</button> <button class="btn" onclick="verifikasiGroupRekonsiliasi('+JSON.stringify(g.id)+',\'return\')">Kembalikan</button>':"";
-   return '<section style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">Penanggung jawab: '+escapeHtmlApp(g.operatorName)+(g.operatorClaimed?'':' · belum klaim akun')+' · '+(g.members||[]).length+' anggota</div></div><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(g.status)+'">'+escapeHtmlApp(status)+'</span></div><details style="margin:10px 0"><summary>Hasil pemeriksaan anggota</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+(g.note?'<p style="font-size:12px;color:#b45309">'+escapeHtmlApp(g.note)+'</p>':'')+actions+'</section>';
+   var barActions=g.barStatus==="menunggu_verifikasi"?'<div style="margin-top:10px"><b>BAR gabungan:</b> '+escapeHtmlApp(g.barFileName||"PDF")+' <button class="btn" onclick="bukaDokumenBARKelompok('+JSON.stringify(g.id)+')">Lihat / Unduh BAR</button> <button class="btn btn-p" onclick="verifikasiBARKelompok('+JSON.stringify(g.id)+',\'approve\')">Sahkan BAR</button> <button class="btn" onclick="verifikasiBARKelompok('+JSON.stringify(g.id)+',\'return\')">Minta Perbaikan</button></div>':(g.barStatus==="disetujui"?'<div style="margin-top:10px"><b>BAR disahkan:</b> '+escapeHtmlApp(g.barFileName||"PDF")+' <button class="btn" onclick="bukaDokumenBARKelompok('+JSON.stringify(g.id)+')">Lihat BAR</button></div>':"");
+   return '<section style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">Penanggung jawab: '+escapeHtmlApp(g.operatorName)+(g.operatorClaimed?'':' · belum klaim akun')+' · '+(g.members||[]).length+' anggota</div></div><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(g.status)+'">'+escapeHtmlApp(status)+'</span></div><details style="margin:10px 0"><summary>Hasil pemeriksaan anggota</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+(g.note?'<p style="font-size:12px;color:#b45309">'+escapeHtmlApp(g.note)+'</p>':'')+actions+barActions+'</section>';
   }).join("");
  },function(err){target.innerHTML='<p style="color:#b91c1c;padding:12px">'+escapeHtmlApp(err&&err.message||"Monitoring kelompok gagal dimuat.")+'</p>';});
 };
@@ -1089,6 +1090,24 @@ function renderOperatorMonitoring(){
  list.querySelectorAll("[data-preview]").forEach(function(btn){btn.onclick=function(){window.bukaDokumenBAR(btn.getAttribute("data-skpd"),btn.getAttribute("data-period"));};});
 }
 window.operatorGroupMonitoringItems=[];
+window.bukaDokumenBARKelompok=function(groupId){
+ var tab=window.open("about:blank","_blank");if(!tab){alert("Izinkan pop-up untuk membuka dokumen BAR.");return;}
+ window.EREKON_GET_GROUP_BAR_URL(groupId,periodeRekonsiliasiAktif(),function(data){tab.location.href=data.signedUrl;},function(err){tab.close();alert(err&&err.message||"BAR gabungan gagal dibuka.");});
+};
+window.unggahBarKelompok=function(input,groupId){
+ var file=input&&input.files&&input.files[0];if(!file)return;
+ if(file.type!=="application/pdf"&&!String(file.name||"").toLowerCase().endsWith(".pdf")){alert("File BAR harus PDF.");input.value="";return;}
+ if(file.size>=50000000){alert("Ukuran BAR gabungan harus kurang dari 50 MB.");input.value="";return;}
+ if(!confirm("Unggah "+file.name+" sebagai BAR gabungan untuk kelompok ini?")){input.value="";return;}
+ input.disabled=true;
+ window.EREKON_UPLOAD_GROUP_BAR(file,groupId,periodeRekonsiliasiAktif(),function(){alert("BAR gabungan berhasil diunggah dan menunggu verifikasi Admin.");window.muatOperatorMonitoring();},function(err){alert(err&&err.message||"Unggah BAR gabungan gagal.");input.disabled=false;input.value="";});
+};
+window.verifikasiBARKelompok=function(groupId,decision){
+ var note="";
+ if(decision==="return"){note=prompt("Masukkan catatan perbaikan BAR gabungan:");if(note===null)return;if(!note.trim())return alert("Catatan perbaikan wajib diisi.");}
+ else if(!confirm("Sahkan BAR gabungan ini? Kelompok akan berstatus Selesai Rekon."))return;
+ window.EREKON_VERIFY_GROUP_BAR(groupId,periodeRekonsiliasiAktif(),decision,note,function(){alert(decision==="approve"?"BAR gabungan disahkan. Kelompok dinyatakan Selesai Rekon.":"BAR gabungan dikembalikan untuk diperbaiki.");window.muatStatusRekonsiliasi();},function(err){alert(err&&err.message||"Verifikasi BAR gabungan gagal.");});
+};
 window.ajukanRekonsiliasiKelompok=function(groupId){
  if(!confirm("Ajukan rekonsiliasi gabungan untuk kelompok ini? Seluruh anggota harus sesuai dengan SIMDA."))return;
  if(!window.EREKON_SUBMIT_GROUP_RECON)return alert("Layanan pengajuan kelompok belum tersedia.");
@@ -1105,7 +1124,13 @@ window.renderOperatorGroupMonitoring=function(){
  target.innerHTML=items.map(function(g){
   var members=(g.members||[]).map(function(m){return '<li>'+escapeHtmlApp(m.name)+(m.canAssist?' <small style="color:#0f766e">· dapat membantu</small>':'')+'</li>';}).join("");
   var action=g.isOwner&&["belum_mulai","dalam_proses","perlu_perbaikan"].includes(g.status)?'<button type="button" class="btn btn-p" onclick="ajukanRekonsiliasiKelompok('+JSON.stringify(g.id)+')">Ajukan Rekonsiliasi Gabungan</button>':"";
-  return '<article style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">'+(g.isOwner?'Penanggung jawab kelompok':'Operator pembantu')+' · '+(g.members||[]).length+' anggota</div></div><span class="operator-monitoring-status '+kelompokStatusMonitoring(g.status)+'">'+escapeHtmlApp(labels[g.status]||"Belum Mulai")+'</span></div><details style="margin:8px 0"><summary>Daftar anggota SKPD</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+action+'</article>';
+  var barAction="";
+  if(g.isOwner&&g.status==="disetujui_menunggu_bar"){
+   if(g.barStatus==="menunggu_verifikasi")barAction='<div style="margin-top:10px"><b>BAR menunggu verifikasi Admin.</b> <button class="btn" onclick="bukaDokumenBARKelompok('+JSON.stringify(g.id)+')">Preview BAR</button></div>';
+   else if(g.barStatus==="disetujui")barAction='<div style="margin-top:10px"><b>BAR telah disahkan.</b> <button class="btn" onclick="bukaDokumenBARKelompok('+JSON.stringify(g.id)+')">Lihat BAR</button></div>';
+   else barAction='<div style="margin-top:10px"><label class="btn btn-p" style="cursor:pointer">Unggah BAR Gabungan<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="unggahBarKelompok(this,'+JSON.stringify(g.id)+')"></label><small style="display:block;margin-top:5px;color:#64748b">1 kelompok · 1 PDF · kurang dari 50 MB · sudah ditandatangani kedua pihak</small>'+(g.barNote?'<p style="color:#b45309">'+escapeHtmlApp(g.barNote)+'</p>':'')+'</div>';
+  }
+  return '<article style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">'+(g.isOwner?'Penanggung jawab kelompok':'Operator pembantu')+' · '+(g.members||[]).length+' anggota</div></div><span class="operator-monitoring-status '+kelompokStatusMonitoring(g.status)+'">'+escapeHtmlApp(labels[g.status]||"Belum Mulai")+'</span></div><details style="margin:8px 0"><summary>Daftar anggota SKPD</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+action+barAction+'</article>';
  }).join("");
 };
 window.muatOperatorMonitoring=function(){
