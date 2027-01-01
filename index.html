@@ -497,7 +497,7 @@
         };
         window.EREKON_VERIFY_BAR=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyBar',[token,skpdId,period,decision,note||''],success,failure);};
         window.EREKON_CURRENT_USER=user;
-        window.EREKON_PROFILE_SKPD=null;window.EREKON_PROFILE_SKPD_LOADING=false;window.EREKON_PROFILE_SKPD_LOADED=false;window.EREKON_PROFILE_SKPD_ERROR=false;
+        window.EREKON_PROFILE_SKPDS=[];window.EREKON_PROFILE_SKPD_LOADING=false;window.EREKON_PROFILE_SKPD_LOADED=false;window.EREKON_PROFILE_SKPD_ERROR=false;window.EREKON_PROFILE_SKPD_ERROR_MESSAGE='';
         window.EREKON_API_CALL_PROFILE_SKPD=function(success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiGetMySkpdResponsibility',[token],success,failure);};
         var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; var masterNav=document.getElementById('group-master'); if(masterNav) masterNav.style.display=user.role==='admin'?'':'none'; window.EREKON_CURRENT_USER=user;
         var bar=document.querySelector('.bar-actions');
@@ -549,7 +549,7 @@
         // Pass the authenticated Supabase snapshot into the app before script.js initializes its database.
         window.EREKON_INITIAL_DATA = data ? JSON.parse(JSON.stringify(data)) : null;
         var sc=document.createElement('script');
-        sc.src='./script.js?profile-skpd-assignment-20270101';
+        sc.src='./script.js?profile-skpd-multi-assignment-20270101';
         sc.onerror=function(){finishSessionRestore();document.body.classList.remove('erekon-authenticated');say('Kode aplikasi gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');document.getElementById('loginScreen').style.display='flex';};
         sc.onload=function(){
           window.EREKON_INITIAL_DATA = null;
