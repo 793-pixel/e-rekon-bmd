@@ -567,6 +567,7 @@ function render() {
   if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='operator_mutasi') { pt.innerText="Aset Tetap"; el.innerHTML=vOperatorMutasi(); }
   else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
+  else if(view==='operator_monitoring') { pt.innerText="Monitoring Rekonsiliasi"; el.innerHTML=vOperatorMonitoring(); muatOperatorMonitoring(); }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
   else if(view==='verifikasi') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
@@ -875,6 +876,27 @@ window.muatNotifikasi=function(){
     });
   }
 };
+function vOperatorMonitoring() {
+ return '<div class="operator-monitoring-page"><div class="operator-monitoring-intro"><div><h2>Monitoring Rekonsiliasi</h2><p>Pantau status, progres, dan dokumen BAR SKPD yang menjadi tanggung jawab Anda.</p></div><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><div id="operatorMonitoringSummary" class="operator-monitoring-summary"></div><div class="card"><div class="ch"><h2>Daftar SKPD</h2><button class="btn" type="button" onclick="muatOperatorMonitoring()">Muat Ulang</button></div><div id="operatorMonitoringFilters" class="operator-monitoring-filters"></div><div id="operatorMonitoringList" class="operator-monitoring-list">Memuat daftar SKPD...</div></div></div>';
+}
+window.operatorMonitoringRows=[];window.operatorMonitoringFilter="semua";
+function kelompokStatusMonitoring(status){if(status==="belum_mulai")return "belum";if(status==="perlu_perbaikan")return "perbaikan";if(status==="selesai")return "selesai";return "proses";}
+function labelStatusMonitoringOperator(status){return ({belum_mulai:"Belum Mulai",dalam_proses:"Dalam Proses",perlu_perbaikan:"Perlu Perbaikan",menunggu_verifikasi:"Menunggu Verifikasi",disetujui_menunggu_bar:"Disetujui · Menunggu BAR",menunggu_verifikasi_bar:"Menunggu Verifikasi BAR",selesai:"Selesai"})[status]||"Dalam Proses";}
+window.filterOperatorMonitoring=function(value){window.operatorMonitoringFilter=value;renderOperatorMonitoring();};
+function renderOperatorMonitoring(){
+ var rows=window.operatorMonitoringRows||[],summary=document.getElementById("operatorMonitoringSummary"),filters=document.getElementById("operatorMonitoringFilters"),list=document.getElementById("operatorMonitoringList");if(!summary||!filters||!list)return;
+ var counts={semua:rows.length,belum:0,proses:0,perbaikan:0,selesai:0};rows.forEach(function(x){counts[kelompokStatusMonitoring(x.status)]++;});
+ var names={semua:"Semua SKPD",belum:"Belum Mulai",proses:"Dalam Proses",perbaikan:"Perlu Perbaikan",selesai:"Selesai"};
+ summary.innerHTML=[["belum","muted"],["proses","blue"],["perbaikan","amber"],["selesai","green"]].map(function(x){return '<button type="button" class="operator-monitoring-stat '+x[1]+'" data-filter="'+x[0]+'"><span>'+names[x[0]]+'</span><strong>'+counts[x[0]]+'</strong></button>';}).join("");
+ filters.innerHTML=["semua","belum","proses","perbaikan","selesai"].map(function(k){return '<button type="button" class="operator-monitoring-filter '+(window.operatorMonitoringFilter===k?"active":"")+'" data-filter="'+k+'">'+names[k]+' <span>'+counts[k]+'</span></button>';}).join("");
+ [summary,filters].forEach(function(box){box.querySelectorAll("[data-filter]").forEach(function(btn){btn.onclick=function(){window.filterOperatorMonitoring(btn.getAttribute("data-filter"));};});});
+ var visible=rows.filter(function(x){return window.operatorMonitoringFilter==="semua"||kelompokStatusMonitoring(x.status)===window.operatorMonitoringFilter;});
+ if(!visible.length){list.innerHTML='<div class="operator-monitoring-empty">Tidak ada SKPD pada kelompok status ini.</div>';return;}
+ list.innerHTML=visible.map(function(x){var hasBar=!!x.hasBar,cls=kelompokStatusMonitoring(x.status),doc=hasBar?'<div class="operator-monitoring-doc"><span class="operator-monitoring-doc-icon">PDF</span><div><b>'+escapeHtmlApp(x.bar_file_name||"Dokumen BAR.pdf")+'</b><small>'+escapeHtmlApp(x.bar_uploaded_at?new Date(x.bar_uploaded_at).toLocaleString("id-ID"):"Tanggal unggah tidak tersedia")+'</small></div><button type="button" class="btn btn-p" data-preview="1" data-skpd="'+escapeHtmlApp(x.skpd.id)+'" data-period="'+escapeHtmlApp(x.period)+'">Preview BAR</button></div>':'<div class="operator-monitoring-no-doc">Dokumen BAR belum diunggah.</div>';var note=x.bar_note||x.note||"";return '<article class="operator-monitoring-row"><div class="operator-monitoring-row-head"><div><b>'+escapeHtmlApp(x.skpd.nama||"-")+'</b><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></div><span class="operator-monitoring-status '+cls+'">'+escapeHtmlApp(labelStatusMonitoringOperator(x.status))+'</span></div><div class="operator-monitoring-progress-head"><span>Progres rekonsiliasi</span><b>'+Number(x.progress||0)+'%</b></div><div class="operator-monitoring-progress"><i style="width:'+Math.max(0,Math.min(100,Number(x.progress||0)))+'%"></i></div><div class="operator-monitoring-meta"><span>Pengajuan: '+escapeHtmlApp(x.submitted_at?new Date(x.submitted_at).toLocaleDateString("id-ID"):"Belum diajukan")+'</span><span>BAR: '+(hasBar?'<b class="has-doc">Sudah diunggah</b>':"Belum diunggah")+'</span></div>'+doc+(note?'<div class="operator-monitoring-note"><b>Catatan:</b> '+escapeHtmlApp(note)+'</div>':"")+"</article>";}).join("");
+ list.querySelectorAll("[data-preview]").forEach(function(btn){btn.onclick=function(){window.bukaDokumenBAR(btn.getAttribute("data-skpd"),btn.getAttribute("data-period"));};});
+}
+window.muatOperatorMonitoring=function(){var list=document.getElementById("operatorMonitoringList");if(!list)return;if(!window.EREKON_GET_ASSIGNED_RECON_MONITORING){list.textContent="Layanan Monitoring belum tersedia.";return;}list.textContent="Memuat daftar SKPD...";window.EREKON_GET_ASSIGNED_RECON_MONITORING(periodeRekonsiliasiAktif(),function(result){window.operatorMonitoringRows=result&&Array.isArray(result.items)?result.items:[];renderOperatorMonitoring();},function(error){list.textContent=error&&error.message||"Monitoring gagal dimuat.";});};
+
 function vDash() {
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
   var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0,rekaps={};
