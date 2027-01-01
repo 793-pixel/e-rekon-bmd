@@ -2685,10 +2685,10 @@ function getJabatanKepalaSkpd(namaSkpd) {
 
   // Nomenklatur khusus didahulukan sebelum pola umum "Kepala + Nama SKPD".
   var aturan = [
-    { pola: /\\bSekretariat\\b/i, jabatan: 'Sekretaris' },
-    { pola: /\\bKelurahan\\b/i, jabatan: 'Lurah' },
-    { pola: /\\bKecamatan\\b/i, jabatan: 'Camat' },
-    { pola: /\\bInspektorat\\b/i, jabatan: 'Inspektur' }
+    { pola: /\bSekretariat\b/i, jabatan: 'Sekretaris' },
+    { pola: /\bKelurahan\b/i, jabatan: 'Lurah' },
+    { pola: /\bKecamatan\b/i, jabatan: 'Camat' },
+    { pola: /\bInspektorat\b/i, jabatan: 'Inspektur' }
   ];
 
   for (var i = 0; i < aturan.length; i++) {
