@@ -2497,3 +2497,47 @@ body .skpd-nav-buttons button:disabled{
     gap:4px;
   }
 }
+
+
+/* Master SKPD: satu baris tetap mewakili satu SKPD dan pengurus barangnya. */
+.master-skpd-scroll {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+.master-skpd-table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.master-skpd-table th {
+  white-space: normal;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+.master-skpd-table th:nth-child(1) { width: 105px; }
+.master-skpd-table th:nth-child(2) { width: 230px; }
+.master-skpd-table th:nth-child(3) { width: 190px; }
+.master-skpd-table th:nth-child(4) { width: 155px; }
+.master-skpd-table th:nth-child(5) { width: 135px; }
+.master-skpd-table th:nth-child(6) { width: 190px; }
+.master-skpd-table th:nth-child(7) { width: 155px; }
+.master-skpd-table td { padding: 7px 6px; vertical-align: middle; }
+.master-skpd-table td input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 7px;
+  font-size: 12px;
+}
+.master-skpd-scroll::-webkit-scrollbar { height: 9px; }
+.master-skpd-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+@media (max-width: 760px) {
+  .master-skpd-scroll { margin-left: -2px; margin-right: -2px; }
+  .master-skpd-table { min-width: 1040px; }
+  .master-skpd-table th, .master-skpd-table td { font-size: 11px; }
+  .master-skpd-table td input { padding: 8px 6px; font-size: 12px; }
+}
