@@ -659,26 +659,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await createReconciliationNotifications("bar-uploaded:"+skpdId+":"+period+":"+Date.now(),skpdId,period,"reconciliation_bar_uploaded","BAR menunggu verifikasi","Dokumen BAR untuk SKPD "+skpdId+" · "+period+" telah diunggah dan menunggu pemeriksaan Admin.",null,user,[],true);
       return {ok:true,status:"menunggu_verifikasi_bar",fileName};
     }
-    case "operatorGetBarDownloadUrl": {
-      const { user } = await session(token);
-      if (user.role !== "operator") fail("Akses khusus operator.", 403);
-      const skpdId = String(input.skpdId || "").trim(), period = String(input.period || "").trim();
-      if (!skpdId || !period) fail("Identitas SKPD dan periode wajib diisi.");
-      const { data: row, error } = await db.from("erekon_reconciliation_status")
-        .select("skpd_id,period,bar_object_path,bar_file_name,bar_status")
-        .eq("skpd_id", skpdId).eq("period", period).maybeSingle();
-      if (error || !row || !row.bar_object_path || !["menunggu_verifikasi","perlu_perbaikan","disetujui"].includes(String(row.bar_status))) fail("Dokumen BAR belum tersedia.", 404);
-      if (!await canOperatorManageReconciliationBar(String(user.id), row, skpdId)) fail("Akun Operator ini tidak berwenang melihat BAR untuk SKPD tersebut.", 403);
-      const { data: signed, error: signedError } = await db.storage.from("erekon-pdf").createSignedUrl(String(row.bar_object_path), 300);
-      if (signedError || !signed?.signedUrl) fail("Tautan dokumen BAR gagal dibuat.", 500);
-      return { ok: true, signedUrl: signed.signedUrl, fileName: row.bar_file_name };
-    }
+    case "operatorGetBarDownloadUrl":
     case "adminGetBarDownloadUrl": {
-      await requireAdmin(token);const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim();
-      const {data:row,error}=await db.from("erekon_reconciliation_status").select("bar_object_path,bar_file_name,bar_status").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
-      if(error||!row||!row.bar_object_path||!["menunggu_verifikasi","perlu_perbaikan","disetujui"].includes(String(row.bar_status)))fail("Dokumen BAR belum tersedia.",404);
-      const {data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUrl(String(row.bar_object_path),300);
-      if(signedError||!signed?.signedUrl)fail("Tautan dokumen BAR gagal dibuat.",500);return {ok:true,signedUrl:signed.signedUrl,fileName:row.bar_file_name};
+      fail("Akses dokumen BAR harus melalui layanan preview terautentikasi.", 410);
     }
     case "adminVerifyBar": {
       const {user:admin}=await requireAdmin(token),skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),decision=String(input.decision||""),note=String(input.note||"").trim().slice(0,1000);
