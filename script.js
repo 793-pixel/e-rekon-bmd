@@ -230,6 +230,7 @@ var JNS_KEMBALI_MP = [
   {l:'Pengembalian dari PDAM ke '+KIB_TARGETS[5].n,a:'k',to:'kib_f',asal:'pdam'}
 ];
 var JNS_PEMULIHAN_RB = KIB_TARGETS.map(function(t){return {l:'Pemulihan dari Rusak Berat ke '+t.n,a:'k',to:t.k,asal:'rusak'};});
+JNS_PEMULIHAN_RB.push({l:'Penghapusan / Pemindahtanganan',a:'k'});
 function getJnsList(k) {
   if (k==='persediaan') return JNS.persediaan;
   if (k==='aset_mp') return JNS_KEMBALI_MP;
