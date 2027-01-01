@@ -865,6 +865,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const note = String(input.note || "").trim().slice(0, 1000);
       if (!skpdId || !period || !["approve", "return"].includes(decision)) fail("Permintaan verifikasi tidak valid.");
       if (decision === "return" && !note) fail("Catatan perbaikan wajib diisi.");
+      const { data: groupMember, error: groupMemberError } = await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id", skpdId).maybeSingle();
+      if (groupMemberError) fail("Keanggotaan kelompok gagal diperiksa.", 500);
+      if (groupMember) fail("SKPD ini diverifikasi melalui proses rekonsiliasi gabungan, bukan verifikasi SKPD tunggal.", 409);
       const { data: current, error: currentError } = await db.from("erekon_reconciliation_status")
         .select("*").eq("skpd_id", skpdId).eq("period", period).maybeSingle();
       if (currentError || !current || current.status !== "menunggu_verifikasi") fail("Pengajuan tidak ditemukan atau tidak lagi menunggu verifikasi.", 409);
@@ -1024,6 +1027,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
     case "adminVerifyBar": {
       const {user:admin}=await requireAdmin(token),skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),decision=String(input.decision||""),note=String(input.note||"").trim().slice(0,1000);
       if(!skpdId||!period||!["approve","return"].includes(decision))fail("Permintaan verifikasi BAR tidak valid.");if(decision==="return"&&!note)fail("Catatan perbaikan dokumen BAR wajib diisi.");
+      const {data:groupMember,error:groupMemberError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
+      if(groupMemberError)fail("Keanggotaan kelompok gagal diperiksa.",500);
+      if(groupMember)fail("BAR anggota kelompok diverifikasi sebagai satu BAR gabungan.",409);
       const {data:current,error:currentError}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(currentError||!current||current.status!=="menunggu_verifikasi_bar"||current.bar_status!=="menunggu_verifikasi"||!current.bar_object_path)fail("Dokumen BAR tidak ditemukan atau tidak lagi menunggu verifikasi.",409);
       const {data:currentData,error:dataError}=await db.from("erekon_application_state").select("data").eq("singleton",true).maybeSingle();if(dataError||!currentData)fail("Data aplikasi tidak dapat diperiksa.",500);
