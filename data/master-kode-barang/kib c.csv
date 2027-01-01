@@ -1,0 +1,369 @@
+﻿3,Gedung dan Bangunan,,,,
+3 . 11,,Bangunan Gedung,,,
+3 . 11 . 1,,,Bangunan Gedung Tempat Kerja,,
+3 . 11 . 1 . 1,,,,Bangunan Gedung Kantor,
+3 . 11 . 1 . 1 . 1,,,,,Bangunan Gedung Kantor Permanen
+3 . 11 . 1 . 1 . 2,,,,,Bangunan Gedung Kantor Semi Permanen
+3 . 11 . 1 . 1 . 3,,,,,Bangunan Gedung Kantor Darurat
+3 . 11 . 1 . 1 . 4,,,,,Bangunan Gedung Kantor Lain-lain
+3 . 11 . 1 . 2,,,,Bangunan Gudang,
+3 . 11 . 1 . 2 . 1,,,,,Bangunan Gudang Tertutup Permanen
+3 . 11 . 1 . 2 . 2,,,,,Bangunan Gudang Tertutup  Semi Permanen
+3 . 11 . 1 . 2 . 3,,,,,Bangunan Gudang Tertutup Darurat
+3 . 11 . 1 . 2 . 4,,,,,Bangunan Gudang Terbuka Permanen
+3 . 11 . 1 . 2 . 5,,,,,Bangunan Gudang Terbuka Semi Permanen
+3 . 11 . 1 . 2 . 6,,,,,Bangunan Gudang Terbuka Darurat
+3 . 11 . 1 . 2 . 7,,,,,Bangunan Gudang Lain-lain
+3 . 11 . 1 . 3,,,,Bangunan Gudang Untuk Bengkel,
+3 . 11 . 1 . 3 . 1,,,,,Bangunan Bengkel Permanen
+3 . 11 . 1 . 3 . 2,,,,,Bangunan Bengkel Darurat
+3 . 11 . 1 . 3 . 3,,,,,Bangunan Gudang Untuk Bengkel Lain-lain
+3 . 11 . 1 . 4,,,,Bangunan Gedung Instalasi,
+3 . 11 . 1 . 4 . 1,,,,,Bangunan Gedung Instalasi Permanen
+3 . 11 . 1 . 4 . 2,,,,,Bangunan Gedung Instalasi Semi Permanen
+3 . 11 . 1 . 4 . 3,,,,,Bangunan Gedung Instalasi Darurat
+3 . 11 . 1 . 4 . 4,,,,,Bangunan Gedung Instalasi lain-lain
+3 . 11 . 1 . 5,,,,Bangunan Gedung Laboratorium,
+3 . 11 . 1 . 5 . 1,,,,,Bangunan Gedung Laboratorium Permanen
+3 . 11 . 1 . 5 . 2,,,,,Bangunan Gedung Laboratorium Semi Permanen
+3 . 11 . 1 . 5 . 3,,,,,Bangunan Gedung Laboratorium Darurat
+3 . 11 . 1 . 5 . 4,,,,,Bangunan Gedung Laboratorium Lain-lain
+3 . 11 . 1 . 6,,,,Bangunan Kesehatan,
+3 . 11 . 1 . 6 . 1,,,,,Bangunan Rumah Sakit Umum
+3 . 11 . 1 . 6 . 2,,,,,Bangunan Rumah Sakit Khusus
+3 . 11 . 1 . 6 . 3,,,,,Bangunan Rumah Sakit Kusta
+3 . 11 . 1 . 6 . 4,,,,,Bangunan Rumah Sakit Jiwa
+3 . 11 . 1 . 6 . 5,,,,,Bangunan Rumah Sakit Paru-paru
+3 . 11 . 1 . 6 . 6,,,,,Bangunan Rumah Sakit Gigi
+3 . 11 . 1 . 6 . 7,,,,,Bangunan Rumah Sakit Jantung
+3 . 11 . 1 . 6 . 8,,,,,Bangunan Rumah Sakit Kanker
+3 . 11 . 1 . 6 . 9,,,,,Bangunan Rumah Sakit Bersalin
+3 . 11 . 1 . 6 . 10,,,,,Bangunan Klinik/Puskesmas/Laboratorium
+3 . 11 . 1 . 6 . 11,,,,,Bangunan Rumah Sakit Hewan
+3 . 11 . 1 . 6 . 12,,,,,Bangunan Kesehatan Lain-lain
+3 . 11 . 1 . 6 . 13,,,,,Pagar Bangunan Kesehatan/Puskesmas
+3 . 11 . 1 . 7,,,,Bangunan Oceanarium/Opservatorium,
+3 . 11 . 1 . 7 . 1,,,,,Bangunan Oceanarium/Opservatorium Permanen
+3 . 11 . 1 . 7 . 2,,,,,Bangunan Oceanarium/Opservatorium Semi Permanen
+3 . 11 . 1 . 7 . 3,,,,,Bangunan Oceanarium/Opservatorium Darurat
+3 . 11 . 1 . 7 . 4,,,,,Bangunan Oceanarium Lain-lain
+3 . 11 . 1 . 8,,,,Bangunan Gedung Tempat Ibadah,
+3 . 11 . 1 . 8 . 1,,,,,Bangunan Gedung Tempat Ibadah Permanen
+3 . 11 . 1 . 8 . 2,,,,,Bangunan Gedung Tempat Ibadah Semi Permanen
+3 . 11 . 1 . 8 . 3,,,,,Bangunan Gedung Tempat Ibadah Darurat
+3 . 11 . 1 . 8 . 4,,,,,Bangunan Tempat Ibadah Lain-lain
+3 . 11 . 1 . 9,,,,Bangunan Gedung Tempat Pertemuan,
+3 . 11 . 1 . 9 . 1,,,,,Bangunan Gedung Tempat Pertemuan Permanen
+3 . 11 . 1 . 9 . 2,,,,,Bangunan Gedung Tempat Pertemuan Semi Permanen
+3 . 11 . 1 . 9 . 3,,,,,Bangunan Gedung Tempat Pertemuan Darurat
+3 . 11 . 1 . 9 . 4,,,,,Bangunan Gedung Hiburan/Kesenian Permanen
+3 . 11 . 1 . 9 . 5,,,,,Bangunan Gedung Hiburan/Kesenian Semi Permanen
+3 . 11 . 1 . 9 . 6,,,,,Bangunan Gedung Hiburan/Kesenian Darurat
+3 . 11 . 1 . 9 . 7,,,,,Bangunan Tempat Pertemuan Lain-lain
+3 . 11 . 1 . 10,,,,Bangunan Gedung Tempat Pendidikan,
+3 . 11 . 1 . 10 . 1,,,,,Bangunan Gedung Tempat Pendidikan Permanen
+3 . 11 . 1 . 10 . 2,,,,,Bangunan Gedung Tempat Pendidikan Semi Permanen
+3 . 11 . 1 . 10 . 3,,,,,Bangunan Gedung Tempat Pendidikan Darurat
+3 . 11 . 1 . 10 . 4,,,,,Bangunan Tmpt Pendidikan Lain-lain
+3 . 11 . 1 . 10 . 5,,,,,Bangunan Kamar Mandi
+3 . 11 . 1 . 10 . 6,,,,,Pagar Gedung Tempat Pendidikan
+3 . 11 . 1 . 11,,,,Bangunan Gedung Tempat Olah Raga,
+3 . 11 . 1 . 11 . 1,,,,,Bangunan Gedung Olah Raga Tertutup Permanen
+3 . 11 . 1 . 11 . 2,,,,,Bangunan Gedung Olah Raga Tertutup Semi Permanen
+3 . 11 . 1 . 11 . 3,,,,,Bangunan Gedung Olah Raga Tertutup Darurat
+3 . 11 . 1 . 11 . 4,,,,,Bangunan Gedung Olah Raga Terbuka Permanen
+3 . 11 . 1 . 11 . 5,,,,,Bangunan Gedung Olah Raga Terbuka Semi Permanen
+3 . 11 . 1 . 11 . 6,,,,,Bangunan Gedung Olah Raga Terbuka Darurat
+3 . 11 . 1 . 11 . 7,,,,,Bangunan Gedung Tempat OR Lain-lain
+3 . 11 . 1 . 12,,,,Bangunan Gedung Pertokoan/Koperasi Pasar,
+3 . 11 . 1 . 12 . 1,,,,,Gedung Pertokoan/Koperasi Pasar Permanen
+3 . 11 . 1 . 12 . 2,,,,,Gedung Pertokoan/Koperasi Pasar Semi Permanen
+3 . 11 . 1 . 12 . 3,,,,,Gedung Pertokoan/Koperasi Pasar Darurat
+3 . 11 . 1 . 12 . 4,,,,,Bangunan Gedung Pertokoan Lain-lain
+3 . 11 . 1 . 13,,,,Bangunan Gedung Untuk Pos Jaga,
+3 . 11 . 1 . 13 . 1,,,,,Gedung Pos Jaga Permanen
+3 . 11 . 1 . 13 . 2,,,,,Gedung Pos Jaga Semi Permanen
+3 . 11 . 1 . 13 . 3,,,,,Gedung Pos Jaga Darurat
+3 . 11 . 1 . 13 . 4,,,,,Gedung Menara Peninjau Permanen
+3 . 11 . 1 . 13 . 5,,,,,Gedung Menara Peninjau Semi Permanen
+3 . 11 . 1 . 13 . 6,,,,,Gedung Menara Peninjau Darurat
+3 . 11 . 1 . 13 . 7,,,,,Bangunan Gedung untuk Pos Jaga Lain-lain
+3 . 11 . 1 . 14,,,,Bangunan Gedung Garasi/Pool,
+3 . 11 . 1 . 14 . 1,,,,,Gedung Garasi/Pool Permanen
+3 . 11 . 1 . 14 . 2,,,,,Gedung Garasi/Pool Semi Permanen
+3 . 11 . 1 . 14 . 3,,,,,Gedung Garasi/Pool Darurat
+3 . 11 . 1 . 14 . 4,,,,,Bangunan Gedung Garasi/Pool Lain-lain
+3 . 11 . 1 . 15,,,,Bangunan Gedung Pemotongan Hewan,
+3 . 11 . 1 . 15 . 1,,,,,Gedung Pemotongan Hewan Permanen
+3 . 11 . 1 . 15 . 2,,,,,Gedung Pemotongan Hewan Semi Permanen
+3 . 11 . 1 . 15 . 3,,,,,Gedung Pemotongan Hewan Darurat
+3 . 11 . 1 . 15 . 4,,,,,Bangunan Gedung Pemotongan Hewan Lain-lain
+3 . 11 . 1 . 16,,,,Bangunan Gedung Pabrik,
+3 . 11 . 1 . 16 . 1,,,,,Bangunan Gedung Pabrik Permanen
+3 . 11 . 1 . 16 . 2,,,,,Bangunan Gedung Pabrik Semi Permanen
+3 . 11 . 1 . 16 . 3,,,,,Bangunan Gedung Pabrik Darurat
+3 . 11 . 1 . 16 . 4,,,,,Bangunan Gedung Pabrik Lain-lain
+3 . 11 . 1 . 17,,,,Bangunan Stasiun Bus,
+3 . 11 . 1 . 17 . 1,,,,,Bangunan Stasiun Bus Permanen
+3 . 11 . 1 . 17 . 2,,,,,Bangunan Stasiun Bus Semi Permanen
+3 . 11 . 1 . 17 . 3,,,,,Bangunan Stasiun Bus Darurat
+3 . 11 . 1 . 17 . 4,,,,,Bangunan Stasiun Bus Lain-lain
+3 . 11 . 1 . 18,,,,Bangunan Kandang Hewan/Ternak,
+3 . 11 . 1 . 18 . 1,,,,,Bangunan Kandang Hewan/Ternak Permanen
+3 . 11 . 1 . 18 . 2,,,,,Bangunan Kandang Hewan/Ternak Semi Permanen
+3 . 11 . 1 . 18 . 3,,,,,Bangunan Kandang Hewan/Ternak Darurat
+3 . 11 . 1 . 18 . 4,,,,,Bangunan Kandang Observasi Permanen
+3 . 11 . 1 . 18 . 5,,,,,Bangunan Kandang Observasi Semi Permanen
+3 . 11 . 1 . 18 . 6,,,,,Bangunan Kandang Observasi Darurat
+3 . 11 . 1 . 18 . 7,,,,,Bangunan Kandang Hewan Lain-lain
+3 . 11 . 1 . 19,,,,Bangunan Gedung Perpustakaan,
+3 . 11 . 1 . 19 . 1,,,,,Bangunan Gedung Perpustakaan Permanen
+3 . 11 . 1 . 19 . 2,,,,,Bangunan Gedung Perpustakaan Semi Permanen
+3 . 11 . 1 . 19 . 3,,,,,Bangunan Gedung Perpustakaan Darurat
+3 . 11 . 1 . 19 . 5,,,,,Bangunan Gedung Perpustakaan Lain-lain
+3 . 11 . 1 . 20,,,,Bangunan Gedung Museum,
+3 . 11 . 1 . 20 . 1,,,,,Bangunan Gedung Museum Permanen
+3 . 11 . 1 . 20 . 2,,,,,Bangunan Gedung Museum Semi Permanen
+3 . 11 . 1 . 20 . 3,,,,,Bangunan Gedung Museum Darurat
+3 . 11 . 1 . 20 . 4,,,,,Bangunan Gedung Museum Lain-lain
+3 . 11 . 1 . 21,,,,Bangunan Gedung Terminal/Pelabuhan/Bandar,
+3 . 11 . 1 . 21 . 1,,,,,Bangunan Gedung Terminal/Pelabuhan/Bandar Permanen
+3 . 11 . 1 . 21 . 2,,,,,Bangunan Gedung Terminal/Pelabuhan/Bandar Semi Per
+3 . 11 . 1 . 21 . 3,,,,,Bangunan Gedung Terminal/Pelabuhan/Bandar Darurat
+3 . 11 . 1 . 21 . 4,,,,,Bangunan Gedung Terminal Lain-lain
+3 . 11 . 1 . 22,,,,Bangunan Pengujian Kelaikan,
+3 . 11 . 1 . 22 . 1,,,,,Bangunan Pengujian Kelaikan Permanen
+3 . 11 . 1 . 22 . 2,,,,,Bangunan Pengujian Kelaikan Semi Permanen
+3 . 11 . 1 . 22 . 3,,,,,Bangunan Pengujian Kelaikan Darurat
+3 . 11 . 1 . 22 . 4,,,,,Bangunan Pengujian Kelaikan Lain-lain
+3 . 11 . 1 . 23,,,,Bangunan Lembaga Pemasyarakatan,
+3 . 11 . 1 . 23 . 1,,,,,Bangunan LP Kelas I
+3 . 11 . 1 . 23 . 2,,,,,Bangunan LP Kelas II
+3 . 11 . 1 . 23 . 3,,,,,Bangunan LP Lain-lain
+3 . 11 . 1 . 24,,,,Bangunan Rumah Tahanan,
+3 . 11 . 1 . 24 . 1,,,,,Bangunan Gedung Rutan Kelas I
+3 . 11 . 1 . 24 . 2,,,,,Bangunan Gedung Rutan Kelas II
+3 . 11 . 1 . 24 . 3,,,,,Bangunan Rutan Lain-lain
+3 . 11 . 1 . 25,,,,Bangunan Gedung Kramatorium,
+3 . 11 . 1 . 25 . 1,,,,,Bangunan Gedung Kramatorium Permanen
+3 . 11 . 1 . 25 . 2,,,,,Bangunan Gedung Kramatorium Semi Permanen
+3 . 11 . 1 . 25 . 3,,,,,Bangunan Gedung Kramatorium Darurat
+3 . 11 . 1 . 25 . 4,,,,,Bangunan Gedung Krematorium Lain-lain
+3 . 11 . 1 . 26,,,,Bangunan Pembakaran Bangkai Hewan,
+3 . 11 . 1 . 26 . 1,,,,,Bangunan Pembakaran Bangkai Hewan Permanen
+3 . 11 . 1 . 26 . 2,,,,,Bangunan Pembakaran Bangkai Hewan Semi Permanen
+3 . 11 . 1 . 26 . 3,,,,,Bangunan Pembakaran Bangkai Hewan Darurat
+3 . 11 . 1 . 26 . 4,,,,,Bangunan Pembakaran Bangkai Lain-lain
+3 . 11 . 1 . 27,,,,Bangunan Gedung Tempat Kerja Lainnya,
+3 . 11 . 1 . 27 . 1,,,,,Bangunan Gedung Tempat Kerja Lainnya Permanen
+3 . 11 . 1 . 27 . 2,,,,,Bangunan Gedung Tempat Kerja Lainnya Semi Permanen
+3 . 11 . 1 . 27 . 3,,,,,Bangunan Gedung Tempat Kerja Lainnya Darurat
+3 . 11 . 1 . 27 . 4,,,,,Bangunan Tempat Kerja Lain-lain
+3 . 11 . 1 . 28,,,,Bangunan Pagar Gedung lain-lain,
+3 . 11 . 1 . 28 . 1,,,,,Bangunan Pagar Gedung lain-lain
+3 . 11 . 2,,,Bangunan Gedung Tempat Tinggal,,
+3 . 11 . 2 . 1,,,,Rumah Negara Golongan I,
+3 . 11 . 2 . 1 . 1,,,,,Rumah Negara Golongan I Type A Permanen
+3 . 11 . 2 . 1 . 2,,,,,Rumah Negara Golongan I Type A Semi Permanen
+3 . 11 . 2 . 1 . 3,,,,,Rumah Negara Golongan I Type A Darurat
+3 . 11 . 2 . 1 . 4,,,,,Rumah Negara Golongan I Type B Permanen
+3 . 11 . 2 . 1 . 5,,,,,Rumah Negara Golongan I Type B Semi Permanen
+3 . 11 . 2 . 1 . 6,,,,,Rumah Negara Golongan I Type B Darurat
+3 . 11 . 2 . 1 . 7,,,,,Rumah Negara Golongan I Type C Permanen
+3 . 11 . 2 . 1 . 8,,,,,Rumah Negara Golongan I Type C Semi Permanen
+3 . 11 . 2 . 1 . 9,,,,,Rumah Negara Golongan I Type C Darurat
+3 . 11 . 2 . 1 . 10,,,,,Rumah Negara Golongan I Type D Permanen
+3 . 11 . 2 . 1 . 11,,,,,Rumah Negara Golongan I Type D Semi Permanen
+3 . 11 . 2 . 1 . 12,,,,,Rumah Negara Golongan I Type D Darurat
+3 . 11 . 2 . 1 . 13,,,,,Rumah Negara Golongan I Type E Permanen
+3 . 11 . 2 . 1 . 14,,,,,Rumah Negara Golongan I Type E Semi Permanen
+3 . 11 . 2 . 1 . 15,,,,,Rumah Negara Golongan I Type E Darurat
+3 . 11 . 2 . 1 . 16,,,,,Rumah Negara Gol I Lain-lain
+3 . 11 . 2 . 2,,,,Rumah Negara Golongan II,
+3 . 11 . 2 . 2 . 1,,,,,Rumah Negara Golongan II Type A Permanen
+3 . 11 . 2 . 2 . 2,,,,,Rumah Negara Golongan II Type A Semi Permanen
+3 . 11 . 2 . 2 . 3,,,,,Rumah Negara Golongan II Type A Darurat
+3 . 11 . 2 . 2 . 4,,,,,Rumah Negara Golongan II Type B Permanen
+3 . 11 . 2 . 2 . 5,,,,,Rumah Negara Golongan II Type B Semi Permanen
+3 . 11 . 2 . 2 . 6,,,,,Rumah Negara Golongan II Type B Darurat
+3 . 11 . 2 . 2 . 7,,,,,Rumah Negara Golongan II Type C Permanen
+3 . 11 . 2 . 2 . 8,,,,,Rumah Negara Golongan II Type C Semi Permanen
+3 . 11 . 2 . 2 . 9,,,,,Rumah Negara Golongan II Type C Darurat
+3 . 11 . 2 . 2 . 10,,,,,Rumah Negara Golongan II Type D Permanen
+3 . 11 . 2 . 2 . 11,,,,,Rumah Negara Golongan II Type D Semi Permanen
+3 . 11 . 2 . 2 . 12,,,,,Rumah Negara Golongan II Type D Darurat
+3 . 11 . 2 . 2 . 13,,,,,Rumah Negara Golongan II Type E Permanen
+3 . 11 . 2 . 2 . 14,,,,,Rumah Negara Golongan II Type E Semi Permanen
+3 . 11 . 2 . 2 . 15,,,,,Rumah Negara Golongan II Type E Darurat
+3 . 11 . 2 . 2 . 16,,,,,Rumah Negara Gol II Lain-lain
+3 . 11 . 2 . 3,,,,Rumah Negara Goloongan III,
+3 . 11 . 2 . 3 . 1,,,,,Rumah Negara Golongan III Type A Permanen
+3 . 11 . 2 . 3 . 2,,,,,Rumah Negara Golongan III Type A Semi Permanen
+3 . 11 . 2 . 3 . 3,,,,,Rumah Negara Golongan III Type A Darurat
+3 . 11 . 2 . 3 . 4,,,,,Rumah Negara Golongan III Type B Permanen
+3 . 11 . 2 . 3 . 5,,,,,Rumah Negara Golongan III Type B Semi Permanen
+3 . 11 . 2 . 3 . 6,,,,,Rumah Negara Golongan III Type B Darurat
+3 . 11 . 2 . 3 . 7,,,,,Rumah Negara Golongan III Type C Permanen
+3 . 11 . 2 . 3 . 8,,,,,Rumah Negara Golongan III Type C Semi Permanen
+3 . 11 . 2 . 3 . 9,,,,,Rumah Negara Golongan III Type C Darurat
+3 . 11 . 2 . 3 . 10,,,,,Rumah Negara Golongan III Type D Permanen
+3 . 11 . 2 . 3 . 11,,,,,Rumah Negara Golongan III Type D Semi Permanen
+3 . 11 . 2 . 3 . 12,,,,,Rumah Negara Golongan III Type D Darurat
+3 . 11 . 2 . 3 . 13,,,,,Rumah Negara Golongan III Type E Permanen
+3 . 11 . 2 . 3 . 14,,,,,Rumah Negara Golongan III Type E Semi Permanen
+3 . 11 . 2 . 3 . 15,,,,,Rumah Negara Golongan III Type E Darurat
+3 . 11 . 2 . 3 . 16,,,,,Rumah Negara Golongan III Lain-lain
+3 . 11 . 2 . 4,,,,Mess/Wisma,
+3 . 11 . 2 . 4 . 1,,,,,Mess/Wisma/Bungalaw/Tempat Peristirahatan Permanen
+3 . 11 . 2 . 4 . 2,,,,,Mess/Wisma/Bungalaw/Tempat Peristirahatan SemiPerm
+3 . 11 . 2 . 4 . 3,,,,,Mess/Wisma/Bungalaw/Tempat Peristirahatan Darurat
+3 . 11 . 2 . 4 . 4,,,,,Asrama Lain-lain
+3 . 11 . 2 . 5,,,,Asrama,
+3 . 11 . 2 . 5 . 1,,,,,Asrama Permanen
+3 . 11 . 2 . 5 . 2,,,,,Asrama Semi Permanen
+3 . 11 . 2 . 5 . 3,,,,,Asrama Darurat
+3 . 11 . 2 . 5 . 4,,,,,Hotel Lain-lain
+3 . 11 . 2 . 6,,,,Hotel,
+3 . 11 . 2 . 6 . 1,,,,,Hotel Permanen
+3 . 11 . 2 . 6 . 2,,,,,Hotel Semi Permanen
+3 . 11 . 2 . 6 . 3,,,,,Motel  Lainnya
+3 . 11 . 2 . 7,,,,Motel,
+3 . 11 . 2 . 7 . 1,,,,,Motel Permanen
+3 . 11 . 2 . 7 . 2,,,,,Motel Semi Permanen
+3 . 11 . 2 . 7 . 3,,,,,Motel Lainnya
+3 . 11 . 2 . 8,,,,Flat/Rumah Susun,
+3 . 11 . 2 . 8 . 1,,,,,Flat/Rumah Susun Permanen
+3 . 11 . 2 . 8 . 2,,,,,Flat/Rumah Susun Semi Permanen
+3 . 11 . 2 . 8 . 3,,,,,Flat/rumah Lain-lain
+3 . 11 . 3,,,Bangunan Menara,,
+3 . 11 . 3 . 1,,,,Bangunan Menara Perambuan Penerang Pantai,
+3 . 11 . 3 . 1 . 1,,,,,Menara Suar Listrik Diesel
+3 . 11 . 3 . 1 . 2,,,,,Menara Suar Listrik Non Diesel
+3 . 11 . 3 . 1 . 3,,,,,Bangunan Menara Perambuan Lain-lain
+3 . 11 . 3 . 2,,,,Bangunan Perambut Penerangan Pantai Tidak Bermenar,
+3 . 11 . 3 . 2 . 1,,,,,Anak Pelampung
+3 . 11 . 3 . 2 . 2,,,,,Rambu Bermuncak
+3 . 11 . 3 . 2 . 3,,,,,Bangunan Perambut Lain-lain
+3 . 11 . 3 . 3,,,,Bangunan Menara Telekomunikasi,
+3 . 11 . 3 . 3 . 1,,,,,Bangunan Menara Telepon
+3 . 11 . 3 . 3 . 2,,,,,Bangunan Menara Radio
+3 . 11 . 3 . 3 . 3,,,,,Bangunan Menara Televisi
+3 . 11 . 3 . 3 . 4,,,,,Bangunan Menara Pengatur Lalulintas Udara
+3 . 11 . 3 . 3 . 5,,,,,Bangunan Menara Telekomunikasi Lain-lain
+3 . 11 . 4,,,Terali,,
+3 . 11 . 4 . 1,,,,Terali Pintu,
+3 . 11 . 4 . 1 . 1,,,,,Terali Pintu
+3 . 11 . 4 . 2,,,,Terali Jendela,
+3 . 11 . 4 . 2 . 1,,,,,Terali Jendela
+3 . 11 . 4 . 3,,,,Teralis Tangga,
+3 . 11 . 4 . 3 . 1,,,,,Teralis Tangga
+3 . 12,,Monumen,,,
+3 . 12 . 1,,,Bangunan Bersejarah,,
+3 . 12 . 1 . 1,,,,Istana Peringatan,
+3 . 12 . 1 . 1 . 1,,,,,Istana Peninggalan
+3 . 12 . 1 . 1 . 2,,,,,Lain-lain
+3 . 12 . 1 . 2,,,,Rumah Adat,
+3 . 12 . 1 . 2 . 1,,,,,Rumah Adat
+3 . 12 . 1 . 2 . 2,,,,,Rumah Adat Lain-lain
+3 . 12 . 1 . 3,,,,Rumah Peningggalan Sejarah,
+3 . 12 . 1 . 3 . 1,,,,,Rumah Peningggalan Sejarah
+3 . 12 . 1 . 3 . 2,,,,,Rumah Peninggalan Sejarah Lain-lain
+3 . 12 . 1 . 4,,,,Makam Sejarah,
+3 . 12 . 1 . 4 . 1,,,,,Makam Sejarah
+3 . 12 . 1 . 4 . 2,,,,,Makam Sejarah Lain-lain
+3 . 12 . 1 . 5,,,,Bangunan  Tempat Ibadah Bersejarah,
+3 . 12 . 1 . 5 . 1,,,,,Mesjid Bersejarah
+3 . 12 . 1 . 5 . 2,,,,,Gereja Bersejarah
+3 . 12 . 1 . 5 . 3,,,,,Tempat Ibadah Bersejarah Lainnya
+3 . 12 . 1 . 5 . 4,,,,,Bangunan Tempat Ibadah Bersejarah lain-lain
+3 . 12 . 2,,,Tugu Peringatan,,
+3 . 12 . 2 . 1,,,,Tugu Kemerdekaan,
+3 . 12 . 2 . 1 . 1,,,,,Tugu Kemerdekaan
+3 . 12 . 2 . 1 . 2,,,,,Tugu Kemerdekaan Lain-lain
+3 . 12 . 2 . 2,,,,Tugu Pembangunan,
+3 . 12 . 2 . 2 . 1,,,,,Tugu Pembangunan
+3 . 12 . 2 . 2 . 2,,,,,Tugu Pembangunan Lain-lain
+3 . 12 . 2 . 3,,,,Tugu Peringatan Lainnya,
+3 . 12 . 2 . 3 . 1,,,,,Tugu Peringatan Lainnya
+3 . 12 . 2 . 3 . 2,,,,,Tugu Peringatan Lainnya
+3 . 12 . 3,,,Candi,,
+3 . 12 . 3 . 1,,,,Candi Hindhu,
+3 . 12 . 3 . 1 . 1,,,,,Candi Hindhu
+3 . 12 . 3 . 1 . 2,,,,,Candi Hindu Lain-lain
+3 . 12 . 3 . 2,,,,Candi Budha,
+3 . 12 . 3 . 2 . 1,,,,,Candi Budha
+3 . 12 . 3 . 2 . 2,,,,,Candi Budha Lain-lain
+3 . 12 . 3 . 3,,,,Candi Lainnya,
+3 . 12 . 3 . 3 . 1,,,,,Candi Lainnya
+3 . 12 . 3 . 3 . 2,,,,,Candi Lainnya
+3 . 12 . 4,,,Monomen/Bangunan Bersejarah,,
+3 . 12 . 4 . 1,,,,Monomen/Bangunan Bersejarah Lainnya,
+3 . 12 . 4 . 1 . 1,,,,,Monomen/Bangunan Bersejarah Lainnya
+3 . 12 . 4 . 1 . 2,,,,,Monuumen/Bangunan Beresejarah Lain-lain
+3 . 12 . 4 . 2,,,,Candi Budha,
+3 . 12 . 4 . 3,,,,Candi Lainnya,
+3 . 12 . 5,,,Tugu Peringatan Lain,,
+3 . 12 . 5 . 1,,,,Tugu Peringatan Lain,
+3 . 12 . 5 . 1 . 1,,,,,Tugu Peringatan Lainnya
+3 . 12 . 6,,,Tugu Titik Kontrol/Pasti,,
+3 . 12 . 6 . 1,,,,Tugu/Tanda Batas,
+3 . 12 . 6 . 1 . 1,,,,,Tugu/Tanda Batas Administrasi Negara
+3 . 12 . 6 . 1 . 2,,,,,Tugu/Tanda Batas Administrasi Propinsi
+3 . 12 . 6 . 1 . 3,,,,,Tugu/Tanda Batas Administrasi Kabupaten
+3 . 12 . 6 . 1 . 4,,,,,Tugu/Tanda Batas Administrasi Kotamadya
+3 . 12 . 6 . 1 . 5,,,,,Tugu/Tanda Batas Administrasi Kota Administratif
+3 . 12 . 6 . 1 . 6,,,,,Tugu/Tanda Batas Administrasi Kecamatan
+3 . 12 . 6 . 1 . 7,,,,,Tugu/Tanda Batas Administrasi Desa
+3 . 12 . 6 . 1 . 8,,,,,Tugu/Tanda Batas Administrasi Kelurahan
+3 . 12 . 6 . 1 . 9,,,,,Tugu/Tanda Batas Administrasi Kepemilikan
+3 . 12 . 6 . 1 . 10,,,,,Tugu/Tanda Batas Lain-lain
+3 . 12 . 7,,,Rambu-Rambu,,
+3 . 12 . 7 . 1,,,,Rambu Bersuar Lalu Lintas Darat,
+3 . 12 . 7 . 1 . 1,,,,,Traffic Light
+3 . 12 . 7 . 1 . 2,,,,,Signal Kereta Api
+3 . 12 . 7 . 1 . 3,,,,,Rambu Bersuar Lalin Darat Lain-lain
+3 . 12 . 7 . 2,,,,Rambu Tidak Bersuar,
+3 . 12 . 7 . 2 . 1,,,,,Rambu Jalan
+3 . 12 . 7 . 2 . 2,,,,,Rambu Papan Tambahan
+3 . 12 . 7 . 2 . 3,,,,,Rambu Cermin
+3 . 12 . 7 . 2 . 4,,,,,Rambu Jembatan
+3 . 12 . 7 . 2 . 5,,,,,Rambu Tidak Bersuar Lain-lain
+3 . 12 . 7 . 3,,,,Billboard,
+3 . 12 . 7 . 3 . 1,,,,,Billboard
+3 . 12 . 7 . 4,,,,Pilar Batas,
+3 . 12 . 7 . 4 . 1,,,,,Pilar Batas
+3 . 12 . 8,,,Rambu-Rambu Lalu Lintas Udara,,
+3 . 12 . 8 . 1,,,,Rumwey/Threshold Light,
+3 . 12 . 8 . 1 . 1,,,,,Medium Intensity
+3 . 12 . 8 . 1 . 2,,,,,High Intensity
+3 . 12 . 8 . 1 . 3,,,,,Taxi Way Light
+3 . 12 . 8 . 1 . 4,,,,,Rumwey/Threshold Ligt Lain-lain
+3 . 12 . 8 . 2,,,,Visual Approach Slope Indicator (VASI),
+3 . 12 . 8 . 2 . 1,,,,,2 BAR Vasi
+3 . 12 . 8 . 2 . 2,,,,,3 BAR Vasi
+3 . 12 . 8 . 2 . 3,,,,,PASIS (Precesion Approach Path Indicator System)
+3 . 12 . 8 . 2 . 4,,,,,Visual Approach L I Lain-lain
+3 . 12 . 8 . 3,,,,Approach Light,
+3 . 12 . 8 . 3 . 1,,,,,High Intensity Approach Light
+3 . 12 . 8 . 3 . 2,,,,,Medium Intensity Approach Light
+3 . 12 . 8 . 3 . 3,,,,,Low Intensity Approach Light
+3 . 12 . 8 . 3 . 4,,,,,Sequence Plashing Light
+3 . 12 . 8 . 3 . 5,,,,,Approach Ligt Lain-lain
+3 . 12 . 8 . 4,,,,Rumwey Identification Light(Rells),
+3 . 12 . 8 . 4 . 1,,,,,Rells Master Unit
+3 . 12 . 8 . 4 . 2,,,,,Rells Slave Unit
+3 . 12 . 8 . 4 . 3,,,,,Rumwey Identification Ligt Lain-lain
+3 . 12 . 8 . 5,,,,Signal,
+3 . 12 . 8 . 5 . 1,,,,,Rotating Baecon
+3 . 12 . 8 . 5 . 2,,,,,Illuminated Landing T
+3 . 12 . 8 . 5 . 3,,,,,Illuminated Windocone
+3 . 12 . 8 . 5 . 4,,,,,Sirine
+3 . 12 . 8 . 5 . 5,,,,,Obstruction Light
+3 . 12 . 8 . 5 . 6,,,,,Run Way Traffic Light
+3 . 12 . 8 . 5 . 7,,,,,Hazzard Beacon
+3 . 12 . 8 . 5 . 8,,,,,Signal Lain-lain
+3 . 12 . 8 . 6,,,,Flood Light,
+3 . 12 . 8 . 6 . 1,,,,,Tungsten Halogen Flood Light
+3 . 12 . 8 . 6 . 2,,,,,Sodium Hight Pressure Flood Light
+3 . 12 . 8 . 6 . 3,,,,,Mercury Flood Light
+3 . 12 . 8 . 6 . 4,,,,,Flood Light Lain-lain
