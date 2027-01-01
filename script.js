@@ -867,7 +867,7 @@ window.ajukanVerifikasi=function(){
   var done=function(ok,error){if(!ok)return alert("Pengajuan dibatalkan karena data belum tersimpan. "+(error&&error.message||""));window.EREKON_SUBMIT_RECON(db.id.skpd,periodeRekonsiliasiAktif(),function(){alert("Pengajuan berhasil. Status: Menunggu Verifikasi.");render();},function(err){alert(err&&err.message||"Pengajuan gagal.");});};
   if(window.EREKON_WAIT_FOR_SAVE)window.EREKON_WAIT_FOR_SAVE(done);else done(true);
 };
-function vMonitoring(){return '<div class="card"><div class="ch"><h2>Verifikasi Rekonsiliasi dan BAR</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Persetujuan hasil rekon belum berarti selesai. Periksa BAR bertanda tangan sebelum mengesahkan penyelesaian.</p><div id="verifikasiTable" class="table-wrap">Memuat pengajuan...</div></div><div class="card"><div class="ch"><h2>Monitoring Rekonsiliasi SKPD</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Status Selesai Rekon hanya setelah hasil disetujui dan BAR bertanda tangan kedua pihak diverifikasi Admin.</p><div id="monitoringTable" class="table-wrap">Memuat data...</div></div>';}
+function vMonitoring(){return '<div class="card"><div class="ch"><h2>Verifikasi Rekonsiliasi dan BAR</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Persetujuan hasil rekon belum berarti selesai. Periksa BAR bertanda tangan sebelum mengesahkan penyelesaian.</p><div id="verifikasiTable" class="table-wrap">Memuat pengajuan...</div></div><div class="card"><div class="ch"><h2>Rekonsiliasi Gabungan</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Satu pengajuan, verifikasi, dan BAR untuk setiap kelompok. Pemeriksaan tetap ditampilkan per anggota SKPD.</p><div id="groupReconciliationAdmin" class="table-wrap">Memuat kelompok...</div></div><div class="card"><div class="ch"><h2>Monitoring Rekonsiliasi SKPD</h2><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><p style="font-size:12px;color:#64748b">Status Selesai Rekon hanya setelah hasil disetujui dan BAR bertanda tangan kedua pihak diverifikasi Admin.</p><div id="monitoringTable" class="table-wrap">Memuat data...</div></div>';}
 function vVerifikasi(){return vMonitoring();}
 function vAudit(){return '<div class="card"><div class="ch"><h2>Audit Aktivitas</h2><button class="btn" onclick="muatAuditAktivitas()">Muat Ulang</button></div><p style="font-size:12px;color:#64748b">Riwayat login, perubahan data, pengelolaan pengguna, verifikasi, dan pencetakan.</p><div id="auditTable" class="table-wrap">Memuat audit aktivitas...</div></div>';}
 function labelStatusRekon(s){return ({belum_mulai:"Belum Rekon",dalam_proses:"Dalam Proses",menunggu_verifikasi:"Menunggu Verifikasi",disetujui_menunggu_bar:"Disetujui – Menunggu BAR",menunggu_verifikasi_bar:"Menunggu Verifikasi BAR",selesai:"Selesai Rekon",perlu_perbaikan:"Perlu Perbaikan"})[s]||"Belum Rekon";}
@@ -916,9 +916,33 @@ window.bukaLaporanMonitoring=function(){
   window._monitoringReportEsc=function(event){if(event.key==="Escape")window.tutupLaporanMonitoring();};
   document.addEventListener("keydown",window._monitoringReportEsc);
 };
+window.verifikasiGroupRekonsiliasi=function(groupId,decision){
+ var note="";
+ if(decision==="return"){note=prompt("Masukkan catatan perbaikan untuk kelompok:");if(note===null)return;if(!note.trim())return alert("Catatan perbaikan wajib diisi.");}
+ else if(!confirm("Setujui hasil rekonsiliasi gabungan ini? Status berubah menjadi Disetujui · Menunggu BAR."))return;
+ window.EREKON_VERIFY_GROUP_RECON(groupId,periodeRekonsiliasiAktif(),decision,note,function(){alert(decision==="approve"?"Rekonsiliasi gabungan disetujui.":"Rekonsiliasi gabungan dikembalikan untuk perbaikan.");window.muatStatusRekonsiliasi();},function(err){alert(err&&err.message||"Verifikasi kelompok gagal.");});
+};
+window.muatStatusKelompok=function(){
+ var target=document.getElementById("groupReconciliationAdmin");if(!target)return;
+ if(!window.EREKON_GET_GROUP_RECON_STATUSES){target.textContent="Layanan kelompok belum tersedia.";return;}
+ target.textContent="Memuat kelompok...";
+ window.EREKON_GET_GROUP_RECON_STATUSES(periodeRekonsiliasiAktif(),function(result){
+  var items=result&&Array.isArray(result.items)?result.items:[];
+  if(!items.length){target.innerHTML='<p style="padding:12px;color:#64748b">Belum ada kelompok aktif.</p>';return;}
+  target.innerHTML=items.map(function(g){
+   var status=labelStatusRekon(g.status),members=(g.members||[]).map(function(m){
+    var check=m.check||{},diff=Array.isArray(check.differences)?check.differences:[];
+    return '<li><b>'+escapeHtmlApp(m.skpdName)+'</b> — '+(check.check_status==="sesuai"?'Sesuai SIMDA':check.check_status==="selisih"?'Selisih: '+escapeHtmlApp(diff.join(", ")):'Belum diperiksa')+'</li>';
+   }).join("");
+   var actions=g.status==="menunggu_verifikasi"?'<button class="btn btn-p" onclick="verifikasiGroupRekonsiliasi('+JSON.stringify(g.id)+',\'approve\')">Setujui hasil gabungan</button> <button class="btn" onclick="verifikasiGroupRekonsiliasi('+JSON.stringify(g.id)+',\'return\')">Kembalikan</button>':"";
+   return '<section style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">Penanggung jawab: '+escapeHtmlApp(g.operatorName)+(g.operatorClaimed?'':' · belum klaim akun')+' · '+(g.members||[]).length+' anggota</div></div><span class="admin-monitoring-status-pill status-'+escapeHtmlApp(g.status)+'">'+escapeHtmlApp(status)+'</span></div><details style="margin:10px 0"><summary>Hasil pemeriksaan anggota</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+(g.note?'<p style="font-size:12px;color:#b45309">'+escapeHtmlApp(g.note)+'</p>':'')+actions+'</section>';
+  }).join("");
+ },function(err){target.innerHTML='<p style="color:#b91c1c;padding:12px">'+escapeHtmlApp(err&&err.message||"Monitoring kelompok gagal dimuat.")+'</p>';});
+};
 window.muatStatusRekonsiliasi=function(){
   if(!window.EREKON_GET_RECON_STATUSES)return;
   var period=periodeRekonsiliasiAktif();
+  window.muatStatusKelompok();
   window.EREKON_GET_RECON_STATUSES(period,function(data){
     var map={};(data.statuses||[]).forEach(function(x){map[String(x.skpd_id)]=x;});
     var rows=(data.skpd||[]).map(function(sk){return {skpd:sk,status:map[String(sk.id)]||{status:"belum_mulai"}};});
@@ -1046,7 +1070,7 @@ window.muatNotifikasi=function(){
   }
 };
 function vOperatorMonitoring() {
- return '<div class="operator-monitoring-page"><div class="operator-monitoring-intro"><div><h2>Monitoring Rekonsiliasi</h2><p>Pantau status, progres, dan dokumen BAR SKPD yang menjadi tanggung jawab Anda.</p></div><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><div id="operatorMonitoringSummary" class="operator-monitoring-summary"></div><div class="card"><div class="ch"><h2>Daftar SKPD</h2><button class="btn" type="button" onclick="muatOperatorMonitoring()">Muat Ulang</button></div><div id="operatorMonitoringFilters" class="operator-monitoring-filters"></div><div id="operatorMonitoringList" class="operator-monitoring-list">Memuat daftar SKPD...</div></div></div>';
+ return '<div class="operator-monitoring-page"><div class="operator-monitoring-intro"><div><h2>Monitoring Rekonsiliasi</h2><p>Pantau status SKPD dan kelompok gabungan yang menjadi tanggung jawab atau dapat Anda bantu.</p></div><span class="bdg">'+escapeHtmlApp(periodeRekonsiliasiAktif())+'</span></div><div id="operatorMonitoringSummary" class="operator-monitoring-summary"></div><div class="card"><div class="ch"><h2>Rekonsiliasi Gabungan</h2><button class="btn" type="button" onclick="muatOperatorMonitoring()">Muat Ulang</button></div><div id="operatorGroupMonitoring">Memuat kelompok...</div></div><div class="card"><div class="ch"><h2>Daftar SKPD</h2><button class="btn" type="button" onclick="muatOperatorMonitoring()">Muat Ulang</button></div><div id="operatorMonitoringFilters" class="operator-monitoring-filters"></div><div id="operatorMonitoringList" class="operator-monitoring-list">Memuat daftar SKPD...</div></div></div>';
 }
 window.operatorMonitoringRows=[];window.operatorMonitoringFilter="semua";
 function kelompokStatusMonitoring(status){if(status==="belum_mulai")return "belum";if(status==="perlu_perbaikan")return "perbaikan";if(status==="selesai")return "selesai";return "proses";}
@@ -1064,7 +1088,33 @@ function renderOperatorMonitoring(){
  list.innerHTML=visible.map(function(x){var hasBar=!!x.hasBar,cls=kelompokStatusMonitoring(x.status),doc=hasBar?'<div class="operator-monitoring-doc"><span class="operator-monitoring-doc-icon">PDF</span><div><b>'+escapeHtmlApp(x.bar_file_name||"Dokumen BAR.pdf")+'</b><small>'+escapeHtmlApp(x.bar_uploaded_at?new Date(x.bar_uploaded_at).toLocaleString("id-ID"):"Tanggal unggah tidak tersedia")+'</small></div><button type="button" class="btn btn-p" data-preview="1" data-skpd="'+escapeHtmlApp(x.skpd.id)+'" data-period="'+escapeHtmlApp(x.period)+'">Preview BAR</button></div>':'<div class="operator-monitoring-no-doc">Dokumen BAR belum diunggah.</div>';var note=x.bar_note||x.note||"";return '<article class="operator-monitoring-row"><div class="operator-monitoring-row-head"><div><b>'+escapeHtmlApp(x.skpd.nama||"-")+'</b><small>'+escapeHtmlApp(x.skpd.kode||"")+'</small></div><span class="operator-monitoring-status '+cls+'">'+escapeHtmlApp(labelStatusMonitoringOperator(x.status))+'</span></div><div class="operator-monitoring-progress-head"><span>Progres rekonsiliasi</span><b>'+Number(x.progress||0)+'%</b></div><div class="operator-monitoring-progress"><i style="width:'+Math.max(0,Math.min(100,Number(x.progress||0)))+'%"></i></div><div class="operator-monitoring-meta"><span>Pengajuan: '+escapeHtmlApp(x.submitted_at?new Date(x.submitted_at).toLocaleDateString("id-ID"):"Belum diajukan")+'</span><span>BAR: '+(hasBar?'<b class="has-doc">Sudah diunggah</b>':"Belum diunggah")+'</span></div>'+doc+(note?'<div class="operator-monitoring-note"><b>Catatan:</b> '+escapeHtmlApp(note)+'</div>':"")+"</article>";}).join("");
  list.querySelectorAll("[data-preview]").forEach(function(btn){btn.onclick=function(){window.bukaDokumenBAR(btn.getAttribute("data-skpd"),btn.getAttribute("data-period"));};});
 }
-window.muatOperatorMonitoring=function(){var list=document.getElementById("operatorMonitoringList");if(!list)return;if(!window.EREKON_GET_ASSIGNED_RECON_MONITORING){list.textContent="Layanan Monitoring belum tersedia.";return;}list.textContent="Memuat daftar SKPD...";window.EREKON_GET_ASSIGNED_RECON_MONITORING(periodeRekonsiliasiAktif(),function(result){window.operatorMonitoringRows=result&&Array.isArray(result.items)?result.items:[];renderOperatorMonitoring();},function(error){list.textContent=error&&error.message||"Monitoring gagal dimuat.";});};
+window.operatorGroupMonitoringItems=[];
+window.ajukanRekonsiliasiKelompok=function(groupId){
+ if(!confirm("Ajukan rekonsiliasi gabungan untuk kelompok ini? Seluruh anggota harus sesuai dengan SIMDA."))return;
+ if(!window.EREKON_SUBMIT_GROUP_RECON)return alert("Layanan pengajuan kelompok belum tersedia.");
+ window.EREKON_SUBMIT_GROUP_RECON(groupId,periodeRekonsiliasiAktif(),function(result){
+  alert("Pemeriksaan gabungan berhasil. "+(result.checkedMembers||0)+" anggota sesuai SIMDA dan pengajuan menunggu verifikasi Admin.");
+  window.muatOperatorMonitoring();
+ },function(err){alert(err&&err.message||"Pengajuan gabungan belum dapat dilakukan.");window.muatOperatorMonitoring();});
+};
+window.renderOperatorGroupMonitoring=function(){
+ var target=document.getElementById("operatorGroupMonitoring");if(!target)return;
+ var items=window.operatorGroupMonitoringItems||[];
+ if(!items.length){target.innerHTML='<p style="padding:12px;color:#64748b">Tidak ada kelompok gabungan yang menjadi tanggung jawab atau dapat Anda bantu.</p>';return;}
+ var labels={belum_mulai:"Belum Mulai",dalam_proses:"Dalam Proses",perlu_perbaikan:"Perlu Perbaikan",menunggu_verifikasi:"Menunggu Verifikasi",disetujui_menunggu_bar:"Disetujui · Menunggu BAR",menunggu_verifikasi_bar:"Menunggu Verifikasi BAR",selesai:"Selesai"};
+ target.innerHTML=items.map(function(g){
+  var members=(g.members||[]).map(function(m){return '<li>'+escapeHtmlApp(m.name)+(m.canAssist?' <small style="color:#0f766e">· dapat membantu</small>':'')+'</li>';}).join("");
+  var action=g.isOwner&&["belum_mulai","dalam_proses","perlu_perbaikan"].includes(g.status)?'<button type="button" class="btn btn-p" onclick="ajukanRekonsiliasiKelompok('+JSON.stringify(g.id)+')">Ajukan Rekonsiliasi Gabungan</button>':"";
+  return '<article style="padding:14px 2px;border-bottom:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+escapeHtmlApp(g.name)+'</b><div style="font-size:12px;color:#64748b">'+(g.isOwner?'Penanggung jawab kelompok':'Operator pembantu')+' · '+(g.members||[]).length+' anggota</div></div><span class="operator-monitoring-status '+kelompokStatusMonitoring(g.status)+'">'+escapeHtmlApp(labels[g.status]||"Belum Mulai")+'</span></div><details style="margin:8px 0"><summary>Daftar anggota SKPD</summary><ul style="margin:8px 0;padding-left:22px">'+members+'</ul></details>'+action+'</article>';
+ }).join("");
+};
+window.muatOperatorMonitoring=function(){
+ var list=document.getElementById("operatorMonitoringList");if(!list)return;
+ if(window.EREKON_GET_MY_GROUP_RECON_STATUSES){window.EREKON_GET_MY_GROUP_RECON_STATUSES(periodeRekonsiliasiAktif(),function(result){window.operatorGroupMonitoringItems=result&&Array.isArray(result.items)?result.items:[];window.renderOperatorGroupMonitoring();},function(error){var box=document.getElementById("operatorGroupMonitoring");if(box)box.textContent=error&&error.message||"Kelompok gagal dimuat.";});}
+ if(!window.EREKON_GET_ASSIGNED_RECON_MONITORING){list.textContent="Layanan Monitoring belum tersedia.";return;}
+ list.textContent="Memuat daftar SKPD...";
+ window.EREKON_GET_ASSIGNED_RECON_MONITORING(periodeRekonsiliasiAktif(),function(result){window.operatorMonitoringRows=result&&Array.isArray(result.items)?result.items:[];renderOperatorMonitoring();},function(error){list.textContent=error&&error.message||"Monitoring gagal dimuat.";});
+};
 
 function vDash() {
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
