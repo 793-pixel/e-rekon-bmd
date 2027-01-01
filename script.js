@@ -153,6 +153,7 @@ function attachScopeGetters() {
   });
 }
 attachScopeGetters();
+db.identitasBAR = db.identitasBAR && typeof db.identitasBAR === 'object' && !Array.isArray(db.identitasBAR) ? db.identitasBAR : {};
 var view = 'dashboard';
 
 var AKUN = [
@@ -736,36 +737,82 @@ function periodeRekonsiliasiAktif() {
   var tahun = String(db.id.tgl || "").slice(0, 4);
   return String(db.id.per || "TAHUNAN") + (tahun ? " " + tahun : "");
 }
+function identitasBARKey(skpdId) { return String(skpdId || '') + '::' + periodeRekonsiliasiAktif(); }
+function dataMasterIdentitasBAR(role, skpd, pj) {
+  if (role === 'kepalaSkpd') return { nama:skpd.ka || skpd.kaNama || '', nip:skpd.kaNip || '', gol:skpd.kaGol || '', jabatan:getJabatanKepalaSkpd(skpd.nama) };
+  if (role === 'pengurusPengguna') return { nama:skpd.pb || skpd.pbNama || '', nip:skpd.pbNip || '', gol:skpd.pbGol || '', jabatan:'Pengurus Barang Pengguna' };
+  if (role === 'pengurusPengelola') return { nama:pj.kbNama || '', nip:pj.kbNip || '', gol:pj.kbGol || '', jabatan:'Kepala Bidang Pengelolaan Barang Milik Daerah' };
+  return { nama:pj.kaNama || '', nip:pj.kaNip || '', gol:pj.kaGol || '', jabatan:'Kepala BKAD' };
+}
+function identitasBARAktif(skpd, pj, buat) {
+  var key = identitasBARKey(skpd.id || db.id.skpd);
+  if (!db.identitasBAR[key] || typeof db.identitasBAR[key] !== 'object' || Array.isArray(db.identitasBAR[key])) {
+    if (buat === false) return {};
+    db.identitasBAR[key] = {};
+  }
+  return db.identitasBAR[key];
+}
+function nilaiIdentitasBAR(role, skpd, pj) {
+  var master = dataMasterIdentitasBAR(role, skpd, pj), saved = identitasBARAktif(skpd, pj, false)[role] || {};
+  var khusus = saved.sumber === 'khusus';
+  return { sumber:khusus ? 'khusus' : 'master', nama:khusus ? (saved.nama ?? master.nama) : master.nama,
+    nip:khusus ? (saved.nip ?? master.nip) : master.nip, gol:khusus ? (saved.gol ?? master.gol) : master.gol,
+    jabatan:khusus ? (saved.jabatan ?? master.jabatan) : master.jabatan };
+}
+window.ubahSumberIdentitasBAR = function(role, sumber) {
+  var skpd = (db.skpd || []).find(function(x) { return String(x.id) === String(db.id.skpd); }) || db.skpd[0] || {}, pj = db.pj || {};
+  if (['kepalaSkpd','pengurusPengguna','pengurusPengelola','kepalaBkad'].indexOf(role) < 0) return;
+  var map = identitasBARAktif(skpd, pj, true), master = dataMasterIdentitasBAR(role, skpd, pj);
+  var saved = map[role] && typeof map[role] === 'object' ? map[role] : {};
+  if (sumber === 'khusus') map[role] = { sumber:'khusus',
+    nama:Object.prototype.hasOwnProperty.call(saved,'nama')?saved.nama:master.nama,
+    nip:Object.prototype.hasOwnProperty.call(saved,'nip')?saved.nip:master.nip,
+    gol:Object.prototype.hasOwnProperty.call(saved,'gol')?saved.gol:master.gol,
+    jabatan:Object.prototype.hasOwnProperty.call(saved,'jabatan')?saved.jabatan:master.jabatan
+  };
+  else map[role] = Object.assign({}, saved, { sumber:'master' });
+  sv(); render();
+};
+window.ubahFieldIdentitasBAR = function(role, field, value) {
+  var skpd = (db.skpd || []).find(function(x) { return String(x.id) === String(db.id.skpd); }) || db.skpd[0] || {}, pj = db.pj || {};
+  if (['kepalaSkpd','pengurusPengguna','pengurusPengelola','kepalaBkad'].indexOf(role) < 0 ||
+      ['nama','nip','gol','jabatan'].indexOf(field) < 0) return;
+  var map = identitasBARAktif(skpd, pj, true);
+  if (!map[role] || map[role].sumber !== 'khusus') return;
+  map[role][field] = String(value || ''); sv();
+};
+function editorIdentitasBAR(role, title, skpd, pj) {
+  var value = nilaiIdentitasBAR(role, skpd, pj);
+  var fields = [{key:'nama',label:'Nama'},{key:'nip',label:'NIP'},{key:'gol',label:'Pangkat/Golongan'},{key:'jabatan',label:'Jabatan'}];
+  var html = '<section><h4>'+title+'</h4><div class="fg"><label>Sumber Identitas</label><select onchange="ubahSumberIdentitasBAR(&quot;'+role+'&quot;,this.value)">'+
+    '<option value="master"'+(value.sumber==='master'?' selected':'')+'>Gunakan data Master</option>'+
+    '<option value="khusus"'+(value.sumber==='khusus'?' selected':'')+'>Gunakan identitas lain untuk BAR ini</option></select></div>';
+  fields.forEach(function(field) {
+    html += '<div class="fg"><label>'+field.label+'</label><input '+(value.sumber==='master'?'readonly ':'')+
+      'value="'+escapeHtmlApp(value[field.key]||'')+'" '+
+      (value.sumber==='khusus'?'onchange="ubahFieldIdentitasBAR(&quot;'+role+'&quot;,&quot;'+field.key+'&quot;,this.value)"':'')+'></div>';
+  });
+  return html+'</section>';
+}
+function identitasBARUntukCetak(skpd, pj) {
+  var result = {};
+  ['kepalaSkpd','pengurusPengguna','pengurusPengelola','kepalaBkad'].forEach(function(role) { result[role] = nilaiIdentitasBAR(role,skpd,pj); });
+  return result;
+}
 function vIdentitas() {
   var skpd=(db.skpd||[]).find(function(x){return String(x.id)===String(db.id.skpd);})||db.skpd[0]||{};
-  var admin=!!window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin";
-  var pj=db.pj||{};
+  var admin=!!window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin", pj=db.pj||{};
   return '<div class="card"><div class="ch"><h2>Identitas Berita Acara Rekonsiliasi</h2><span class="bdg">Data utama BAR</span></div>'+
     '<div class="fg"><label>SKPD Aktif</label><input readonly value="'+escapeHtmlApp(skpd.nama||"Belum dipilih")+'"></div>'+
-    '<div class="g2"><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div></div>'+
+    '<div class="g2"><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();render();"></div></div>'+
     '<div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==="SEMESTER I"?"selected":"")+'>SEMESTER I</option><option '+(db.id.per==="SEMESTER II"?"selected":"")+'>SEMESTER II</option><option '+(db.id.per==="TAHUNAN"?"selected":"")+'>TAHUNAN</option></select></div>'+
-    '<div id="operatorReconNotice" style="display:none;margin:14px 0"></div><div class="divider"></div><h3>Identitas Para Pihak</h3><div class="g2">'+
-      '<section><h4>PIHAK I — Kepala SKPD / Pengguna Barang</h4>'+
-        '<div class="fg"><label>Nama Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.ka||skpd.kaNama||"")+'"></div>'+
-        '<div class="fg"><label>NIP Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaNip||"")+'"></div>'+
-        '<div class="fg"><label>Pangkat/Golongan Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaGol||"-")+'"></div>'+
-        '<div class="fg"><label>Jabatan Kepala SKPD</label><input readonly value="'+escapeHtmlApp(getJabatanKepalaSkpd(skpd.nama))+'"></div>'+
-        '<div class="divider"></div><h4>Pengurus Barang Pengguna</h4>'+
-        '<div class="fg"><label>Nama</label><input readonly value="'+escapeHtmlApp(skpd.pb||skpd.pbNama||"")+'"></div>'+
-        '<div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(skpd.pbNip||"")+'"></div>'+
-        '<div class="fg"><label>Jabatan</label><input readonly value="Pengurus Barang Pengguna"></div>'+
-      '</section>'+
-      '<section><h4>PIHAK II — Pengurus Barang Pengelola</h4>'+
-        '<div class="fg"><label>Nama</label><input readonly value="'+escapeHtmlApp(pj.kbNama||"")+'"></div>'+
-        '<div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(pj.kbNip||"")+'"></div>'+
-        '<div class="fg"><label>Pangkat/Golongan</label><input readonly value="'+escapeHtmlApp(pj.kbGol||"-")+'"></div>'+
-        '<div class="fg"><label>Jabatan</label><input readonly value="Kepala Bidang Pengelolaan Barang Milik Daerah"></div>'+
-        '<div class="divider"></div><h4>Pejabat Penatausahaan Barang — Kepala BKAD</h4>'+
-        '<div class="fg"><label>Nama Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaNama||"")+'"></div>'+
-        '<div class="fg"><label>NIP Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaNip||"")+'"></div>'+
-        '<div class="fg"><label>Pangkat/Golongan Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaGol||"-")+'"></div>'+
-      '</section></div>'+
-    (admin?'<button class="btn" onclick="go(\'master_pejabat\')">Kelola Master Pejabat</button>':'<div style="margin-top:16px;padding:14px;background:#f1f6fc;border-radius:10px"><b>Pengajuan Verifikasi</b><p style="font-size:12px;color:#64748b">Pastikan data rekonsiliasi dan sembilan lampiran Paket BAR sudah diperiksa.</p><button class="btn btn-p" onclick="ajukanVerifikasi()">Ajukan Verifikasi</button></div>')+'</div>';
+    '<div id="operatorReconNotice" style="display:none;margin:14px 0"></div><div class="divider"></div><h3>Identitas Para Pihak</h3>'+
+    '<p style="font-size:12px;color:#64748b">Setiap identitas dapat menggunakan data Master atau disesuaikan khusus untuk BAR pada SKPD dan periode aktif. Perubahan khusus tidak mengubah data Master.</p>'+
+    '<div class="g2">'+editorIdentitasBAR('kepalaSkpd','PIHAK I — Kepala SKPD / Pengguna Barang',skpd,pj)+
+    editorIdentitasBAR('pengurusPengguna','Pengurus Barang Pengguna',skpd,pj)+
+    editorIdentitasBAR('pengurusPengelola','PIHAK II — Pengurus Barang Pengelola',skpd,pj)+
+    editorIdentitasBAR('kepalaBkad','Pejabat Penatausahaan Barang — Kepala BKAD',skpd,pj)+'</div>'+
+    (admin?'<button class="btn" onclick="go(&quot;master_pejabat&quot;)">Kelola Master Pejabat</button>':'<div style="margin-top:16px;padding:14px;background:#f1f6fc;border-radius:10px"><b>Pengajuan Verifikasi</b><p style="font-size:12px;color:#64748b">Pastikan data rekonsiliasi dan sembilan lampiran Paket BAR sudah diperiksa.</p><button class="btn btn-p" onclick="ajukanVerifikasi()">Ajukan Verifikasi</button></div>')+'</div>';
 }
 window.ajukanVerifikasi=function(){
   if(!window.EREKON_CURRENT_USER||window.EREKON_CURRENT_USER.role!=="operator")return alert("Pengajuan hanya dapat dilakukan operator.");
@@ -2752,13 +2799,13 @@ function buildHalamanBA(s, p, ttd) {
       '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+escapeHtmlApp(s.ka)+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(s.kaNip)+'</td></tr>' +
       '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(s.kaGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>'+escapeHtmlApp(getJabatanKepalaSkpd(s.nama))+'</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>'+escapeHtmlApp(s.jabatanBAR || getJabatanKepalaSkpd(s.nama))+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengguna Barang, selanjutnya sebagai PIHAK PERTAMA.</td></tr>' +
       '<tr><td colspan="4" style="height:10px;"></td></tr>' +
       '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(p.kbNip)+'</td></tr>' +
       '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(p.kbGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala Bidang Pengelolaan Barang Milik Daerah</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>'+escapeHtmlApp(p.kbJabatan || 'Kepala Bidang Pengelolaan Barang Milik Daerah')+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengurus Barang Pengelola, selanjutnya sebagai PIHAK KEDUA.</td></tr>' +
     '</table>' +
     '<p class="ba-p">PIHAK PERTAMA dan PIHAK KEDUA telah melaksanakan rekonsiliasi data BMD dengan membandingkan data laporan BMD dengan laporan Neraca per <b>'+tglNeraca+'</b> Dengan hasil sebagaimana dalam Lampiran</p>' +
@@ -3259,8 +3306,11 @@ window.cetakSemua = function(mode) {
     }
     var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0];
     var p = db.pj || {};
-    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(p.kbNama || '')+'</b><br>NIP. '+escapeHtmlApp(p.kbNip || '')+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(s.ka || '')+'</b><br>NIP. '+escapeHtmlApp(s.kaNip || '')+'</td></tr></table></div>';
-    var h = buildHalamanBA(s, p, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
+    var identitas = identitasBARUntukCetak(s, p), kepala = identitas.kepalaSkpd, pengelola = identitas.pengurusPengelola;
+    var sBAR = Object.assign({}, s, { ka:kepala.nama, kaNip:kepala.nip, kaGol:kepala.gol, jabatanBAR:kepala.jabatan });
+    var pBAR = Object.assign({}, p, { kbNama:pengelola.nama, kbNip:pengelola.nip, kbGol:pengelola.gol, kbJabatan:pengelola.jabatan });
+    var ttd = '<div class="ttd-wrap"><table class="ttd"><tr><td>PIHAK KEDUA<div class="ttd-space"></div><b>'+escapeHtmlApp(pBAR.kbNama || '')+'</b><br>NIP. '+escapeHtmlApp(pBAR.kbNip || '')+'</td><td>PIHAK PERTAMA<div class="ttd-space"></div><b>'+escapeHtmlApp(sBAR.ka || '')+'</b><br>NIP. '+escapeHtmlApp(sBAR.kaNip || '')+'</td></tr></table></div>';
+    var h = buildHalamanBA(sBAR, pBAR, ttd) + buildLampRekap('1', 'Saldo Awal', false, ttd) + buildLampRekap('2', 'Saldo Akhir', true, ttd);
     [
       { no:3, k:'kib_a', nm:'Tanah', lra:'LRA Belanja Modal Tanah' },
       { no:4, k:'kib_b', nm:'Peralatan dan Mesin', lra:'LRA Belanja Peralatan dan Mesin' },
