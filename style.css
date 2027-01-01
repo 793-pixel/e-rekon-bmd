@@ -432,6 +432,14 @@ button,.btn,.nav{touch-action:manipulation}
     font-size:9px;
   }
 
+  .saldo-rekon-card .saldo-table th:nth-child(1),
+  .saldo-rekon-card .saldo-table td:nth-child(1),
+  .saldo-rekon-card .saldo-table th:nth-child(2),
+  .saldo-rekon-card .saldo-table td:nth-child(2) {
+    box-sizing:border-box;
+    background-clip:padding-box;
+  }
+
   .saldo-rekon-card .saldo-table th:nth-child(2),
   .saldo-rekon-card .saldo-table td:nth-child(2) {
     width:116px;
@@ -511,6 +519,14 @@ button,.btn,.nav{touch-action:manipulation}
     width:44px;
     min-width:44px;
     max-width:44px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(1),
+  .saldo-rekon-card .saldo-table td:nth-child(1),
+  .saldo-rekon-card .saldo-table th:nth-child(2),
+  .saldo-rekon-card .saldo-table td:nth-child(2) {
+    box-sizing:border-box;
+    background-clip:padding-box;
   }
 
   .saldo-rekon-card .saldo-table th:nth-child(2),
