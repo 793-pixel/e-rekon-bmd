@@ -1598,6 +1598,7 @@ function vSkpd() {
       '<td><input value="' + esc(s.nama) + '" onchange="ubahNamaSkpd(' + i + ',this.value)"></td>' +
       '<td><input value="' + esc(s.ka) + '" onchange="db.skpd[' + i + '].ka=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.kaNip) + '" onchange="db.skpd[' + i + '].kaNip=this.value;sv();"></td>' +
+      '<td><input placeholder="Pangkat/Gol" value="' + esc(s.kaGol||'') + '" onchange="db.skpd[' + i + '].kaGol=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.pb) + '" onchange="db.skpd[' + i + '].pb=this.value;sv();"></td>' +
       '<td><input value="' + esc(s.pbNip) + '" onchange="db.skpd[' + i + '].pbNip=this.value;sv();"></td>' +
       '</tr>';
@@ -1619,6 +1620,7 @@ function vSkpd() {
       '<th>Nama SKPD</th>' +
       '<th>Kepala SKPD</th>' +
       '<th>NIP Kepala</th>' +
+      '<th>Pangkat/Gol Kepala</th>' +
       '<th>Pengurus Barang</th>' +
       '<th>NIP Pengurus</th>' +
     '</tr></thead><tbody>' + trs + '</tbody></table></div>' +
@@ -2677,7 +2679,8 @@ function vPejabat() {
     '<div class="fg"><label>Instansi</label><input value="'+escapeHtmlApp(p.inst)+'" onchange="db.pj.inst=this.value;sv();"></div>' +
     '<div class="fg"><label>Alamat Kop Surat</label><input value="'+escapeHtmlApp(p.alm)+'" onchange="db.pj.alm=this.value;sv();"></div>' +
     '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+escapeHtmlApp(p.kbNama)+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kabid Aset</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>NIP Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
+    '<div class="fg"><label>Pangkat/Gol Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbGol||'')+'" onchange="db.pj.kbGol=this.value;sv();" placeholder="Contoh: Penata Tk. I / III/d"></div>' +
     '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+escapeHtmlApp(p.kaNama)+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
     '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNip)+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
   '</div></div>';
