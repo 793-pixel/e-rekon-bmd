@@ -1,638 +1,611 @@
-﻿4,"Jalan, Irigasi dan Jaringan",,,,
-4 . 13,,Jalan dan Jembatan,,,
-4 . 13 . 1,,,Jalan,,
-4 . 13 . 1 . 1,,,,Jalan Negara/Nasional Kelas I,
-4 . 13 . 1 . 1 . 1,,,,,Jalan Negara/Nasional Kelas I
-4 . 13 . 1 . 1 . 2,,,,,Jalan Negara/Nasional Kelas II
-4 . 13 . 1 . 1 . 3,,,,,Jalan Negara/Nasional Kelas III
-4 . 13 . 1 . 1 . 4,,,,,Jalan Negara/Nasional Kelas IV
-4 . 13 . 1 . 1 . 5,,,,,Jalan Negara/Nasional Kelas V
-4 . 13 . 1 . 1 . 6,,,,,Jalan Negara/Nasional Arteri
-4 . 13 . 1 . 1 . 7,,,,,Jalan Negara/Nasional Kolektor
-4 . 13 . 1 . 1 . 8,,,,,Jalan Negara/Nasional Strategis Nasional
-4 . 13 . 1 . 1 . 9,,,,,Jalan Nasional Kelas I Lain-lain
-4 . 13 . 1 . 2,,,,Jalan Propinsi,
-4 . 13 . 1 . 2 . 1,,,,,Jalan Propinsi Kelas I
-4 . 13 . 1 . 2 . 2,,,,,Jalan Propinsi Kelas II
-4 . 13 . 1 . 2 . 3,,,,,Jalan Propinsi Kelas III
-4 . 13 . 1 . 2 . 4,,,,,Jalan Propinsi Kelas IV
-4 . 13 . 1 . 2 . 5,,,,,Jalan Propinsi Kelas V
-4 . 13 . 1 . 2 . 6,,,,,Jalan Propinsi Arteri
-4 . 13 . 1 . 2 . 7,,,,,Jalan Propinsi Kolektor
-4 . 13 . 1 . 2 . 8,,,,,Jalan Propinsi Lokal
-4 . 13 . 1 . 2 . 9,,,,,Jalan Propinsi Strategis Propinsi
-4 . 13 . 1 . 2 . 10,,,,,Jalan Propinsi Lain-lain
-4 . 13 . 1 . 3,,,,Jalan Daerah Kabupaten/Kota,
-4 . 13 . 1 . 3 . 1,,,,,Jalan Kabupaten Kelas III
-4 . 13 . 1 . 3 . 2,,,,,Jalan Kabupaten Kelas IV
-4 . 13 . 1 . 3 . 3,,,,,Jalan Kabupaten Kelas V
-4 . 13 . 1 . 3 . 4,,,,,Jalan Kabupaten Arteri
-4 . 13 . 1 . 3 . 5,,,,,Jalan Kabupaten Kolektor
-4 . 13 . 1 . 3 . 6,,,,,Jalan Kabupaten Lokal
-4 . 13 . 1 . 3 . 7,,,,,Jalan Kabupaten Strategis Kabupaten
-4 . 13 . 1 . 3 . 8,,,,,Jalan Kabupaten Lain-lain
-4 . 13 . 1 . 4,,,,Jalan Desa,
-4 . 13 . 1 . 4 . 1,,,,,Jalan Desa
-4 . 13 . 1 . 4 . 2,,,,,Jalan Desa Lain-lain
-4 . 13 . 1 . 5,,,,Jalan Khusus,
-4 . 13 . 1 . 5 . 1,,,,,Jalan Khusus
-4 . 13 . 1 . 5 . 2,,,,,Jalan Air
-4 . 13 . 1 . 5 . 3,,,,,Jalan Khusus Inspeksi
-4 . 13 . 1 . 5 . 4,,,,,Jalan Khusus Komplek
-4 . 13 . 1 . 5 . 5,,,,,Jalan Khusus Proyek
-4 . 13 . 1 . 5 . 6,,,,,Jalan Khusus Quarry
-4 . 13 . 1 . 5 . 7,,,,,Jalan Khusus Lori
-4 . 13 . 1 . 5 . 8,,,,,Jalan Khusus Perorangan
-4 . 13 . 1 . 5 . 9,,,,,Jalan Khusus Under Pass
-4 . 13 . 1 . 5 . 10,,,,,Jalan Khusus Lain-lain
-4 . 13 . 1 . 5 . 11,,,,,
-4 . 13 . 1 . 6,,,,Jalan Tol,
-4 . 13 . 1 . 6 . 1,,,,,Jalan Tol Arteri
-4 . 13 . 1 . 6 . 2,,,,,Jalan Tol Lain-lain
-4 . 13 . 1 . 7,,,,Jalan Kereta,
-4 . 13 . 1 . 7 . 1,,,,,Jalan Kereta Api Bantalan Besi
-4 . 13 . 1 . 7 . 2,,,,,Jalan Kereta Api Bantalan Beton
-4 . 13 . 1 . 7 . 3,,,,,Jalan Kereta Api Bantalan Kayu
-4 . 13 . 1 . 7 . 4,,,,,Jalan Kereta Lain-lain
-4 . 13 . 1 . 8,,,,Landasan Pacu Pesawat Terbang,
-4 . 13 . 1 . 8 . 1,,,,,Landasan Pacu Pesawat Terbang Permukaan Beton
-4 . 13 . 1 . 8 . 2,,,,,Landasan Pacu Pesawat Terbang Permukaan Aspal
-4 . 13 . 1 . 8 . 3,,,,,Landasan Pacu Pesawat Terbang Permukaan B. Karang
-4 . 13 . 1 . 8 . 4,,,,,Landasan Pacu Pesawat Terbang Permukaan Rumput
-4 . 13 . 1 . 8 . 5,,,,,Landasan Pasu Pswt Terbang Lain-lain
-4 . 13 . 2,,,Jembatan,,
-4 . 13 . 2 . 1,,,,Jembatan Negara/Nasional,
-4 . 13 . 2 . 1 . 1,,,,,Jembatan Beton National
-4 . 13 . 2 . 1 . 2,,,,,Jembatan Kayu National
-4 . 13 . 2 . 1 . 3,,,,,Jembatan Kayu National
-4 . 13 . 2 . 1 . 4,,,,,Jembatan Baliy National
-4 . 13 . 2 . 1 . 5,,,,,Pas Batu Negara/national
-4 . 13 . 2 . 1 . 6,,,,,Jembatan pada Jalan Nasional
-4 . 13 . 2 . 1 . 7,,,,,Jembatan pada Jalan Nasional Kolektor
-4 . 13 . 2 . 1 . 8,,,,,Jembatan pada Jalan Nasional Strategis
-4 . 13 . 2 . 1 . 9,,,,,Jalan Negara/Nasional Lain-lain
-4 . 13 . 2 . 2,,,,Jembatan Propinsi,
-4 . 13 . 2 . 2 . 1,,,,,Jembatan Beton Propinsi
-4 . 13 . 2 . 2 . 2,,,,,Jembatan Baja Propinsi
-4 . 13 . 2 . 2 . 3,,,,,Jembatan Kayu Propinsi
-4 . 13 . 2 . 2 . 4,,,,,Jembatan Baily Propinsi
-4 . 13 . 2 . 2 . 5,,,,,Pas Batu  Propinsi
-4 . 13 . 2 . 2 . 6,,,,,Jembatan pada Jalan Propinsi Arteri
-4 . 13 . 2 . 2 . 7,,,,,Jembatan pada Jalan Propinsi Kolektor
-4 . 13 . 2 . 2 . 8,,,,,Jembatan pada jalan propinsi lokal
-4 . 13 . 2 . 2 . 9,,,,,Jembatan pada jalan propinsi strategis
-4 . 13 . 2 . 2 . 10,,,,,Jembatan Propinsi lain-lain
-4 . 13 . 2 . 3,,,,Jembatan Kabupaten/Kota,
-4 . 13 . 2 . 3 . 1,,,,,Jembatan Beton Kabupaten/Kota
-4 . 13 . 2 . 3 . 2,,,,,Jembatan Baja Kabupaten/Kota
-4 . 13 . 2 . 3 . 3,,,,,Jembatan Kayu Kabupaten/kota
-4 . 13 . 2 . 3 . 4,,,,,Jembatan Baily Kabupaten/Kota
-4 . 13 . 2 . 3 . 5,,,,,Pas Batu   Kabupaten/Kota
-4 . 13 . 2 . 3 . 6,,,,,Jembatan pada Jalan Kabupaten/Kota Arteri
-4 . 13 . 2 . 3 . 7,,,,,Jembatan pada Jalan Kabupaten/Kota Kolektor
-4 . 13 . 2 . 3 . 8,,,,,Jembatan pada Jalan Kabupaten/Kota Lokal
-4 . 13 . 2 . 3 . 9,,,,,Jembatan pada Jalan Kabupaten/Kota Strategis
-4 . 13 . 2 . 3 . 10,,,,,Jembatan Kabupaten/kota Lain-lain
-4 . 13 . 2 . 4,,,,Jembatan Desa,
-4 . 13 . 2 . 4 . 1,,,,,Jembatan Beton Desa
-4 . 13 . 2 . 4 . 2,,,,,Jembatan Baja Desa
-4 . 13 . 2 . 4 . 3,,,,,Jembatan kayu desa
-4 . 13 . 2 . 4 . 4,,,,,Jembatan Baily  Desa
-4 . 13 . 2 . 4 . 5,,,,,Pas Batu Desa
-4 . 13 . 2 . 4 . 6,,,,,Jembatan pada Poros Desa
-4 . 13 . 2 . 4 . 7,,,,,Jembatan Desa Lain-lain
-4 . 13 . 2 . 5,,,,Jembatan Khusus,
-4 . 13 . 2 . 5 . 1,,,,,Jembatan Beton Khusus
-4 . 13 . 2 . 5 . 2,,,,,Jembatan Baja Khusus
-4 . 13 . 2 . 5 . 3,,,,,Jembatan kayu Khusus
-4 . 13 . 2 . 5 . 4,,,,,Jembatan Baily Khusus
-4 . 13 . 2 . 5 . 5,,,,,Pas Batu Khusus
-4 . 13 . 2 . 5 . 6,,,,,Jembatan pada jalan khusus Inspeksi
-4 . 13 . 2 . 5 . 7,,,,,Jembatan pada jalan khusus Proye
-4 . 13 . 2 . 5 . 8,,,,,Jembatan pada jalan khusus quarty
-4 . 13 . 2 . 5 . 9,,,,,Jembatan pada jalan khusus lori
-4 . 13 . 2 . 5 . 10,,,,,Jembatan pada jalan khusus badan hukum
-4 . 13 . 2 . 5 . 11,,,,,Jembatan pada jalan khusus perorangan
-4 . 13 . 2 . 5 . 12,,,,,Jembatan pada jalan Fly Over
-4 . 13 . 2 . 5 . 13,,,,,Jembatan Khusus Lain-lain
-4 . 13 . 2 . 6,,,,Jembatan Pada Jalan Tol,
-4 . 13 . 2 . 6 . 1,,,,,Jembatan Pada Jalan Arteri
-4 . 13 . 2 . 6 . 2,,,,,Jembatan Jalan Tol Lain-lain
-4 . 13 . 2 . 7,,,,Jembatan Pada Jalan Kereta Api,
-4 . 13 . 2 . 7 . 1,,,,,Jembatan Pada Jalan Kereta Api Bantalan Besi
-4 . 13 . 2 . 7 . 2,,,,,Jembatan Pada Jalan Kereta Api Bantalan Beton
-4 . 13 . 2 . 7 . 3,,,,,Jembatan Pada Jalan Kereta Api
-4 . 13 . 2 . 7 . 4,,,,,Jembatan pada Jln Kereta Api Lain-lain
-4 . 13 . 2 . 8,,,,Jembatan Pada Landasan Pacu Pesawat Terbang,
-4 . 13 . 2 . 8 . 1,,,,,Jembatan Pada Landasan Pacu Pesawat Terbang Permuk
-4 . 13 . 2 . 8 . 2,,,,,Jembatan Pada Landasan Pacu Pesawat Terbang Permuk
-4 . 13 . 2 . 8 . 3,,,,,Jembatan pada Jalan Kereta Api
-4 . 13 . 2 . 8 . 4,,,,,Jembatan pd Landasan Pacu pesawat Lain-lain
-4 . 13 . 2 . 9,,,,Jembatan Penyeberangan,
-4 . 13 . 2 . 9 . 1,,,,,Jembatan Penyeberangan Orang
-4 . 13 . 2 . 9 . 2,,,,,Jembatan Penyeberangan Kendaraan
-4 . 13 . 2 . 9 . 3,,,,,Jembatan Penyebrangan Lain-lain
-4 . 14,,Bangunan Air/Irigasi,,,
-4 . 14 . 1,,,Bangunan Air Irigasi,,
-4 . 14 . 1 . 1,,,,Bangunan Waduk,
-4 . 14 . 1 . 1 . 1,,,,,Waduk Bendungan tanggul Menara Pengambilan pelimpa
-4 . 14 . 1 . 1 . 2,,,,,Waduk Bendungan tanggul Menara Pengambilan
-4 . 14 . 1 . 1 . 3,,,,,Waduk dengan Bend Menara Pengambilan
-4 . 14 . 1 . 1 . 4,,,,,Waduk dengan Tgl dan Pintu Air Menara Pengambilan
-4 . 14 . 1 . 1 . 5,,,,,Waduk dengan tgl Ointu Pengukur/Waduk Lapangan
-4 . 14 . 1 . 1 . 6,,,,,Bangunan Waduk Lain-lain
-4 . 14 . 1 . 2,,,,Bangunan Pengembilan Irigasi,
-4 . 14 . 1 . 2 . 1,,,,,Bendung
-4 . 14 . 1 . 2 . 2,,,,,Bendung dengan Pintu Bilas
-4 . 14 . 1 . 2 . 3,,,,,Bendung dengan Pompa
-4 . 14 . 1 . 2 . 4,,,,,Bendungan Pengambilan Bebas
-4 . 14 . 1 . 2 . 5,,,,,Bendungan Pengambilan Bebas dengan Pompa
-4 . 14 . 1 . 2 . 6,,,,,Sumur dengan Pompa
-4 . 14 . 1 . 2 . 7,,,,,Bangunan Pengambilan Irigasi Lain-lain
-4 . 14 . 1 . 3,,,,Bangunan Pembawa Irigasi,
-4 . 14 . 1 . 3 . 1,,,,,Saluran Muka
-4 . 14 . 1 . 3 . 2,,,,,Saluran Induk
-4 . 14 . 1 . 3 . 3,,,,,Saluran Sekunder
-4 . 14 . 1 . 3 . 4,,,,,Saluran Tertier
-4 . 14 . 1 . 3 . 5,,,,,Saluran Kawar Ter
-4 . 14 . 1 . 3 . 6,,,,,Saluran Pasang Tertutup/terowngan
-4 . 14 . 1 . 3 . 7,,,,,Saluran Sublesi
-4 . 14 . 1 . 3 . 8,,,,,Bangunan Pembawa Irigasi Lain-lain
-4 . 14 . 1 . 4,,,,Bangunan Pembuang Irigasi,
-4 . 14 . 1 . 4 . 1,,,,,Saluran Induk Pembuang
-4 . 14 . 1 . 4 . 2,,,,,Saluran Sekunder Pembuang
-4 . 14 . 1 . 4 . 3,,,,,Saluran Tertier Pembuang
-4 . 14 . 1 . 4 . 4,,,,,Bangunan Pembuang Irigasi Lain-lain
-4 . 14 . 1 . 5,,,,Bangunan Pengaman Irigasi,
-4 . 14 . 1 . 5 . 1,,,,,Tanggul Banjir
-4 . 14 . 1 . 5 . 2,,,,,Bangunan Pintu Air/Klep
-4 . 14 . 1 . 5 . 3,,,,,Bangunan Pengaman Irigasi Lain-lain
-4 . 14 . 1 . 6,,,,Bangunan Pelengkap Irigasi,
-4 . 14 . 1 . 6 . 1,,,,,Bangunan Bagi
-4 . 14 . 1 . 6 . 2,,,,,Bangunan Bagi dan Sadap
-4 . 14 . 1 . 6 . 3,,,,,Bangunan Sadap
-4 . 14 . 1 . 6 . 4,,,,,Bangunan Got Miring
-4 . 14 . 1 . 6 . 5,,,,,Bangunan -bangunan Terjun
-4 . 14 . 1 . 6 . 6,,,,,Bangunan Talang
-4 . 14 . 1 . 6 . 7,,,,,Bangunan Sipon
-4 . 14 . 1 . 6 . 8,,,,,Bangunan Gorong-gorong
-4 . 14 . 1 . 6 . 9,,,,,Bangunan Pelipah Samping
-4 . 14 . 1 . 6 . 10,,,,,Bangunan Qutiet
-4 . 14 . 1 . 6 . 11,,,,,Bangunan Penahan Banjir
-4 . 14 . 1 . 6 . 12,,,,,Bangunan Pengeluaran/Pintu
-4 . 14 . 1 . 6 . 13,,,,,Bangunan Box Tersiar
-4 . 14 . 1 . 6 . 14,,,,,Bangunan Pengukur
-4 . 14 . 1 . 6 . 15,,,,,Bangunan Mandi Hewan
-4 . 14 . 1 . 6 . 16,,,,,Bangunan Pertemuan Saluran
-4 . 14 . 1 . 6 . 17,,,,,Bangunan Perlengkapan Dalam Petak Tersiar
-4 . 14 . 1 . 6 . 18,,,,,Bangunan Jembatan
-4 . 14 . 1 . 6 . 19,,,,,Bangunan Pelengkap Irigasi Lain-lain
-4 . 14 . 2,,,Bangunan Air Pasang Surut,,
-4 . 14 . 2 . 1,,,,Bangunan Waduk,
-4 . 14 . 2 . 1 . 1,,,,,Bangunan Waduk Pasang Surut
-4 . 14 . 2 . 1 . 2,,,,,Bangunan Waduk Lain-lain
-4 . 14 . 2 . 2,,,,Bangunan Pengambilan Pasang Surut,
-4 . 14 . 2 . 2 . 1,,,,,Bendungan dengan Pompa
-4 . 14 . 2 . 2 . 2,,,,,Bebas dengan Pompa
-4 . 14 . 2 . 2 . 3,,,,,Bangunan Pengambilan Pasang Surat  Lain-lain
-4 . 14 . 2 . 3,,,,Bangunan Pembawa Pasang Surut,
-4 . 14 . 2 . 3 . 1,,,,,Saluran Muka
-4 . 14 . 2 . 3 . 2,,,,,Saluran Induk
-4 . 14 . 2 . 3 . 3,,,,,Saluran Sekunder
-4 . 14 . 2 . 3 . 4,,,,,Saluran Tertier
-4 . 14 . 2 . 3 . 5,,,,,Saluran Penyimpanan Air
-4 . 14 . 2 . 3 . 6,,,,,Bangunan Pembawa Pasang Surut Lain-lain
-4 . 14 . 2 . 4,,,,Bangunan Pembuang Pasang Surut,
-4 . 14 . 2 . 4 . 1,,,,,Saluran Induk (Primer) Pembuang
-4 . 14 . 2 . 4 . 2,,,,,Saluran Sekunder Pembuang
-4 . 14 . 2 . 4 . 3,,,,,Saluran Tertier Pembuang
-4 . 14 . 2 . 4 . 4,,,,,Saluran Pengumpul Air
-4 . 14 . 2 . 4 . 5,,,,,Terusan (Kanal)
-4 . 14 . 2 . 4 . 6,,,,,Bangunan Pembuang Pasang Surut Lain-lain
-4 . 14 . 2 . 5,,,,Bangunan Pengaman Pasang Surut,
-4 . 14 . 2 . 5 . 1,,,,,Pintu Air
-4 . 14 . 2 . 5 . 2,,,,,Pemasukan/Pembuang
-4 . 14 . 2 . 5 . 3,,,,,Kolam Pasang
-4 . 14 . 2 . 5 . 4,,,,,Bangunan Pengamanan Pasang Surut lain-lain
-4 . 14 . 2 . 6,,,,Bangunan Pelengkap Pasang Surut,
-4 . 14 . 2 . 6 . 1,,,,,Bangunan Jembatan
-4 . 14 . 2 . 6 . 2,,,,,Jembatan Penghalang
-4 . 14 . 2 . 6 . 3,,,,,Bangunan Penutup Pangkis Kotoran
-4 . 14 . 2 . 6 . 4,,,,,Bangunan Pengukur Air Muka
-4 . 14 . 2 . 6 . 5,,,,,Bangunan Pengukur  Curah Hujan
-4 . 14 . 2 . 6 . 6,,,,,Bangunan Pelengkap Pasang Surut Lain-lain
-4 . 14 . 2 . 7,,,,Bangunan Sawah Pasang Surut,
-4 . 14 . 2 . 7 . 1,,,,,Sawah Pasang Surut Teknis
-4 . 14 . 2 . 7 . 2,,,,,Sawah Pasang Surut Semi Teknis
-4 . 14 . 2 . 7 . 3,,,,,Sawah Pasang Surut Non Teknis
-4 . 14 . 2 . 7 . 5,,,,,Bangunan Sawah Pasang Surut Lain-lain
-4 . 14 . 3,,,Bangunan Air Rawa,,
-4 . 14 . 3 . 1,,,,Bangunan Air Pengembang Rawa dan Poder,
-4 . 14 . 3 . 1 . 1,,,,,Bangunan Waduk Pasang Rawa
-4 . 14 . 3 . 1 . 2,,,,,Bangunan Waduk
-4 . 14 . 3 . 1 . 3,,,,,Bangunan Air Pengembang Rawa Lain-lain
-4 . 14 . 3 . 2,,,,Bangunan Pengembalian Pasang Rawa,
-4 . 14 . 3 . 2 . 1,,,,,Bangunan Pengembalian
-4 . 14 . 3 . 2 . 2,,,,,Bangunan Pengembalian Pasang Rawa Lain-lain
-4 . 14 . 3 . 3,,,,Bangunan Pembawa Pasang Rawa,
-4 . 14 . 3 . 3 . 1,,,,,Saluran Muka
-4 . 14 . 3 . 3 . 2,,,,,Saluran Induk
-4 . 14 . 3 . 3 . 3,,,,,Saluran Sekunder
-4 . 14 . 3 . 3 . 4,,,,,Saluran Tertier
-4 . 14 . 3 . 3 . 5,,,,,Bangunan Pembawa Pasang Rawa Lain-lain
-4 . 14 . 3 . 4,,,,Bangunan Pembuang Pasang Rawa,
-4 . 14 . 3 . 4 . 1,,,,,Saluran Induk Pembuang
-4 . 14 . 3 . 4 . 2,,,,,Saluran Sekunder Pembuang
-4 . 14 . 3 . 4 . 3,,,,,Saluran Tertier Pembuang
-4 . 14 . 3 . 4 . 4,,,,,Bangunan Pembuang Pasang Rawa Lain-lain
-4 . 14 . 3 . 5,,,,Bangunan Pengamanan Pasang Surut,
-4 . 14 . 3 . 5 . 1,,,,,Tanggung Keliling
-4 . 14 . 3 . 5 . 2,,,,,Pintu Air/Klep
-4 . 14 . 3 . 5 . 3,,,,,Bangunan Pengamanan Pasang surut Lain-lain
-4 . 14 . 3 . 6,,,,Bangunan Pelengkap Pasang/Rawa,
-4 . 14 . 3 . 6 . 1,,,,,Bangunan Bagi dan Sadap
-4 . 14 . 3 . 6 . 2,,,,,Bangunan Sadap
-4 . 14 . 3 . 6 . 3,,,,,Bangunan Terjun
-4 . 14 . 3 . 6 . 4,,,,,Bangunan Syplon
-4 . 14 . 3 . 6 . 5,,,,,Gorong-gorong
-4 . 14 . 3 . 6 . 6,,,,,Bangunan Jembatan
-4 . 14 . 3 . 6 . 7,,,,,Bangunan Penghalang
-4 . 14 . 3 . 6 . 8,,,,,Bangunan Pengukur Muka Air
-4 . 14 . 3 . 6 . 9,,,,,Bangunan Pengukur Curah Hujan
-4 . 14 . 3 . 6 . 10,,,,,Bangunan Penutup Sungai
-4 . 14 . 3 . 6 . 11,,,,,Bangunan Statiun Pompa Pemasukan/Pembuang
-4 . 14 . 3 . 6 . 12,,,,,Bangunan Pelengkap Pasang/Rawa Lain-lain
-4 . 14 . 3 . 7,,,,Bangunan Sawah Pengembangan Rawa,
-4 . 14 . 3 . 7 . 1,,,,,Sawah rawa Teknis
-4 . 14 . 3 . 7 . 2,,,,,Sawah rawa Semi Teknis
-4 . 14 . 3 . 7 . 3,,,,,Sawah rawa Non Teknis
-4 . 14 . 3 . 7 . 4,,,,,Bangunan Sawah Pengembang Rawa Lain-lain
-4 . 14 . 4,,,Bangunan Pengaman Sungai dan Penanggulangan Bencana Alam,,
-4 . 14 . 4 . 1,,,,Bangunan Waduk Penanggulangan Sungai,
-4 . 14 . 4 . 1 . 1,,,,,Waduk dengan tanggul & Pintu Pembuang
-4 . 14 . 4 . 1 . 2,,,,,Waduk Jaringan Tanggul dan Pintu Pembuang
-4 . 14 . 4 . 1 . 3,,,,,Waduk Jaringan Tanggul dan Pintu Pembuang dgn Pomp
-4 . 14 . 4 . 1 . 4,,,,,Bangunan Waduk Penanggulanagn Sungai Lain-lain
-4 . 14 . 4 . 2,,,,Bangunan Pengambilan Pengamanan Sungai,
-4 . 14 . 4 . 2 . 1,,,,,Bangunan Pengambilan Pengamanan sungai
-4 . 14 . 4 . 2 . 2,,,,,Bangunan Pengambilan Pengaman lain-lain
-4 . 14 . 4 . 3,,,,Bangunan Pembuang Pengaman,
-4 . 14 . 4 . 3 . 1,,,,,Bangunan Pembawa Pengamanan Sungai
-4 . 14 . 4 . 3 . 2,,,,,Bangunan Pembuang Pengaman Lain-lain
-4 . 14 . 4 . 4,,,,Bangunan Pembuang Pengaman Sungai,
-4 . 14 . 4 . 4 . 1,,,,,Saluran Banjir
-4 . 14 . 4 . 4 . 2,,,,,Saluran Drainase
-4 . 14 . 4 . 4 . 3,,,,,Bangunan Pembuang Pengaman Sungai Lain-lain
-4 . 14 . 4 . 5,,,,Bangunan Pengaman Pengamanan Sungai,
-4 . 14 . 4 . 5 . 1,,,,,Tanggul Banjir
-4 . 14 . 4 . 5 . 2,,,,,Pintu Pengatur Banjir
-4 . 14 . 4 . 5 . 3,,,,,Klep Pengatur Banjr
-4 . 14 . 4 . 5 . 4,,,,,Coupur/Sodetan
-4 . 14 . 4 . 5 . 5,,,,,Kantong Pasir/Lahar/Lumpur
-4 . 14 . 4 . 5 . 6,,,,,Checkdam/Penahan Sedimen
-4 . 14 . 4 . 5 . 7,,,,,Krib Pengaman Talud/Pantai
-4 . 14 . 4 . 5 . 8,,,,,Bangunan Penguat Tebing
-4 . 14 . 4 . 5 . 9,,,,,Bangunan Pelimpah Banjir
-4 . 14 . 4 . 5 . 10,,,,,Dam Konsolidasi
-4 . 14 . 4 . 5 . 11,,,,,Peralatan Saringan Sampah (Pond Sarcen)
-4 . 14 . 4 . 5 . 12,,,,,Bangunan Pengaman Sungai Lain-lain
-4 . 14 . 4 . 6,,,,Bangunan Pelengkap Pengamanan Sungai,
-4 . 14 . 4 . 6 . 1,,,,,Bangunan Suphon
-4 . 14 . 4 . 6 . 2,,,,,Bangunan Serong-serong
-4 . 14 . 4 . 6 . 3,,,,,Bangunan Jembatan
-4 . 14 . 4 . 6 . 4,,,,,Bangunan Pengukur Muka Air
-4 . 14 . 4 . 6 . 5,,,,,Bangunan Pengukur Curah Hujan
-4 . 14 . 4 . 6 . 6,,,,,Bangunan Station Pos Penjagaan/Pengamat
-4 . 14 . 4 . 6 . 7,,,,,Bangunan Dermaga
-4 . 14 . 4 . 6 . 8,,,,,Bangunan Station Pompa Pembuang
-4 . 14 . 4 . 6 . 9,,,,,Bangunan Pelengkap Pengaman Sungai Lain-lain
-4 . 14 . 5,,,Bangunan Pengembangan Sumber Air dan Air Tanah,,
-4 . 14 . 5 . 1,,,,Bangunan Waduk Lapangan Pembuang,
-4 . 14 . 5 . 1 . 1,,,,,Bangunan Waduk Lapangan Pembuang
-4 . 14 . 5 . 1 . 2,,,,,Bangunan Waduk Lapangan Pembuang Lain-lain
-4 . 14 . 5 . 2,,,,Bangunan Pengambilan Pengembangan Sumber Air,
-4 . 14 . 5 . 2 . 1,,,,,Sumber dengan Pompa
-4 . 14 . 5 . 2 . 2,,,,,Sumur Artesis
-4 . 14 . 5 . 2 . 3,,,,,Bangunan Pengambilan Pengemb. Lain-lain
-4 . 14 . 5 . 3,,,,Bangunan Pembawa Pengembangan Sumber Air,
-4 . 14 . 5 . 3 . 1,,,,,Saluran Tertier
-4 . 14 . 5 . 3 . 2,,,,,Saluran Kwartier
-4 . 14 . 5 . 3 . 3,,,,,Bangunan Pembawa Pengembangan Lain-lain
-4 . 14 . 5 . 4,,,,Bangunan Pembuang Pengembangan Sumber Air,
-4 . 14 . 5 . 4 . 1,,,,,Bangunan Pembuang
-4 . 14 . 5 . 4 . 2,,,,,Bangunan Pembuang Pengembangan Lain-lain
-4 . 14 . 5 . 5,,,,Bangunan Pengaman Pengembangan Sumber Air,
-4 . 14 . 5 . 5 . 1,,,,,Bak Penampung/Kolam Ukur
-4 . 14 . 5 . 5 . 2,,,,,Klimatologi
-4 . 14 . 5 . 5 . 3,,,,,Hidrohiti
-4 . 14 . 5 . 5 . 4,,,,,Sumur Pengamatan
-4 . 14 . 5 . 5 . 5,,,,,Bangunan Pengaman Pengembangan Lain-lain
-4 . 14 . 5 . 6,,,,Bangunan Pelengkap Pengembangan Sumber Air,
-4 . 14 . 5 . 6 . 1,,,,,Bangunan Terpia
-4 . 14 . 5 . 6 . 2,,,,,Bangunan Talang
-4 . 14 . 5 . 6 . 3,,,,,Bangunan Syphon
-4 . 14 . 5 . 6 . 4,,,,,Bangunan Gorong-gorong
-4 . 14 . 5 . 6 . 5,,,,,Bangunan Bor Tersier
-4 . 14 . 5 . 6 . 6,,,,,Jembatan Penghalang/Jalan
-4 . 14 . 5 . 6 . 7,,,,,Bangunan Pelengkap Pengembangan Lain-lain
-4 . 14 . 6,,,Bangunan Air Bersih/Baku,,
-4 . 14 . 6 . 1,,,,Waduk Air Bersih/Air Baku,
-4 . 14 . 6 . 1 . 1,,,,,Waduk Penyimpanan Air Baku
-4 . 14 . 6 . 1 . 2,,,,,Waduk Penyimpanan Air Hujan
-4 . 14 . 6 . 1 . 3,,,,,Waduk Air Bersih/Air Baku Lain-lain
-4 . 14 . 6 . 2,,,,Bangunan Pengambilan Air Bersih/Baku,
-4 . 14 . 6 . 2 . 1,,,,,Bendung
-4 . 14 . 6 . 2 . 2,,,,,Bendung Dengan Pompa
-4 . 14 . 6 . 2 . 3,,,,,Bebas
-4 . 14 . 6 . 2 . 4,,,,,Bebas dengan Pompa
-4 . 14 . 6 . 2 . 5,,,,,Sumber dengan Penangkap
-4 . 14 . 6 . 2 . 6,,,,,Bangunan Pengambilan dari Waduk
-4 . 14 . 6 . 2 . 7,,,,,Bangunan Pengambilan dari Sungai
-4 . 14 . 6 . 2 . 8,,,,,Bangunan Pengambilan dari Danau
-4 . 14 . 6 . 2 . 9,,,,,Bangunan Pengambilan dari Rawa
-4 . 14 . 6 . 2 . 10,,,,,Bangunan Pengambilan dari Laut
-4 . 14 . 6 . 2 . 11,,,,,Bangunan Pengambilan dari Sumber Air
-4 . 14 . 6 . 2 . 12,,,,,Bangunan Pengambilan dari Sumur Artesis
-4 . 14 . 6 . 2 . 13,,,,,Bangunan Pengambilan Air Bersih Lain-lain
-4 . 14 . 6 . 3,,,,Bangunan Pembawa Air Bersih,
-4 . 14 . 6 . 3 . 1,,,,,Saluran Pembawa Air Baku Terbuka
-4 . 14 . 6 . 3 . 2,,,,,Saluran Pembawa Air Baku Tertutup
-4 . 14 . 6 . 3 . 3,,,,,Bangunan Pembawa Air Bersih Lain-lain
-4 . 14 . 6 . 4,,,,Bangunan Pembuang Air Bersih/Air Baku,
-4 . 14 . 6 . 4 . 1,,,,,Saluran Pembuang Air Cucian
-4 . 14 . 6 . 4 . 2,,,,,Saluran Pembuang Air Cucian Instalasi
-4 . 14 . 6 . 4 . 3,,,,,Bangunan Pembuang Air Bersih Lain-lain
-4 . 14 . 6 . 5,,,,Bangunan Pelengkap Air Bersih/Air Baku,
-4 . 14 . 6 . 5 . 1,,,,,Bangunan Talang
-4 . 14 . 6 . 5 . 2,,,,,Bangunan  Syplon
-4 . 14 . 6 . 5 . 3,,,,,Bangunan Gorong-gorong
-4 . 14 . 6 . 5 . 4,,,,,Bangunan  Jembatan
-4 . 14 . 6 . 5 . 5,,,,,Bangunan  Penampung Air Baku
-4 . 14 . 6 . 5 . 6,,,,,Bangunan  Hidran Umum
-4 . 14 . 6 . 5 . 7,,,,,Bangunan  Mandi Cuci Kakus (MCK)
-4 . 14 . 6 . 5 . 8,,,,,Bangunan  Menara/Bak Penampung/Reservok Air Umum
-4 . 14 . 6 . 5 . 9,,,,,Bangunan Pelengkap Air Bersih Lain-lain
-4 . 14 . 7,,,Bangunan Air Kotor,,
-4 . 14 . 7 . 1,,,,Bangunan Pembawa Air Kotor,
-4 . 14 . 7 . 1 . 1,,,,,Bangunan Pembawa Air Kotor
-4 . 14 . 7 . 1 . 2,,,,,Saluran Pengumpul Air Kotor
-4 . 14 . 7 . 1 . 3,,,,,Saluran Pengumpul Air Buangan Domestik
-4 . 14 . 7 . 1 . 4,,,,,Saluran Pengumpul Air Buangan Industri
-4 . 14 . 7 . 1 . 5,,,,,Saluran Pengumpul Air Buangan Pertanian
-4 . 14 . 7 . 1 . 6,,,,,Bangunan Pembawa Air KOtor Lain-lain
-4 . 14 . 7 . 2,,,,Bangunan Waduk Air Kotor,
-4 . 14 . 7 . 2 . 1,,,,,Waduk Air Kotor
-4 . 14 . 7 . 2 . 2,,,,,Waduk Air Buangan Domestik
-4 . 14 . 7 . 2 . 3,,,,,Waduk Air Buangan Industri
-4 . 14 . 7 . 2 . 4,,,,,Waduk Air Buangan Pertanian
-4 . 14 . 7 . 2 . 5,,,,,Bangunan Waduk Air Kotor Lain-lain
-4 . 14 . 7 . 3,,,,Bangunan Pembuangan Air Kotor,
-4 . 14 . 7 . 3 . 1,,,,,Bangunan Pembuangan Air Hujan
-4 . 14 . 7 . 3 . 2,,,,,Bangunan Pembuangan Air Domestik
-4 . 14 . 7 . 3 . 3,,,,,Bangunan Pembuangan Air Pertanian
-4 . 14 . 7 . 3 . 4,,,,,Bangunan Pembuangan Air Kotor Lain-lain
-4 . 14 . 7 . 4,,,,Bangunan Pengamanan Air Kotor,
-4 . 14 . 7 . 4 . 1,,,,,Bangunan Pompa Air Hujan
-4 . 14 . 7 . 4 . 2,,,,,Bangunan Pompa Air Buangan Domestik
-4 . 14 . 7 . 4 . 3,,,,,Bangunan Pompa Air Buangan Industri
-4 . 14 . 7 . 4 . 4,,,,,Bangunan Pompa Air Buangan Pertanian
-4 . 14 . 7 . 4 . 5,,,,,Bangunan Pengamanan Air Kotor Lain-lain
-4 . 14 . 7 . 5,,,,Bangunan Pelengkap Air Kotor,
-4 . 14 . 7 . 5 . 1,,,,,Bangunan Talang
-4 . 14 . 7 . 5 . 2,,,,,Bangunan Syphon
-4 . 14 . 7 . 5 . 3,,,,,Bangunan Gorong-gorong
-4 . 14 . 7 . 5 . 4,,,,,Bangunan Jembatan
-4 . 14 . 7 . 5 . 5,,,,,Bangunan Air Kotor Saluran Dari Rumah
-4 . 14 . 7 . 5 . 6,,,,,Bangunan Pelengkap Air Kotor Lain-lain
-4 . 14 . 8,,,Bangunan Air,,
-4 . 14 . 8 . 1,,,,Bangunan Air Laut,
-4 . 14 . 8 . 1 . 1,,,,,Pelabuhan
-4 . 14 . 8 . 1 . 2,,,,,Lain-lain
-4 . 14 . 8 . 2,,,,Bangunan Air Tawar,
-4 . 14 . 8 . 2 . 1,,,,,Dermaga
-4 . 14 . 8 . 2 . 2,,,,,Lain-lain
-4 . 15,,Instalasi,,,
-4 . 15 . 1,,,Instalasi Air Minum/Air Bersih,,
-4 . 15 . 1 . 1,,,,Air Muka Tanah,
-4 . 15 . 1 . 1 . 2,,,,,Air Muka Tanah Kapasitas Sedang
-4 . 15 . 1 . 1 . 3,,,,,Air Muka Tanah Kapasitas Besar
-4 . 15 . 1 . 1 . 4,,,,,Air Muka Tanah Lain-lain
-4 . 15 . 1 . 2,,,,Air Sumber /Mata Air,
-4 . 15 . 1 . 2 . 1,,,,,Air Sumber Kapasitas Kecil
-4 . 15 . 1 . 2 . 2,,,,,Air Sumber Kapasitas Sedang
-4 . 15 . 1 . 2 . 3,,,,,Air Sumber Kapasitas Besar
-4 . 15 . 1 . 2 . 4,,,,,Air Sumber/Mata Air Lain-lain
-4 . 15 . 1 . 3,,,,Air Tanah Dalam,
-4 . 15 . 1 . 3 . 1,,,,,Air Tanah Dalam Kapasitas Kecil
-4 . 15 . 1 . 3 . 2,,,,,Air Tanah Dalam Kapasitas Sedang
-4 . 15 . 1 . 3 . 3,,,,,Air Tanah Dalam Kapasitas Besar
-4 . 15 . 1 . 3 . 4,,,,,Air Tanah Dalam Lain-lain
-4 . 15 . 1 . 4,,,,Instalasi Air Tanah Dangkal,
-4 . 15 . 1 . 4 . 1,,,,,Instalasi Air Tanah Dangkal Kapasitas Kecil
-4 . 15 . 1 . 4 . 2,,,,,Instalasi Air Tanah Dangkal Kapasitas Sedang
-4 . 15 . 1 . 4 . 3,,,,,Instalasi Air Tanah Dangkal Kapasitas Besar
-4 . 15 . 1 . 4 . 4,,,,,Instalasi Air Tanah Dangkal Lain-lain
-4 . 15 . 1 . 5,,,,Instalasi Air Bersih/Air Baku Lainnya,
-4 . 15 . 1 . 5 . 1,,,,,Sistem Pengolahan Air Sederhana (Sipas)
-4 . 15 . 1 . 5 . 2,,,,,Jaringan Rumah Tangga (Jarut)
-4 . 15 . 1 . 5 . 3,,,,,Penampungan Air Hujan (PAM)
-4 . 15 . 1 . 5 . 4,,,,,Sumur Gali (SGL)
-4 . 15 . 1 . 5 . 5,,,,,Instalasi Air Bersih Lain-lain
-4 . 15 . 2,,,Instalasi Air Kotor,,
-4 . 15 . 2 . 1,,,,Instalasi Air Kotor,
-4 . 15 . 2 . 1 . 1,,,,,Instalasi Air Buangan Domestik Kapasitas Kecil
-4 . 15 . 2 . 1 . 2,,,,,Instalasi Air Buangan Domestik Kapasitas Sedang
-4 . 15 . 2 . 1 . 3,,,,,Instalasi Air Buangan Domestik Kapasitas Besar
-4 . 15 . 2 . 1 . 4,,,,,Instalasi Air Kotor Lain-lain
-4 . 15 . 2 . 2,,,,Instalasi Air Buangan Industri,
-4 . 15 . 2 . 2 . 1,,,,,Instalasi Air Buangan Industri Kapasitas Kecil
-4 . 15 . 2 . 2 . 2,,,,,Instalasi Air Buangan Industri Kapasitas Sedang
-4 . 15 . 2 . 2 . 3,,,,,Instalasi Air Buangan Industri Kapasitas Besar
-4 . 15 . 2 . 2 . 4,,,,,Instalasi Air Buangan Industri Lain-lain
-4 . 15 . 2 . 3,,,,Instalasi Air Buangan Pertanian,
-4 . 15 . 2 . 3 . 1,,,,,Instalasi Air Buangan Pertanian Kapasitas Kecil
-4 . 15 . 2 . 3 . 2,,,,,Instalasi Air Buangan Pertanian Kapasitas Sedang
-4 . 15 . 2 . 3 . 3,,,,,Instalasi Air Buangan Pertanian Kapasitas Besar
-4 . 15 . 2 . 3 . 4,,,,,Instalasi Air Buangan Pertanian Lain-lain
-4 . 15 . 3,,,Instalasi Pengolahan Sampah Non Organik,,
-4 . 15 . 3 . 1,,,,Instalasi Pengolahan Sampah Organik,
-4 . 15 . 3 . 1 . 1,,,,,Instalasi Pengolahan Sampah Organik Sistem Pembaka
-4 . 15 . 3 . 1 . 2,,,,,Instalasi Pengolahan Sampah Organik Sistem Kompos
-4 . 15 . 3 . 1 . 3,,,,,Instalasi Pengolahan Sampah Organik Sistem Penimbu
-4 . 15 . 3 . 1 . 4,,,,,Instalasi Pengolahan Sampah Organik Lain-lain
-4 . 15 . 3 . 2,,,,Instalasi Pengolahan Sampah Non Organik,
-4 . 15 . 3 . 2 . 1,,,,,Instalasi Pengolahan Sampah Non Organik Daur Ulang
-4 . 15 . 3 . 2 . 2,,,,,Instalasi Pengolahan Sampah Non Organik Daur Ulang
-4 . 15 . 3 . 2 . 3,,,,,Instalasi Pengolahan Sampah Non Organik Lain-lain
-4 . 15 . 4,,,Instalasi Pengolahan Bahan Bangunan,,
-4 . 15 . 4 . 1,,,,Instalasi Pengolahan Bahan Bangunan,
-4 . 15 . 4 . 1 . 1,,,,,Pengawetan Kayu
-4 . 15 . 4 . 1 . 2,,,,,Pengeringan Kayu
-4 . 15 . 4 . 1 . 3,,,,,Pengerjaan Kayu
-4 . 15 . 4 . 1 . 4,,,,,Pengkapuran
-4 . 15 . 4 . 1 . 5,,,,,Pembuatan Batu Cetak
-4 . 15 . 4 . 1 . 6,,,,,PEmbuatan Aggregate
-4 . 15 . 4 . 1 . 7,,,,,Instalasi Pengolahan Bahan Bangunan Lain-lain
-4 . 15 . 5,,,Instalasi Pembangkit Listrik,,
-4 . 15 . 5 . 1,,,,Pembangkit Listrik Tenaga Air,
-4 . 15 . 5 . 1 . 1,,,,,PLTA Kapasitas Kecil
-4 . 15 . 5 . 1 . 2,,,,,PLTA Kapasitas Sedang
-4 . 15 . 5 . 1 . 3,,,,,PLTA Kapasitas Besar
-4 . 15 . 5 . 1 . 4,,,,,Instalasi Listrik Tenaga Air Lain-lain
-4 . 15 . 5 . 2,,,,Pembangkit Listrik Tenaga Diesel,
-4 . 15 . 5 . 2 . 1,,,,,PLTD Kapasitas Kecil
-4 . 15 . 5 . 2 . 2,,,,,PLTD Kapasitas Sedang
-4 . 15 . 5 . 2 . 3,,,,,PLTD Kapasitas Besar
-4 . 15 . 5 . 2 . 4,,,,,Pembangkit Listrik Tenaga Diesel Lain-lain
-4 . 15 . 5 . 3,,,,Pembangkit Liatrik Tenaga Mikro (Hidro),
-4 . 15 . 5 . 3 . 1,,,,,PLTM Kapasitas Kecil
-4 . 15 . 5 . 3 . 2,,,,,PLTM Kapasitas Sedang
-4 . 15 . 5 . 3 . 3,,,,,PLTM Kapasitas Besar
-4 . 15 . 5 . 3 . 4,,,,,Pembangkit Listrik Tenaga Mikro Lain-lain
-4 . 15 . 5 . 4,,,,Pembangkit Listrik Tenaga Angin (PLTAN),
-4 . 15 . 5 . 4 . 1,,,,,PLTAN Kapasitas Kecil
-4 . 15 . 5 . 4 . 2,,,,,PLTAN Kapasitas Sedang
-4 . 15 . 5 . 4 . 3,,,,,PLTAN Kapasitas Besar
-4 . 15 . 5 . 4 . 4,,,,,PLTA Lain-lain
-4 . 15 . 5 . 5,,,,Pembangkit Listrik Tenaga Uap (PLTU),
-4 . 15 . 5 . 5 . 1,,,,,PLTU Kapasitas Kecil
-4 . 15 . 5 . 5 . 2,,,,,PLTU Kapasitas Sedang
-4 . 15 . 5 . 5 . 3,,,,,PLTU Kapasitas Besar
-4 . 15 . 5 . 5 . 4,,,,,PLTU Lain-lain
-4 . 15 . 5 . 6,,,,Pembangkit Listrik Tenaga Nuklir (PLTN),
-4 . 15 . 5 . 6 . 1,,,,,PLTN Kapasitas Kecil
-4 . 15 . 5 . 6 . 2,,,,,PLTN Kapasitas Sedang
-4 . 15 . 5 . 6 . 3,,,,,PLTN Kapasitas Besar
-4 . 15 . 5 . 6 . 4,,,,,PLTN Lain-lain
-4 . 15 . 5 . 7,,,,Pembangkit Listrik Tenaga Gas (PLTG),
-4 . 15 . 5 . 7 . 1,,,,,PLTG Kapasitas Kecil
-4 . 15 . 5 . 7 . 2,,,,,PLTG Kapasitas Sedang
-4 . 15 . 5 . 7 . 3,,,,,PLTG Kapasitas Besar
-4 . 15 . 5 . 7 . 4,,,,,PLTG Lain-lain
-4 . 15 . 5 . 8,,,,Pembangkit Listrik Tenaga Panas Bumi (PLTP),
-4 . 15 . 5 . 8 . 1,,,,,PLTP Kapasitas Kecil
-4 . 15 . 5 . 8 . 2,,,,,PLTP Kapasitas Sedang
-4 . 15 . 5 . 8 . 3,,,,,PLTP Kapasitas Besar
-4 . 15 . 5 . 8 . 4,,,,,Pembangkit Listrik Tenaga Panas Bumi Lain-lain
-4 . 15 . 5 . 9,,,,Instalasi Pembangkit Listrik Tenaga Tenaga Surya (,
-4 . 15 . 5 . 9 . 1,,,,,Instalasi  PLTS Kapasitas Kecil
-4 . 15 . 5 . 9 . 2,,,,,Instalasi  PLTS Kapasitas Sedang
-4 . 15 . 5 . 9 . 3,,,,,Instalasi PLTS Kapasitas Besar
-4 . 15 . 5 . 9 . 4,,,,,Instalasi Pembangkit Listrik Tenaga SuryaLain-lain
-4 . 15 . 5 . 10,,,,Instalasi Pembangkit Listrik Tenaga Biogas (PLTB),
-4 . 15 . 5 . 10 . 1,,,,,Instalasi PLTB Kapasitas Kecil
-4 . 15 . 5 . 10 . 2,,,,,Instalasi PLTB Kapasitas Sedang
-4 . 15 . 5 . 10 . 3,,,,,Instalasi PLTB Kapasitas Besar
-4 . 15 . 5 . 10 . 4,,,,,Instalasi Listrik Tenaga Biogas Lain-lain
-4 . 15 . 5 . 11,,,,Instalsi Pembangkit Listrik Tenaga Gelombang Samud,
-4 . 15 . 5 . 11 . 1,,,,,Instalasi PLTSm Kapasitas Kecil
-4 . 15 . 5 . 11 . 2,,,,,Instalasi PLTSm Kapasitas Sedang
-4 . 15 . 5 . 11 . 3,,,,,Instalasi PLTSm Kapasitas Besar
-4 . 15 . 5 . 11 . 4,,,,,Instalasi PLTSm Lain-lain
-4 . 15 . 6,,,Instalasi Gardu Listrik,,
-4 . 15 . 6 . 1,,,,Instalasi Gardu Listrik Induk,
-4 . 15 . 6 . 1 . 1,,,,,Instalasi Gardu Listrik Induk Kapasitas Kecil
-4 . 15 . 6 . 1 . 2,,,,,Instalasi Gardu Listrik Induk Kapasitas Sedang
-4 . 15 . 6 . 1 . 3,,,,,Instalasi Gardu Listrik Induk Kapasitas Besar
-4 . 15 . 6 . 1 . 4,,,,,Instalasi Gardu Listrik Induk Lain-lain
-4 . 15 . 6 . 2,,,,Instalasi Gardu Listrik Distribusi,
-4 . 15 . 6 . 2 . 1,,,,,Instalasi Gardu Listrik Distribusi Kapasitas Kecil
-4 . 15 . 6 . 2 . 2,,,,,Instalasi Gardu Listrik Distribusi Kapasitas Sedan
-4 . 15 . 6 . 2 . 3,,,,,Instalasi Gardu Listrik Distribusi Kapasitas Besar
-4 . 15 . 6 . 2 . 4,,,,,Instalasi Gardu Listrik Distribusi Lain-lain
-4 . 15 . 6 . 3,,,,Instalasi Pusat Pengatur Listrik,
-4 . 15 . 6 . 3 . 1,,,,,Instalasi Pusat Pengatur Listrik Kapasitas Kecil
-4 . 15 . 6 . 3 . 2,,,,,Instalasi Pusat Pengatur Listrik Kapasitas Sedang
-4 . 15 . 6 . 3 . 3,,,,,Instalasi Pusat Pengatur Listrik Kapasitas Besar
-4 . 15 . 6 . 3 . 4,,,,,Instalsi Pusat Pengatur Listrik Lain-lain
-4 . 15 . 7,,,Instalasi Pertahanan,,
-4 . 15 . 7 . 1,,,,Instalasi Radar,
-4 . 15 . 7 . 1 . 1,,,,,Instalasi Perkebunan
-4 . 15 . 7 . 1 . 2,,,,,Instalasi Peluru Kenali (Rudal)
-4 . 15 . 7 . 1 . 3,,,,,Instalasi Komunikasi Elektronik (komlek)
-4 . 15 . 7 . 1 . 4,,,,,Instalasi
-4 . 15 . 7 . 1 . 5,,,,,Instalasi Radar Lain-lain
-4 . 15 . 8,,,Instalasi Gas,,
-4 . 15 . 8 . 1,,,,Instalasi Gardu Gas,
-4 . 15 . 8 . 1 . 1,,,,,Instalasi Gardu Gas LPG
-4 . 15 . 8 . 1 . 2,,,,,Instalasi Gardu Gas LNG
-4 . 15 . 8 . 1 . 3,,,,,Instalsi Gardu Gas Lain-lain
-4 . 15 . 8 . 2,,,,Instalasi Jaringan Pipa Gas,
-4 . 15 . 8 . 2 . 1,,,,,Instalasi Jaringan Pipa Gas Primer
-4 . 15 . 8 . 2 . 2,,,,,Instalasi Jaringan Pipa Gas Sekiunder
-4 . 15 . 8 . 2 . 3,,,,,Instalasi Jaringan Pipa gas Lain-lain
-4 . 15 . 9,,,Instalasi Pengaman,,
-4 . 15 . 9 . 1,,,,Instalasi Pengaman Penangkal Petir,
-4 . 15 . 9 . 1 . 1,,,,,Instalasi Penangkal Petir Manual
-4 . 15 . 9 . 1 . 2,,,,,Instalasi Penangkal Petir Komputerisasi
-4 . 15 . 9 . 1 . 3,,,,,Lain-lain
-4 . 16,,Jaringan,,,
-4 . 16 . 1,,,Jaringan Air Minum,,
-4 . 16 . 1 . 1,,,,Jaringan Pembawa,
-4 . 16 . 1 . 1 . 1,,,,,Jaringan Pembawa Kapasitas Kecil
-4 . 16 . 1 . 1 . 2,,,,,Jaringan Pembawa Kapasitas Sedang
-4 . 16 . 1 . 1 . 3,,,,,Jaringan Pembawa Kapasitas Besar
-4 . 16 . 1 . 1 . 4,,,,,Jaringan Pembawa Lain-lain
-4 . 16 . 1 . 2,,,,Jaringan Induk Distribusi,
-4 . 16 . 1 . 2 . 1,,,,,Jaringan Induk Distribusi Kapasitas Kecil
-4 . 16 . 1 . 2 . 2,,,,,Jaringan Induk Distribusi Kapasitas Sedang
-4 . 16 . 1 . 2 . 3,,,,,Jaringan Induk Distribusi Kapasitas Besar
-4 . 16 . 1 . 2 . 4,,,,,Jaringan Induk Distribusi Lain-lain
-4 . 16 . 1 . 3,,,,Jaringan Cabang Distribusi,
-4 . 16 . 1 . 3 . 1,,,,,Jaringan Cabang Distribusi Kapasitas Kecil
-4 . 16 . 1 . 3 . 2,,,,,Jaringan Cabang Distribusi Kapasitas Sedang
-4 . 16 . 1 . 3 . 3,,,,,Jaringan Cabang Distribusi Kapasitas Besar
-4 . 16 . 1 . 3 . 4,,,,,Jaringan Cabang Distribusi lain-lain
-4 . 16 . 1 . 4,,,,Jaringan Sambungan Kerumah,
-4 . 16 . 1 . 4 . 1,,,,,Jaringan Sambungan Kerumah Kapasitas Kecil
-4 . 16 . 1 . 4 . 2,,,,,Jaringan Sambungan Kerumah Kapasitas Sedang
-4 . 16 . 1 . 4 . 3,,,,,Jaringan Sambungan Kerumah Kapasitas Besar
-4 . 16 . 1 . 4 . 4,,,,,Jaringan Sambungan ke Rumah Lain-lain
-4 . 16 . 2,,,Jaringan Listrik,,
-4 . 16 . 2 . 1,,,,Jaringan Transmisi,
-4 . 16 . 2 . 1 . 1,,,,,Jaringan Transmisi Tegangan Di Atas 300 KVA
-4 . 16 . 2 . 1 . 2,,,,,Jaringan Transmisi Tegangan 100 s/d 300 KVA
-4 . 16 . 2 . 1 . 3,,,,,Jaringan Transmisi Tegangan Dibawah 100 KVA
-4 . 16 . 2 . 1 . 4,,,,,Jaringan Transmisi Lain-lain
-4 . 16 . 2 . 2,,,,Jaringan Distribusi,
-4 . 16 . 2 . 2 . 1,,,,,Jaringan Distribusi Tegangan Di atas 20 KVA
-4 . 16 . 2 . 2 . 2,,,,,Jaringan Distribusi Tegangan 1 s/d 20 KVA
-4 . 16 . 2 . 2 . 3,,,,,Jaringan Distribusi Tegangan Di bawah 1KVA
-4 . 16 . 2 . 2 . 4,,,,,Jaringan Distribusi Lain-lain
-4 . 16 . 3,,,Jaringan Telepon,,
-4 . 16 . 3 . 1,,,,Jaringan Telepon Di atas Tanah,
-4 . 16 . 3 . 1 . 1,,,,,Jaringan Telepon Di atas Tanah Kapasitas Kecil
-4 . 16 . 3 . 1 . 2,,,,,Jaringan Telepon Di atas Tanah Kapasitas Sedang
-4 . 16 . 3 . 1 . 3,,,,,Jaringan Telepon Di atas Tanah Kapasitas Besar
-4 . 16 . 3 . 1 . 4,,,,,Jaringan Telepon Di atas Tanah Lain-lain
-4 . 16 . 3 . 2,,,,Jaringan Telepon Di bawah Tanah,
-4 . 16 . 3 . 2 . 1,,,,,Jaringan Telepon Di bawah Tanah Kapasitas Kecil
-4 . 16 . 3 . 2 . 2,,,,,Jaringan Telepon Di bawah Tanah Kapasitas sedang
-4 . 16 . 3 . 2 . 3,,,,,Jaringan Telepon Di bawah Tanah Kapasitas Besar
-4 . 16 . 3 . 2 . 4,,,,,Jaringan Telepon Di bawah tanah Lain-lain
-4 . 16 . 3 . 3,,,,Jaringan Telepon Didalam Air,
-4 . 16 . 3 . 3 . 1,,,,,Jaringan Telepon Didalam Air Kapasitas Kecil
-4 . 16 . 3 . 3 . 2,,,,,Jaringan Telepon Didalam Air Kapasitas Sedang
-4 . 16 . 3 . 3 . 3,,,,,Jaringan Telepon Didalam Air Kapasitas Besar
-4 . 16 . 3 . 3 . 4,,,,,Jaringan Telepon Didalam Air Lain-lain
-4 . 16 . 4,,,Jaringan Gas,,
-4 . 16 . 4 . 1,,,,Jaringan Pipa Gas Transmisi,
-4 . 16 . 4 . 1 . 1,,,,,Jaringan Pipa Baja
-4 . 16 . 4 . 1 . 2,,,,,Jaringan Pipa Gas Transmisi Lain-lain
-4 . 16 . 4 . 2,,,,Jaringan Pipa Distribusi,
-4 . 16 . 4 . 2 . 1,,,,,Jaringan Pipa Distribusi Tekanan Tinggi
-4 . 16 . 4 . 2 . 2,,,,,Jaringan Pipa Distribusi Tekanan Menengah Pipa Baj
-4 . 16 . 4 . 2 . 3,,,,,Jaringan Pipa Distribusi Tekanan Menengah Pipa PE
-4 . 16 . 4 . 2 . 4,,,,,Jaringan Pipa Distribusi Tekanan Rendah Pipa Baja
-4 . 16 . 4 . 2 . 5,,,,,Jaringan Pipa Distribusi Tekanan Rendah Pipa PE
-4 . 16 . 4 . 2 . 6,,,,,Jaringan Pipa Distribusi Lain-lain
-4 . 16 . 4 . 3,,,,Jaringan Pipa Dinas,
-4 . 16 . 4 . 3 . 1,,,,,Jaringan Pipa Dinas Pipa Baja
-4 . 16 . 4 . 3 . 2,,,,,Jaringan Pipa Dinas Pipa PE
-4 . 16 . 4 . 3 . 3,,,,,Jaringan Pipa Dinas Lain-lain
-4 . 16 . 4 . 4,,,,Jaringan BBM,
-4 . 16 . 4 . 4 . 1,,,,,Jaringan BBM
-4 . 16 . 4 . 4 . 2,,,,,Jaringan BBM lain-lain
-4 . 16 . 5,,,Jaringan LAN,,
-4 . 16 . 5 . 1,,,,Jaringan LAN,
-4 . 16 . 5 . 1 . 1,,,,,Jaringan LAN
+﻿KODE BARANG,LEVEL 1,LEVEL 4,LEVEL 5
+4,"Jalan, Irigasi dan Jaringan",,
+4.13.1.1,,Jalan Negara/Nasional Kelas I,
+4.13.1.1.1,,,Jalan Negara/Nasional Kelas I
+4.13.1.1.2,,,Jalan Negara/Nasional Kelas II
+4.13.1.1.3,,,Jalan Negara/Nasional Kelas III
+4.13.1.1.4,,,Jalan Negara/Nasional Kelas IV
+4.13.1.1.5,,,Jalan Negara/Nasional Kelas V
+4.13.1.1.6,,,Jalan Negara/Nasional Arteri
+4.13.1.1.7,,,Jalan Negara/Nasional Kolektor
+4.13.1.1.8,,,Jalan Negara/Nasional Strategis Nasional
+4.13.1.1.9,,,Jalan Nasional Kelas I Lain-lain
+4.13.1.2,,Jalan Propinsi,
+4.13.1.2.1,,,Jalan Propinsi Kelas I
+4.13.1.2.2,,,Jalan Propinsi Kelas II
+4.13.1.2.3,,,Jalan Propinsi Kelas III
+4.13.1.2.4,,,Jalan Propinsi Kelas IV
+4.13.1.2.5,,,Jalan Propinsi Kelas V
+4.13.1.2.6,,,Jalan Propinsi Arteri
+4.13.1.2.7,,,Jalan Propinsi Kolektor
+4.13.1.2.8,,,Jalan Propinsi Lokal
+4.13.1.2.9,,,Jalan Propinsi Strategis Propinsi
+4.13.1.2.10,,,Jalan Propinsi Lain-lain
+4.13.1.3,,Jalan Daerah Kabupaten/Kota,
+4.13.1.3.1,,,Jalan Kabupaten Kelas III
+4.13.1.3.2,,,Jalan Kabupaten Kelas IV
+4.13.1.3.3,,,Jalan Kabupaten Kelas V
+4.13.1.3.4,,,Jalan Kabupaten Arteri
+4.13.1.3.5,,,Jalan Kabupaten Kolektor
+4.13.1.3.6,,,Jalan Kabupaten Lokal
+4.13.1.3.7,,,Jalan Kabupaten Strategis Kabupaten
+4.13.1.3.8,,,Jalan Kabupaten Lain-lain
+4.13.1.4,,Jalan Desa,
+4.13.1.4.1,,,Jalan Desa
+4.13.1.4.2,,,Jalan Desa Lain-lain
+4.13.1.5,,Jalan Khusus,
+4.13.1.5.1,,,Jalan Khusus
+4.13.1.5.2,,,Jalan Air
+4.13.1.5.3,,,Jalan Khusus Inspeksi
+4.13.1.5.4,,,Jalan Khusus Komplek
+4.13.1.5.5,,,Jalan Khusus Proyek
+4.13.1.5.6,,,Jalan Khusus Quarry
+4.13.1.5.7,,,Jalan Khusus Lori
+4.13.1.5.8,,,Jalan Khusus Perorangan
+4.13.1.5.9,,,Jalan Khusus Under Pass
+4.13.1.5.10,,,Jalan Khusus Lain-lain
+4.13.1.5.11,,,
+4.13.1.6,,Jalan Tol,
+4.13.1.6.1,,,Jalan Tol Arteri
+4.13.1.6.2,,,Jalan Tol Lain-lain
+4.13.1.7,,Jalan Kereta,
+4.13.1.7.1,,,Jalan Kereta Api Bantalan Besi
+4.13.1.7.2,,,Jalan Kereta Api Bantalan Beton
+4.13.1.7.3,,,Jalan Kereta Api Bantalan Kayu
+4.13.1.7.4,,,Jalan Kereta Lain-lain
+4.13.1.8,,Landasan Pacu Pesawat Terbang,
+4.13.1.8.1,,,Landasan Pacu Pesawat Terbang Permukaan Beton
+4.13.1.8.2,,,Landasan Pacu Pesawat Terbang Permukaan Aspal
+4.13.1.8.3,,,Landasan Pacu Pesawat Terbang Permukaan B. Karang
+4.13.1.8.4,,,Landasan Pacu Pesawat Terbang Permukaan Rumput
+4.13.1.8.5,,,Landasan Pasu Pswt Terbang Lain-lain
+4.13.2.1,,Jembatan Negara/Nasional,
+4.13.2.1.1,,,Jembatan Beton National
+4.13.2.1.2,,,Jembatan Kayu National
+4.13.2.1.3,,,Jembatan Kayu National
+4.13.2.1.4,,,Jembatan Baliy National
+4.13.2.1.5,,,Pas Batu Negara/national
+4.13.2.1.6,,,Jembatan pada Jalan Nasional
+4.13.2.1.7,,,Jembatan pada Jalan Nasional Kolektor
+4.13.2.1.8,,,Jembatan pada Jalan Nasional Strategis
+4.13.2.1.9,,,Jalan Negara/Nasional Lain-lain
+4.13.2.2,,Jembatan Propinsi,
+4.13.2.2.1,,,Jembatan Beton Propinsi
+4.13.2.2.2,,,Jembatan Baja Propinsi
+4.13.2.2.3,,,Jembatan Kayu Propinsi
+4.13.2.2.4,,,Jembatan Baily Propinsi
+4.13.2.2.5,,,Pas Batu  Propinsi
+4.13.2.2.6,,,Jembatan pada Jalan Propinsi Arteri
+4.13.2.2.7,,,Jembatan pada Jalan Propinsi Kolektor
+4.13.2.2.8,,,Jembatan pada jalan propinsi lokal
+4.13.2.2.9,,,Jembatan pada jalan propinsi strategis
+4.13.2.2.10,,,Jembatan Propinsi lain-lain
+4.13.2.3,,Jembatan Kabupaten/Kota,
+4.13.2.3.1,,,Jembatan Beton Kabupaten/Kota
+4.13.2.3.2,,,Jembatan Baja Kabupaten/Kota
+4.13.2.3.3,,,Jembatan Kayu Kabupaten/kota
+4.13.2.3.4,,,Jembatan Baily Kabupaten/Kota
+4.13.2.3.5,,,Pas Batu   Kabupaten/Kota
+4.13.2.3.6,,,Jembatan pada Jalan Kabupaten/Kota Arteri
+4.13.2.3.7,,,Jembatan pada Jalan Kabupaten/Kota Kolektor
+4.13.2.3.8,,,Jembatan pada Jalan Kabupaten/Kota Lokal
+4.13.2.3.9,,,Jembatan pada Jalan Kabupaten/Kota Strategis
+4.13.2.3.10,,,Jembatan Kabupaten/kota Lain-lain
+4.13.2.4,,Jembatan Desa,
+4.13.2.4.1,,,Jembatan Beton Desa
+4.13.2.4.2,,,Jembatan Baja Desa
+4.13.2.4.3,,,Jembatan kayu desa
+4.13.2.4.4,,,Jembatan Baily  Desa
+4.13.2.4.5,,,Pas Batu Desa
+4.13.2.4.6,,,Jembatan pada Poros Desa
+4.13.2.4.7,,,Jembatan Desa Lain-lain
+4.13.2.5,,Jembatan Khusus,
+4.13.2.5.1,,,Jembatan Beton Khusus
+4.13.2.5.2,,,Jembatan Baja Khusus
+4.13.2.5.3,,,Jembatan kayu Khusus
+4.13.2.5.4,,,Jembatan Baily Khusus
+4.13.2.5.5,,,Pas Batu Khusus
+4.13.2.5.6,,,Jembatan pada jalan khusus Inspeksi
+4.13.2.5.7,,,Jembatan pada jalan khusus Proye
+4.13.2.5.8,,,Jembatan pada jalan khusus quarty
+4.13.2.5.9,,,Jembatan pada jalan khusus lori
+4.13.2.5.10,,,Jembatan pada jalan khusus badan hukum
+4.13.2.5.11,,,Jembatan pada jalan khusus perorangan
+4.13.2.5.12,,,Jembatan pada jalan Fly Over
+4.13.2.5.13,,,Jembatan Khusus Lain-lain
+4.13.2.6,,Jembatan Pada Jalan Tol,
+4.13.2.6.1,,,Jembatan Pada Jalan Arteri
+4.13.2.6.2,,,Jembatan Jalan Tol Lain-lain
+4.13.2.7,,Jembatan Pada Jalan Kereta Api,
+4.13.2.7.1,,,Jembatan Pada Jalan Kereta Api Bantalan Besi
+4.13.2.7.2,,,Jembatan Pada Jalan Kereta Api Bantalan Beton
+4.13.2.7.3,,,Jembatan Pada Jalan Kereta Api
+4.13.2.7.4,,,Jembatan pada Jln Kereta Api Lain-lain
+4.13.2.8,,Jembatan Pada Landasan Pacu Pesawat Terbang,
+4.13.2.8.1,,,Jembatan Pada Landasan Pacu Pesawat Terbang Permuk
+4.13.2.8.2,,,Jembatan Pada Landasan Pacu Pesawat Terbang Permuk
+4.13.2.8.3,,,Jembatan pada Jalan Kereta Api
+4.13.2.8.4,,,Jembatan pd Landasan Pacu pesawat Lain-lain
+4.13.2.9,,Jembatan Penyeberangan,
+4.13.2.9.1,,,Jembatan Penyeberangan Orang
+4.13.2.9.2,,,Jembatan Penyeberangan Kendaraan
+4.13.2.9.3,,,Jembatan Penyebrangan Lain-lain
+4.14.1.1,,Bangunan Waduk,
+4.14.1.1.1,,,Waduk Bendungan tanggul Menara Pengambilan pelimpa
+4.14.1.1.2,,,Waduk Bendungan tanggul Menara Pengambilan
+4.14.1.1.3,,,Waduk dengan Bend Menara Pengambilan
+4.14.1.1.4,,,Waduk dengan Tgl dan Pintu Air Menara Pengambilan
+4.14.1.1.5,,,Waduk dengan tgl Ointu Pengukur/Waduk Lapangan
+4.14.1.1.6,,,Bangunan Waduk Lain-lain
+4.14.1.2,,Bangunan Pengembilan Irigasi,
+4.14.1.2.1,,,Bendung
+4.14.1.2.2,,,Bendung dengan Pintu Bilas
+4.14.1.2.3,,,Bendung dengan Pompa
+4.14.1.2.4,,,Bendungan Pengambilan Bebas
+4.14.1.2.5,,,Bendungan Pengambilan Bebas dengan Pompa
+4.14.1.2.6,,,Sumur dengan Pompa
+4.14.1.2.7,,,Bangunan Pengambilan Irigasi Lain-lain
+4.14.1.3,,Bangunan Pembawa Irigasi,
+4.14.1.3.1,,,Saluran Muka
+4.14.1.3.2,,,Saluran Induk
+4.14.1.3.3,,,Saluran Sekunder
+4.14.1.3.4,,,Saluran Tertier
+4.14.1.3.5,,,Saluran Kawar Ter
+4.14.1.3.6,,,Saluran Pasang Tertutup/terowngan
+4.14.1.3.7,,,Saluran Sublesi
+4.14.1.3.8,,,Bangunan Pembawa Irigasi Lain-lain
+4.14.1.4,,Bangunan Pembuang Irigasi,
+4.14.1.4.1,,,Saluran Induk Pembuang
+4.14.1.4.2,,,Saluran Sekunder Pembuang
+4.14.1.4.3,,,Saluran Tertier Pembuang
+4.14.1.4.4,,,Bangunan Pembuang Irigasi Lain-lain
+4.14.1.5,,Bangunan Pengaman Irigasi,
+4.14.1.5.1,,,Tanggul Banjir
+4.14.1.5.2,,,Bangunan Pintu Air/Klep
+4.14.1.5.3,,,Bangunan Pengaman Irigasi Lain-lain
+4.14.1.6,,Bangunan Pelengkap Irigasi,
+4.14.1.6.1,,,Bangunan Bagi
+4.14.1.6.2,,,Bangunan Bagi dan Sadap
+4.14.1.6.3,,,Bangunan Sadap
+4.14.1.6.4,,,Bangunan Got Miring
+4.14.1.6.5,,,Bangunan -bangunan Terjun
+4.14.1.6.6,,,Bangunan Talang
+4.14.1.6.7,,,Bangunan Sipon
+4.14.1.6.8,,,Bangunan Gorong-gorong
+4.14.1.6.9,,,Bangunan Pelipah Samping
+4.14.1.6.10,,,Bangunan Qutiet
+4.14.1.6.11,,,Bangunan Penahan Banjir
+4.14.1.6.12,,,Bangunan Pengeluaran/Pintu
+4.14.1.6.13,,,Bangunan Box Tersiar
+4.14.1.6.14,,,Bangunan Pengukur
+4.14.1.6.15,,,Bangunan Mandi Hewan
+4.14.1.6.16,,,Bangunan Pertemuan Saluran
+4.14.1.6.17,,,Bangunan Perlengkapan Dalam Petak Tersiar
+4.14.1.6.18,,,Bangunan Jembatan
+4.14.1.6.19,,,Bangunan Pelengkap Irigasi Lain-lain
+4.14.2.1,,Bangunan Waduk,
+4.14.2.1.1,,,Bangunan Waduk Pasang Surut
+4.14.2.1.2,,,Bangunan Waduk Lain-lain
+4.14.2.2,,Bangunan Pengambilan Pasang Surut,
+4.14.2.2.1,,,Bendungan dengan Pompa
+4.14.2.2.2,,,Bebas dengan Pompa
+4.14.2.2.3,,,Bangunan Pengambilan Pasang Surat  Lain-lain
+4.14.2.3,,Bangunan Pembawa Pasang Surut,
+4.14.2.3.1,,,Saluran Muka
+4.14.2.3.2,,,Saluran Induk
+4.14.2.3.3,,,Saluran Sekunder
+4.14.2.3.4,,,Saluran Tertier
+4.14.2.3.5,,,Saluran Penyimpanan Air
+4.14.2.3.6,,,Bangunan Pembawa Pasang Surut Lain-lain
+4.14.2.4,,Bangunan Pembuang Pasang Surut,
+4.14.2.4.1,,,Saluran Induk (Primer) Pembuang
+4.14.2.4.2,,,Saluran Sekunder Pembuang
+4.14.2.4.3,,,Saluran Tertier Pembuang
+4.14.2.4.4,,,Saluran Pengumpul Air
+4.14.2.4.5,,,Terusan (Kanal)
+4.14.2.4.6,,,Bangunan Pembuang Pasang Surut Lain-lain
+4.14.2.5,,Bangunan Pengaman Pasang Surut,
+4.14.2.5.1,,,Pintu Air
+4.14.2.5.2,,,Pemasukan/Pembuang
+4.14.2.5.3,,,Kolam Pasang
+4.14.2.5.4,,,Bangunan Pengamanan Pasang Surut lain-lain
+4.14.2.6,,Bangunan Pelengkap Pasang Surut,
+4.14.2.6.1,,,Bangunan Jembatan
+4.14.2.6.2,,,Jembatan Penghalang
+4.14.2.6.3,,,Bangunan Penutup Pangkis Kotoran
+4.14.2.6.4,,,Bangunan Pengukur Air Muka
+4.14.2.6.5,,,Bangunan Pengukur  Curah Hujan
+4.14.2.6.6,,,Bangunan Pelengkap Pasang Surut Lain-lain
+4.14.2.7,,Bangunan Sawah Pasang Surut,
+4.14.2.7.1,,,Sawah Pasang Surut Teknis
+4.14.2.7.2,,,Sawah Pasang Surut Semi Teknis
+4.14.2.7.3,,,Sawah Pasang Surut Non Teknis
+4.14.2.7.5,,,Bangunan Sawah Pasang Surut Lain-lain
+4.14.3.1,,Bangunan Air Pengembang Rawa dan Poder,
+4.14.3.1.1,,,Bangunan Waduk Pasang Rawa
+4.14.3.1.2,,,Bangunan Waduk
+4.14.3.1.3,,,Bangunan Air Pengembang Rawa Lain-lain
+4.14.3.2,,Bangunan Pengembalian Pasang Rawa,
+4.14.3.2.1,,,Bangunan Pengembalian
+4.14.3.2.2,,,Bangunan Pengembalian Pasang Rawa Lain-lain
+4.14.3.3,,Bangunan Pembawa Pasang Rawa,
+4.14.3.3.1,,,Saluran Muka
+4.14.3.3.2,,,Saluran Induk
+4.14.3.3.3,,,Saluran Sekunder
+4.14.3.3.4,,,Saluran Tertier
+4.14.3.3.5,,,Bangunan Pembawa Pasang Rawa Lain-lain
+4.14.3.4,,Bangunan Pembuang Pasang Rawa,
+4.14.3.4.1,,,Saluran Induk Pembuang
+4.14.3.4.2,,,Saluran Sekunder Pembuang
+4.14.3.4.3,,,Saluran Tertier Pembuang
+4.14.3.4.4,,,Bangunan Pembuang Pasang Rawa Lain-lain
+4.14.3.5,,Bangunan Pengamanan Pasang Surut,
+4.14.3.5.1,,,Tanggung Keliling
+4.14.3.5.2,,,Pintu Air/Klep
+4.14.3.5.3,,,Bangunan Pengamanan Pasang surut Lain-lain
+4.14.3.6,,Bangunan Pelengkap Pasang/Rawa,
+4.14.3.6.1,,,Bangunan Bagi dan Sadap
+4.14.3.6.2,,,Bangunan Sadap
+4.14.3.6.3,,,Bangunan Terjun
+4.14.3.6.4,,,Bangunan Syplon
+4.14.3.6.5,,,Gorong-gorong
+4.14.3.6.6,,,Bangunan Jembatan
+4.14.3.6.7,,,Bangunan Penghalang
+4.14.3.6.8,,,Bangunan Pengukur Muka Air
+4.14.3.6.9,,,Bangunan Pengukur Curah Hujan
+4.14.3.6.10,,,Bangunan Penutup Sungai
+4.14.3.6.11,,,Bangunan Statiun Pompa Pemasukan/Pembuang
+4.14.3.6.12,,,Bangunan Pelengkap Pasang/Rawa Lain-lain
+4.14.3.7,,Bangunan Sawah Pengembangan Rawa,
+4.14.3.7.1,,,Sawah rawa Teknis
+4.14.3.7.2,,,Sawah rawa Semi Teknis
+4.14.3.7.3,,,Sawah rawa Non Teknis
+4.14.3.7.4,,,Bangunan Sawah Pengembang Rawa Lain-lain
+4.14.4.1,,Bangunan Waduk Penanggulangan Sungai,
+4.14.4.1.1,,,Waduk dengan tanggul & Pintu Pembuang
+4.14.4.1.2,,,Waduk Jaringan Tanggul dan Pintu Pembuang
+4.14.4.1.3,,,Waduk Jaringan Tanggul dan Pintu Pembuang dgn Pomp
+4.14.4.1.4,,,Bangunan Waduk Penanggulanagn Sungai Lain-lain
+4.14.4.2,,Bangunan Pengambilan Pengamanan Sungai,
+4.14.4.2.1,,,Bangunan Pengambilan Pengamanan sungai
+4.14.4.2.2,,,Bangunan Pengambilan Pengaman lain-lain
+4.14.4.3,,Bangunan Pembuang Pengaman,
+4.14.4.3.1,,,Bangunan Pembawa Pengamanan Sungai
+4.14.4.3.2,,,Bangunan Pembuang Pengaman Lain-lain
+4.14.4.4,,Bangunan Pembuang Pengaman Sungai,
+4.14.4.4.1,,,Saluran Banjir
+4.14.4.4.2,,,Saluran Drainase
+4.14.4.4.3,,,Bangunan Pembuang Pengaman Sungai Lain-lain
+4.14.4.5,,Bangunan Pengaman Pengamanan Sungai,
+4.14.4.5.1,,,Tanggul Banjir
+4.14.4.5.2,,,Pintu Pengatur Banjir
+4.14.4.5.3,,,Klep Pengatur Banjr
+4.14.4.5.4,,,Coupur/Sodetan
+4.14.4.5.5,,,Kantong Pasir/Lahar/Lumpur
+4.14.4.5.6,,,Checkdam/Penahan Sedimen
+4.14.4.5.7,,,Krib Pengaman Talud/Pantai
+4.14.4.5.8,,,Bangunan Penguat Tebing
+4.14.4.5.9,,,Bangunan Pelimpah Banjir
+4.14.4.5.10,,,Dam Konsolidasi
+4.14.4.5.11,,,Peralatan Saringan Sampah (Pond Sarcen)
+4.14.4.5.12,,,Bangunan Pengaman Sungai Lain-lain
+4.14.4.6,,Bangunan Pelengkap Pengamanan Sungai,
+4.14.4.6.1,,,Bangunan Suphon
+4.14.4.6.2,,,Bangunan Serong-serong
+4.14.4.6.3,,,Bangunan Jembatan
+4.14.4.6.4,,,Bangunan Pengukur Muka Air
+4.14.4.6.5,,,Bangunan Pengukur Curah Hujan
+4.14.4.6.6,,,Bangunan Station Pos Penjagaan/Pengamat
+4.14.4.6.7,,,Bangunan Dermaga
+4.14.4.6.8,,,Bangunan Station Pompa Pembuang
+4.14.4.6.9,,,Bangunan Pelengkap Pengaman Sungai Lain-lain
+4.14.5.1,,Bangunan Waduk Lapangan Pembuang,
+4.14.5.1.1,,,Bangunan Waduk Lapangan Pembuang
+4.14.5.1.2,,,Bangunan Waduk Lapangan Pembuang Lain-lain
+4.14.5.2,,Bangunan Pengambilan Pengembangan Sumber Air,
+4.14.5.2.1,,,Sumber dengan Pompa
+4.14.5.2.2,,,Sumur Artesis
+4.14.5.2.3,,,Bangunan Pengambilan Pengemb. Lain-lain
+4.14.5.3,,Bangunan Pembawa Pengembangan Sumber Air,
+4.14.5.3.1,,,Saluran Tertier
+4.14.5.3.2,,,Saluran Kwartier
+4.14.5.3.3,,,Bangunan Pembawa Pengembangan Lain-lain
+4.14.5.4,,Bangunan Pembuang Pengembangan Sumber Air,
+4.14.5.4.1,,,Bangunan Pembuang
+4.14.5.4.2,,,Bangunan Pembuang Pengembangan Lain-lain
+4.14.5.5,,Bangunan Pengaman Pengembangan Sumber Air,
+4.14.5.5.1,,,Bak Penampung/Kolam Ukur
+4.14.5.5.2,,,Klimatologi
+4.14.5.5.3,,,Hidrohiti
+4.14.5.5.4,,,Sumur Pengamatan
+4.14.5.5.5,,,Bangunan Pengaman Pengembangan Lain-lain
+4.14.5.6,,Bangunan Pelengkap Pengembangan Sumber Air,
+4.14.5.6.1,,,Bangunan Terpia
+4.14.5.6.2,,,Bangunan Talang
+4.14.5.6.3,,,Bangunan Syphon
+4.14.5.6.4,,,Bangunan Gorong-gorong
+4.14.5.6.5,,,Bangunan Bor Tersier
+4.14.5.6.6,,,Jembatan Penghalang/Jalan
+4.14.5.6.7,,,Bangunan Pelengkap Pengembangan Lain-lain
+4.14.6.1,,Waduk Air Bersih/Air Baku,
+4.14.6.1.1,,,Waduk Penyimpanan Air Baku
+4.14.6.1.2,,,Waduk Penyimpanan Air Hujan
+4.14.6.1.3,,,Waduk Air Bersih/Air Baku Lain-lain
+4.14.6.2,,Bangunan Pengambilan Air Bersih/Baku,
+4.14.6.2.1,,,Bendung
+4.14.6.2.2,,,Bendung Dengan Pompa
+4.14.6.2.3,,,Bebas
+4.14.6.2.4,,,Bebas dengan Pompa
+4.14.6.2.5,,,Sumber dengan Penangkap
+4.14.6.2.6,,,Bangunan Pengambilan dari Waduk
+4.14.6.2.7,,,Bangunan Pengambilan dari Sungai
+4.14.6.2.8,,,Bangunan Pengambilan dari Danau
+4.14.6.2.9,,,Bangunan Pengambilan dari Rawa
+4.14.6.2.10,,,Bangunan Pengambilan dari Laut
+4.14.6.2.11,,,Bangunan Pengambilan dari Sumber Air
+4.14.6.2.12,,,Bangunan Pengambilan dari Sumur Artesis
+4.14.6.2.13,,,Bangunan Pengambilan Air Bersih Lain-lain
+4.14.6.3,,Bangunan Pembawa Air Bersih,
+4.14.6.3.1,,,Saluran Pembawa Air Baku Terbuka
+4.14.6.3.2,,,Saluran Pembawa Air Baku Tertutup
+4.14.6.3.3,,,Bangunan Pembawa Air Bersih Lain-lain
+4.14.6.4,,Bangunan Pembuang Air Bersih/Air Baku,
+4.14.6.4.1,,,Saluran Pembuang Air Cucian
+4.14.6.4.2,,,Saluran Pembuang Air Cucian Instalasi
+4.14.6.4.3,,,Bangunan Pembuang Air Bersih Lain-lain
+4.14.6.5,,Bangunan Pelengkap Air Bersih/Air Baku,
+4.14.6.5.1,,,Bangunan Talang
+4.14.6.5.2,,,Bangunan  Syplon
+4.14.6.5.3,,,Bangunan Gorong-gorong
+4.14.6.5.4,,,Bangunan  Jembatan
+4.14.6.5.5,,,Bangunan  Penampung Air Baku
+4.14.6.5.6,,,Bangunan  Hidran Umum
+4.14.6.5.7,,,Bangunan  Mandi Cuci Kakus (MCK)
+4.14.6.5.8,,,Bangunan  Menara/Bak Penampung/Reservok Air Umum
+4.14.6.5.9,,,Bangunan Pelengkap Air Bersih Lain-lain
+4.14.7.1,,Bangunan Pembawa Air Kotor,
+4.14.7.1.1,,,Bangunan Pembawa Air Kotor
+4.14.7.1.2,,,Saluran Pengumpul Air Kotor
+4.14.7.1.3,,,Saluran Pengumpul Air Buangan Domestik
+4.14.7.1.4,,,Saluran Pengumpul Air Buangan Industri
+4.14.7.1.5,,,Saluran Pengumpul Air Buangan Pertanian
+4.14.7.1.6,,,Bangunan Pembawa Air KOtor Lain-lain
+4.14.7.2,,Bangunan Waduk Air Kotor,
+4.14.7.2.1,,,Waduk Air Kotor
+4.14.7.2.2,,,Waduk Air Buangan Domestik
+4.14.7.2.3,,,Waduk Air Buangan Industri
+4.14.7.2.4,,,Waduk Air Buangan Pertanian
+4.14.7.2.5,,,Bangunan Waduk Air Kotor Lain-lain
+4.14.7.3,,Bangunan Pembuangan Air Kotor,
+4.14.7.3.1,,,Bangunan Pembuangan Air Hujan
+4.14.7.3.2,,,Bangunan Pembuangan Air Domestik
+4.14.7.3.3,,,Bangunan Pembuangan Air Pertanian
+4.14.7.3.4,,,Bangunan Pembuangan Air Kotor Lain-lain
+4.14.7.4,,Bangunan Pengamanan Air Kotor,
+4.14.7.4.1,,,Bangunan Pompa Air Hujan
+4.14.7.4.2,,,Bangunan Pompa Air Buangan Domestik
+4.14.7.4.3,,,Bangunan Pompa Air Buangan Industri
+4.14.7.4.4,,,Bangunan Pompa Air Buangan Pertanian
+4.14.7.4.5,,,Bangunan Pengamanan Air Kotor Lain-lain
+4.14.7.5,,Bangunan Pelengkap Air Kotor,
+4.14.7.5.1,,,Bangunan Talang
+4.14.7.5.2,,,Bangunan Syphon
+4.14.7.5.3,,,Bangunan Gorong-gorong
+4.14.7.5.4,,,Bangunan Jembatan
+4.14.7.5.5,,,Bangunan Air Kotor Saluran Dari Rumah
+4.14.7.5.6,,,Bangunan Pelengkap Air Kotor Lain-lain
+4.14.8.1,,Bangunan Air Laut,
+4.14.8.1.1,,,Pelabuhan
+4.14.8.1.2,,,Lain-lain
+4.14.8.2,,Bangunan Air Tawar,
+4.14.8.2.1,,,Dermaga
+4.14.8.2.2,,,Lain-lain
+4.15.1.1,,Air Muka Tanah,
+4.15.1.1.2,,,Air Muka Tanah Kapasitas Sedang
+4.15.1.1.3,,,Air Muka Tanah Kapasitas Besar
+4.15.1.1.4,,,Air Muka Tanah Lain-lain
+4.15.1.2,,Air Sumber /Mata Air,
+4.15.1.2.1,,,Air Sumber Kapasitas Kecil
+4.15.1.2.2,,,Air Sumber Kapasitas Sedang
+4.15.1.2.3,,,Air Sumber Kapasitas Besar
+4.15.1.2.4,,,Air Sumber/Mata Air Lain-lain
+4.15.1.3,,Air Tanah Dalam,
+4.15.1.3.1,,,Air Tanah Dalam Kapasitas Kecil
+4.15.1.3.2,,,Air Tanah Dalam Kapasitas Sedang
+4.15.1.3.3,,,Air Tanah Dalam Kapasitas Besar
+4.15.1.3.4,,,Air Tanah Dalam Lain-lain
+4.15.1.4,,Instalasi Air Tanah Dangkal,
+4.15.1.4.1,,,Instalasi Air Tanah Dangkal Kapasitas Kecil
+4.15.1.4.2,,,Instalasi Air Tanah Dangkal Kapasitas Sedang
+4.15.1.4.3,,,Instalasi Air Tanah Dangkal Kapasitas Besar
+4.15.1.4.4,,,Instalasi Air Tanah Dangkal Lain-lain
+4.15.1.5,,Instalasi Air Bersih/Air Baku Lainnya,
+4.15.1.5.1,,,Sistem Pengolahan Air Sederhana (Sipas)
+4.15.1.5.2,,,Jaringan Rumah Tangga (Jarut)
+4.15.1.5.3,,,Penampungan Air Hujan (PAM)
+4.15.1.5.4,,,Sumur Gali (SGL)
+4.15.1.5.5,,,Instalasi Air Bersih Lain-lain
+4.15.2.1,,Instalasi Air Kotor,
+4.15.2.1.1,,,Instalasi Air Buangan Domestik Kapasitas Kecil
+4.15.2.1.2,,,Instalasi Air Buangan Domestik Kapasitas Sedang
+4.15.2.1.3,,,Instalasi Air Buangan Domestik Kapasitas Besar
+4.15.2.1.4,,,Instalasi Air Kotor Lain-lain
+4.15.2.2,,Instalasi Air Buangan Industri,
+4.15.2.2.1,,,Instalasi Air Buangan Industri Kapasitas Kecil
+4.15.2.2.2,,,Instalasi Air Buangan Industri Kapasitas Sedang
+4.15.2.2.3,,,Instalasi Air Buangan Industri Kapasitas Besar
+4.15.2.2.4,,,Instalasi Air Buangan Industri Lain-lain
+4.15.2.3,,Instalasi Air Buangan Pertanian,
+4.15.2.3.1,,,Instalasi Air Buangan Pertanian Kapasitas Kecil
+4.15.2.3.2,,,Instalasi Air Buangan Pertanian Kapasitas Sedang
+4.15.2.3.3,,,Instalasi Air Buangan Pertanian Kapasitas Besar
+4.15.2.3.4,,,Instalasi Air Buangan Pertanian Lain-lain
+4.15.3.1,,Instalasi Pengolahan Sampah Organik,
+4.15.3.1.1,,,Instalasi Pengolahan Sampah Organik Sistem Pembaka
+4.15.3.1.2,,,Instalasi Pengolahan Sampah Organik Sistem Kompos
+4.15.3.1.3,,,Instalasi Pengolahan Sampah Organik Sistem Penimbu
+4.15.3.1.4,,,Instalasi Pengolahan Sampah Organik Lain-lain
+4.15.3.2,,Instalasi Pengolahan Sampah Non Organik,
+4.15.3.2.1,,,Instalasi Pengolahan Sampah Non Organik Daur Ulang
+4.15.3.2.2,,,Instalasi Pengolahan Sampah Non Organik Daur Ulang
+4.15.3.2.3,,,Instalasi Pengolahan Sampah Non Organik Lain-lain
+4.15.4.1,,Instalasi Pengolahan Bahan Bangunan,
+4.15.4.1.1,,,Pengawetan Kayu
+4.15.4.1.2,,,Pengeringan Kayu
+4.15.4.1.3,,,Pengerjaan Kayu
+4.15.4.1.4,,,Pengkapuran
+4.15.4.1.5,,,Pembuatan Batu Cetak
+4.15.4.1.6,,,PEmbuatan Aggregate
+4.15.4.1.7,,,Instalasi Pengolahan Bahan Bangunan Lain-lain
+4.15.5.1,,Pembangkit Listrik Tenaga Air,
+4.15.5.1.1,,,PLTA Kapasitas Kecil
+4.15.5.1.2,,,PLTA Kapasitas Sedang
+4.15.5.1.3,,,PLTA Kapasitas Besar
+4.15.5.1.4,,,Instalasi Listrik Tenaga Air Lain-lain
+4.15.5.2,,Pembangkit Listrik Tenaga Diesel,
+4.15.5.2.1,,,PLTD Kapasitas Kecil
+4.15.5.2.2,,,PLTD Kapasitas Sedang
+4.15.5.2.3,,,PLTD Kapasitas Besar
+4.15.5.2.4,,,Pembangkit Listrik Tenaga Diesel Lain-lain
+4.15.5.3,,Pembangkit Liatrik Tenaga Mikro (Hidro),
+4.15.5.3.1,,,PLTM Kapasitas Kecil
+4.15.5.3.2,,,PLTM Kapasitas Sedang
+4.15.5.3.3,,,PLTM Kapasitas Besar
+4.15.5.3.4,,,Pembangkit Listrik Tenaga Mikro Lain-lain
+4.15.5.4,,Pembangkit Listrik Tenaga Angin (PLTAN),
+4.15.5.4.1,,,PLTAN Kapasitas Kecil
+4.15.5.4.2,,,PLTAN Kapasitas Sedang
+4.15.5.4.3,,,PLTAN Kapasitas Besar
+4.15.5.4.4,,,PLTA Lain-lain
+4.15.5.5,,Pembangkit Listrik Tenaga Uap (PLTU),
+4.15.5.5.1,,,PLTU Kapasitas Kecil
+4.15.5.5.2,,,PLTU Kapasitas Sedang
+4.15.5.5.3,,,PLTU Kapasitas Besar
+4.15.5.5.4,,,PLTU Lain-lain
+4.15.5.6,,Pembangkit Listrik Tenaga Nuklir (PLTN),
+4.15.5.6.1,,,PLTN Kapasitas Kecil
+4.15.5.6.2,,,PLTN Kapasitas Sedang
+4.15.5.6.3,,,PLTN Kapasitas Besar
+4.15.5.6.4,,,PLTN Lain-lain
+4.15.5.7,,Pembangkit Listrik Tenaga Gas (PLTG),
+4.15.5.7.1,,,PLTG Kapasitas Kecil
+4.15.5.7.2,,,PLTG Kapasitas Sedang
+4.15.5.7.3,,,PLTG Kapasitas Besar
+4.15.5.7.4,,,PLTG Lain-lain
+4.15.5.8,,Pembangkit Listrik Tenaga Panas Bumi (PLTP),
+4.15.5.8.1,,,PLTP Kapasitas Kecil
+4.15.5.8.2,,,PLTP Kapasitas Sedang
+4.15.5.8.3,,,PLTP Kapasitas Besar
+4.15.5.8.4,,,Pembangkit Listrik Tenaga Panas Bumi Lain-lain
+4.15.5.9,,Instalasi Pembangkit Listrik Tenaga Tenaga Surya (,
+4.15.5.9.1,,,Instalasi  PLTS Kapasitas Kecil
+4.15.5.9.2,,,Instalasi  PLTS Kapasitas Sedang
+4.15.5.9.3,,,Instalasi PLTS Kapasitas Besar
+4.15.5.9.4,,,Instalasi Pembangkit Listrik Tenaga SuryaLain-lain
+4.15.5.10,,Instalasi Pembangkit Listrik Tenaga Biogas (PLTB),
+4.15.5.10.1,,,Instalasi PLTB Kapasitas Kecil
+4.15.5.10.2,,,Instalasi PLTB Kapasitas Sedang
+4.15.5.10.3,,,Instalasi PLTB Kapasitas Besar
+4.15.5.10.4,,,Instalasi Listrik Tenaga Biogas Lain-lain
+4.15.5.11,,Instalsi Pembangkit Listrik Tenaga Gelombang Samud,
+4.15.5.11.1,,,Instalasi PLTSm Kapasitas Kecil
+4.15.5.11.2,,,Instalasi PLTSm Kapasitas Sedang
+4.15.5.11.3,,,Instalasi PLTSm Kapasitas Besar
+4.15.5.11.4,,,Instalasi PLTSm Lain-lain
+4.15.6.1,,Instalasi Gardu Listrik Induk,
+4.15.6.1.1,,,Instalasi Gardu Listrik Induk Kapasitas Kecil
+4.15.6.1.2,,,Instalasi Gardu Listrik Induk Kapasitas Sedang
+4.15.6.1.3,,,Instalasi Gardu Listrik Induk Kapasitas Besar
+4.15.6.1.4,,,Instalasi Gardu Listrik Induk Lain-lain
+4.15.6.2,,Instalasi Gardu Listrik Distribusi,
+4.15.6.2.1,,,Instalasi Gardu Listrik Distribusi Kapasitas Kecil
+4.15.6.2.2,,,Instalasi Gardu Listrik Distribusi Kapasitas Sedan
+4.15.6.2.3,,,Instalasi Gardu Listrik Distribusi Kapasitas Besar
+4.15.6.2.4,,,Instalasi Gardu Listrik Distribusi Lain-lain
+4.15.6.3,,Instalasi Pusat Pengatur Listrik,
+4.15.6.3.1,,,Instalasi Pusat Pengatur Listrik Kapasitas Kecil
+4.15.6.3.2,,,Instalasi Pusat Pengatur Listrik Kapasitas Sedang
+4.15.6.3.3,,,Instalasi Pusat Pengatur Listrik Kapasitas Besar
+4.15.6.3.4,,,Instalsi Pusat Pengatur Listrik Lain-lain
+4.15.7.1,,Instalasi Radar,
+4.15.7.1.1,,,Instalasi Perkebunan
+4.15.7.1.2,,,Instalasi Peluru Kenali (Rudal)
+4.15.7.1.3,,,Instalasi Komunikasi Elektronik (komlek)
+4.15.7.1.4,,,Instalasi
+4.15.7.1.5,,,Instalasi Radar Lain-lain
+4.15.8.1,,Instalasi Gardu Gas,
+4.15.8.1.1,,,Instalasi Gardu Gas LPG
+4.15.8.1.2,,,Instalasi Gardu Gas LNG
+4.15.8.1.3,,,Instalsi Gardu Gas Lain-lain
+4.15.8.2,,Instalasi Jaringan Pipa Gas,
+4.15.8.2.1,,,Instalasi Jaringan Pipa Gas Primer
+4.15.8.2.2,,,Instalasi Jaringan Pipa Gas Sekiunder
+4.15.8.2.3,,,Instalasi Jaringan Pipa gas Lain-lain
+4.15.9.1,,Instalasi Pengaman Penangkal Petir,
+4.15.9.1.1,,,Instalasi Penangkal Petir Manual
+4.15.9.1.2,,,Instalasi Penangkal Petir Komputerisasi
+4.15.9.1.3,,,Lain-lain
+4.16.1.1,,Jaringan Pembawa,
+4.16.1.1.1,,,Jaringan Pembawa Kapasitas Kecil
+4.16.1.1.2,,,Jaringan Pembawa Kapasitas Sedang
+4.16.1.1.3,,,Jaringan Pembawa Kapasitas Besar
+4.16.1.1.4,,,Jaringan Pembawa Lain-lain
+4.16.1.2,,Jaringan Induk Distribusi,
+4.16.1.2.1,,,Jaringan Induk Distribusi Kapasitas Kecil
+4.16.1.2.2,,,Jaringan Induk Distribusi Kapasitas Sedang
+4.16.1.2.3,,,Jaringan Induk Distribusi Kapasitas Besar
+4.16.1.2.4,,,Jaringan Induk Distribusi Lain-lain
+4.16.1.3,,Jaringan Cabang Distribusi,
+4.16.1.3.1,,,Jaringan Cabang Distribusi Kapasitas Kecil
+4.16.1.3.2,,,Jaringan Cabang Distribusi Kapasitas Sedang
+4.16.1.3.3,,,Jaringan Cabang Distribusi Kapasitas Besar
+4.16.1.3.4,,,Jaringan Cabang Distribusi lain-lain
+4.16.1.4,,Jaringan Sambungan Kerumah,
+4.16.1.4.1,,,Jaringan Sambungan Kerumah Kapasitas Kecil
+4.16.1.4.2,,,Jaringan Sambungan Kerumah Kapasitas Sedang
+4.16.1.4.3,,,Jaringan Sambungan Kerumah Kapasitas Besar
+4.16.1.4.4,,,Jaringan Sambungan ke Rumah Lain-lain
+4.16.2.1,,Jaringan Transmisi,
+4.16.2.1.1,,,Jaringan Transmisi Tegangan Di Atas 300 KVA
+4.16.2.1.2,,,Jaringan Transmisi Tegangan 100 s/d 300 KVA
+4.16.2.1.3,,,Jaringan Transmisi Tegangan Dibawah 100 KVA
+4.16.2.1.4,,,Jaringan Transmisi Lain-lain
+4.16.2.2,,Jaringan Distribusi,
+4.16.2.2.1,,,Jaringan Distribusi Tegangan Di atas 20 KVA
+4.16.2.2.2,,,Jaringan Distribusi Tegangan 1 s/d 20 KVA
+4.16.2.2.3,,,Jaringan Distribusi Tegangan Di bawah 1KVA
+4.16.2.2.4,,,Jaringan Distribusi Lain-lain
+4.16.3.1,,Jaringan Telepon Di atas Tanah,
+4.16.3.1.1,,,Jaringan Telepon Di atas Tanah Kapasitas Kecil
+4.16.3.1.2,,,Jaringan Telepon Di atas Tanah Kapasitas Sedang
+4.16.3.1.3,,,Jaringan Telepon Di atas Tanah Kapasitas Besar
+4.16.3.1.4,,,Jaringan Telepon Di atas Tanah Lain-lain
+4.16.3.2,,Jaringan Telepon Di bawah Tanah,
+4.16.3.2.1,,,Jaringan Telepon Di bawah Tanah Kapasitas Kecil
+4.16.3.2.2,,,Jaringan Telepon Di bawah Tanah Kapasitas sedang
+4.16.3.2.3,,,Jaringan Telepon Di bawah Tanah Kapasitas Besar
+4.16.3.2.4,,,Jaringan Telepon Di bawah tanah Lain-lain
+4.16.3.3,,Jaringan Telepon Didalam Air,
+4.16.3.3.1,,,Jaringan Telepon Didalam Air Kapasitas Kecil
+4.16.3.3.2,,,Jaringan Telepon Didalam Air Kapasitas Sedang
+4.16.3.3.3,,,Jaringan Telepon Didalam Air Kapasitas Besar
+4.16.3.3.4,,,Jaringan Telepon Didalam Air Lain-lain
+4.16.4.1,,Jaringan Pipa Gas Transmisi,
+4.16.4.1.1,,,Jaringan Pipa Baja
+4.16.4.1.2,,,Jaringan Pipa Gas Transmisi Lain-lain
+4.16.4.2,,Jaringan Pipa Distribusi,
+4.16.4.2.1,,,Jaringan Pipa Distribusi Tekanan Tinggi
+4.16.4.2.2,,,Jaringan Pipa Distribusi Tekanan Menengah Pipa Baj
+4.16.4.2.3,,,Jaringan Pipa Distribusi Tekanan Menengah Pipa PE
+4.16.4.2.4,,,Jaringan Pipa Distribusi Tekanan Rendah Pipa Baja
+4.16.4.2.5,,,Jaringan Pipa Distribusi Tekanan Rendah Pipa PE
+4.16.4.2.6,,,Jaringan Pipa Distribusi Lain-lain
+4.16.4.3,,Jaringan Pipa Dinas,
+4.16.4.3.1,,,Jaringan Pipa Dinas Pipa Baja
+4.16.4.3.2,,,Jaringan Pipa Dinas Pipa PE
+4.16.4.3.3,,,Jaringan Pipa Dinas Lain-lain
+4.16.4.4,,Jaringan BBM,
+4.16.4.4.1,,,Jaringan BBM
+4.16.4.4.2,,,Jaringan BBM lain-lain
+4.16.5.1,,Jaringan LAN,
+4.16.5.1.1,,,Jaringan LAN
