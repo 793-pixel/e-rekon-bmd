@@ -2559,6 +2559,7 @@ body .skpd-nav-buttons button:disabled{
 .profile-detail{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-bottom:1px solid #edf1f6;min-width:0}
 .profile-detail span{font-size:11px;color:#718096}
 .profile-detail strong{font-size:13px;color:#263b55;overflow-wrap:anywhere}
+.profile-skpd-list{margin:2px 0 0;padding-left:22px;color:#263b55;font-size:13px;line-height:1.65}.profile-skpd-list li{padding:2px 0;overflow-wrap:anywhere}.profile-skpd-detail{grid-column:1/-1}
 .profile-note{margin:14px 0 0;color:#718096;font-size:11px;line-height:1.6}
 .profile-action-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .profile-action-row strong{font-size:13px;color:#263b55}
