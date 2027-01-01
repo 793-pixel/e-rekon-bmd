@@ -1039,7 +1039,8 @@ function vMutasi(m) {
     if(daftar&&!daftar.children.length)window.tambahBarisAsetPenghapusan();
   },0);
   var operatorTabs = '';
-  if (window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'operator') {
+  var currentRole = window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role;
+  if (currentRole === 'operator' || currentRole === 'admin') {
     var kibTabs = [
       {k:'kib_a',label:'KIB A · Tanah'},{k:'kib_b',label:'KIB B · Peralatan dan Mesin'},
       {k:'kib_c',label:'KIB C · Gedung dan Bangunan'},{k:'kib_d',label:'KIB D · Jalan, Irigasi dan Jaringan'},
@@ -1048,7 +1049,7 @@ function vMutasi(m) {
     var asetTabs = [
       {k:'aset_rb',label:'Rusak Berat'},{k:'aset_tb',label:'ATB'},{k:'aset_mp',label:'Dimanfaatkan Pihak Lain'}
     ];
-    if (m.k.indexOf('kib_') === 0) operatorTabs = vOperatorTabNav(kibTabs, m.k, 'Mutasi Aset', 'Kelompok KIB');
+    if (m.k.indexOf('kib_') === 0) operatorTabs = vOperatorTabNav(kibTabs, m.k, 'Aset Tetap', 'Kelompok KIB');
     else if (['aset_rb','aset_tb','aset_mp'].indexOf(m.k) !== -1) operatorTabs = vOperatorTabNav(asetTabs, m.k, 'Aset Lainnya', 'Kelompok aset');
   }
   return operatorTabs + formHtml +
