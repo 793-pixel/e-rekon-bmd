@@ -1609,7 +1609,7 @@ function vAkhir() {
       '<td style="font-size:8.5pt;">'+(r.sel!==0?'Cek SIMDA':'')+'</td></tr>';
   }).join('');
   var isAdmin = !!window.EREKON_CURRENT_USER && window.EREKON_CURRENT_USER.role === 'admin';
-  return '<div class="card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(isAdmin && !simdaImported?'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>':'')+'</div>' +
+  return '<div class="card saldo-rekon-card"><div class="ch"><h2>Lampiran 2: Saldo Akhir & Rekon</h2>'+(isAdmin && !simdaImported?'<button class="btn btn-ok" onclick="AKUN.forEach(function(a){db.peng[a.k]=rekap(a.k).ap;});sv();render();">Samakan Pengelola = Pengguna</button>':'')+'</div>' +
     '<table class="saldo-table"><thead><tr><th>Kode</th><th>Akun</th><th>Awal</th><th>Tambah</th><th>Kurang</th><th>Akhir Pengguna</th><th>Akhir Pengelola</th><th>Selisih</th><th>Ket</th></tr></thead><tbody>'+trs+'</tbody>' +
     '<tfoot><tr style="font-weight:bold;"><td colspan="2" class="num">TOTAL</td><td class="num">'+rp(t1)+'</td><td class="num">'+rp(t2)+'</td><td class="num">'+rp(t3)+'</td><td class="num">'+rp(t4)+'</td><td class="num">'+rp(t5)+'</td><td class="num">'+rp(t6)+'</td><td></td></tr></tfoot></table></div>';
 }
