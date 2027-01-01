@@ -311,7 +311,7 @@ function aturMasterBarangRusakBerat() {
   var single=document.getElementById('mur');
   if(single){aktifkanAutocompleteMasterBarang(single,kibKey);single.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset sebelum reklasifikasi';}
   var rows=document.querySelectorAll('#daftar-aset-mutasi .mutasi-aset-nama');
-  Array.prototype.forEach.call(rows,function(input){input.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset';input.dataset.masterKib=kibKey;});
+  Array.prototype.forEach.call(rows,function(input){var oldKib=input.dataset.masterKib||'';if(oldKib!==kibKey)input.dataset.kodeBarang='';input.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset';input.dataset.masterKib=kibKey;});
 }
 
 function getJnsList(k) {
@@ -1179,7 +1179,7 @@ window.editMut = function(k, i) {
   document.getElementById('mtgl').value = item.tgl || db.id.tgl;
   document.getElementById('mdok').value = item.dok || '';
   if (idxJns >= 0) document.getElementById('mjns').value = idxJns;
-  document.getElementById('mur').value = item.ur || '';document.getElementById('mur').dataset.kodeBarang=item.kodeBarang||'';
+  document.getElementById('mur').value = item.ur || '';document.getElementById('mur').dataset.kodeBarang=item.kodeBarang||'';document.getElementById('mur').dataset.masterKib=item.masterKib||'';
   if (document.getElementById('mnamatujuan')) document.getElementById('mnamatujuan').value = item.namaTujuan || '';
   if (document.getElementById('mtarget') && item.to) document.getElementById('mtarget').value = item.to;
   if (document.getElementById('mpihak')) document.getElementById('mpihak').value = item.pihakPemanfaat || '';
