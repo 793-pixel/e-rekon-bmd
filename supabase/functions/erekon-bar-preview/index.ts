@@ -48,6 +48,54 @@ Deno.serve(async (req: Request) => {
   if (origin !== APP_ORIGIN) return jsonError("Asal permintaan tidak diizinkan.", 403, origin);
   try {
     const input = await req.json(), skpdId = String(input?.skpdId || "").trim(), period = String(input?.period || "").trim();
+    const groupId=String(input?.groupId||"").trim();
+    if(groupId){
+      if(groupId.length>120||!period||period.length>80)fail("Identitas kelompok dan periode tidak valid.");
+      const user=await getSession(input?.token);
+      if(user.role!=="admin"&&user.role!=="operator")fail("Akses tidak diizinkan.",403);
+      const {data:group,error:groupError}=await db.from("erekon_reconciliation_groups")
+        .select("id,name,operator_eligible_name_id").eq("id",groupId).eq("active",true).maybeSingle();
+      if(groupError||!group)fail("Kelompok rekonsiliasi tidak ditemukan.",404);
+      const {data:row,error}=await db.from("erekon_group_reconciliation_status")
+        .select("group_id,period,status,bar_object_path,bar_file_name,bar_file_size,bar_status")
+        .eq("group_id",groupId).eq("period",period).maybeSingle();
+      if(error||!row||!row.bar_object_path||!["menunggu_verifikasi","perlu_perbaikan","disetujui"].includes(String(row.bar_status)))fail("Dokumen BAR gabungan belum tersedia.",404);
+      if(user.role==="operator"){
+        const [{data:owner,error:ownerError},{data:members,error:membersError},{data:assignments,error:assignmentError}]=await Promise.all([
+          db.from("erekon_operator_eligible_names").select("claimed_by").eq("id",String(group.operator_eligible_name_id||"")).maybeSingle(),
+          db.from("erekon_reconciliation_group_members").select("skpd_id").eq("group_id",groupId),
+          db.from("erekon_skpd_responsibilities").select("skpd_id,eligible:erekon_operator_eligible_names(claimed_by)"),
+        ]);
+        if(ownerError||membersError||assignmentError)fail("Hak akses BAR gabungan gagal diperiksa.",500);
+        const isOwner=String(owner?.claimed_by||"")===String(user.id);
+        const memberIds=new Set((members||[]).map(x=>String(x.skpd_id)));
+        const canAssist=(assignments||[]).some(x=>{
+          const rel=x.eligible as unknown,eligible=(Array.isArray(rel)?rel[0]:rel) as Record<string,unknown>|null;
+          return memberIds.has(String(x.skpd_id))&&String(eligible?.claimed_by||"")===String(user.id);
+        });
+        if(!isOwner&&!canAssist)fail("Akun Operator ini tidak memiliki penugasan pada anggota kelompok tersebut.",403);
+      }
+      const expectedSize=Number(row.bar_file_size||0);
+      if(expectedSize<1||expectedSize>=50000000)fail("Ukuran dokumen BAR gabungan tidak valid.",409);
+      const {data:file,error:downloadError}=await db.storage.from("erekon-pdf").download(String(row.bar_object_path));
+      if(downloadError||!file)fail("Dokumen BAR gabungan gagal diambil dari penyimpanan.",404);
+      if(file.size!==expectedSize||file.size>=50000000)fail("Ukuran dokumen BAR gabungan tidak sesuai dengan catatan unggahan.",409);
+      const header=new Uint8Array(await file.slice(0,5).arrayBuffer());
+      if(new TextDecoder().decode(header)!=="%PDF-")fail("File yang tersimpan bukan dokumen PDF yang valid.",415);
+      const actorName=String(user.display_name||user.username||"Pengguna").slice(0,100);
+      const {error:auditError}=await db.from("erekon_audit_logs").insert({
+        user_id:user.id,display_name:actorName,username:user.username,action:"group_reconciliation_bar_previewed",
+        module:"group_reconciliation",detail:"Melihat preview BAR gabungan "+String(group.name)+" · "+period+" · "+String(row.bar_file_name||"BAR.pdf").slice(0,160)
+      });
+      if(auditError)fail("Aktivitas preview BAR gabungan gagal dicatat. Dokumen tidak ditampilkan.",500);
+      const safeName=String(row.bar_file_name||"BAR_Gabungan.pdf").replace(/[\r\n"]/g,"_").slice(0,160);
+      return new Response(file.stream(),{status:200,headers:{
+        "Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"BAR-Gabungan.pdf\"; filename*=UTF-8''"+encodeURIComponent(safeName),
+        "Content-Length":String(file.size),"Cache-Control":"private, no-store, max-age=0","Pragma":"no-cache",
+        "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Access-Control-Allow-Origin":APP_ORIGIN,
+        "Access-Control-Expose-Headers":"Content-Disposition","Vary":"Origin",
+      }});
+    }
     if (!skpdId || skpdId.length > 120 || !period || period.length > 80) fail("Identitas SKPD dan periode wajib diisi.");
     const user = await getSession(input?.token);
     if (user.role !== "admin" && user.role !== "operator") fail("Akses tidak diizinkan.", 403);
