@@ -328,7 +328,7 @@ async function groupSnapshotFingerprint(snapshot: Record<string, unknown>, group
   return await sha256(JSON.stringify({ groupId, period, scopes,
     identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" } }));
 }
-async function checkGroupMembers(snapshot: Record<string, unknown>, memberIds: string[]) {
+function checkGroupMembers(snapshot: Record<string, unknown>, memberIds: string[]) {
   const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
   return memberIds.map(skpdId => {
     const skpd = skpdRows.find(row => String(row.id) === skpdId);
@@ -989,9 +989,6 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const {data:groupMember,error:groupMemberError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
       if(groupMemberError)fail("Keanggotaan kelompok gagal diperiksa.",500);
       if(groupMember)fail("BAR anggota kelompok harus diunggah sebagai satu BAR gabungan oleh penanggung jawab kelompok.",409);
-      const {data:groupMember,error:groupMemberError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
-      if(groupMemberError)fail("Keanggotaan kelompok gagal diperiksa.",500);
-      if(groupMember)fail("BAR anggota kelompok harus dikonfirmasi melalui proses BAR gabungan.",409);
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
@@ -1005,6 +1002,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const barConfirmReason=!barConfirmChecks.pathMatches?"path_mismatch":!barConfirmChecks.fileNameEndsPdf?"invalid_pdf_filename":!barConfirmChecks.fileSizeIsSafeInteger?"invalid_file_size_type":fileSize<1?"empty_file":fileSize>52428800?"file_over_50mb":null;
       console.warn("[BAR_CONFIRM_DIAG]",JSON.stringify({reason:barConfirmReason,...barConfirmChecks}));
       if(barConfirmReason)fail("Data dokumen BAR tidak valid.");
+      const {data:groupMemberConfirm,error:groupMemberConfirmError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
+      if(groupMemberConfirmError)fail("Keanggotaan kelompok gagal diperiksa.",500);
+      if(groupMemberConfirm)fail("BAR anggota kelompok harus dikonfirmasi melalui proses BAR gabungan.",409);
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("Status SKPD tidak mengizinkan unggah BAR.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang untuk SKPD tersebut.",403);
