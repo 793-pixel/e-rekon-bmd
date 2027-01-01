@@ -533,7 +533,7 @@ function vOperatorTabNav(items, activeKey, title, hint) {
       var active = item.k === activeKey;
       var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
       var parts = item.label.split(' · ');
-      var kibIcons = {kib_a:'icon-kib-a-tanah',kib_b:'icon-kib-b-mesin',kib_c:'icon-kib-c-gedung',kib_d:'icon-kib-d-jalan',kib_e:'icon-kib-e-lainnya',kib_f:'icon-kib-f-konstruksi'};
+      var kibIcons = {kib_a:'icon-kib-a-tanah',kib_b:'icon-kib-b-mesin',kib_c:'icon-kib-c-gedung',kib_d:'icon-kib-d-jalan',kib_e:'icon-kib-e-lainnya',kib_f:'icon-kib-f-konstruksi',aset_rb:'icon-aset-rusak-berat',aset_tb:'icon-aset-tak-berwujud',aset_mp:'icon-aset-dimanfaatkan'};
       var icon = kibIcons[item.k] || '';
       var iconHtml = icon ? '<svg class="operator-tab-icon" aria-hidden="true" focusable="false"><use href="#'+icon+'"></use></svg>' : '';
       var labelHtml = '<span class="operator-tab-label"><span class="operator-tab-code">'+parts[0]+'</span><span class="operator-tab-name">'+(parts[1]||'')+'</span></span>';
