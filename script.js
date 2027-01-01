@@ -527,6 +527,10 @@ window.go = function(v, el) {
   view = v;
   document.querySelectorAll('.nav-link').forEach(function(n){ n.classList.remove('active'); });
   if(el) el.classList.add('active');
+  else if(v==='profil'){
+    var profileNav=document.querySelector('[data-account-menu="true"].nav-link');
+    if(profileNav)profileNav.classList.add('active');
+  }
   toggleMenu(false);
   render();
 };
