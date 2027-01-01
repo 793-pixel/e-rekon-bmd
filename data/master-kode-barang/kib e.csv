@@ -1,390 +1,378 @@
-﻿5,Aset Tetap Lainya,,,,
-5 . 17,,Buku dan Perpustakaan,,,
-5 . 17 . 1,,,Buku,,
-5 . 17 . 1 . 1,,,,Umum,
-5 . 17 . 1 . 1 . 1,,,,,Ilmu Pengetahuan umum
-5 . 17 . 1 . 1 . 2,,,,,"Bibiliografi, Katalog"
-5 . 17 . 1 . 1 . 3,,,,,Ilmu Perpustakaan
-5 . 17 . 1 . 1 . 4,,,,,"Ensyclopedia, Kamus, Buku Referensi"
-5 . 17 . 1 . 1 . 5,,,,,"Essay, Pamflet"
-5 . 17 . 1 . 1 . 6,,,,,Berkala
-5 . 17 . 1 . 1 . 7,,,,,"Institut, Assosiasi, Musium"
-5 . 17 . 1 . 1 . 8,,,,,Harian
-5 . 17 . 1 . 1 . 9,,,,,Manuskrip
-5 . 17 . 1 . 1 . 10,,,,,Buku Umum Lain-lain
-5 . 17 . 1 . 2,,,,Filsafat,
-5 . 17 . 1 . 2 . 1,,,,,Metafisika
-5 . 17 . 1 . 2 . 2,,,,,Sisitem Filsafat
-5 . 17 . 1 . 2 . 3,,,,,Ilmu Jawa
-5 . 17 . 1 . 2 . 4,,,,,Logika
-5 . 17 . 1 . 2 . 5,,,,,Etika
-5 . 17 . 1 . 2 . 6,,,,,Filsafat Lain-lain
-5 . 17 . 1 . 3,,,,Agama,
-5 . 17 . 1 . 3 . 1,,,,,Buku Agama Islam
-5 . 17 . 1 . 3 . 2,,,,,Buku Agama Kristen
-5 . 17 . 1 . 3 . 3,,,,,Buku Agama Budha
-5 . 17 . 1 . 3 . 4,,,,,BUKU Agama Hindu
-5 . 17 . 1 . 3 . 5,,,,,Buku Agama Lain-lain
-5 . 17 . 1 . 4,,,,Ilmu Sosial,
-5 . 17 . 1 . 4 . 1,,,,,Sosiologi
-5 . 17 . 1 . 4 . 2,,,,,Statistik
-5 . 17 . 1 . 4 . 3,,,,,Ilmu Politik
-5 . 17 . 1 . 4 . 4,,,,,Buku Ekonomi
-5 . 17 . 1 . 4 . 5,,,,,Hukum
-5 . 17 . 1 . 4 . 6,,,,,"Administrasi, Pertahanan dan keamanan"
-5 . 17 . 1 . 4 . 7,,,,,Service Umum Sosial
-5 . 17 . 1 . 4 . 8,,,,,Pendidikan
-5 . 17 . 1 . 4 . 9,,,,,Perdagangan
-5 . 17 . 1 . 4 . 10,,,,,"Etnografi, Cerita Rakyat"
-5 . 17 . 1 . 4 . 11,,,,,Buku Ilmu Sosial Lain-lain
-5 . 17 . 1 . 5,,,,Ilmu Bahasa,
-5 . 17 . 1 . 5 . 1,,,,,Umum
-5 . 17 . 1 . 5 . 2,,,,,Pengetahuan Bahasa Indonesia
-5 . 17 . 1 . 5 . 3,,,,,Pengetahuan Bahasa Inggris
-5 . 17 . 1 . 5 . 4,,,,,Buku Ilmu Bahasa Lain-lain
-5 . 17 . 1 . 6,,,,Matematika & Pengetahuan alam,
-5 . 17 . 1 . 6 . 1,,,,,Matematika
-5 . 17 . 1 . 6 . 2,,,,,"Astronomi, Geodesi"
-5 . 17 . 1 . 6 . 3,,,,,Fisika dan Mekanika
-5 . 17 . 1 . 6 . 4,,,,,Kimia
-5 . 17 . 1 . 6 . 5,,,,,"Geologi, Metrologi"
-5 . 17 . 1 . 6 . 6,,,,,Palaentologi
-5 . 17 . 1 . 6 . 7,,,,,"Biologi, Antopologi"
-5 . 17 . 1 . 6 . 8,,,,,Bitani
-5 . 17 . 1 . 6 . 9,,,,,Zoology (Ilmu Hewan)
-5 . 17 . 1 . 6 . 10,,,,,Buku Matematika & Pengetahuan Alam Lain-lain
-5 . 17 . 1 . 7,,,,Ilmu Pengetahuan Praktis,
-5 . 17 . 1 . 7 . 1,,,,,Ilmu Kedokteran
-5 . 17 . 1 . 7 . 2,,,,,Teknologi
-5 . 17 . 1 . 7 . 3,,,,,"Pertanian, Kehutanan, Perikanan"
-5 . 17 . 1 . 7 . 4,,,,,Ilmu Kerumahtanggaan
-5 . 17 . 1 . 7 . 5,,,,,Management dan perkantoran
-5 . 17 . 1 . 7 . 6,,,,,Industri Kimia
-5 . 17 . 1 . 7 . 7,,,,,Teknik Industri & Kerajinan
-5 . 17 . 1 . 7 . 8,,,,,Ilmu Perdagangan Khusus Industri
-5 . 17 . 1 . 7 . 9,,,,,Industri Konstruksi dan perdagangan
-5 . 17 . 1 . 7 . 10,,,,,Buku Ilmu Pengetahuan Praktis Lain-lain
-5 . 17 . 1 . 8,,,,"Arsitektur,  Kesenian, Olah raga",
-5 . 17 . 1 . 8 . 1,,,,,"Perencanaan Fisik, Pertamanan dll"
-5 . 17 . 1 . 8 . 2,,,,,Arsitektur
-5 . 17 . 1 . 8 . 3,,,,,Seni Pahat
-5 . 17 . 1 . 8 . 4,,,,,"Seni Lukis, Ukir"
-5 . 17 . 1 . 8 . 5,,,,,"Seni Gambar, Grafika"
-5 . 17 . 1 . 8 . 6,,,,,"Fotografi, Senimatografi"
-5 . 17 . 1 . 8 . 7,,,,,Musik
-5 . 17 . 1 . 8 . 8,,,,,Permainan dan Olah raga
-5 . 17 . 1 . 8 . 9,,,,,Buku Teknik
-5 . 17 . 1 . 8 . 10,,,,,"Buku Arsitektur, Kesenian, Olah Raga Lain-lain"
-5 . 17 . 1 . 9,,,,"Geografi, Biografi, Sejarah",
-5 . 17 . 1 . 9 . 1,,,,,"Geografi, Eksplorasi"
-5 . 17 . 1 . 9 . 2,,,,,Biografi
-5 . 17 . 1 . 9 . 3,,,,,Sejarah
-5 . 17 . 1 . 9 . 4,,,,,"Buku Geografi, Biografi , Sejarah Lain-lain"
-5 . 17 . 2,,,Terbitan,,
-5 . 17 . 2 . 1,,,,Terbitan Berkala,
-5 . 17 . 2 . 1 . 1,,,,,Koran
-5 . 17 . 2 . 1 . 2,,,,,Majalah
-5 . 17 . 2 . 1 . 3,,,,,Terbitan Berkala Lain-lain
-5 . 17 . 2 . 2,,,,Buku Laporan,
-5 . 17 . 2 . 2 . 1,,,,,Buku Laporan Penyidikan
-5 . 17 . 2 . 2 . 2,,,,,Buku Laporan Penyelidikan
-5 . 17 . 2 . 2 . 3,,,,,Buku Laporan Penggalangan
-5 . 17 . 2 . 2 . 4,,,,,Buku Laporan Pengamanan
-5 . 17 . 2 . 2 . 5,,,,,Buku Laporan Penelitian
-5 . 17 . 2 . 2 . 6,,,,,Buku Laporan Lain-lain
-5 . 17 . 3,,,Barang-Barang Perpustakaan,,
-5 . 17 . 3 . 1,,,,Peta,
-5 . 17 . 3 . 1 . 1,,,,,Buku Peta (Atlas)
-5 . 17 . 3 . 1 . 2,,,,,"Bagan, Gambar (Diagram)"
-5 . 17 . 3 . 1 . 3,,,,,Bola Dunia (Globe)
-5 . 17 . 3 . 1 . 4,,,,,Peta (Map)
-5 . 17 . 3 . 1 . 5,,,,,Peta Udara
-5 . 17 . 3 . 1 . 6,,,,,Peta Hidografi
-5 . 17 . 3 . 1 . 7,,,,,Peta Imaginer
-5 . 17 . 3 . 1 . 8,,,,,Peta Gambar penumpang
-5 . 17 . 3 . 1 . 9,,,,,Peta Photo
-5 . 17 . 3 . 1 . 10,,,,,Peta Topografi
-5 . 17 . 3 . 1 . 11,,,,,Peta Ruang Angkasa
-5 . 17 . 3 . 1 . 12,,,,,Gambar Topografi
-5 . 17 . 3 . 1 . 13,,,,,Model Relief
-5 . 17 . 3 . 1 . 14,,,,,Photo Mozaik
-5 . 17 . 3 . 1 . 15,,,,,Gambar Jarak Jauh (Remote Sensing Image)
-5 . 17 . 3 . 1 . 16,,,,,View
-5 . 17 . 3 . 1 . 17,,,,,Peta Pengamanan tanah
-5 . 17 . 3 . 1 . 18,,,,,Peta Kemampuan Tanah
-5 . 17 . 3 . 1 . 19,,,,,Peta Lokasi
-5 . 17 . 3 . 1 . 20,,,,,Peta Jaringan
-5 . 17 . 3 . 1 . 21,,,,,Peta Citra Sport
-5 . 17 . 3 . 1 . 22,,,,,Peta Citra Radar
-5 . 17 . 3 . 1 . 23,,,,,Peta Citra Satelit
-5 . 17 . 3 . 1 . 24,,,,,Peta Lain-lain
-5 . 17 . 3 . 2,,,,Naskah (Manuskrip),
-5 . 17 . 3 . 2 . 1,,,,,Bahan Kertas
-5 . 17 . 3 . 2 . 2,,,,,Bahan Deluang
-5 . 17 . 3 . 2 . 3,,,,,Bahan Kulit Kayu
-5 . 17 . 3 . 2 . 4,,,,,Bahan Bambu
-5 . 17 . 3 . 2 . 5,,,,,Bahan Lontar
-5 . 17 . 3 . 2 . 6,,,,,Bahan Nipah
-5 . 17 . 3 . 2 . 7,,,,,Bahan Kulit Binatang
-5 . 17 . 3 . 2 . 8,,,,,Bahan Rotan
-5 . 17 . 3 . 2 . 9,,,,,Bahan Tanduk
-5 . 17 . 3 . 2 . 10,,,,,Bahan Papirus
-5 . 17 . 3 . 2 . 11,,,,,Bahan Labu Hutan
-5 . 17 . 3 . 2 . 12,,,,,Bahan Tulang
-5 . 17 . 3 . 2 . 13,,,,,Naskah (Manuskrip) Lain-lain
-5 . 17 . 3 . 3,,,,Musik,
-5 . 17 . 3 . 3 . 1,,,,,Kumpulan Karya Musik (Skore)
-5 . 17 . 3 . 3 . 2,,,,,Kumpulan Karya Musik Singkat (Condest Skore)
-5 . 17 . 3 . 3 . 3,,,,,Kumpulan Karya Musik Tertutup (Closet Skore)
-5 . 17 . 3 . 3 . 4,,,,,Kumpulan Karya Musik Bentuk Mini (Miniature Skore)
-5 . 17 . 3 . 3 . 5,,,,,Partitur Piano
-5 . 17 . 3 . 3 . 6,,,,,Kumpulan Karya Musik Vokal
-5 . 17 . 3 . 3 . 7,,,,,Kumpulan Karya Musik Piano
-5 . 17 . 3 . 3 . 8,,,,,Kumpulan Karya Musik Chord
-5 . 17 . 3 . 3 . 9,,,,,Partitur
-5 . 17 . 3 . 3 . 10,,,,,Musik Lain-lain
-5 . 17 . 3 . 4,,,,Karya Grafika (Graphic Material),
-5 . 17 . 3 . 4 . 1,,,,,"Karya Seni Asli, Lukisan Asli (Art Original)"
-5 . 17 . 3 . 4 . 2,,,,,Karya Seni Cetak/Grafis (Art Point)
-5 . 17 . 3 . 4 . 3,,,,,Reproduksi (Arts Reproduction)
-5 . 17 . 3 . 4 . 4,,,,,Grafik/Bagan
-5 . 17 . 3 . 4 . 5,,,,,Lembaran Film
-5 . 17 . 3 . 4 . 6,,,,,Slongsongan Film
-5 . 17 . 3 . 4 . 7,,,,,Kartu Pengikat
-5 . 17 . 3 . 4 . 8,,,,,Slongsongan Grafic
-5 . 17 . 3 . 4 . 9,,,,,Photo
-5 . 17 . 3 . 4 . 10,,,,,Gambar
-5 . 17 . 3 . 4 . 11,,,,,Kartu Pos
-5 . 17 . 3 . 4 . 12,,,,,Koster
-5 . 17 . 3 . 4 . 13,,,,,Radiogram
-5 . 17 . 3 . 4 . 14,,,,,Slide
-5 . 17 . 3 . 4 . 15,,,,,Gambar Ruang
-5 . 17 . 3 . 4 . 16,,,,,Study Print
-5 . 17 . 3 . 4 . 17,,,,,Gambar Teknik
-5 . 17 . 3 . 4 . 18,,,,,Transparansi
-5 . 17 . 3 . 4 . 19,,,,,Grafik/Bagan Dinding
-5 . 17 . 3 . 4 . 20,,,,,Karya Grafika Lain-lain
-5 . 17 . 3 . 5,,,,Three Dimensional Artetacs and Realita,
-5 . 17 . 3 . 5 . 1,,,,,Karya Seni Asli
-5 . 17 . 3 . 5 . 2,,,,,Reproduksi
-5 . 17 . 3 . 5 . 3,,,,,Kaset Braile
-5 . 17 . 3 . 5 . 4,,,,,Diaroma
-5 . 17 . 3 . 5 . 5,,,,,Pameran
-5 . 17 . 3 . 5 . 6,,,,,Mainan
-5 . 17 . 3 . 5 . 7,,,,,Slide Mikroskop
-5 . 17 . 3 . 5 . 8,,,,,Maket (Mock-up)
-5 . 17 . 3 . 5 . 9,,,,,Three Dimensial artetacs Lain-lain
-5 . 17 . 3 . 5 . 10,,,,, Three Dimensional artetacs (Microform) Lain-lain
-5 . 17 . 3 . 6,,,,Bentuk Micro (Microform),
-5 . 17 . 3 . 6 . 1,,,,,Kartu Micro
-5 . 17 . 3 . 6 . 2,,,,,Kartu Celah
-5 . 17 . 3 . 6 . 3,,,,,Mikro Film
-5 . 17 . 3 . 6 . 4,,,,,Mikrofis
-5 . 17 . 3 . 6 . 5,,,,,Mikrolograp
-5 . 17 . 3 . 6 . 6,,,,,Microform Lain-lain
-5 . 17 . 3 . 7,,,,Rekaman Suara,
-5 . 17 . 3 . 7 . 1,,,,,Katridge Suara
-5 . 17 . 3 . 7 . 2,,,,,Kaset Suara
-5 . 17 . 3 . 7 . 3,,,,,Pasangan Suara
-5 . 17 . 3 . 7 . 4,,,,,Pita Suara
-5 . 17 . 3 . 7 . 5,,,,,Rumnut Suara
-5 . 17 . 3 . 7 . 6,,,,,Rekaman Suara Lain-lain
-5 . 17 . 3 . 8,,,,Berkas Komputer (Computer Files),
-5 . 17 . 3 . 8 . 1,,,,,Komputer Katridge
-5 . 17 . 3 . 8 . 2,,,,,Kaset Komputer
-5 . 17 . 3 . 8 . 3,,,,,Komputer Disk
-5 . 17 . 3 . 8 . 4,,,,,Compack Disk
-5 . 17 . 3 . 8 . 5,,,,,Gulungan komputer
-5 . 17 . 3 . 8 . 6,,,,,Berkas Komputer Lain-lain
-5 . 17 . 3 . 9,,,,Film Bergerak dan Rekaman Video,
-5 . 17 . 3 . 9 . 1,,,,,Film Katridge
-5 . 17 . 3 . 9 . 2,,,,,Kaset Film
-5 . 17 . 3 . 9 . 3,,,,,Slongsongan Film
-5 . 17 . 3 . 9 . 4,,,,,Katridge Video
-5 . 17 . 3 . 9 . 5,,,,,Kaset Video
-5 . 17 . 3 . 9 . 6,,,,,Piringan Video
-5 . 17 . 3 . 9 . 7,,,,,Gulungan Video
-5 . 17 . 3 . 9 . 8,,,,,Film Bergerak & Rekaman Video Lain-lain
-5 . 17 . 3 . 10,,,,Tarscalt,
-5 . 17 . 3 . 10 . 1,,,,,Tarcalt
-5 . 17 . 3 . 10 . 2,,,,,Tarscalt Lain-lain
-5 . 18,,Barang Bercorak Kebudayaan,,,
-5 . 18 . 1,,,Barang Bercorak Kebudayaan,,
-5 . 18 . 1 . 1,,,,Pahatan,
-5 . 18 . 1 . 1 . 1,,,,,Pahatan Batu-batuan
-5 . 18 . 1 . 1 . 2,,,,,Pahatan Kayu
-5 . 18 . 1 . 1 . 3,,,,,Pahatan Logam
-5 . 18 . 1 . 1 . 4,,,,,Pahatan Lain-lain
-5 . 18 . 1 . 2,,,,Lukisan,
-5 . 18 . 1 . 2 . 1,,,,,Lukisan Cat Air
-5 . 18 . 1 . 2 . 2,,,,,Lukisan Sulaman/Tempelan
-5 . 18 . 1 . 2 . 3,,,,,Gambar Presiden/Gubernur
-5 . 18 . 1 . 2 . 4,,,,,Lambang Garuda
-5 . 18 . 1 . 2 . 5,,,,,Lukisan Batik
-5 . 18 . 1 . 2 . 6,,,,,Lukisan Lain-lain
-5 . 18 . 1 . 2 . 7,,,,,Gambar Walikota
-5 . 18 . 1 . 3,,,,Alat Kesenian,
-5 . 18 . 1 . 3 . 1,,,,,Alat Musik/Band
-5 . 18 . 1 . 3 . 2,,,,,Alat Musik Nasional/Daerah
-5 . 18 . 1 . 3 . 3,,,,,Alat Kesenian Lain-lain
-5 . 18 . 1 . 4,,,,Alat Olah Raga,
-5 . 18 . 1 . 4 . 1,,,,,Alat Golf
-5 . 18 . 1 . 4 . 2,,,,,Alat Volley
-5 . 18 . 1 . 4 . 3,,,,,Alat Tenis
-5 . 18 . 1 . 4 . 4,,,,,Alat Tenis Meja
-5 . 18 . 1 . 4 . 5,,,,,Alat Sepak Bola
-5 . 18 . 1 . 4 . 6,,,,,Alat Badminton
-5 . 18 . 1 . 4 . 7,,,,,Alat Olah Raga Lain-lain
-5 . 18 . 1 . 5,,,,Tanda Penghargaan,
-5 . 18 . 1 . 5 . 1,,,,,Piala
-5 . 18 . 1 . 5 . 2,,,,,Medali
-5 . 18 . 1 . 5 . 3,,,,,Piagam
-5 . 18 . 1 . 5 . 4,,,,,Tanda Penghargaan Lain-lain
-5 . 18 . 1 . 6,,,,Maket dan Foto Dokumen,
-5 . 18 . 1 . 6 . 1,,,,,Maket
-5 . 18 . 1 . 6 . 2,,,,,Foto Dokumen
-5 . 18 . 1 . 6 . 3,,,,,Peta Topografi
-5 . 18 . 1 . 6 . 4,,,,,Peta Reproduksi
-5 . 18 . 1 . 6 . 5,,,,,Peta Wilayah
-5 . 18 . 1 . 6 . 6,,,,,Peta Keadaan Tanah
-5 . 18 . 1 . 6 . 7,,,,,Peta Udara
-5 . 18 . 1 . 6 . 8,,,,,Mosaik
-5 . 18 . 1 . 6 . 9,,,,,Klise-klise
-5 . 18 . 1 . 6 . 10,,,,,Peta Distribusi
-5 . 18 . 1 . 6 . 11,,,,,Globe
-5 . 18 . 1 . 6 . 12,,,,,Maket & Foto Dokumen Lain-lain
-5 . 18 . 1 . 7,,,,Benda-benda Bersejarah,
-5 . 18 . 1 . 7 . 1,,,,,Barang Koleksi Rumah Tangga
-5 . 18 . 1 . 7 . 2,,,,,Lukisan Bersejarah
-5 . 18 . 1 . 7 . 3,,,,,Koleksi Mata Uang
-5 . 18 . 1 . 7 . 4,,,,,Benda-benda Purbakala
-5 . 18 . 1 . 7 . 5,,,,,Dokumentasi Bersejarah
-5 . 18 . 1 . 7 . 6,,,,,Benda-benda Bersejarah Lain-lain
-5 . 18 . 1 . 8,,,,Barang Kerajinan,
-5 . 18 . 1 . 8 . 1,,,,,"Keramik (Guci,Piring)"
-5 . 18 . 1 . 8 . 2,,,,,"Logam (Gong, Mandau)"
-5 . 18 . 1 . 8 . 3,,,,,"Kayu (Sampit, Telabang)"
-5 . 18 . 1 . 8 . 4,,,,,"Anyaman (Tikar, Rotan)"
-5 . 18 . 1 . 8 . 5,,,,,Tenunan Sutra
-5 . 18 . 1 . 8 . 6,,,,,Anyaman  Purun
-5 . 18 . 1 . 8 . 7,,,,,Anyaman Bambu
-5 . 18 . 1 . 8 . 8,,,,,Barang Kerajinan Lain-lain
-5 . 18 . 1 . 9,,,,Tiang Bendera,
-5 . 18 . 1 . 9 . 1,,,,,Tiang Bendera
-5 . 18 . 1 . 10,,,,Bendera,
-5 . 18 . 1 . 10 . 1,,,,,Bendera
-5 . 18 . 1 . 12,,,,Tali Tiang Bendera,
-5 . 18 . 1 . 12 . 1,,,,,Tali Tiang Bendera
-5 . 18 . 2,,,Alat Olah Raga Lainnya,,
-5 . 18 . 2 . 1,,,,Senam,
-5 . 18 . 2 . 1 . 1,,,,,Palang Sejajar
-5 . 18 . 2 . 1 . 2,,,,,Lapang Kuda
-5 . 18 . 2 . 1 . 3,,,,,Matras
-5 . 18 . 2 . 1 . 4,,,,,Senam Lain-lain
-5 . 18 . 2 . 2,,,,Alat Olah Raga Air,
-5 . 18 . 2 . 2 . 1,,,,,Ski Air
-5 . 18 . 2 . 2 . 2,,,,,Ski Diving
-5 . 18 . 2 . 2 . 3,,,,,Selancar
-5 . 18 . 2 . 2 . 4,,,,,Perahu Karet
-5 . 18 . 2 . 2 . 5,,,,,Perahu Layar
-5 . 18 . 2 . 2 . 6,,,,,Alar Arum Jeram
-5 . 18 . 2 . 2 . 7,,,,,Alat Dayung
-5 . 18 . 2 . 2 . 8,,,,,Kaca Mata Air
-5 . 18 . 2 . 2 . 9,,,,,Alat Olah Raga Air Lain-lain
-5 . 18 . 2 . 3,,,,Alat Olah Raga Udara,
-5 . 18 . 2 . 3 . 1,,,,,Gantole
-5 . 18 . 2 . 3 . 2,,,,,Balon Udara
-5 . 18 . 2 . 3 . 3,,,,,Payung Udara/Parasut
-5 . 18 . 2 . 3 . 4,,,,,Alat Terbang Layang
-5 . 18 . 2 . 3 . 5,,,,,Alat Olah Raga Udara Lain-lain
-5 . 18 . 2 . 4,,,,Alat Olah Raga Lainnya,
-5 . 18 . 2 . 4 . 1,,,,,Catur
-5 . 18 . 2 . 4 . 2,,,,,Sarung Tinju
-5 . 18 . 2 . 4 . 3,,,,,Alat Olah Raga Lainnya (Lain-lain)
-5 . 18 . 3,,,Aset Lain-lain,,
-5 . 18 . 3 . 1,,,,Sekat Ruangan,
-5 . 18 . 3 . 1 . 1,,,,,Sekat Ruangan Kantor
-5 . 18 . 3 . 2,,,,Taman Kantor,
-5 . 18 . 3 . 2 . 1,,,,,Taman Kantor
-5 . 18 . 3 . 3,,,,Taman Rumah Dinas,
-5 . 18 . 3 . 3 . 1,,,,,Taman Rumah Dinas
-5 . 18 . 3 . 4,,,,Aset Lain-Lain,
-5 . 18 . 3 . 4 . 1,,,,,Aset Lain-lain
-5 . 19,,Hewan dan Ternak serta Tanaman,,,
-5 . 19 . 1,,,Hewan,,
-5 . 19 . 1 . 1,,,,Binatang Ternak,
-5 . 19 . 1 . 1 . 1,,,,,Sapi
-5 . 19 . 1 . 1 . 2,,,,,Kerbau
-5 . 19 . 1 . 1 . 3,,,,,Kuda
-5 . 19 . 1 . 1 . 4,,,,,Babi
-5 . 19 . 1 . 1 . 5,,,,,Kambing
-5 . 19 . 1 . 1 . 6,,,,,Anjing
-5 . 19 . 1 . 1 . 7,,,,,Biri-biri
-5 . 19 . 1 . 1 . 8,,,,,Kelinci
-5 . 19 . 1 . 1 . 9,,,,,Binatang Ternak Lain-lain
-5 . 19 . 1 . 2,,,,Binatang Unggas,
-5 . 19 . 1 . 2 . 1,,,,,Ayam
-5 . 19 . 1 . 2 . 2,,,,,Itik
-5 . 19 . 1 . 2 . 3,,,,,Bebek
-5 . 19 . 1 . 2 . 4,,,,,Angsa
-5 . 19 . 1 . 2 . 5,,,,,Binatang Unggas Lain-lain
-5 . 19 . 1 . 3,,,,Binatang Melata,
-5 . 19 . 1 . 3 . 1,,,,,Ular
-5 . 19 . 1 . 3 . 2,,,,,Binatang Melata Lain-lain
-5 . 19 . 1 . 4,,,,Binatang Ikan,
-5 . 19 . 1 . 4 . 1,,,,,Induk Ikan Arwana
-5 . 19 . 1 . 4 . 2,,,,,Induk Ikan Bandeng
-5 . 19 . 1 . 4 . 3,,,,,Induk Ikan Krapu
-5 . 19 . 1 . 4 . 4,,,,,Induk Ikan Mas
-5 . 19 . 1 . 4 . 5,,,,,Induk Ikan Napoleon
-5 . 19 . 1 . 4 . 6,,,,,Binatang Ikan Lain-lain
-5 . 19 . 1 . 5,,,,Hewan Kebun Binatang,
-5 . 19 . 1 . 5 . 1,,,,,Gajah
-5 . 19 . 1 . 5 . 2,,,,,Badak
-5 . 19 . 1 . 5 . 3,,,,,Jerapah
-5 . 19 . 1 . 5 . 4,,,,,Banteng
-5 . 19 . 1 . 5 . 5,,,,,Zebra
-5 . 19 . 1 . 5 . 6,,,,,Singa
-5 . 19 . 1 . 5 . 7,,,,,Harimau
-5 . 19 . 1 . 5 . 8,,,,,Anoa
-5 . 19 . 1 . 5 . 9,,,,,Babirusa
-5 . 19 . 1 . 5 . 10,,,,,Rusa
-5 . 19 . 1 . 5 . 11,,,,,Tapir
-5 . 19 . 1 . 5 . 12,,,,,Kancil
-5 . 19 . 1 . 5 . 13,,,,,Beruang
-5 . 19 . 1 . 5 . 14,,,,,Onta
-5 . 19 . 1 . 5 . 15,,,,,Bison
-5 . 19 . 1 . 5 . 16,,,,,Keledai
-5 . 19 . 1 . 5 . 17,,,,,Linsang
-5 . 19 . 1 . 5 . 18,,,,,Landak
-5 . 19 . 1 . 5 . 19,,,,,Bangsa Monyet
-5 . 19 . 1 . 5 . 20,,,,,Bangsa Binatang Melata
-5 . 19 . 1 . 5 . 21,,,,,Bangsa Binatang Unggas
-5 . 19 . 1 . 5 . 22,,,,,Hewan Kebun Binatang Lain-lain
-5 . 19 . 1 . 6,,,,Hewan Pengamanan,
-5 . 19 . 1 . 6 . 1,,,,,Anjing Pelacak
-5 . 19 . 1 . 6 . 2,,,,,Anjing Penjaga
-5 . 19 . 1 . 6 . 3,,,,,Hewan Pengamanan Lain-lain
-5 . 19 . 2,,,Tanaman,,
-5 . 19 . 2 . 1,,,,Tanaman Perkebunan,
-5 . 19 . 2 . 1 . 1,,,,,Kakao
-5 . 19 . 2 . 1 . 2,,,,,Cengkeh
-5 . 19 . 2 . 1 . 3,,,,,Jambu Mete
-5 . 19 . 2 . 1 . 4,,,,,Karet
-5 . 19 . 2 . 1 . 5,,,,,Kelapa
-5 . 19 . 2 . 1 . 6,,,,,Kopi
-5 . 19 . 2 . 1 . 7,,,,,Tanaman Perkebunan Lain-lain
-5 . 19 . 2 . 2,,,,Tanaman Holtikultura,
-5 . 19 . 2 . 2 . 1,,,,,Alpukat
-5 . 19 . 2 . 2 . 2,,,,,Apel
-5 . 19 . 2 . 2 . 3,,,,,Duku
-5 . 19 . 2 . 2 . 4,,,,,Durian
-5 . 19 . 2 . 2 . 5,,,,,Jambu
-5 . 19 . 2 . 2 . 6,,,,,Jeruk
-5 . 19 . 2 . 2 . 7,,,,,Mangga
-5 . 19 . 2 . 2 . 8,,,,,Rambutan
-5 . 19 . 2 . 2 . 9,,,,,Tanaman Holtikultura Lain-lain
-5 . 20,,Aset Renovasi,,,
-5 . 20 . 1,,,Aset Renovasi,,
-5 . 20 . 1 . 1,,,,Aset Renovasi,
-5 . 20 . 1 . 1 . 1,,,,,Aset Renovasi
+﻿KODE BARANG,LEVEL 1,LEVEL 4,LEVEL 5
+5,Aset Tetap Lainya,,
+5.17.1.1,,Umum,
+5.17.1.1.1,,,Ilmu Pengetahuan umum
+5.17.1.1.2,,,"Bibiliografi, Katalog"
+5.17.1.1.3,,,Ilmu Perpustakaan
+5.17.1.1.4,,,"Ensyclopedia, Kamus, Buku Referensi"
+5.17.1.1.5,,,"Essay, Pamflet"
+5.17.1.1.6,,,Berkala
+5.17.1.1.7,,,"Institut, Assosiasi, Musium"
+5.17.1.1.8,,,Harian
+5.17.1.1.9,,,Manuskrip
+5.17.1.1.10,,,Buku Umum Lain-lain
+5.17.1.2,,Filsafat,
+5.17.1.2.1,,,Metafisika
+5.17.1.2.2,,,Sisitem Filsafat
+5.17.1.2.3,,,Ilmu Jawa
+5.17.1.2.4,,,Logika
+5.17.1.2.5,,,Etika
+5.17.1.2.6,,,Filsafat Lain-lain
+5.17.1.3,,Agama,
+5.17.1.3.1,,,Buku Agama Islam
+5.17.1.3.2,,,Buku Agama Kristen
+5.17.1.3.3,,,Buku Agama Budha
+5.17.1.3.4,,,BUKU Agama Hindu
+5.17.1.3.5,,,Buku Agama Lain-lain
+5.17.1.4,,Ilmu Sosial,
+5.17.1.4.1,,,Sosiologi
+5.17.1.4.2,,,Statistik
+5.17.1.4.3,,,Ilmu Politik
+5.17.1.4.4,,,Buku Ekonomi
+5.17.1.4.5,,,Hukum
+5.17.1.4.6,,,"Administrasi, Pertahanan dan keamanan"
+5.17.1.4.7,,,Service Umum Sosial
+5.17.1.4.8,,,Pendidikan
+5.17.1.4.9,,,Perdagangan
+5.17.1.4.10,,,"Etnografi, Cerita Rakyat"
+5.17.1.4.11,,,Buku Ilmu Sosial Lain-lain
+5.17.1.5,,Ilmu Bahasa,
+5.17.1.5.1,,,Umum
+5.17.1.5.2,,,Pengetahuan Bahasa Indonesia
+5.17.1.5.3,,,Pengetahuan Bahasa Inggris
+5.17.1.5.4,,,Buku Ilmu Bahasa Lain-lain
+5.17.1.6,,Matematika & Pengetahuan alam,
+5.17.1.6.1,,,Matematika
+5.17.1.6.2,,,"Astronomi, Geodesi"
+5.17.1.6.3,,,Fisika dan Mekanika
+5.17.1.6.4,,,Kimia
+5.17.1.6.5,,,"Geologi, Metrologi"
+5.17.1.6.6,,,Palaentologi
+5.17.1.6.7,,,"Biologi, Antopologi"
+5.17.1.6.8,,,Bitani
+5.17.1.6.9,,,Zoology (Ilmu Hewan)
+5.17.1.6.10,,,Buku Matematika & Pengetahuan Alam Lain-lain
+5.17.1.7,,Ilmu Pengetahuan Praktis,
+5.17.1.7.1,,,Ilmu Kedokteran
+5.17.1.7.2,,,Teknologi
+5.17.1.7.3,,,"Pertanian, Kehutanan, Perikanan"
+5.17.1.7.4,,,Ilmu Kerumahtanggaan
+5.17.1.7.5,,,Management dan perkantoran
+5.17.1.7.6,,,Industri Kimia
+5.17.1.7.7,,,Teknik Industri & Kerajinan
+5.17.1.7.8,,,Ilmu Perdagangan Khusus Industri
+5.17.1.7.9,,,Industri Konstruksi dan perdagangan
+5.17.1.7.10,,,Buku Ilmu Pengetahuan Praktis Lain-lain
+5.17.1.8,,"Arsitektur,  Kesenian, Olah raga",
+5.17.1.8.1,,,"Perencanaan Fisik, Pertamanan dll"
+5.17.1.8.2,,,Arsitektur
+5.17.1.8.3,,,Seni Pahat
+5.17.1.8.4,,,"Seni Lukis, Ukir"
+5.17.1.8.5,,,"Seni Gambar, Grafika"
+5.17.1.8.6,,,"Fotografi, Senimatografi"
+5.17.1.8.7,,,Musik
+5.17.1.8.8,,,Permainan dan Olah raga
+5.17.1.8.9,,,Buku Teknik
+5.17.1.8.10,,,"Buku Arsitektur, Kesenian, Olah Raga Lain-lain"
+5.17.1.9,,"Geografi, Biografi, Sejarah",
+5.17.1.9.1,,,"Geografi, Eksplorasi"
+5.17.1.9.2,,,Biografi
+5.17.1.9.3,,,Sejarah
+5.17.1.9.4,,,"Buku Geografi, Biografi , Sejarah Lain-lain"
+5.17.2.1,,Terbitan Berkala,
+5.17.2.1.1,,,Koran
+5.17.2.1.2,,,Majalah
+5.17.2.1.3,,,Terbitan Berkala Lain-lain
+5.17.2.2,,Buku Laporan,
+5.17.2.2.1,,,Buku Laporan Penyidikan
+5.17.2.2.2,,,Buku Laporan Penyelidikan
+5.17.2.2.3,,,Buku Laporan Penggalangan
+5.17.2.2.4,,,Buku Laporan Pengamanan
+5.17.2.2.5,,,Buku Laporan Penelitian
+5.17.2.2.6,,,Buku Laporan Lain-lain
+5.17.3.1,,Peta,
+5.17.3.1.1,,,Buku Peta (Atlas)
+5.17.3.1.2,,,"Bagan, Gambar (Diagram)"
+5.17.3.1.3,,,Bola Dunia (Globe)
+5.17.3.1.4,,,Peta (Map)
+5.17.3.1.5,,,Peta Udara
+5.17.3.1.6,,,Peta Hidografi
+5.17.3.1.7,,,Peta Imaginer
+5.17.3.1.8,,,Peta Gambar penumpang
+5.17.3.1.9,,,Peta Photo
+5.17.3.1.10,,,Peta Topografi
+5.17.3.1.11,,,Peta Ruang Angkasa
+5.17.3.1.12,,,Gambar Topografi
+5.17.3.1.13,,,Model Relief
+5.17.3.1.14,,,Photo Mozaik
+5.17.3.1.15,,,Gambar Jarak Jauh (Remote Sensing Image)
+5.17.3.1.16,,,View
+5.17.3.1.17,,,Peta Pengamanan tanah
+5.17.3.1.18,,,Peta Kemampuan Tanah
+5.17.3.1.19,,,Peta Lokasi
+5.17.3.1.20,,,Peta Jaringan
+5.17.3.1.21,,,Peta Citra Sport
+5.17.3.1.22,,,Peta Citra Radar
+5.17.3.1.23,,,Peta Citra Satelit
+5.17.3.1.24,,,Peta Lain-lain
+5.17.3.2,,Naskah (Manuskrip),
+5.17.3.2.1,,,Bahan Kertas
+5.17.3.2.2,,,Bahan Deluang
+5.17.3.2.3,,,Bahan Kulit Kayu
+5.17.3.2.4,,,Bahan Bambu
+5.17.3.2.5,,,Bahan Lontar
+5.17.3.2.6,,,Bahan Nipah
+5.17.3.2.7,,,Bahan Kulit Binatang
+5.17.3.2.8,,,Bahan Rotan
+5.17.3.2.9,,,Bahan Tanduk
+5.17.3.2.10,,,Bahan Papirus
+5.17.3.2.11,,,Bahan Labu Hutan
+5.17.3.2.12,,,Bahan Tulang
+5.17.3.2.13,,,Naskah (Manuskrip) Lain-lain
+5.17.3.3,,Musik,
+5.17.3.3.1,,,Kumpulan Karya Musik (Skore)
+5.17.3.3.2,,,Kumpulan Karya Musik Singkat (Condest Skore)
+5.17.3.3.3,,,Kumpulan Karya Musik Tertutup (Closet Skore)
+5.17.3.3.4,,,Kumpulan Karya Musik Bentuk Mini (Miniature Skore)
+5.17.3.3.5,,,Partitur Piano
+5.17.3.3.6,,,Kumpulan Karya Musik Vokal
+5.17.3.3.7,,,Kumpulan Karya Musik Piano
+5.17.3.3.8,,,Kumpulan Karya Musik Chord
+5.17.3.3.9,,,Partitur
+5.17.3.3.10,,,Musik Lain-lain
+5.17.3.4,,Karya Grafika (Graphic Material),
+5.17.3.4.1,,,"Karya Seni Asli, Lukisan Asli (Art Original)"
+5.17.3.4.2,,,Karya Seni Cetak/Grafis (Art Point)
+5.17.3.4.3,,,Reproduksi (Arts Reproduction)
+5.17.3.4.4,,,Grafik/Bagan
+5.17.3.4.5,,,Lembaran Film
+5.17.3.4.6,,,Slongsongan Film
+5.17.3.4.7,,,Kartu Pengikat
+5.17.3.4.8,,,Slongsongan Grafic
+5.17.3.4.9,,,Photo
+5.17.3.4.10,,,Gambar
+5.17.3.4.11,,,Kartu Pos
+5.17.3.4.12,,,Koster
+5.17.3.4.13,,,Radiogram
+5.17.3.4.14,,,Slide
+5.17.3.4.15,,,Gambar Ruang
+5.17.3.4.16,,,Study Print
+5.17.3.4.17,,,Gambar Teknik
+5.17.3.4.18,,,Transparansi
+5.17.3.4.19,,,Grafik/Bagan Dinding
+5.17.3.4.20,,,Karya Grafika Lain-lain
+5.17.3.5,,Three Dimensional Artetacs and Realita,
+5.17.3.5.1,,,Karya Seni Asli
+5.17.3.5.2,,,Reproduksi
+5.17.3.5.3,,,Kaset Braile
+5.17.3.5.4,,,Diaroma
+5.17.3.5.5,,,Pameran
+5.17.3.5.6,,,Mainan
+5.17.3.5.7,,,Slide Mikroskop
+5.17.3.5.8,,,Maket (Mock-up)
+5.17.3.5.9,,,Three Dimensial artetacs Lain-lain
+5.17.3.5.10,,,Three Dimensional artetacs (Microform) Lain-lain
+5.17.3.6,,Bentuk Micro (Microform),
+5.17.3.6.1,,,Kartu Micro
+5.17.3.6.2,,,Kartu Celah
+5.17.3.6.3,,,Mikro Film
+5.17.3.6.4,,,Mikrofis
+5.17.3.6.5,,,Mikrolograp
+5.17.3.6.6,,,Microform Lain-lain
+5.17.3.7,,Rekaman Suara,
+5.17.3.7.1,,,Katridge Suara
+5.17.3.7.2,,,Kaset Suara
+5.17.3.7.3,,,Pasangan Suara
+5.17.3.7.4,,,Pita Suara
+5.17.3.7.5,,,Rumnut Suara
+5.17.3.7.6,,,Rekaman Suara Lain-lain
+5.17.3.8,,Berkas Komputer (Computer Files),
+5.17.3.8.1,,,Komputer Katridge
+5.17.3.8.2,,,Kaset Komputer
+5.17.3.8.3,,,Komputer Disk
+5.17.3.8.4,,,Compack Disk
+5.17.3.8.5,,,Gulungan komputer
+5.17.3.8.6,,,Berkas Komputer Lain-lain
+5.17.3.9,,Film Bergerak dan Rekaman Video,
+5.17.3.9.1,,,Film Katridge
+5.17.3.9.2,,,Kaset Film
+5.17.3.9.3,,,Slongsongan Film
+5.17.3.9.4,,,Katridge Video
+5.17.3.9.5,,,Kaset Video
+5.17.3.9.6,,,Piringan Video
+5.17.3.9.7,,,Gulungan Video
+5.17.3.9.8,,,Film Bergerak & Rekaman Video Lain-lain
+5.17.3.10,,Tarscalt,
+5.17.3.10.1,,,Tarcalt
+5.17.3.10.2,,,Tarscalt Lain-lain
+5.18.1.1,,Pahatan,
+5.18.1.1.1,,,Pahatan Batu-batuan
+5.18.1.1.2,,,Pahatan Kayu
+5.18.1.1.3,,,Pahatan Logam
+5.18.1.1.4,,,Pahatan Lain-lain
+5.18.1.2,,Lukisan,
+5.18.1.2.1,,,Lukisan Cat Air
+5.18.1.2.2,,,Lukisan Sulaman/Tempelan
+5.18.1.2.3,,,Gambar Presiden/Gubernur
+5.18.1.2.4,,,Lambang Garuda
+5.18.1.2.5,,,Lukisan Batik
+5.18.1.2.6,,,Lukisan Lain-lain
+5.18.1.2.7,,,Gambar Walikota
+5.18.1.3,,Alat Kesenian,
+5.18.1.3.1,,,Alat Musik/Band
+5.18.1.3.2,,,Alat Musik Nasional/Daerah
+5.18.1.3.3,,,Alat Kesenian Lain-lain
+5.18.1.4,,Alat Olah Raga,
+5.18.1.4.1,,,Alat Golf
+5.18.1.4.2,,,Alat Volley
+5.18.1.4.3,,,Alat Tenis
+5.18.1.4.4,,,Alat Tenis Meja
+5.18.1.4.5,,,Alat Sepak Bola
+5.18.1.4.6,,,Alat Badminton
+5.18.1.4.7,,,Alat Olah Raga Lain-lain
+5.18.1.5,,Tanda Penghargaan,
+5.18.1.5.1,,,Piala
+5.18.1.5.2,,,Medali
+5.18.1.5.3,,,Piagam
+5.18.1.5.4,,,Tanda Penghargaan Lain-lain
+5.18.1.6,,Maket dan Foto Dokumen,
+5.18.1.6.1,,,Maket
+5.18.1.6.2,,,Foto Dokumen
+5.18.1.6.3,,,Peta Topografi
+5.18.1.6.4,,,Peta Reproduksi
+5.18.1.6.5,,,Peta Wilayah
+5.18.1.6.6,,,Peta Keadaan Tanah
+5.18.1.6.7,,,Peta Udara
+5.18.1.6.8,,,Mosaik
+5.18.1.6.9,,,Klise-klise
+5.18.1.6.10,,,Peta Distribusi
+5.18.1.6.11,,,Globe
+5.18.1.6.12,,,Maket & Foto Dokumen Lain-lain
+5.18.1.7,,Benda-benda Bersejarah,
+5.18.1.7.1,,,Barang Koleksi Rumah Tangga
+5.18.1.7.2,,,Lukisan Bersejarah
+5.18.1.7.3,,,Koleksi Mata Uang
+5.18.1.7.4,,,Benda-benda Purbakala
+5.18.1.7.5,,,Dokumentasi Bersejarah
+5.18.1.7.6,,,Benda-benda Bersejarah Lain-lain
+5.18.1.8,,Barang Kerajinan,
+5.18.1.8.1,,,"Keramik (Guci,Piring)"
+5.18.1.8.2,,,"Logam (Gong, Mandau)"
+5.18.1.8.3,,,"Kayu (Sampit, Telabang)"
+5.18.1.8.4,,,"Anyaman (Tikar, Rotan)"
+5.18.1.8.5,,,Tenunan Sutra
+5.18.1.8.6,,,Anyaman  Purun
+5.18.1.8.7,,,Anyaman Bambu
+5.18.1.8.8,,,Barang Kerajinan Lain-lain
+5.18.1.9,,Tiang Bendera,
+5.18.1.9.1,,,Tiang Bendera
+5.18.1.10,,Bendera,
+5.18.1.10.1,,,Bendera
+5.18.1.12,,Tali Tiang Bendera,
+5.18.1.12.1,,,Tali Tiang Bendera
+5.18.2.1,,Senam,
+5.18.2.1.1,,,Palang Sejajar
+5.18.2.1.2,,,Lapang Kuda
+5.18.2.1.3,,,Matras
+5.18.2.1.4,,,Senam Lain-lain
+5.18.2.2,,Alat Olah Raga Air,
+5.18.2.2.1,,,Ski Air
+5.18.2.2.2,,,Ski Diving
+5.18.2.2.3,,,Selancar
+5.18.2.2.4,,,Perahu Karet
+5.18.2.2.5,,,Perahu Layar
+5.18.2.2.6,,,Alar Arum Jeram
+5.18.2.2.7,,,Alat Dayung
+5.18.2.2.8,,,Kaca Mata Air
+5.18.2.2.9,,,Alat Olah Raga Air Lain-lain
+5.18.2.3,,Alat Olah Raga Udara,
+5.18.2.3.1,,,Gantole
+5.18.2.3.2,,,Balon Udara
+5.18.2.3.3,,,Payung Udara/Parasut
+5.18.2.3.4,,,Alat Terbang Layang
+5.18.2.3.5,,,Alat Olah Raga Udara Lain-lain
+5.18.2.4,,Alat Olah Raga Lainnya,
+5.18.2.4.1,,,Catur
+5.18.2.4.2,,,Sarung Tinju
+5.18.2.4.3,,,Alat Olah Raga Lainnya (Lain-lain)
+5.18.3.1,,Sekat Ruangan,
+5.18.3.1.1,,,Sekat Ruangan Kantor
+5.18.3.2,,Taman Kantor,
+5.18.3.2.1,,,Taman Kantor
+5.18.3.3,,Taman Rumah Dinas,
+5.18.3.3.1,,,Taman Rumah Dinas
+5.18.3.4,,Aset Lain-Lain,
+5.18.3.4.1,,,Aset Lain-lain
+5.19.1.1,,Binatang Ternak,
+5.19.1.1.1,,,Sapi
+5.19.1.1.2,,,Kerbau
+5.19.1.1.3,,,Kuda
+5.19.1.1.4,,,Babi
+5.19.1.1.5,,,Kambing
+5.19.1.1.6,,,Anjing
+5.19.1.1.7,,,Biri-biri
+5.19.1.1.8,,,Kelinci
+5.19.1.1.9,,,Binatang Ternak Lain-lain
+5.19.1.2,,Binatang Unggas,
+5.19.1.2.1,,,Ayam
+5.19.1.2.2,,,Itik
+5.19.1.2.3,,,Bebek
+5.19.1.2.4,,,Angsa
+5.19.1.2.5,,,Binatang Unggas Lain-lain
+5.19.1.3,,Binatang Melata,
+5.19.1.3.1,,,Ular
+5.19.1.3.2,,,Binatang Melata Lain-lain
+5.19.1.4,,Binatang Ikan,
+5.19.1.4.1,,,Induk Ikan Arwana
+5.19.1.4.2,,,Induk Ikan Bandeng
+5.19.1.4.3,,,Induk Ikan Krapu
+5.19.1.4.4,,,Induk Ikan Mas
+5.19.1.4.5,,,Induk Ikan Napoleon
+5.19.1.4.6,,,Binatang Ikan Lain-lain
+5.19.1.5,,Hewan Kebun Binatang,
+5.19.1.5.1,,,Gajah
+5.19.1.5.2,,,Badak
+5.19.1.5.3,,,Jerapah
+5.19.1.5.4,,,Banteng
+5.19.1.5.5,,,Zebra
+5.19.1.5.6,,,Singa
+5.19.1.5.7,,,Harimau
+5.19.1.5.8,,,Anoa
+5.19.1.5.9,,,Babirusa
+5.19.1.5.10,,,Rusa
+5.19.1.5.11,,,Tapir
+5.19.1.5.12,,,Kancil
+5.19.1.5.13,,,Beruang
+5.19.1.5.14,,,Onta
+5.19.1.5.15,,,Bison
+5.19.1.5.16,,,Keledai
+5.19.1.5.17,,,Linsang
+5.19.1.5.18,,,Landak
+5.19.1.5.19,,,Bangsa Monyet
+5.19.1.5.20,,,Bangsa Binatang Melata
+5.19.1.5.21,,,Bangsa Binatang Unggas
+5.19.1.5.22,,,Hewan Kebun Binatang Lain-lain
+5.19.1.6,,Hewan Pengamanan,
+5.19.1.6.1,,,Anjing Pelacak
+5.19.1.6.2,,,Anjing Penjaga
+5.19.1.6.3,,,Hewan Pengamanan Lain-lain
+5.19.2.1,,Tanaman Perkebunan,
+5.19.2.1.1,,,Kakao
+5.19.2.1.2,,,Cengkeh
+5.19.2.1.3,,,Jambu Mete
+5.19.2.1.4,,,Karet
+5.19.2.1.5,,,Kelapa
+5.19.2.1.6,,,Kopi
+5.19.2.1.7,,,Tanaman Perkebunan Lain-lain
+5.19.2.2,,Tanaman Holtikultura,
+5.19.2.2.1,,,Alpukat
+5.19.2.2.2,,,Apel
+5.19.2.2.3,,,Duku
+5.19.2.2.4,,,Durian
+5.19.2.2.5,,,Jambu
+5.19.2.2.6,,,Jeruk
+5.19.2.2.7,,,Mangga
+5.19.2.2.8,,,Rambutan
+5.19.2.2.9,,,Tanaman Holtikultura Lain-lain
+5.20.1.1,,Aset Renovasi,
+5.20.1.1.1,,,Aset Renovasi
