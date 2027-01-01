@@ -246,7 +246,7 @@ function parseMasterBarangCsv(textCsv) {
     }
     out.push(value);return out;
   }
-  var lines=String(textCsv||'').replace(/^\\uFEFF/,'').split(/\\r?\\n/), level4={};
+  var lines=String(textCsv||'').replace(/^\uFEFF/,'').split(/\r?\n/), level4={};
   lines.slice(1).forEach(function(line){
     if(!line.trim())return;
     var row=parseLine(line),kode=String(row[0]||'').trim(),l4=String(row[2]||'').trim(),l5=String(row[3]||'').trim();
@@ -309,7 +309,7 @@ function aturMasterBarangRusakBerat() {
   var sel=document.getElementById('mjns'),j=sel?getJnsList('aset_rb')[Number(sel.value)]:null;
   var kibKey=j&&j.asal==='rusak'?j.to:'';
   var single=document.getElementById('mur');
-  if(single){aktifkanAutocompleteMasterBarang(single,kibKey);single.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset sebelum reklasifikasi';}
+  if(single){var oldSingleKib=single.dataset.masterKib||'';aktifkanAutocompleteMasterBarang(single,kibKey);if(oldSingleKib!==kibKey)single.dataset.kodeBarang='';single.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset sebelum reklasifikasi';}
   var rows=document.querySelectorAll('#daftar-aset-mutasi .mutasi-aset-nama');
   Array.prototype.forEach.call(rows,function(input){var oldKib=input.dataset.masterKib||'';if(oldKib!==kibKey)input.dataset.kodeBarang='';input.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset';input.dataset.masterKib=kibKey;});
 }
