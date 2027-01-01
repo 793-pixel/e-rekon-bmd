@@ -19,6 +19,7 @@
     apiSaveApplicationData: function (a) { return { action: 'saveApplicationData', token: a[0], data: a[1], expectedRevision: a[2] }; },
     apiInitializeApplicationData: function (a) { return { action: 'initializeApplicationData', token: a[0], data: a[1] }; },
     apiOperatorRegister: function (a) { return { action: 'operatorRegister', displayName: a[0], username: a[1], password: a[2] }; },
+    apiGetMySkpdResponsibility: function (a) { return { action: 'getMySkpdResponsibility', token: a[0] }; },
     apiAdminListSkpdResponsibilities: function (a) { return { action: 'adminListSkpdResponsibilities', token: a[0] }; },
     apiAdminSetSkpdResponsibility: function (a) { return { action: 'adminSetSkpdResponsibility', token: a[0], skpdId: a[1], eligibleOperatorNameId: a[2] }; },
     apiAdminListEligibleOperatorNames: function (a) { return { action: 'adminListEligibleOperatorNames', token: a[0] }; },
