@@ -185,7 +185,7 @@ function simdaRow(kode, nama, offset) {
   assert.ok(db.dataSkpd.A);
   assert.ok(db.dataSkpd.B && db.dataSkpd.C);
   assert.equal(db.dataSkpd.A.mut.kib_a.length, 1);
-  assert.equal(db.simda.rows.length, 2);
+  assert.equal(db.simda.rows.length, 3);
   assert.equal(db.simda.rows[0].masterOnly, false);
   assert.equal(db.simda.rows[0].tanah, 777);
   assert.equal(db.simda.rows[0].nama_satker, "SKPD A Baru");
