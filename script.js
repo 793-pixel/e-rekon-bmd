@@ -2679,6 +2679,26 @@ function mapBarisMutasi(jns) {
   return "6";
 }
 
+function getJabatanKepalaSkpd(namaSkpd) {
+  var nama = String(namaSkpd || '').trim();
+  if (!nama) return '-';
+
+  // Nomenklatur khusus didahulukan sebelum pola umum "Kepala + Nama SKPD".
+  var aturan = [
+    { pola: /\\bSekretariat\\b/i, jabatan: 'Sekretaris' },
+    { pola: /\\bKelurahan\\b/i, jabatan: 'Lurah' },
+    { pola: /\\bKecamatan\\b/i, jabatan: 'Camat' },
+    { pola: /\\bInspektorat\\b/i, jabatan: 'Inspektur' }
+  ];
+
+  for (var i = 0; i < aturan.length; i++) {
+    if (aturan[i].pola.test(nama)) {
+      return nama.replace(aturan[i].pola, aturan[i].jabatan);
+    }
+  }
+  return 'Kepala ' + nama;
+}
+
 function buildHalamanBA(s, p, ttd) {
   var d = db.id.tgl ? new Date(db.id.tgl + "T00:00:00") : null;
   var b = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -2711,7 +2731,7 @@ function buildHalamanBA(s, p, ttd) {
       '<tr><td width="24">I.</td><td width="105">Nama</td><td width="12">:</td><td><b>'+escapeHtmlApp(s.ka)+'</b></td></tr>' +
       '<tr><td></td><td>NIP</td><td>:</td><td>'+escapeHtmlApp(s.kaNip)+'</td></tr>' +
       '<tr><td></td><td>Pangkat/Gol</td><td>:</td><td>'+escapeHtmlApp(s.kaGol||'-')+'</td></tr>' +
-      '<tr><td></td><td>Jabatan</td><td>:</td><td>Kepala '+escapeHtmlApp(s.nama)+'</td></tr>' +
+      '<tr><td></td><td>Jabatan</td><td>:</td><td>'+escapeHtmlApp(getJabatanKepalaSkpd(s.nama))+'</td></tr>' +
       '<tr><td></td><td colspan="3" style="padding-top:6px;">Dalam hal ini bertindak sebagai Pengguna Barang, selanjutnya sebagai PIHAK PERTAMA.</td></tr>' +
       '<tr><td colspan="4" style="height:10px;"></td></tr>' +
       '<tr><td>II.</td><td>Nama</td><td>:</td><td><b>'+escapeHtmlApp(p.kbNama)+'</b></td></tr>' +
