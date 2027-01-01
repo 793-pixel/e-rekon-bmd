@@ -457,7 +457,7 @@
         if(success)success(result);
       },function(err){if(failure)failure(err);});
     };
-    function startApp(data,user,serverRevision){
+    function startApp(data,user,serverRevision,operatorSkpds){
       try{
         dataRevision=Number(serverRevision)||0;
         window.EREKON_SUPABASE_MODE=true; window.EREKON_MIGRATION_PENDING=false;
@@ -522,7 +522,7 @@
         };
         window.EREKON_VERIFY_BAR=function(skpdId,period,decision,note,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiAdminVerifyBar',[token,skpdId,period,decision,note||''],success,failure);};
         window.EREKON_CURRENT_USER=user;
-        window.EREKON_PROFILE_SKPDS=[];window.EREKON_PROFILE_SKPD_LOADING=false;window.EREKON_PROFILE_SKPD_LOADED=false;window.EREKON_PROFILE_SKPD_ERROR=false;window.EREKON_PROFILE_SKPD_ERROR_MESSAGE='';
+        window.EREKON_PROFILE_SKPDS=user.role==='operator'&&Array.isArray(operatorSkpds)?operatorSkpds:[];window.EREKON_PROFILE_SKPD_LOADING=false;window.EREKON_PROFILE_SKPD_LOADED=false;window.EREKON_PROFILE_SKPD_ERROR=false;window.EREKON_PROFILE_SKPD_ERROR_MESSAGE='';
         window.EREKON_API_CALL_PROFILE_SKPD=function(success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}call('apiGetMySkpdResponsibility',[token],success,failure);};
         var userNav=document.getElementById('nav-manajemen-pengguna'); if(userNav) userNav.style.display=user.role==='admin'?'flex':'none'; var masterNav=document.getElementById('group-master'); if(masterNav) masterNav.style.display=user.role==='admin'?'':'none'; window.EREKON_CURRENT_USER=user;
         var bar=document.querySelector('.bar-actions');
@@ -717,7 +717,23 @@
         var data=payload&&Object.prototype.hasOwnProperty.call(payload,'data')?payload.data:null;
         var revision=payload&&Number(payload.revision)||0;
         if(!data&&user.role!=='admin'){finishSessionRestore();say('Administrator belum menyiapkan data aplikasi di Supabase. Silakan hubungi administrator.');call('apiLogout',[token],function(){});token=null;clearStoredToken();return;}
-        startApp(data,user,revision);
+        if(user.role==='operator'){
+          call('apiGetMySkpdResponsibility',[token],function(access){
+            var assigned=Array.isArray(access&&access.skpds)?access.skpds:[];
+            if(!assigned.length){
+              finishSessionRestore();say('Akun Operator belum memiliki penugasan SKPD. Silakan hubungi Administrator.');
+              call('apiLogout',[token],function(){});token=null;clearStoredToken();return;
+            }
+            if(!data.id||typeof data.id!=='object')data.id={};
+            if(!assigned.some(function(item){return String(item.id)===String(data.id.skpd||'');}))data.id.skpd=String(assigned[0].id);
+            startApp(data,user,revision,assigned);
+          },function(err){
+            finishSessionRestore();say('Penugasan SKPD gagal dimuat. '+(err&&err.message?err.message:'Silakan coba kembali.'));
+            call('apiLogout',[token],function(){});token=null;clearStoredToken();
+          });
+          return;
+        }
+        startApp(data,user,revision,[]);
       },function(err){finishSessionRestore();say(err&&err.message||'Data aplikasi gagal dimuat.');token=null;clearStoredToken(); });
     }
     // Restore the authenticated session after a refresh or Android PWA relaunch.
