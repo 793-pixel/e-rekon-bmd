@@ -309,6 +309,34 @@ async function operatorCanEditSkpd(userId: string, skpdId: string): Promise<bool
   return groupOwner || ordinaryAssignment;
 }
 
+async function loadReconciliationGroup(groupId: string) {
+  const { data: group, error: groupError } = await db.from("erekon_reconciliation_groups")
+    .select("id,name,active,operator_eligible_name_id").eq("id", groupId).eq("active", true).maybeSingle();
+  if (groupError || !group) fail("Kelompok rekonsiliasi tidak ditemukan atau tidak aktif.", 404);
+  const [{ data: members, error: memberError }, { data: eligible, error: eligibleError }] = await Promise.all([
+    db.from("erekon_reconciliation_group_members").select("skpd_id").eq("group_id", groupId).order("skpd_id"),
+    db.from("erekon_operator_eligible_names").select("claimed_by,full_name")
+      .eq("id", String(group.operator_eligible_name_id || "")).maybeSingle(),
+  ]);
+  if (memberError || eligibleError || !members?.length) fail("Konfigurasi anggota atau penanggung jawab kelompok gagal dimuat.", 500);
+  return { group, members: members.map(x => String(x.skpd_id)), ownerUserId: String(eligible?.claimed_by || ""), ownerName: String(eligible?.full_name || "") };
+}
+async function groupSnapshotFingerprint(snapshot: Record<string, unknown>, groupId: string, period: string, memberIds: string[]) {
+  const identity = (snapshot.id || {}) as Record<string, unknown>;
+  const dataSkpd = (snapshot.dataSkpd || {}) as Record<string, unknown>;
+  const scopes = memberIds.slice().sort().map(skpdId => ({ skpdId, scope: dataSkpd[skpdId] || null }));
+  return await sha256(JSON.stringify({ groupId, period, scopes,
+    identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" } }));
+}
+async function checkGroupMembers(snapshot: Record<string, unknown>, memberIds: string[]) {
+  const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+  return memberIds.map(skpdId => {
+    const skpd = skpdRows.find(row => String(row.id) === skpdId);
+    if (!skpd) fail("Anggota kelompok tidak ditemukan dalam Master SKPD: " + skpdId, 404);
+    const differences = reconciliationDifferences(snapshot, skpdId);
+    return { skpdId, skpdName: String(skpd.nama || skpdId), differences, checkStatus: differences.length ? "selisih" : "sesuai" };
+  });
+}
 async function canOperatorManageReconciliationBar(userId:string,row:Record<string,unknown>,skpdId:string){
  if(String(row.submitted_by||"")===userId)return true;
  const {data,error}=await db.from("erekon_skpd_responsibilities").select("eligible:erekon_operator_eligible_names(claimed_by)").eq("skpd_id",skpdId).maybeSingle();
@@ -457,6 +485,169 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (error) fail("Data awal gagal disimpan. Periksa apakah administrator lain sudah menginisialisasi aplikasi.", 409);
       await audit(admin, "application_initialize", "application", "Snapshot awal aplikasi dibuat");
       return { ok: true, revision: 1 };
+    }
+    case "operatorGetMyGroupReconciliationStatuses": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const period = String(input.period || "").trim();
+      if (!period || period.length > 40) fail("Periode wajib dipilih.");
+      const [{ data: eligibleRows, error: eligibleError }, { data: responsibilities, error: responsibilityError }] = await Promise.all([
+        db.from("erekon_operator_eligible_names").select("id").eq("claimed_by", user.id),
+        db.from("erekon_skpd_responsibilities").select("skpd_id,eligible:erekon_operator_eligible_names!inner(claimed_by)"),
+      ]);
+      if (eligibleError || responsibilityError) fail("Penugasan kelompok Operator gagal dimuat.", 500);
+      const eligibleIds = new Set((eligibleRows || []).map(x => String(x.id)));
+      const assignedMemberIds = new Set<string>();
+      for (const row of responsibilities || []) {
+        const rel = row.eligible as unknown, eligible = (Array.isArray(rel) ? rel[0] : rel) as Record<string, unknown> | null;
+        if (eligible && String(eligible.claimed_by || "") === String(user.id)) assignedMemberIds.add(String(row.skpd_id));
+      }
+      const { data: groups, error: groupsError } = await db.from("erekon_reconciliation_groups")
+        .select("id,name,operator_eligible_name_id").eq("active", true);
+      if (groupsError) fail("Kelompok rekonsiliasi gagal dimuat.", 500);
+      const ids = (groups || []).map(x => String(x.id));
+      const { data: members, error: membersError } = ids.length
+        ? await db.from("erekon_reconciliation_group_members").select("group_id,skpd_id").in("group_id", ids)
+        : { data: [], error: null };
+      if (membersError) fail("Anggota kelompok gagal dimuat.", 500);
+      const visible = (groups || []).filter(group => eligibleIds.has(String(group.operator_eligible_name_id)) ||
+        (members || []).some(m => String(m.group_id) === String(group.id) && assignedMemberIds.has(String(m.skpd_id))));
+      const visibleIds = visible.map(g => String(g.id));
+      const { data: statuses, error: statusError } = visibleIds.length
+        ? await db.from("erekon_group_reconciliation_status").select("*").eq("period", period).in("group_id", visibleIds)
+        : { data: [], error: null };
+      if (statusError) fail("Status kelompok gagal dimuat.", 500);
+      const stateResult = await db.from("erekon_application_state").select("data").eq("singleton", true).maybeSingle();
+      if (stateResult.error || !stateResult.data) fail("Master SKPD gagal dimuat.", 500);
+      const skpdRows = Array.isArray((stateResult.data.data as Record<string, unknown>).skpd)
+        ? (stateResult.data.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const byId = new Map(skpdRows.map(x => [String(x.id), x]));
+      return { period, items: visible.map(group => {
+        const groupMembers = (members || []).filter(m => String(m.group_id) === String(group.id)).map(m => ({
+          id: String(m.skpd_id), name: String(byId.get(String(m.skpd_id))?.nama || m.skpd_id),
+          canAssist: assignedMemberIds.has(String(m.skpd_id)),
+        }));
+        const status = (statuses || []).find(x => String(x.group_id) === String(group.id));
+        return { id: String(group.id), name: String(group.name), isOwner: eligibleIds.has(String(group.operator_eligible_name_id)),
+          members: groupMembers, status: String(status?.status || "belum_mulai"), barStatus: String(status?.bar_status || "belum_diunggah"),
+          submittedAt: status?.submitted_at || null, note: status?.note || null };
+      }) };
+    }
+    case "operatorSubmitGroupReconciliation": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Pengajuan kelompok hanya dapat dilakukan Operator.", 403);
+      const groupId = String(input.groupId || "").trim(), period = String(input.period || "").trim();
+      if (!groupId || !period || period.length > 40) fail("Kelompok dan periode wajib dipilih.");
+      const groupInfo = await loadReconciliationGroup(groupId);
+      if (!groupInfo.ownerUserId || groupInfo.ownerUserId !== String(user.id)) fail("Hanya penanggung jawab kelompok yang dapat mengajukan rekonsiliasi gabungan.", 403);
+      const { data: state, error: stateError } = await db.from("erekon_application_state").select("data,revision").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>, identity = (snapshot.id || {}) as Record<string, unknown>;
+      const activePeriod = String(identity.per || "") + (String(identity.tgl || "").slice(0, 4) ? " " + String(identity.tgl).slice(0, 4) : "");
+      if (activePeriod !== period) fail("Periode aktif aplikasi tidak sesuai dengan periode pengajuan.");
+      const checks = checkGroupMembers(snapshot, groupInfo.members);
+      const { data: current, error: currentError } = await db.from("erekon_group_reconciliation_status")
+        .select("id,status,submitted_fingerprint").eq("group_id", groupId).eq("period", period).maybeSingle();
+      if (currentError) fail("Status kelompok gagal diperiksa.", 500);
+      const fingerprint = await groupSnapshotFingerprint(snapshot, groupId, period, groupInfo.members);
+      if (current && ["menunggu_verifikasi","disetujui_menunggu_bar","selesai"].includes(String(current.status)) &&
+          String(current.submitted_fingerprint || "") === fingerprint) fail("Rekonsiliasi kelompok sudah diajukan dengan data yang sama.", 409);
+      const allMatch = checks.every(x => x.checkStatus === "sesuai");
+      const { data: saved, error: saveError } = await db.from("erekon_group_reconciliation_status").upsert({
+        group_id: groupId, period, status: allMatch ? "menunggu_verifikasi" : "dalam_proses",
+        submitted_revision: Number(state.revision) || 0, submitted_fingerprint: fingerprint,
+        submitted_by: user.id, submitted_at: new Date().toISOString(), verified_by: null, verified_at: null,
+        note: allMatch ? null : "Masih terdapat selisih pada satu atau lebih anggota kelompok.",
+        bar_object_path: null, bar_file_name: null, bar_file_size: null, bar_uploaded_by: null, bar_uploaded_at: null,
+        bar_status: "belum_diunggah", bar_verified_by: null, bar_verified_at: null, bar_note: null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "group_id,period" }).select("id").single();
+      if (saveError || !saved) fail("Status pengajuan kelompok gagal disimpan.", 500);
+      const { error: clearError } = await db.from("erekon_group_member_checks").delete().eq("group_status_id", saved.id);
+      if (clearError) fail("Pemeriksaan lama kelompok gagal dibersihkan.", 500);
+      const { error: checkError } = await db.from("erekon_group_member_checks").insert(checks.map(x => ({
+        group_status_id: saved.id, group_id: groupId, skpd_id: x.skpdId, check_status: x.checkStatus,
+        differences: x.differences, submitted_fingerprint: fingerprint, checked_at: new Date().toISOString(), note: null,
+      })));
+      if (checkError) fail("Rincian pemeriksaan anggota kelompok gagal disimpan.", 500);
+      await audit(user, allMatch ? "group_reconciliation_submitted" : "group_reconciliation_blocked",
+        "group_reconciliation", groupInfo.group.name + " · " + period + " · " + checks.filter(x => x.checkStatus === "selisih").length + " anggota berselisih");
+      if (!allMatch) {
+        const mismatch = checks.filter(x => x.checkStatus !== "sesuai").map(x => x.skpdName + ": " + x.differences.join(", "));
+        fail("Pengajuan gabungan tertahan karena masih ada selisih: " + mismatch.slice(0, 4).join("; "), 409);
+      }
+      return { ok: true, status: "menunggu_verifikasi", groupId, checkedMembers: checks.length, combinedCheck: "sesuai" };
+    }
+    case "adminGetGroupReconciliationStatuses": {
+      await requireAdmin(token);
+      const period = String(input.period || "").trim();
+      if (!period || period.length > 40) fail("Periode wajib dipilih.");
+      const { data: groups, error: groupsError } = await db.from("erekon_reconciliation_groups")
+        .select("id,name,operator_eligible_name_id").eq("active", true).order("name");
+      if (groupsError) fail("Daftar kelompok gagal dimuat.", 500);
+      const groupIds = (groups || []).map(x => String(x.id));
+      const [{ data: members, error: membersError }, { data: statuses, error: statusesError }, { data: eligible, error: eligibleError }] = await Promise.all([
+        db.from("erekon_reconciliation_group_members").select("group_id,skpd_id").in("group_id", groupIds),
+        db.from("erekon_group_reconciliation_status").select("*").eq("period", period).in("group_id", groupIds),
+        db.from("erekon_operator_eligible_names").select("id,full_name,claimed_by").in("id", (groups || []).map(x => String(x.operator_eligible_name_id)).filter(Boolean)),
+      ]);
+      if (membersError || statusesError || eligibleError) fail("Monitoring kelompok gagal dimuat.", 500);
+      const statusIds = (statuses || []).map(x => String(x.id));
+      const { data: checks, error: checksError } = statusIds.length
+        ? await db.from("erekon_group_member_checks").select("*").in("group_status_id", statusIds)
+        : { data: [], error: null };
+      if (checksError) fail("Rincian pemeriksaan kelompok gagal dimuat.", 500);
+      const state = await db.from("erekon_application_state").select("data").eq("singleton", true).maybeSingle();
+      if (state.error || !state.data) fail("Master SKPD gagal dimuat.", 500);
+      const skpdRows = Array.isArray((state.data.data as Record<string, unknown>).skpd)
+        ? (state.data.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const names = new Map(skpdRows.map(x => [String(x.id), String(x.nama || x.id)]));
+      const eligibleById = new Map((eligible || []).map(x => [String(x.id), x]));
+      return { period, items: (groups || []).map(group => {
+        const status = (statuses || []).find(x => String(x.group_id) === String(group.id));
+        const operator = eligibleById.get(String(group.operator_eligible_name_id));
+        const groupMembers = (members || []).filter(m => String(m.group_id) === String(group.id)).map(m => ({
+          skpdId: String(m.skpd_id), skpdName: names.get(String(m.skpd_id)) || String(m.skpd_id),
+          check: (checks || []).find(c => String(c.group_id) === String(group.id) && String(c.skpd_id) === String(m.skpd_id)) || null,
+        }));
+        return { id: String(group.id), name: String(group.name), operatorName: String(operator?.full_name || "Belum ditetapkan"),
+          operatorClaimed: !!operator?.claimed_by, status: String(status?.status || "belum_mulai"),
+          submittedAt: status?.submitted_at || null, note: status?.note || null, barStatus: String(status?.bar_status || "belum_diunggah"),
+          members: groupMembers };
+      }) };
+    }
+    case "adminVerifyGroupReconciliation": {
+      const { user: admin } = await requireAdmin(token);
+      const groupId = String(input.groupId || "").trim(), period = String(input.period || "").trim();
+      const decision = String(input.decision || ""), note = String(input.note || "").trim().slice(0, 1000);
+      if (!groupId || !period || !["approve", "return"].includes(decision)) fail("Permintaan verifikasi kelompok tidak valid.");
+      if (decision === "return" && !note) fail("Catatan perbaikan kelompok wajib diisi.");
+      const groupInfo = await loadReconciliationGroup(groupId);
+      const { data: current, error: currentError } = await db.from("erekon_group_reconciliation_status")
+        .select("*").eq("group_id", groupId).eq("period", period).maybeSingle();
+      if (currentError || !current || current.status !== "menunggu_verifikasi") fail("Pengajuan kelompok tidak ditemukan atau tidak lagi menunggu verifikasi.", 409);
+      const state = await db.from("erekon_application_state").select("data").eq("singleton", true).maybeSingle();
+      if (state.error || !state.data) fail("Data aplikasi tidak dapat diperiksa.", 500);
+      const snapshot = state.data.data as Record<string, unknown>;
+      const checks = checkGroupMembers(snapshot, groupInfo.members);
+      const fingerprint = await groupSnapshotFingerprint(snapshot, groupId, period, groupInfo.members);
+      if (String(current.submitted_fingerprint || "") !== fingerprint || checks.some(x => x.checkStatus !== "sesuai")) {
+        await db.from("erekon_group_reconciliation_status").update({
+          status: "dalam_proses", submitted_revision: null, submitted_fingerprint: null, submitted_by: null, submitted_at: null,
+          verified_by: null, verified_at: null, note: "Data anggota berubah atau ditemukan selisih setelah pengajuan. Ajukan ulang setelah diperbaiki.",
+          updated_at: new Date().toISOString(),
+        }).eq("id", current.id);
+        fail("Data anggota berubah atau terdapat selisih. Status kelompok dikembalikan ke Dalam Proses.", 409);
+      }
+      const nextStatus = decision === "approve" ? "disetujui_menunggu_bar" : "perlu_perbaikan";
+      const { error: updateError } = await db.from("erekon_group_reconciliation_status").update({
+        status: nextStatus, verified_by: admin.id, verified_at: new Date().toISOString(),
+        note: decision === "return" ? note : null, updated_at: new Date().toISOString(),
+      }).eq("id", current.id);
+      if (updateError) fail("Hasil verifikasi kelompok gagal disimpan.", 500);
+      await audit(admin, decision === "approve" ? "group_reconciliation_approved" : "group_reconciliation_returned",
+        "group_reconciliation", groupInfo.group.name + " · " + period + (note ? " · " + note : ""));
+      return { ok: true, status: nextStatus };
     }
     case "operatorSubmitReconciliation": {
       const { user } = await session(token);
@@ -618,11 +809,16 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
       const snapshot = state.data as Record<string, unknown>;
       const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
+      const { data: groupMembers, error: groupMembersError } = await db.from("erekon_reconciliation_group_members").select("skpd_id");
+      if (groupMembersError) fail("Daftar anggota kelompok gagal dimuat.", 500);
+      const groupedIds = new Set((groupMembers || []).map(x => String(x.skpd_id)));
       const { data, error } = await db.from("erekon_reconciliation_status")
         .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note,bar_object_path,bar_file_name,bar_file_size,bar_uploaded_at,bar_status,bar_verified_at,bar_note")
         .eq("period", period);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
-      const submittedIds = Array.from(new Set((data || []).map((row) => String(row.submitted_by || "")).filter(Boolean)));
+      const ordinaryRows = (data || []).filter(row => !groupedIds.has(String(row.skpd_id)));
+      const ordinarySkpd = (skpd as Array<Record<string, unknown>>).filter(row => !groupedIds.has(String(row.id)));
+      const submittedIds = Array.from(new Set(ordinaryRows.map((row) => String(row.submitted_by || "")).filter(Boolean)));
       const operatorNames = new Map<string, string>();
       if (submittedIds.length) {
         const { data: operators, error: operatorsError } = await db.from("erekon_users")
@@ -632,7 +828,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           if (operator.role === "operator") operatorNames.set(String(operator.id), String(operator.display_name || ""));
         }
       }
-      const statuses = await Promise.all((data || []).map(async (row) => {
+      const statuses = await Promise.all(ordinaryRows.map(async (row) => {
         const skpdId = String(row.skpd_id);
         const identity = snapshot.id as Record<string, unknown>;
         const fingerprint = await sha256(JSON.stringify({
@@ -644,7 +840,7 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const status = changedAfterAction ? (["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : row.status;
         return { ...row, operator_name: operatorNames.get(String(row.submitted_by || "")) || "", status };
       }));
-      return { skpd, statuses, revision: Number(state.revision) || 0 };
+      return { skpd: ordinarySkpd, statuses, revision: Number(state.revision) || 0 };
     }
     case "adminVerifyReconciliation": {
       const { user: admin } = await requireAdmin(token);
@@ -917,14 +1113,32 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const activeSkpd = String(savedIdentity.skpd || "");
         const activePeriod = String(savedIdentity.per || "") + (String(savedIdentity.tgl || "").slice(0, 4) ? " " + String(savedIdentity.tgl).slice(0, 4) : "");
         if (activeSkpd && activePeriod) {
-          const { error: workflowError } = await db.from("erekon_reconciliation_status").upsert({
-            skpd_id: activeSkpd, period: activePeriod, status: "dalam_proses",
-            submitted_revision: null, submitted_fingerprint: null,
-            submitted_by: null, submitted_at: null,
-            verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
-          }, { onConflict: "skpd_id,period" });
-          if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
+          const { data: membership, error: membershipError } = await db.from("erekon_reconciliation_group_members")
+            .select("group_id").eq("skpd_id", activeSkpd).maybeSingle();
+          if (membershipError) fail("Status kelompok rekonsiliasi gagal diperiksa.", 500);
           const skpdName = String((savedData.skpd as Array<Record<string, unknown>>).find((row) => String(row.id) === activeSkpd)?.nama || activeSkpd);
+          if (membership?.group_id) {
+            const groupId = String(membership.group_id);
+            const { error: groupStatusError } = await db.from("erekon_group_reconciliation_status").upsert({
+              group_id: groupId, period: activePeriod, status: "dalam_proses",
+              submitted_revision: null, submitted_fingerprint: null, submitted_by: null, submitted_at: null,
+              verified_by: null, verified_at: null, note: null,
+              bar_object_path: null, bar_file_name: null, bar_file_size: null, bar_uploaded_by: null, bar_uploaded_at: null,
+              bar_status: "belum_diunggah", bar_verified_by: null, bar_verified_at: null, bar_note: null,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: "group_id,period" });
+            if (groupStatusError) console.error("Group reconciliation status update failed:", groupStatusError.message);
+            const { data: groupStatus } = await db.from("erekon_group_reconciliation_status")
+              .select("id").eq("group_id", groupId).eq("period", activePeriod).maybeSingle();
+            if (groupStatus?.id) await db.from("erekon_group_member_checks").delete().eq("group_status_id", groupStatus.id);
+          } else {
+            const { error: workflowError } = await db.from("erekon_reconciliation_status").upsert({
+              skpd_id: activeSkpd, period: activePeriod, status: "dalam_proses",
+              submitted_revision: null, submitted_fingerprint: null, submitted_by: null, submitted_at: null,
+              verified_by: null, verified_at: null, note: null, updated_at: new Date().toISOString(),
+            }, { onConflict: "skpd_id,period" });
+            if (workflowError) console.error("Reconciliation status update failed:", workflowError.message);
+          }
           if (workflowStatusBefore && workflowStatusBefore.submitted_fingerprint &&
               ["menunggu_verifikasi", "selesai", "perlu_perbaikan"].includes(String(workflowStatusBefore.status))) {
             await createReconciliationNotifications(
