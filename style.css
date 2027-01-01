@@ -2541,3 +2541,30 @@ body .skpd-nav-buttons button:disabled{
   .master-skpd-table th, .master-skpd-table td { font-size: 11px; }
   .master-skpd-table td input { padding: 8px 6px; font-size: 12px; }
 }
+
+
+/* Halaman Profil Akun */
+.profile-page{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.profile-hero{display:flex;align-items:center;gap:18px;padding:22px;background:linear-gradient(135deg,#f7fbff,#fff);border-color:#dce8f4}
+.profile-avatar{width:68px;height:68px;flex:0 0 68px;border-radius:22px;display:grid;place-items:center;background:#e8f2ff;color:#175da8;font-size:23px;font-weight:800;letter-spacing:.5px}
+.profile-hero-copy{min-width:0}
+.profile-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#64809d}
+.profile-hero h2{margin:5px 0 3px;color:#173d6b;font-size:clamp(18px,2.5vw,23px);overflow-wrap:anywhere}
+.profile-hero p{margin:0 0 8px;color:#64748b;font-size:12px}
+.profile-status{display:inline-flex;align-items:center;border-radius:30px;padding:4px 10px;background:#fff4df;color:#946200;font-size:10px;font-weight:700}
+.profile-status.is-active{background:#e8f7ef;color:#167447}
+.profile-section{padding:20px}
+.profile-section h3{margin:0 0 16px;color:#173d6b;font-size:14px}
+.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.profile-detail{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-bottom:1px solid #edf1f6;min-width:0}
+.profile-detail span{font-size:11px;color:#718096}
+.profile-detail strong{font-size:13px;color:#263b55;overflow-wrap:anywhere}
+.profile-note{margin:14px 0 0;color:#718096;font-size:11px;line-height:1.6}
+.profile-action-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.profile-action-row strong{font-size:13px;color:#263b55}
+.profile-action-row p{margin:5px 0 0;color:#718096;font-size:11px;line-height:1.5}
+.profile-logout{display:flex;justify-content:flex-end}
+.profile-logout-button{border:1px solid #f0d8d6!important;background:#fff!important;color:#b42318!important}
+.profile-logout-button:hover{background:#fff5f4!important}
+.account-actions-toggle{display:grid;place-items:center;width:28px;height:30px;border:1px solid #d7e2ef;border-radius:9px;background:#fff;color:#52657d;font-size:21px;line-height:1;cursor:pointer}
+@media(max-width:760px){.profile-hero{padding:17px;gap:13px}.profile-avatar{width:56px;height:56px;flex-basis:56px;border-radius:18px;font-size:19px}.profile-section{padding:16px}.profile-details{grid-template-columns:1fr}.profile-action-row{align-items:flex-start;flex-direction:column}.profile-action-row .btn{width:100%}.profile-logout-button{width:100%}}
