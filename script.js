@@ -309,7 +309,7 @@ function aturMasterBarangRusakBerat() {
   var sel=document.getElementById('mjns'),j=sel?getJnsList('aset_rb')[Number(sel.value)]:null;
   var kibKey=j&&j.asal==='rusak'?j.to:'';
   var single=document.getElementById('mur');
-  if(single){single.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset sebelum reklasifikasi';single.dataset.masterKib=kibKey;}
+  if(single){aktifkanAutocompleteMasterBarang(single,kibKey);single.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset sebelum reklasifikasi';}
   var rows=document.querySelectorAll('#daftar-aset-mutasi .mutasi-aset-nama');
   Array.prototype.forEach.call(rows,function(input){input.placeholder=kibKey?'Cari nama barang sesuai master '+assetLabel(kibKey):'Nama aset';input.dataset.masterKib=kibKey;});
 }
@@ -1041,12 +1041,12 @@ window.hapusBarisAsetPenghapusan = function(btn) {
   if(row)row.remove();
 };
 
-window.tambahBarisAsetMutasi = function(nama, nilai, namaTujuan) {
+window.tambahBarisAsetMutasi = function(nama, nilai, namaTujuan, kodeBarang, masterKib) {
   var wrap=document.getElementById('daftar-aset-mutasi');if(!wrap)return;
   var row=document.createElement('div');row.className='mutasi-asset-row';
   row.style.cssText='display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(125px,1fr) auto;gap:8px;align-items:end;margin-top:8px;';
   row.innerHTML='<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input class="mutasi-aset-nama" placeholder="Nama aset" value="'+escapeHtmlApp(nama||'')+'"></div><div class="fg mutasi-aset-tujuan-wrap"><label>Nama Aset Tujuan</label><input class="mutasi-aset-tujuan" placeholder="Nama setelah reklasifikasi" value="'+escapeHtmlApp(namaTujuan||'')+'"></div><div class="fg"><label>Nilai (Rp)</label><input class="mutasi-aset-nilai" type="number" min="0" step="0.0001" placeholder="Nilai aset" value="'+escapeHtmlApp(nilai==null?'':nilai)+'"></div><button type="button" class="btn btn-er" style="height:38px;margin-bottom:0;" onclick="hapusBarisAsetMutasi(this)">Hapus</button>';
-  var tw=row.querySelector('.mutasi-aset-tujuan-wrap'),sel=document.getElementById('mjns'),j=sel?getJnsList(view)[Number(sel.value)]:null;if(tw)tw.style.display=j&&j.internalReclass?'':'none';wrap.appendChild(row);if(view==='aset_rb'){aktifkanAutocompleteMasterBarang(row.querySelector('.mutasi-aset-nama'),j&&j.asal==='rusak'?j.to:'');}
+  var tw=row.querySelector('.mutasi-aset-tujuan-wrap'),sel=document.getElementById('mjns'),j=sel?getJnsList(view)[Number(sel.value)]:null;if(tw)tw.style.display=j&&j.internalReclass?'':'none';wrap.appendChild(row);if(view==='aset_rb'){var namaInput=row.querySelector('.mutasi-aset-nama');aktifkanAutocompleteMasterBarang(namaInput,j&&j.asal==='rusak'?j.to:'');namaInput.dataset.kodeBarang=kodeBarang||'';if(masterKib)namaInput.dataset.masterKib=masterKib;}
 };
 window.hapusBarisAsetMutasi=function(btn){var wrap=document.getElementById('daftar-aset-mutasi'),rows=wrap?wrap.querySelectorAll('.mutasi-asset-row'):[];if(rows.length<=1)return alert('Minimal harus ada satu aset.');var row=btn&&btn.closest?btn.closest('.mutasi-asset-row'):null;if(row)row.remove();};
 window.aktifkanBatchMutasi=function(){var single=document.getElementById('mutasi-single-asset-fields'),batch=document.getElementById('mutasi-batch-mutasi'),list=document.getElementById('daftar-aset-mutasi');if(!single||!batch||!list)return;var namaInput=document.getElementById('mur'),nama=namaInput.value,nilai=document.getElementById('mnil').value,tujuan=document.getElementById('mnamatujuan')?document.getElementById('mnamatujuan').value:'',kode=namaInput.dataset.kodeBarang||'';list.innerHTML='';window.tambahBarisAsetMutasi(nama,nilai,tujuan,kode,namaInput.dataset.masterKib||'');batch.setAttribute('data-active','1');batch.style.display='block';single.style.display='none';var btn=document.getElementById('mutasi-add-asset-button');if(btn)btn.style.display='none';var target=document.getElementById('reclass-name-wrap');if(target)target.style.display='none';};
@@ -1216,6 +1216,7 @@ window.addMut = function(k, batchItem) {
       for(var bi=0;bi<batchRows.length;bi++){
         var namaBatch=(batchRows[bi].querySelector('.mutasi-aset-nama').value||'').trim(),nilaiBatchRaw=(batchRows[bi].querySelector('.mutasi-aset-nilai').value||'').trim(),nilaiBatch=Number(nilaiBatchRaw),digitBatch=(nilaiBatchRaw.split('.')[1]||'').length,tujuanBatch=(batchRows[bi].querySelector('.mutasi-aset-tujuan').value||'').trim();
         if(!namaBatch||!nilaiBatchRaw||!isFinite(nilaiBatch)||nilaiBatch<=0)return alert('Lengkapi nama dan nilai pada setiap baris aset. Nilai harus lebih dari nol.');
+        if(k==='aset_rb'&&j.asal==='rusak'&&!batchRows[bi].querySelector('.mutasi-aset-nama').dataset.kodeBarang)return alert('Pilih nama aset dari master KIB yang sesuai sebelum menyimpan mutasi keluar dari Rusak Berat.');
         if(digitBatch>4)return alert('Nilai setiap aset maksimal 4 angka di belakang koma.');
         if(j.internalReclass&&!tujuanBatch)return alert('Nama aset tujuan wajib diisi pada setiap baris reklasifikasi.');
         daftarBatch.push({nama:namaBatch,nilRaw:nilaiBatchRaw,namaTujuan:tujuanBatch,kodeBarang:batchRows[bi].querySelector('.mutasi-aset-nama').dataset.kodeBarang||'',masterKib:batchRows[bi].querySelector('.mutasi-aset-nama').dataset.masterKib||''});
@@ -1262,6 +1263,7 @@ window.addMut = function(k, batchItem) {
   }
   var inputNamaUtama=document.getElementById('mur'),ur=batchItem?batchItem.nama:inputNamaUtama.value.trim(),kodeBarangMutasi=batchItem?batchItem.kodeBarang:(inputNamaUtama.dataset.kodeBarang||''),masterKibMutasi=batchItem?batchItem.masterKib:(inputNamaUtama.dataset.masterKib||''),nilRaw=batchItem?batchItem.nilRaw:(document.getElementById('mnil').value||'0'),nil=Number(nilRaw),jumlahDesimal=(nilRaw.split('.')[1]||'').length,desimal=jumlahDesimal>2?4:2;
   if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
+  if(k==='aset_rb'&&j.asal==='rusak'&&!kodeBarangMutasi)return alert('Pilih nama aset dari master KIB yang sesuai sebelum menyimpan mutasi keluar dari Rusak Berat.');
   if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
   var tanggalMutasi=isPenghapusan
     ? (document.getElementById('mtanggalSKPenghapusan')?document.getElementById('mtanggalSKPenghapusan').value:'')
