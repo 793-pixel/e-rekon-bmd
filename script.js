@@ -1046,12 +1046,12 @@ window.tambahBarisAsetMutasi = function(nama, nilai, namaTujuan, kodeBarang, mas
   var row=document.createElement('div');row.className='mutasi-asset-row';
   row.style.cssText='display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(125px,1fr) auto;gap:8px;align-items:end;margin-top:8px;';
   row.innerHTML='<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input class="mutasi-aset-nama" placeholder="Nama aset" value="'+escapeHtmlApp(nama||'')+'"></div><div class="fg mutasi-aset-tujuan-wrap"><label>Nama Aset Tujuan</label><input class="mutasi-aset-tujuan" placeholder="Nama setelah reklasifikasi" value="'+escapeHtmlApp(namaTujuan||'')+'"></div><div class="fg"><label>Nilai (Rp)</label><input class="mutasi-aset-nilai" type="number" min="0" step="0.0001" placeholder="Nilai aset" value="'+escapeHtmlApp(nilai==null?'':nilai)+'"></div><button type="button" class="btn btn-er" style="height:38px;margin-bottom:0;" onclick="hapusBarisAsetMutasi(this)">Hapus</button>';
-  var tw=row.querySelector('.mutasi-aset-tujuan-wrap'),sel=document.getElementById('mjns'),j=sel?getJnsList(view)[Number(sel.value)]:null;if(tw)tw.style.display=j&&j.internalReclass?'':'none';wrap.appendChild(row);if(view==='aset_rb'||view.indexOf('kib_')===0){var namaInput=row.querySelector('.mutasi-aset-nama'),kibMaster=view.indexOf('kib_')===0?view:(j&&j.asal==='rusak'?j.to:'');aktifkanAutocompleteMasterBarang(namaInput,kibMaster);namaInput.dataset.kodeBarang=kodeBarang||'';if(masterKib)namaInput.dataset.masterKib=masterKib;}
+  var tw=row.querySelector('.mutasi-aset-tujuan-wrap'),sel=document.getElementById('mjns'),j=sel?getJnsList(view)[Number(sel.value)]:null;if(tw)tw.style.display=j&&j.internalReclass?'':'none';wrap.appendChild(row);if(j&&j.internalReclass){var tujuanInput=row.querySelector('.mutasi-aset-tujuan'),targetKib=j.dynamicTarget?(document.getElementById('mtarget')?document.getElementById('mtarget').value:''):j.to;if(tujuanInput&&targetKib&&targetKib.indexOf('kib_')===0)aktifkanAutocompleteMasterBarang(tujuanInput,targetKib);}if(view==='aset_rb'||view.indexOf('kib_')===0){var namaInput=row.querySelector('.mutasi-aset-nama'),kibMaster=view.indexOf('kib_')===0?view:(j&&j.asal==='rusak'?j.to:'');aktifkanAutocompleteMasterBarang(namaInput,kibMaster);namaInput.dataset.kodeBarang=kodeBarang||'';if(masterKib)namaInput.dataset.masterKib=masterKib;}
 };
 window.hapusBarisAsetMutasi=function(btn){var wrap=document.getElementById('daftar-aset-mutasi'),rows=wrap?wrap.querySelectorAll('.mutasi-asset-row'):[];if(rows.length<=1)return alert('Minimal harus ada satu aset.');var row=btn&&btn.closest?btn.closest('.mutasi-asset-row'):null;if(row)row.remove();};
 window.aktifkanBatchMutasi=function(){var single=document.getElementById('mutasi-single-asset-fields'),batch=document.getElementById('mutasi-batch-mutasi'),list=document.getElementById('daftar-aset-mutasi');if(!single||!batch||!list)return;var namaInput=document.getElementById('mur'),nama=namaInput.value,nilai=document.getElementById('mnil').value,tujuan=document.getElementById('mnamatujuan')?document.getElementById('mnamatujuan').value:'',kode=namaInput.dataset.kodeBarang||'';list.innerHTML='';window.tambahBarisAsetMutasi(nama,nilai,tujuan,kode,namaInput.dataset.masterKib||'');batch.setAttribute('data-active','1');batch.style.display='block';single.style.display='none';var btn=document.getElementById('mutasi-add-asset-button');if(btn)btn.style.display='none';var target=document.getElementById('reclass-name-wrap');if(target)target.style.display='none';};
 
-window.toggleTransferField = function() {
+window.toggleTransferField = function(targetChanged) {
   var k=view, sel=document.getElementById('mjns'), wrap=document.getElementById('transfer-destination-wrap');
   if(!sel)return;
   var j=getJnsList(k)[Number(sel.value)];
@@ -1059,6 +1059,10 @@ window.toggleTransferField = function() {
   var tw=document.getElementById('reclass-target-wrap'), nw=document.getElementById('reclass-name-wrap');
   if(tw)tw.style.display=j&&j.dynamicTarget?'block':'none';
   if(nw)nw.style.display=j&&j.internalReclass?'block':'none';
+  var targetKey=j&&j.internalReclass?(j.dynamicTarget?(document.getElementById('mtarget')?document.getElementById('mtarget').value:''):j.to):'';
+  var targetName=document.getElementById('mnamatujuan');
+  if(targetName&&j&&j.internalReclass){var oldTargetKib=targetName.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){targetName.value='';targetName.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(targetName,targetKey);}else{targetName.dataset.masterKib='';targetName.dataset.kodeBarang='';}}
+  if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan'),function(input){var oldTargetKib=input.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){input.value='';input.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(input,targetKey);}else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});
   var pw=document.getElementById('pemanfaatan-party-wrap'), kibKeys=['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'];
   var perluPihak=j&&((kibKeys.indexOf(k)>=0&&j.to==='aset_mp')||(k==='aset_mp'&&kibKeys.indexOf(j.to)>=0&&(j.asal==='sewa'||j.asal==='pinjam')));
   if(pw)pw.style.display=perluPihak?'block':'none';
@@ -1126,7 +1130,7 @@ function vMutasi(m) {
     '<div class="fg"><label for="mtanggalDokumenBukti">Tanggal Dokumen Bukti</label><input type="date" id="mtanggalDokumenBukti"></div>' +
     '</div>' +
     '<div class="fg" id="transfer-destination-wrap" style="display:none;"><label>SKPD Tujuan Mutasi</label><select id="mto">'+db.skpd.filter(function(s){return String(s.id)!==String(db.id.skpd);}).map(function(s){return '<option value="'+escapeHtmlApp(s.id)+'">'+escapeHtmlApp(s.nama)+'</option>';}).join('')+'</select></div>' +
-    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
+    '<div class="fg" id="reclass-target-wrap" style="display:none;"><label>Kelompok Aset Tujuan</label><select id="mtarget" onchange="toggleTransferField(true)">'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(assetLabel(t.k))+'</option>';}).join('')+'</select></div>' +
     '<div class="g2" id="mutasi-single-asset-fields">' +
     '<div class="fg"><label>Nama Aset Asal / Uraian Barang</label><input id="mur" placeholder="Nama aset sebelum reklasifikasi"></div>' +
     '<div class="fg"><label>Nilai (Rp)</label><input type="number" id="mnil" step="0.0001" min="0" placeholder="Contoh: 1250000.1234"></div></div>' +
