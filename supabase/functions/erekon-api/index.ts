@@ -508,6 +508,38 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const status = changed ? (["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : row.status;
       return { skpd: { id: skpd.id, nama: skpd.nama }, ...row, status, period };
     }
+    case "operatorGetAssignedReconciliationMonitoring": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Akses khusus operator.", 403);
+      const period = String(input.period || "").trim();
+      if (!period || period.length > 40) fail("Periode wajib dipilih.");
+      const { data: responsibilities, error: responsibilityError } = await db.from("erekon_skpd_responsibilities").select("skpd_id,eligible:erekon_operator_eligible_names!inner(id,claimed_by)");
+      if (responsibilityError) fail("Daftar SKPD yang menjadi tanggung jawab Operator gagal dimuat.", 500);
+      const assignedIds = new Set<string>();
+      for (const item of responsibilities || []) { const relation = item.eligible as unknown; const eligible = (Array.isArray(relation) ? relation[0] : relation) as Record<string, unknown> | null; if (eligible && String(eligible.claimed_by || "") === String(user.id)) assignedIds.add(String(item.skpd_id)); }
+      const { data: state, error: stateError } = await db.from("erekon_application_state").select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      const snapshot = state.data as Record<string, unknown>;
+      const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
+      const assignedSkpd = skpdRows.filter(row => assignedIds.has(String(row.id)));
+      if (!assignedSkpd.length) return { items: [], period };
+      const ids = assignedSkpd.map(row => String(row.id));
+      const { data: rows, error } = await db.from("erekon_reconciliation_status").select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint,bar_object_path,bar_file_name,bar_file_size,bar_status,bar_uploaded_at,bar_verified_at,bar_note").eq("period", period).in("skpd_id", ids);
+      if (error) fail("Status Monitoring Rekonsiliasi gagal dimuat.", 500);
+      const statusById = new Map<string, Record<string, unknown>>();
+      for (const row of rows || []) statusById.set(String(row.skpd_id), row as Record<string, unknown>);
+      const identity = (snapshot.id || {}) as Record<string, unknown>;
+      const items = await Promise.all(assignedSkpd.map(async skpd => {
+        const skpdId = String(skpd.id), row = statusById.get(skpdId);
+        if (!row) return { skpd: { id: skpd.id, kode: skpd.kode || "", nama: skpd.nama || "" }, status: "belum_mulai", progress: 0, period, hasBar: false, bar_status: "belum_diunggah" };
+        const fingerprint = await sha256(JSON.stringify({ skpdId, period, scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null, identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" } }));
+        const changed = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
+        const status = changed ? (["disetujui_menunggu_bar", "menunggu_verifikasi_bar", "selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : String(row.status || "belum_mulai");
+        const progress: Record<string, number> = { belum_mulai: 0, dalam_proses: 25, perlu_perbaikan: 50, menunggu_verifikasi: 75, disetujui_menunggu_bar: 75, menunggu_verifikasi_bar: 75, selesai: 100 };
+        return { skpd: { id: skpd.id, kode: skpd.kode || "", nama: skpd.nama || "" }, status, progress: progress[status] ?? 25, period, submitted_at: row.submitted_at, verified_at: row.verified_at, note: row.note, hasBar: !!row.bar_object_path, bar_file_name: row.bar_file_name, bar_file_size: row.bar_file_size, bar_status: row.bar_status, bar_uploaded_at: row.bar_uploaded_at, bar_verified_at: row.bar_verified_at, bar_note: row.bar_note };
+      }));
+      return { items, period };
+    }
     case "operatorGetOwnReconciliationStatuses": {
       const { user } = await session(token);
       if (user.role !== "operator") fail("Akses khusus operator.", 403);
