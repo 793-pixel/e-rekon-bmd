@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?profile-account-20270101">
+  <link rel="stylesheet" href="./style.css?profile-active-dot-20270101">
 
 
   
@@ -512,7 +512,7 @@
           notifPanel.addEventListener('click',function(event){event.stopPropagation();});
           notifWrap.appendChild(notifButton);notifWrap.appendChild(notifPanel);bar.appendChild(notifWrap);
           var menuWrap=document.createElement('div');menuWrap.className='account-menu-wrap';
-          var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
+          var menuButton=document.createElement('button');menuButton.type='button';menuButton.className='account-menu-toggle';menuButton.setAttribute('aria-label','Akun aktif. Buka menu akun dan tindakan');menuButton.setAttribute('aria-expanded','false');menuButton.title='Akun aktif · Menu akun dan tindakan';menuButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.5-3.4 3-5.3 6.5-5.3s6 1.9 6.5 5.3"></path></svg>';
           var menu=document.createElement('div');menu.className='account-menu';menu.hidden=true;
           var who=document.createElement('div');who.className='account-menu-user';who.textContent=user.name+' · '+(user.role==='admin'?'Administrator':'Operator');menu.appendChild(who);
           var viewAccount=document.createElement('button');viewAccount.type='button';viewAccount.className='btn account-menu-item account-view-profile';viewAccount.textContent='Lihat akun';viewAccount.onclick=function(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};menu.appendChild(viewAccount);
