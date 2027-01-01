@@ -2475,3 +2475,25 @@ body .skpd-nav-buttons button:disabled{
     max-width:148px;
   }
 }
+
+
+/* Master Pejabat BKAD: pengelompokan identitas agar alur pengisian jelas. */
+.pejabat-section {
+  margin-top:18px;
+  padding-top:15px;
+  border-top:1px solid var(--bd);
+}
+.pejabat-section h3 {
+  margin:0 0 12px;
+  color:var(--p);
+  font-size:14px;
+}
+.pejabat-section .hint {
+  margin:0 0 12px;
+}
+@media (max-width:600px) {
+  .pejabat-section .g2 {
+    grid-template-columns:1fr;
+    gap:4px;
+  }
+}
