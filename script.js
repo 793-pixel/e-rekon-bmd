@@ -666,20 +666,20 @@ function vProfilAkun() {
   var username = escapeHtmlApp(user.username || '-');
   var status = String(user.status || user.accountStatus || 'active').toLowerCase();
   var statusLabel = /inactive|nonaktif|disabled/.test(status) ? 'Nonaktif' : /pending|menunggu/.test(status) ? 'Menunggu Persetujuan' : 'Aktif';
-  var skpd = null;
+  var skpdNames = Array.isArray(window.EREKON_PROFILE_SKPDS) ? window.EREKON_PROFILE_SKPDS.map(function(item){return item && item.name ? item.name : '';}).filter(Boolean) : [];
   if (user.role === 'operator') {
-    skpd = window.EREKON_PROFILE_SKPD || null;
     if (!window.EREKON_PROFILE_SKPD_LOADING && !window.EREKON_PROFILE_SKPD_LOADED && typeof window.EREKON_API_CALL_PROFILE_SKPD === 'function') {
       window.EREKON_PROFILE_SKPD_LOADING = true;
       window.EREKON_API_CALL_PROFILE_SKPD(function(result) {
         window.EREKON_PROFILE_SKPD_LOADING = false;
         window.EREKON_PROFILE_SKPD_LOADED = true;
-        window.EREKON_PROFILE_SKPD = result && result.skpd ? result.skpd : null;
+        window.EREKON_PROFILE_SKPDS = Array.isArray(result && result.skpds) ? result.skpds : (result && result.skpd ? [result.skpd] : []);
         if (window.view === 'profil') render();
-      }, function() {
+      }, function(error) {
         window.EREKON_PROFILE_SKPD_LOADING = false;
         window.EREKON_PROFILE_SKPD_LOADED = true;
         window.EREKON_PROFILE_SKPD_ERROR = true;
+        window.EREKON_PROFILE_SKPD_ERROR_MESSAGE = error && error.message ? error.message : 'Kesalahan tidak diketahui';
         if (window.view === 'profil') render();
       });
     }
@@ -691,7 +691,7 @@ function vProfilAkun() {
       '<div class="profile-detail"><span>Nama lengkap</span><strong>'+nama+'</strong></div>' +
       '<div class="profile-detail"><span>Username</span><strong>'+username+'</strong></div>' +
       '<div class="profile-detail"><span>Peran akun</span><strong>'+escapeHtmlApp(role)+'</strong></div>' +
-      (user.role === 'operator' ? '<div class="profile-detail"><span>SKPD penugasan</span><strong>'+escapeHtmlApp(skpd ? skpd.name : (window.EREKON_PROFILE_SKPD_ERROR ? 'Gagal memuat penugasan' : (window.EREKON_PROFILE_SKPD_LOADING ? 'Memuat penugasan…' : 'Belum terhubung')))+'</strong></div>' : '') +
+      (user.role === 'operator' ? '<div class="profile-detail"><span>SKPD penugasan</span><strong>'+escapeHtmlApp(skpdNames.length ? skpdNames.join(' · ') : (window.EREKON_PROFILE_SKPD_ERROR ? 'Gagal memuat penugasan' : (window.EREKON_PROFILE_SKPD_LOADING ? 'Memuat penugasan…' : 'Belum terhubung')))+'</strong></div>' : '') +
       '<div class="profile-detail"><span>Status akun</span><strong>'+escapeHtmlApp(statusLabel)+'</strong></div>' +
     '</div><p class="profile-note">Informasi identitas ditampilkan sesuai data akun dan tidak dapat diubah dari halaman ini.</p></section>' +
     '<section class="card profile-section"><h3>Keamanan Akun</h3><div class="profile-action-row"><div><strong>Kata sandi</strong><p>Perbarui kata sandi untuk menjaga keamanan akun.</p></div><button type="button" class="btn btn-p" onclick="window.gantiPasswordAkun&&window.gantiPasswordAkun()">Ganti Password</button></div></section>' +
