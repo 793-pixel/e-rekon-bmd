@@ -2205,27 +2205,32 @@ body .skpd-nav-buttons button:disabled{
 /* TAB KELOMPOK ASET OPERATOR */
 .operator-tab-card { padding-bottom:12px; }
 .operator-tabs {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   align-items:stretch; gap:8px; width:100%;
   border-bottom:1px solid #dbe5f1; padding:2px 0 10px;
 }
 .operator-tab {
   position:relative; appearance:none; border:1px solid #cbd5e1; border-radius:8px;
-  background:#f8fafc; color:#334155; padding:10px 12px;
-  width:100%; min-width:0; min-height:58px; font-size:12px; font-weight:650; cursor:pointer;
+  background:#f8fafc; color:#334155; padding:4px 8px;
+  width:100%; min-width:0; min-height:64px; font-size:12px; font-weight:650; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; line-height:1.35; gap:2px;
   transition:background .15s ease,border-color .15s ease,color .15s ease;
 }
 .operator-tab.has-icon {
-  min-height:88px; flex-direction:row; align-items:center; justify-content:flex-start;
-  gap:12px; padding:12px 14px; text-align:left;
+  min-height:64px; flex-direction:row; align-items:center; justify-content:flex-start;
+  gap:8px; padding:3px 8px 3px 4px; text-align:left;
 }
-.operator-tab-icon { display:block; width:58px; height:58px; flex:0 0 58px; }
-.operator-tab-label { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:3px; padding-right:12px; }
-.operator-tab-code { font-size:14px; font-weight:800; letter-spacing:.25px; }
-.operator-tab.has-icon .operator-tab-name { max-width:100%; line-height:1.3; }
-.operator-tab-name { font-size:12px; font-weight:600; }
+.operator-tab-icon {
+  display:block; width:68px; height:58px; flex:0 0 68px;
+}
+.operator-tab-label {
+  display:flex; min-width:0; flex:1; flex-direction:column;
+  align-items:flex-start; justify-content:center; gap:3px; padding-right:10px;
+}
+.operator-tab-code { font-size:13px; font-weight:800; letter-spacing:.2px; }
+.operator-tab.has-icon .operator-tab-name { max-width:100%; line-height:1.25; }
+.operator-tab-name { font-size:11px; font-weight:600; }
 .operator-tab-count {
   position:absolute; top:5px; right:6px;
   display:inline-flex; min-width:18px; height:18px; padding:0 5px;
@@ -2244,13 +2249,13 @@ body .skpd-nav-buttons button:disabled{
 }
 @media(max-width:640px) {
   .operator-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-  .operator-tab { min-height:58px; padding:9px 7px; font-size:11px; }
-  .operator-tab.has-icon { min-height:78px; gap:8px; padding:9px 8px; }
-  .operator-tab-icon { width:46px; height:46px; flex-basis:46px; }
+  .operator-tab { min-height:58px; padding:8px 6px; font-size:11px; }
+  .operator-tab.has-icon { min-height:62px; gap:5px; padding:3px 5px 3px 3px; }
+  .operator-tab-icon { width:48px; height:54px; flex-basis:48px; }
+  .operator-tab-label { gap:2px; padding-right:8px; }
   .operator-tab-code { font-size:12px; }
   .operator-tab-name { font-size:10px; }
 }
-
 /* Monitoring Rekonsiliasi Operator */
 .operator-monitoring-page{display:grid;gap:16px}.operator-monitoring-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.operator-monitoring-intro h2{margin:0 0 5px;font-size:20px;color:#172b4d}.operator-monitoring-intro p{margin:0;color:#64748b;font-size:13px;line-height:1.5}
 .operator-monitoring-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.operator-monitoring-total{grid-column:1/-1;display:flex;align-items:center;gap:16px;min-height:76px;padding:13px 18px;border:1px solid #cfe1f4;border-left:4px solid #2878c7;border-radius:13px;background:linear-gradient(110deg,#f1f7ff,#fff);}.operator-monitoring-total span{font-size:13px;font-weight:700;color:#315579}.operator-monitoring-total strong{font-size:30px;line-height:1;color:#174f87;font-variant-numeric:tabular-nums}.operator-monitoring-total small{margin-left:auto;color:#64748b;font-size:11px}.operator-monitoring-stat{appearance:none;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:8px;cursor:pointer}.operator-monitoring-stat span{font-size:12px;color:#64748b;font-weight:600}.operator-monitoring-stat strong{font-size:26px;color:#172b4d}.operator-monitoring-stat.blue{border-top:3px solid #3985d6}.operator-monitoring-stat.muted{border-top:3px solid #94a3b8}.operator-monitoring-stat.amber{border-top:3px solid #d97706}.operator-monitoring-stat.green{border-top:3px solid #16a34a}
