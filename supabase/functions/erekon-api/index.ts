@@ -358,6 +358,19 @@ async function barObjectPath(skpdId:string,period:string){
  return year+"/"+folder+"/"+safe+".pdf";
 }
 
+async function groupBarObjectPath(groupId: string, period: string) {
+ const upper=period.toLocaleUpperCase("id-ID"),year=upper.match(/20\d{2}/)?.[0];
+ if(!year)fail("Tahun pada periode rekonsiliasi tidak valid.");
+ const folder=upper.includes("TAHUNAN")?"Rekon Tahunan":upper.includes("SEMESTER I")||upper.includes("SEMESTER 1")?"Rekon Smt 1":upper.includes("SEMESTER II")||upper.includes("SEMESTER 2")?"Rekon Smt 2":"";
+ if(!folder)fail("Jenis periode BAR tidak dikenali.");
+ const {data:group,error}=await db.from("erekon_reconciliation_groups").select("name").eq("id",groupId).eq("active",true).maybeSingle();
+ if(error||!group)fail("Kelompok rekonsiliasi tidak ditemukan.",404);
+ const safe=String(group.name||"").replace(/[\\/:*?"<>|#%{}\[\]^\x00-\x1F]/g,"_").replace(/\s+/g," ").replace(/[. ]+$/g,"").slice(0,150);
+ if(!safe)fail("Nama kelompok tidak valid untuk nama file BAR.");
+ return year+"/"+folder+"/Kelompok - "+safe+".pdf";
+}
+
+
 async function handle(action: string, input: Record<string, unknown>, clientIpKey = "", registrationIpKey = "") {
   const token = typeof input.token === "string" ? input.token : "";
   switch (action) {
@@ -894,6 +907,78 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       return { ok: true, status: nextStatus };
     }
 
+    case "operatorCreateGroupBarUpload": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Unggah BAR kelompok hanya dapat dilakukan Operator.", 403);
+      const groupId=String(input.groupId||"").trim(),period=String(input.period||"").trim();
+      const fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160);
+      const fileSize=Number(input.fileSize||0);
+      if(!groupId||!period||!fileName.toLowerCase().endsWith(".pdf")||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>=50000000)fail("BAR gabungan harus PDF dengan ukuran kurang dari 50 MB.");
+      const group=await loadReconciliationGroup(groupId);
+      if(!group.ownerUserId||group.ownerUserId!==String(user.id))fail("Hanya penanggung jawab kelompok yang dapat mengunggah BAR gabungan.",403);
+      const {data:row,error}=await db.from("erekon_group_reconciliation_status").select("*").eq("group_id",groupId).eq("period",period).maybeSingle();
+      if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR gabungan hanya dapat diunggah setelah hasil kelompok disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
+      const path=await groupBarObjectPath(groupId,period),{data:signed,error:signedError}=await db.storage.from("erekon-pdf").createSignedUploadUrl(path,{upsert:true});
+      if(signedError||!signed?.signedUrl)fail("Tautan unggah BAR gabungan gagal dibuat.",500);
+      return {ok:true,signedUrl:signed.signedUrl,path,fileName};
+    }
+    case "operatorConfirmGroupBarUpload": {
+      const { user } = await session(token);
+      if (user.role !== "operator") fail("Konfirmasi unggah BAR kelompok hanya dapat dilakukan Operator.",403);
+      const groupId=String(input.groupId||"").trim(),period=String(input.period||"").trim(),path=String(input.path||"");
+      const fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160),fileSize=Number(input.fileSize||0);
+      if(!groupId||!period||!fileName.toLowerCase().endsWith(".pdf")||!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>=50000000)fail("Data BAR gabungan tidak valid. Ukuran harus kurang dari 50 MB.");
+      const group=await loadReconciliationGroup(groupId);
+      if(!group.ownerUserId||group.ownerUserId!==String(user.id))fail("Hanya penanggung jawab kelompok yang dapat mengonfirmasi BAR gabungan.",403);
+      const expectedPath=await groupBarObjectPath(groupId,period);
+      if(path!==expectedPath)fail("Lokasi file BAR gabungan tidak sesuai.");
+      const {data:row,error}=await db.from("erekon_group_reconciliation_status").select("*").eq("group_id",groupId).eq("period",period).maybeSingle();
+      if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("Status kelompok tidak mengizinkan unggah BAR.",409);
+      const folder=path.slice(0,path.lastIndexOf("/")),basename=path.slice(path.lastIndexOf("/")+1);
+      const {data:objects,error:listError}=await db.storage.from("erekon-pdf").list(folder,{search:basename});
+      const object=(objects||[]).find(x=>x.name===basename);
+      if(listError||!object)fail("File BAR gabungan belum ditemukan di penyimpanan.",409);
+      const storedSize=Number((object.metadata||{}).size||0),storedType=String((object.metadata||{}).mimetype||"");
+      if(storedSize!==fileSize||storedSize>=50000000||(storedType&&!["application/pdf","application/octet-stream","application/x-pdf"].includes(storedType.toLowerCase())))fail("File BAR gabungan yang tersimpan tidak sesuai.",409);
+      const {data:file,error:downloadError}=await db.storage.from("erekon-pdf").download(path);
+      if(downloadError||!file)fail("File BAR gabungan gagal diperiksa.",409);
+      const header=new Uint8Array(await file.slice(0,5).arrayBuffer());
+      if(new TextDecoder().decode(header)!=="%PDF-")fail("File yang diunggah bukan PDF yang valid.",415);
+      const {error:updateError}=await db.from("erekon_group_reconciliation_status").update({
+        bar_object_path:path,bar_file_name:fileName,bar_file_size:storedSize,bar_uploaded_by:user.id,
+        bar_uploaded_at:new Date().toISOString(),bar_status:"menunggu_verifikasi",bar_verified_by:null,bar_verified_at:null,bar_note:null,
+        updated_at:new Date().toISOString(),
+      }).eq("id",row.id);
+      if(updateError)fail("BAR gabungan tersimpan tetapi status gagal diperbarui.",500);
+      await audit(user,"group_reconciliation_bar_uploaded","group_reconciliation","Mengunggah BAR gabungan "+group.group.name+" · "+period+" · "+fileName);
+      return {ok:true,status:"menunggu_verifikasi",fileName};
+    }
+    case "adminVerifyGroupBar": {
+      const { user: admin } = await requireAdmin(token);
+      const groupId=String(input.groupId||"").trim(),period=String(input.period||"").trim();
+      const decision=String(input.decision||""),note=String(input.note||"").trim().slice(0,1000);
+      if(!groupId||!period||!["approve","return"].includes(decision))fail("Permintaan verifikasi BAR gabungan tidak valid.");
+      if(decision==="return"&&!note)fail("Catatan perbaikan BAR gabungan wajib diisi.");
+      const group=await loadReconciliationGroup(groupId);
+      const {data:row,error}=await db.from("erekon_group_reconciliation_status").select("*").eq("group_id",groupId).eq("period",period).maybeSingle();
+      if(error||!row||row.status!=="disetujui_menunggu_bar"||row.bar_status!=="menunggu_verifikasi"||!row.bar_object_path)fail("BAR gabungan tidak ditemukan atau tidak lagi menunggu verifikasi.",409);
+      const expectedPath=await groupBarObjectPath(groupId,period);
+      if(String(row.bar_object_path)!==expectedPath)fail("Lokasi arsip BAR gabungan tidak valid.",409);
+      const {data:file,error:downloadError}=await db.storage.from("erekon-pdf").download(expectedPath);
+      if(downloadError||!file||file.size!==Number(row.bar_file_size||0)||file.size>=50000000)fail("Dokumen BAR gabungan gagal divalidasi.",409);
+      const header=new Uint8Array(await file.slice(0,5).arrayBuffer());
+      if(new TextDecoder().decode(header)!=="%PDF-")fail("Dokumen BAR gabungan bukan PDF yang valid.",415);
+      const nextStatus=decision==="approve"?"selesai":"disetujui_menunggu_bar";
+      const {error:updateError}=await db.from("erekon_group_reconciliation_status").update({
+        status:nextStatus,bar_status:decision==="approve"?"disetujui":"perlu_perbaikan",
+        bar_verified_by:admin.id,bar_verified_at:new Date().toISOString(),bar_note:decision==="return"?note:null,
+        updated_at:new Date().toISOString(),
+      }).eq("id",row.id);
+      if(updateError)fail("Hasil verifikasi BAR gabungan gagal disimpan.",500);
+      await audit(admin,decision==="approve"?"group_reconciliation_bar_approved":"group_reconciliation_bar_returned",
+        "group_reconciliation",(decision==="approve"?"Mengesahkan ":"Meminta perbaikan ")+"BAR gabungan "+group.group.name+" · "+period+(note?" · "+note:""));
+      return {ok:true,status:nextStatus};
+    }
     case "operatorCreateBarUpload": {
       const {user}=await session(token);if(user.role!=="operator")fail("Unggah BAR hanya dapat dilakukan Operator.",403);
       const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160);
