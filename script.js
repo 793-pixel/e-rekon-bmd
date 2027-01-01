@@ -1615,7 +1615,7 @@ function vSkpd() {
       '</div>' +
     '</div>' +
     '<p class="hint">Kode Satker wajib diisi dan harus unik. Kode ini digunakan untuk menghubungkan Master SKPD, Saldo Awal, dan Saldo Akhir SIMDA.</p>' +
-    '<div class="table-scroll"><table><thead><tr>' +
+    '<div class="table-scroll master-skpd-scroll"><table class="master-skpd-table"><thead><tr>' +
       '<th>Kode Satker</th>' +
       '<th>Nama SKPD</th>' +
       '<th>Kepala SKPD</th>' +
@@ -2313,7 +2313,7 @@ window.importSaldoAwalExcel = function(event) {
 window.downloadSkpdTemplate = function() {
   downloadWorkbook(
     'Template_Master_SKPD.xlsx',
-    ['Kode Satker', 'Nama SKPD', 'Kepala SKPD', 'NIP Kepala', 'Pengurus Barang', 'NIP Pengurus'],
+    ['Kode Satker', 'Nama SKPD', 'Kepala SKPD', 'NIP Kepala', 'Pangkat/Gol Kepala', 'Pengurus Barang', 'NIP Pengurus'],
     [],
     'Master SKPD'
   );
@@ -2333,13 +2333,14 @@ window.importMasterSkpdExcel = function(ev) {
 
     var map = {};
     Object.keys(rows[0]).forEach(function(n) {
-      map[normHeader(n)] = n;
+      map[normalisasiHeaderExcel(n)] = n;
     });
 
     var hKode = map.kodesatker || map.kode;
     var hNama = map.namaskpd || map.skpd;
     var hKa = map.kepalaskpd || map.kepala;
     var hNip = map.nipkepala || map.nip;
+    var hKaGol = map.pangkatgolkepala || map.golkepala || map.pangkatgolongankepala;
     var hPb = map.pengurusbarang || map.pengurus;
     var hPbNip = map.nippengurus || map.nippengurusbarang;
 
@@ -2353,7 +2354,7 @@ window.importMasterSkpdExcel = function(ev) {
     var kodeDipakai = {};
 
     rows.forEach(function(row, i) {
-      var kode = String(row[hKode] == null ? '' : row[hKode]).trim();
+      var kode = normalisasiKodeSatker(row[hKode]);
       var nama = String(row[hNama] || '').trim();
 
       if (!kode) {
@@ -2364,12 +2365,12 @@ window.importMasterSkpdExcel = function(ev) {
         errors.push('Baris ' + (i + 2) + ': Kode Satker duplikat (' + kode + ').');
       } else {
         kodeDipakai[kode] = true;
-
         valid.push({
           kode: kode,
           nama: nama,
           ka: String(row[hKa] || '').trim(),
           kaNip: String(row[hNip] || '').trim(),
+          kaGol: hKaGol ? String(row[hKaGol] || '').trim() : null,
           pb: String(row[hPb] || '').trim(),
           pbNip: String(row[hPbNip] || '').trim()
         });
@@ -2377,167 +2378,112 @@ window.importMasterSkpdExcel = function(ev) {
     });
 
     if (errors.length) {
-      alert('Impor dibatalkan:\n' + errors.slice(0, 12).join('\n'));
+      alert('Impor dibatalkan:\\n' + errors.slice(0, 12).join('\\n'));
       return;
     }
     if (!valid.length) {
       alert('Tidak ada data SKPD yang dapat diimpor. Master SKPD lama tidak diubah.');
       return;
     }
-    // Urutkan berdasarkan Kode Satker
+
     valid.sort(function(a, b) {
-      return a.kode.localeCompare(b.kode, 'id', { 
+      return a.kode.localeCompare(b.kode, 'id', {
         numeric: true,
         sensitivity: 'base'
       });
     });
 
+    // Gabungkan berdasarkan Kode Satker; jangan menghapus SKPD atau data rekonsiliasinya.
     var lama = db.skpd || [];
-    var baru = [];
+    var baru = lama.map(function(sk) { return Object.assign({}, sk); });
+    var jumlahDiperbarui = 0;
+    var jumlahDitambahkan = 0;
 
     valid.forEach(function(x) {
-      // Cari SKPD lama berdasarkan Kode Satker
-      var old = lama.find(function(sk) {
-        return String(sk.kode || '').trim() === x.kode;
+      var indexLama = baru.findIndex(function(sk) {
+        return normalisasiKodeSatker(sk.kode) === x.kode;
       });
 
-      var id = old ? old.id :
-        's' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-
-      baru.push({
-        id: id,
-        kode: x.kode,
-        nama: x.nama,
-        ka: x.ka,
-        kaNip: x.kaNip,
-        pb: x.pb,
-        pbNip: x.pbNip
-      });
+      if (indexLama >= 0) {
+        var existing = baru[indexLama];
+        existing.nama = x.nama;
+        existing.ka = x.ka;
+        existing.kaNip = x.kaNip;
+        if (hKaGol) existing.kaGol = x.kaGol;
+        existing.pb = x.pb;
+        existing.pbNip = x.pbNip;
+        baru[indexLama] = existing;
+        jumlahDiperbarui++;
+      } else {
+        baru.push({
+          id: 's' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          kode: x.kode,
+          nama: x.nama,
+          ka: x.ka,
+          kaNip: x.kaNip,
+          kaGol: x.kaGol || '',
+          pb: x.pb,
+          pbNip: x.pbNip
+        });
+        jumlahDitambahkan++;
+      }
     });
 
-    var jumlahLama = lama.length;
-    var jumlahBaru = baru.length;
-
+    var jumlahDipertahankan = lama.length - jumlahDiperbarui;
     if (!confirm(
-      'GANTI SELURUH MASTER SKPD?\n\n' +
-      'Data lama: ' + jumlahLama + ' SKPD\n' +
-      'Data Excel: ' + jumlahBaru + ' SKPD\n\n' +
-      'Daftar lama akan diganti dengan daftar dari Excel dan diurutkan berdasarkan Kode Satker.\n\n' +
-      'Data SKPD yang memiliki Kode Satker sama akan tetap dipertahankan.\n' +
-      'Data SKPD yang tidak ada dalam Excel akan dihapus.\n\n' +
+      'GABUNGKAN DATA MASTER SKPD DARI EXCEL?\\n\\n' +
+      'SKPD diperbarui: ' + jumlahDiperbarui + '\\n' +
+      'SKPD baru ditambahkan: ' + jumlahDitambahkan + '\\n' +
+      'SKPD lama di luar file Excel: ' + jumlahDipertahankan + '\\n\\n' +
+      'SKPD yang tidak tercantum dalam Excel TIDAK akan dihapus.\\n' +
+      'Seluruh data rekonsiliasi dan riwayat mutasi tetap dipertahankan.\\n' +
+      'Untuk Kode Satker yang sama, identitas diperbarui dari Excel.\\n\\n' +
       'Lanjutkan?'
     )) return;
 
-    // Hapus data SKPD yang tidak lagi ada dalam daftar baru.
-    // Pasangan mutasi antar-SKPD ikut dibersihkan agar tidak menyisakan
-    // transaksi masuk/keluar yatim pada SKPD yang masih dipertahankan.
     var idAktifLama = db.id.skpd;
-
-    var idValid = {};
-    baru.forEach(function(sk) {
-      idValid[sk.id] = true;
-    });
-
-    var transferTerhapus = {};
-    Object.keys(db.dataSkpd || {}).forEach(function(id) {
-      if (idValid[id]) return;
-      var dataLama = db.dataSkpd[id] || {};
-      Object.keys(dataLama.mut || {}).forEach(function(k) {
-        (dataLama.mut[k] || []).forEach(function(row) {
-          if (row && row.transferId) transferTerhapus[row.transferId] = true;
-        });
-      });
-    });
-
-    if (Object.keys(transferTerhapus).length) {
-      Object.keys(db.dataSkpd || {}).forEach(function(id) {
-        var scoped = db.dataSkpd[id];
-        Object.keys(scoped.mut || {}).forEach(function(k) {
-          scoped.mut[k] = (scoped.mut[k] || []).filter(function(row) {
-            return !row || !row.transferId || !transferTerhapus[row.transferId];
-          });
-        });
-      });
-    }
-
-    Object.keys(db.dataSkpd || {}).forEach(function(id) {
-      if (!idValid[id]) delete db.dataSkpd[id];
-    });
-
-    // Ganti daftar Master SKPD dan batalkan mode edit mutasi yang mungkin masih terbuka.
-    editIdx = null;
     db.skpd = baru;
 
-    // Sinkronkan identitas Kode dan Nama SKPD ke tabel Saldo Akhir SIMDA.
-    // Nilai SIMDA lama dipertahankan berdasarkan Kode Satker yang sama.
-    var simdaLama = db.simda && Array.isArray(db.simda.rows)
-      ? db.simda.rows
-      : [];
+    // Sinkronkan identitas ke SIMDA; saldo untuk Kode Satker yang sama tetap dipertahankan.
+    var simdaLama = db.simda && Array.isArray(db.simda.rows) ? db.simda.rows : [];
     var simdaByKode = {};
     simdaLama.forEach(function(row) {
-      var kode = String(row.kode == null ? '' : row.kode)
-        .trim()
-        .replace(/\.0$/, '');
+      var kode = normalisasiKodeSatker(row.kode);
       if (kode) simdaByKode[kode] = row;
     });
 
     db.simda = db.simda || {};
     db.simda.rows = baru.map(function(sk) {
-      var kode = String(sk.kode == null ? '' : sk.kode)
-        .trim()
-        .replace(/\.0$/, '');
+      var kode = normalisasiKodeSatker(sk.kode);
       var lamaSimda = simdaByKode[kode] || {};
-
       return Object.assign({
-        // Baris identitas saja: belum merupakan saldo SIMDA hasil impor.
-        // Rekapitulasi tetap memakai nilai Pengelola sampai file SIMDA diimpor.
-        masterOnly: true,
-        kode: sk.kode,
-        nama_satker: sk.nama,
-        tanah: 0,
-        peralatan_mesin: 0,
-        gedung_bangunan: 0,
-        jalan_irigasi_jaringan: 0,
-        aset_tetap_lainnya: 0,
-        konstruksi_dalam_pengerjaan: 0,
-        jumlah: 0,
-        aset_rb: 0,
-        aset_tb: 0,
-        sewa: 0,
-        pinjam_pakai: 0,
-        pdam: 0,
-        jumlah_aset_lainnya: 0,
-        keterangan: ''
-      }, lamaSimda, {
-        // Master SKPD menjadi sumber utama identitas kedua kolom ini.
-        kode: sk.kode,
-        nama_satker: sk.nama
-      });
+        masterOnly: true, kode: sk.kode, nama_satker: sk.nama,
+        tanah: 0, peralatan_mesin: 0, gedung_bangunan: 0,
+        jalan_irigasi_jaringan: 0, aset_tetap_lainnya: 0,
+        konstruksi_dalam_pengerjaan: 0, jumlah: 0, aset_rb: 0,
+        aset_tb: 0, sewa: 0, pinjam_pakai: 0, pdam: 0,
+        jumlah_aset_lainnya: 0, keterangan: ''
+      }, lamaSimda, { kode: sk.kode, nama_satker: sk.nama });
     });
 
-    // Pastikan data SKPD baru tersedia
-    baru.forEach(function(sk) {
-      ensureSkpdData(sk.id);
-    });
-
-    // Jika SKPD aktif sudah tidak ada, pilih SKPD pertama
-    if (!idValid[idAktifLama]) {
+    // Data rekonsiliasi lama tidak disentuh; siapkan ruang data hanya untuk SKPD baru.
+    baru.forEach(function(sk) { ensureSkpdData(sk.id); });
+    if (!baru.some(function(sk) { return String(sk.id) === String(idAktifLama); })) {
       db.id.skpd = baru[0].id;
     }
 
     sv();
     render();
-
     alert(
-      'Master SKPD berhasil diganti.\n' +
-      'Jumlah SKPD: ' + baru.length + '\n' +
-      'Daftar sudah diurutkan berdasarkan Kode Satker.'
+      'Impor Master SKPD berhasil.\\n' +
+      'Diperbarui: ' + jumlahDiperbarui + '\\n' +
+      'Ditambahkan: ' + jumlahDitambahkan + '\\n' +
+      'SKPD lama yang dipertahankan: ' + jumlahDipertahankan + '.'
     );
   });
 
   ev.target.value = '';
 };
-
 
 
 function escapeHtmlApp(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
