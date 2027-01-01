@@ -545,7 +545,7 @@ function vOperatorMutasi() {
     {k:'kib_e', label:'KIB E · Aset Tetap Lainnya'},
     {k:'kib_f', label:'KIB F · Konstruksi Dalam Pengerjaan'}
   ];
-  return vOperatorTabNav(items, null, 'Mutasi Aset', 'Pilih kelompok KIB') +
+  return vOperatorTabNav(items, null, 'Aset Tetap', 'Pilih kelompok KIB') +
     '<div class="card operator-tab-hint">Pilih tab KIB di atas untuk membuka formulir dan rincian mutasi.</div>';
 }
 function vOperatorAsetLainnya() {
@@ -565,7 +565,7 @@ function render() {
   if (toolbar) toolbar.style.setProperty('display', showSkpdToolbar ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
   if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
-  else if(view==='operator_mutasi') { pt.innerText="Mutasi Aset"; el.innerHTML=vOperatorMutasi(); }
+  else if(view==='operator_mutasi') { pt.innerText="Aset Tetap"; el.innerHTML=vOperatorMutasi(); }
   else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
   else if(view==='identitas') { pt.innerText="Identitas Berita Acara Rekonsiliasi"; el.innerHTML=vIdentitas(); }
   else if(view==='monitoring') { pt.innerText="Monitoring Rekonsiliasi SKPD"; el.innerHTML=vMonitoring(); muatStatusRekonsiliasi(); }
