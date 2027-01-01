@@ -1024,14 +1024,15 @@ function jenisDokumenBuktiPenghapusan(alasan) {
   return peta[String(alasan || '').trim()] || '';
 }
 
-window.tambahBarisAsetPenghapusan = function(nama, nilai) {
+function masterKibPenghapusanAktif(){if(view.indexOf('kib_')===0)return view;if(view==='aset_tb')return 'aset_tb';if(view==='aset_rb'){var pilih=document.getElementById('mpenghapusan-kib');return pilih?pilih.value:'';}return '';}
+window.tambahBarisAsetPenghapusan = function(nama, nilai, kodeBarang, masterKib) {
   var wrap=document.getElementById('daftar-aset-penghapusan');
   if(!wrap)return;
   var row=document.createElement('div');
   row.className='penghapusan-asset-row';
   row.style.cssText='display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr) auto;gap:8px;align-items:end;margin-top:8px;';
   row.innerHTML='<div class="fg"><label>Nama Aset / Uraian Barang</label><input class="penghapusan-aset-nama" placeholder="Nama aset" value="'+escapeHtmlApp(nama||'')+'"></div><div class="fg"><label>Nilai (Rp)</label><input class="penghapusan-aset-nilai" type="number" min="0" step="0.0001" placeholder="Nilai aset" value="'+escapeHtmlApp(nilai==null?'':nilai)+'"></div><button type="button" class="btn btn-er" style="height:38px;margin-bottom:0;" onclick="hapusBarisAsetPenghapusan(this)">Hapus</button>';
-  wrap.appendChild(row);
+  wrap.appendChild(row);var namaInput=row.querySelector('.penghapusan-aset-nama'),key=masterKibPenghapusanAktif();if(key)aktifkanAutocompleteMasterBarang(namaInput,key);namaInput.dataset.kodeBarang=kodeBarang||'';if(masterKib)namaInput.dataset.masterKib=masterKib;
 };
 window.hapusBarisAsetPenghapusan = function(btn) {
   var wrap=document.getElementById('daftar-aset-penghapusan');
@@ -1070,10 +1071,11 @@ window.toggleTransferField = function(targetChanged) {
   if(hw)hw.style.display=j&&/hibah/i.test(j.l)?'block':'none';
   var pwg=document.getElementById('penghapusan-fields');
   var isPenghapusan=!!(j && j.l==='Penghapusan / Pemindahtanganan');
+  var hapusKibWrap=document.getElementById('penghapusan-kib-wrap');if(hapusKibWrap)hapusKibWrap.style.display=isPenghapusan&&k==='aset_rb'?'block':'none';
   if(pwg)pwg.style.display=isPenghapusan?'grid':'none';
   var singleAsset=document.getElementById('mutasi-single-asset-fields'),batchAsset=document.getElementById('mutasi-batch-penghapusan'),batchMutasi=document.getElementById('mutasi-batch-mutasi');
   var batchActive=!!(batchMutasi&&batchMutasi.getAttribute('data-active')==='1'),addAssetButton=document.getElementById('mutasi-add-asset-button');
-  if(k==='aset_mp'&&batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-nama'),function(input){var masterSebelum=input.dataset.masterKib||'';if(masterSebelum!==targetKey){input.value='';input.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0)aktifkanAutocompleteMasterBarang(input,targetKey);else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});
+  if(k==='aset_mp'&&batchMutasi){var masterBatchMP=j&&j.to&&j.to.indexOf('kib_')===0?j.to:'';Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-nama'),function(input){var masterSebelum=input.dataset.masterKib||'';if(masterSebelum!==masterBatchMP){input.value='';input.dataset.kodeBarang='';}if(masterBatchMP)aktifkanAutocompleteMasterBarang(input,masterBatchMP);else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});}
   if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan'),function(input){var oldTargetKib=input.dataset.masterKib||'';if(targetChanged&&oldTargetKib!==targetKey){input.value='';input.dataset.kodeBarang='';}if(targetKey&&targetKey.indexOf('kib_')===0){aktifkanAutocompleteMasterBarang(input,targetKey);}else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});
   if(singleAsset)singleAsset.style.display=(isPenghapusan||batchActive)?'none':'grid';
   if(batchAsset)batchAsset.style.display=isPenghapusan?'block':'none';
@@ -1081,6 +1083,7 @@ window.toggleTransferField = function(targetChanged) {
   if(addAssetButton)addAssetButton.style.display=(!isPenghapusan&&!batchActive&&editIdx===null)?'inline-flex':'none';
   if(nw&&j&&j.internalReclass&&batchActive)nw.style.display='none';
   if(batchMutasi)Array.prototype.forEach.call(batchMutasi.querySelectorAll('.mutasi-aset-tujuan-wrap'),function(el){el.style.display=j&&j.internalReclass?'':'none';});
+  if(isPenghapusan){var masterHapus=masterKibPenghapusanAktif(),daftarHapus=document.getElementById('daftar-aset-penghapusan');if(daftarHapus)Array.prototype.forEach.call(daftarHapus.querySelectorAll('.penghapusan-aset-nama'),function(input){var lama=input.dataset.masterKib||'';if(lama!==masterHapus){input.value='';input.dataset.kodeBarang='';}if(masterHapus)aktifkanAutocompleteMasterBarang(input,masterHapus);else{input.dataset.masterKib='';input.dataset.kodeBarang='';}});}
   var jw=document.getElementById('jenis-dokumen-lain-wrap');
   var jd=document.getElementById('mjenisDokPenghapusan');
   if(jw)jw.style.display=isPenghapusan&&jd&&jd.value==='lainnya'?'block':'none';
@@ -1141,6 +1144,7 @@ function vMutasi(m) {
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b>Daftar Aset Mutasi</b><button type="button" class="btn btn-p" onclick="tambahBarisAsetMutasi()">+ Tambah Aset</button></div>' +
     '<div id="daftar-aset-mutasi"></div>' +
     '<p style="font-size:12px;color:#64748b;margin:10px 0 0;">Tanggal, nomor dokumen, jenis mutasi, dan keterangan pendukung di atas digunakan bersama untuk seluruh aset dalam daftar ini.</p></div>' +
+    '<div class="fg" id="penghapusan-kib-wrap" style="display:none;"><label for="mpenghapusan-kib">Kelompok KIB Asal Aset</label><select id="mpenghapusan-kib" onchange="toggleTransferField()"><option value="">Pilih KIB asal</option>'+KIB_TARGETS.map(function(t){return '<option value="'+escapeHtmlApp(t.k)+'">'+escapeHtmlApp(t.n)+'</option>';}).join('')+'</select><small style="color:#64748b;">Pilih KIB asal agar nama aset dicocokkan dengan master yang benar.</small></div>' +
     '<div class="card" id="mutasi-batch-penghapusan" style="display:none;padding:14px;margin:12px 0;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b>Daftar Aset yang Dihapus</b><button type="button" class="btn btn-p" onclick="tambahBarisAsetPenghapusan()">+ Tambah Aset</button></div>' +
     '<div id="daftar-aset-penghapusan"></div>' +
@@ -1200,7 +1204,7 @@ window.editMut = function(k, i) {
   document.getElementById('mnil').value = item.nilRaw || (item.t > 0 ? item.t : item.k);
   if(item.jns==='Penghapusan / Pemindahtanganan'){
     var daftarEdit=document.getElementById('daftar-aset-penghapusan');
-    if(daftarEdit){daftarEdit.innerHTML='';window.tambahBarisAsetPenghapusan(item.ur,item.nilRaw||(item.t>0?item.t:item.k));}
+    if(daftarEdit){daftarEdit.innerHTML='';var pilihKib=document.getElementById('mpenghapusan-kib');if(pilihKib&&item.masterKib)pilihKib.value=item.masterKib;window.tambahBarisAsetPenghapusan(item.ur,item.nilRaw||(item.t>0?item.t:item.k),item.kodeBarang,item.masterKib);}
   }
   if (document.getElementById('mto') && item.toSkpdId) document.getElementById('mto').value = item.toSkpdId;
   window.toggleTransferField();
@@ -1250,18 +1254,19 @@ window.addMut = function(k, batchItem) {
     var baris=daftar?Array.prototype.slice.call(daftar.querySelectorAll('.penghapusan-asset-row')):[];
     var aset=[];
     for(var ai=0;ai<baris.length;ai++){
-      var nama=(baris[ai].querySelector('.penghapusan-aset-nama').value||'').trim();
+      var inputHapus=baris[ai].querySelector('.penghapusan-aset-nama'),nama=(inputHapus.value||'').trim(),kodeHapus=inputHapus.dataset.kodeBarang||'',masterHapus=inputHapus.dataset.masterKib||'';
       var nilaiRaw=(baris[ai].querySelector('.penghapusan-aset-nilai').value||'').trim();
       var nilai=Number(nilaiRaw), digit=(nilaiRaw.split('.')[1]||'').length;
       if(!nama||!nilaiRaw||!isFinite(nilai)||nilai<=0)return alert('Lengkapi nama dan nilai pada setiap baris aset. Nilai harus lebih dari nol.');
+      if((k.indexOf('kib_')===0||k==='aset_tb'||k==='aset_rb')&&!kodeHapus)return alert('Pilih nama aset dari master yang sesuai pada setiap baris penghapusan.');
       if(digit>4)return alert('Nilai setiap aset maksimal 4 angka di belakang koma.');
-      aset.push({nama:nama,nilai:nilai,nilRaw:nilaiRaw,desimal:digit>2?4:2});
+      aset.push({nama:nama,nilai:nilai,nilRaw:nilaiRaw,desimal:digit>2?4:2,kodeBarang:kodeHapus,masterKib:masterHapus});
     }
     if(!aset.length)return alert('Tambahkan minimal satu aset.');
     if(editIdx!==null&&aset.length!==1)return alert('Saat mengedit transaksi, ubah satu aset saja. Untuk menambah aset lain, gunakan input mutasi baru.');
     aset.forEach(function(a){
       var existing=editIdx!==null?db.mut[k][editIdx]:null;
-      var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:null,tgl:tanggalSK,dok:nomorSK,ur:a.nama,jns:j.l,asal:null,pihakPemanfaat:'',pihakPemberi:'',alasanPenghapusan:alasan,nomorSKPenghapusan:nomorSK,tanggalSKPenghapusan:tanggalSK,jenisDokumenPenghapusan:jenisBukti,jenisDokumenPenghapusanLainnya:'',nomorDokumenBukti:nomorBukti,tanggalDokumenBukti:tanggalBukti,t:j.a==='t'?a.nilai:0,k:j.a==='k'?a.nilai:0,desimal:a.desimal,nilRaw:a.nilRaw,to:null,toSkpdId:null,internalReclass:false,namaTujuan:''};
+      var obj={id:existing&&existing.id?existing.id:'MUT-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),transferId:null,tgl:tanggalSK,dok:nomorSK,ur:a.nama,jns:j.l,asal:null,pihakPemanfaat:'',pihakPemberi:'',alasanPenghapusan:alasan,nomorSKPenghapusan:nomorSK,tanggalSKPenghapusan:tanggalSK,jenisDokumenPenghapusan:jenisBukti,jenisDokumenPenghapusanLainnya:'',nomorDokumenBukti:nomorBukti,tanggalDokumenBukti:tanggalBukti,kodeBarang:a.kodeBarang||null,masterKib:a.masterKib||null,t:j.a==='t'?a.nilai:0,k:j.a==='k'?a.nilai:0,desimal:a.desimal,nilRaw:a.nilRaw,to:null,toSkpdId:null,internalReclass:false,namaTujuan:''};
       if(editIdx!==null)db.mut[k][editIdx]=obj;else db.mut[k].push(obj);
     });
     document.getElementById('mtgl').value=tanggalSK;
