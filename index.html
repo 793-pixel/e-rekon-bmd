@@ -534,7 +534,7 @@
           var out=document.createElement('button');out.type='button';out.className='btn account-menu-item account-logout';out.textContent='Keluar';out.onclick=function(){var logoutToken=token;call('apiLogout',[logoutToken],function(){clearStoredToken();token=null;location.reload();},function(){clearStoredToken();token=null;location.reload();});};menu.appendChild(out);
           menuButton.onclick=function(event){event.stopPropagation();menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(window.go)window.go('profil',null);};
           menuButton.setAttribute('aria-label','Buka Profil Akun');menuButton.title='Profil Akun';
-          var actionsButton=document.createElement('button');actionsButton.type='button';actionsButton.className='account-actions-toggle';actionsButton.setAttribute('aria-label','Buka tindakan administrator');actionsButton.title='Tindakan administrator';actionsButton.textContent='⋯';
+          var actionsButton=document.createElement('button');actionsButton.type='button';actionsButton.className='account-actions-toggle';actionsButton.setAttribute('aria-label','Buka tindakan akun');actionsButton.title='Tindakan akun';actionsButton.textContent='⋯';
           actionsButton.onclick=function(event){event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
           menuWrap.appendChild(menuButton);menuWrap.appendChild(actionsButton);menuWrap.appendChild(menu);bar.appendChild(menuWrap);
           menu.addEventListener('click',function(event){event.stopPropagation();});
