@@ -739,11 +739,32 @@ function periodeRekonsiliasiAktif() {
 function vIdentitas() {
   var skpd=(db.skpd||[]).find(function(x){return String(x.id)===String(db.id.skpd);})||db.skpd[0]||{};
   var admin=!!window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin";
+  var pj=db.pj||{};
   return '<div class="card"><div class="ch"><h2>Identitas Berita Acara Rekonsiliasi</h2><span class="bdg">Data utama BAR</span></div>'+
     '<div class="fg"><label>SKPD Aktif</label><input readonly value="'+escapeHtmlApp(skpd.nama||"Belum dipilih")+'"></div>'+
     '<div class="g2"><div class="fg"><label>Nomor Berita Acara</label><input value="'+escapeHtmlApp(db.id.no)+'" onchange="db.id.no=this.value;sv();"></div><div class="fg"><label>Tanggal Rekonsiliasi</label><input type="date" value="'+escapeHtmlApp(db.id.tgl)+'" onchange="db.id.tgl=this.value;sv();"></div></div>'+
     '<div class="fg"><label>Periode</label><select onchange="db.id.per=this.value;sv();render();"><option '+(db.id.per==="SEMESTER I"?"selected":"")+'>SEMESTER I</option><option '+(db.id.per==="SEMESTER II"?"selected":"")+'>SEMESTER II</option><option '+(db.id.per==="TAHUNAN"?"selected":"")+'>TAHUNAN</option></select></div>'+
-    '<div id="operatorReconNotice" style="display:none;margin:14px 0"></div><div class="divider"></div><h3>Identitas Para Pihak</h3><div class="g2"><div><div class="fg"><label>PIHAK I — Kepala SKPD / Pengguna Barang</label><input readonly value="'+escapeHtmlApp(skpd.ka||skpd.kaNama||"")+'"></div><div class="fg"><label>NIP Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaNip||"")+'"></div><div class="fg"><label>Pengurus Barang Pengguna</label><input readonly value="'+escapeHtmlApp(skpd.pb||skpd.pbNama||"")+'"></div><div class="fg"><label>NIP Pengurus Barang</label><input readonly value="'+escapeHtmlApp(skpd.pbNip||"")+'"></div></div><div><div class="fg"><label>PIHAK II — Pengurus Barang Pengelola</label><input readonly value="'+escapeHtmlApp(db.pj.kbNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kbNip)+'"></div><div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input readonly value="'+escapeHtmlApp(db.pj.kaNama)+'"></div><div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(db.pj.kaNip)+'"></div></div></div>'+
+    '<div id="operatorReconNotice" style="display:none;margin:14px 0"></div><div class="divider"></div><h3>Identitas Para Pihak</h3><div class="g2">'+
+      '<section><h4>PIHAK I — Kepala SKPD / Pengguna Barang</h4>'+
+        '<div class="fg"><label>Nama Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.ka||skpd.kaNama||"")+'"></div>'+
+        '<div class="fg"><label>NIP Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaNip||"")+'"></div>'+
+        '<div class="fg"><label>Pangkat/Golongan Kepala SKPD</label><input readonly value="'+escapeHtmlApp(skpd.kaGol||"-")+'"></div>'+
+        '<div class="fg"><label>Jabatan Kepala SKPD</label><input readonly value="'+escapeHtmlApp(getJabatanKepalaSkpd(skpd.nama))+'"></div>'+
+        '<div class="divider"></div><h4>Pengurus Barang Pengguna</h4>'+
+        '<div class="fg"><label>Nama</label><input readonly value="'+escapeHtmlApp(skpd.pb||skpd.pbNama||"")+'"></div>'+
+        '<div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(skpd.pbNip||"")+'"></div>'+
+        '<div class="fg"><label>Jabatan</label><input readonly value="Pengurus Barang Pengguna"></div>'+
+      '</section>'+
+      '<section><h4>PIHAK II — Pengurus Barang Pengelola</h4>'+
+        '<div class="fg"><label>Nama</label><input readonly value="'+escapeHtmlApp(pj.kbNama||"")+'"></div>'+
+        '<div class="fg"><label>NIP</label><input readonly value="'+escapeHtmlApp(pj.kbNip||"")+'"></div>'+
+        '<div class="fg"><label>Pangkat/Golongan</label><input readonly value="'+escapeHtmlApp(pj.kbGol||"-")+'"></div>'+
+        '<div class="fg"><label>Jabatan</label><input readonly value="Kepala Bidang Pengelolaan Barang Milik Daerah"></div>'+
+        '<div class="divider"></div><h4>Pejabat Penatausahaan Barang — Kepala BKAD</h4>'+
+        '<div class="fg"><label>Nama Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaNama||"")+'"></div>'+
+        '<div class="fg"><label>NIP Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaNip||"")+'"></div>'+
+        '<div class="fg"><label>Pangkat/Golongan Kepala BKAD</label><input readonly value="'+escapeHtmlApp(pj.kaGol||"-")+'"></div>'+
+      '</section></div>'+
     (admin?'<button class="btn" onclick="go(\'master_pejabat\')">Kelola Master Pejabat</button>':'<div style="margin-top:16px;padding:14px;background:#f1f6fc;border-radius:10px"><b>Pengajuan Verifikasi</b><p style="font-size:12px;color:#64748b">Pastikan data rekonsiliasi dan sembilan lampiran Paket BAR sudah diperiksa.</p><button class="btn btn-p" onclick="ajukanVerifikasi()">Ajukan Verifikasi</button></div>')+'</div>';
 }
 window.ajukanVerifikasi=function(){
