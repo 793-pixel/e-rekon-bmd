@@ -1206,10 +1206,16 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
           const skpdName = String((savedData.skpd as Array<Record<string, unknown>>).find((row) => String(row.id) === activeSkpd)?.nama || activeSkpd);
           if (membership?.group_id) {
             const groupId = String(membership.group_id);
+            const { data: previousGroupStatus, error: previousGroupStatusError } = await db.from("erekon_group_reconciliation_status")
+              .select("status").eq("group_id", groupId).eq("period", activePeriod).maybeSingle();
+            if (previousGroupStatusError) fail("Status rekonsiliasi kelompok gagal diperiksa.", 500);
+            const wasSubmitted = !!previousGroupStatus && !["belum_mulai", "dalam_proses"].includes(String(previousGroupStatus.status));
+            const nextGroupStatus = wasSubmitted ? "perlu_perbaikan" : "dalam_proses";
             const { error: groupStatusError } = await db.from("erekon_group_reconciliation_status").upsert({
-              group_id: groupId, period: activePeriod, status: "dalam_proses",
+              group_id: groupId, period: activePeriod, status: nextGroupStatus,
               submitted_revision: null, submitted_fingerprint: null, submitted_by: null, submitted_at: null,
-              verified_by: null, verified_at: null, note: null,
+              verified_by: null, verified_at: null,
+              note: wasSubmitted ? "Data anggota berubah setelah pengajuan. Kelompok perlu diperiksa dan diajukan ulang." : null,
               bar_object_path: null, bar_file_name: null, bar_file_size: null, bar_uploaded_by: null, bar_uploaded_at: null,
               bar_status: "belum_diunggah", bar_verified_by: null, bar_verified_at: null, bar_note: null,
               updated_at: new Date().toISOString(),
