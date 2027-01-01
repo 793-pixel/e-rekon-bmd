@@ -671,7 +671,7 @@ function vProfilAkun() {
     var skpdId = user.skpdId != null ? user.skpdId : (user.skpd_id != null ? user.skpd_id : (db.id ? db.id.skpd : null));
     skpd = (db.skpd || []).find(function(item) { return String(item.id) === String(skpdId); }) || null;
   }
-  var initials = String(user.name || user.username || 'U').trim().split(/\\s+/).slice(0,2).map(function(part){return part.charAt(0).toUpperCase();}).join('');
+  var initials = String(user.name || user.username || 'U').trim().split(/\s+/).slice(0,2).map(function(part){return part.charAt(0).toUpperCase();}).join('');
   return '<div class="profile-page">' +
     '<section class="card profile-hero"><div class="profile-avatar">'+escapeHtmlApp(initials || 'U')+'</div><div class="profile-hero-copy"><span class="profile-eyebrow">PROFIL PENGGUNA</span><h2>'+nama+'</h2><p>'+escapeHtmlApp(role)+'</p><span class="profile-status '+(statusLabel==='Aktif'?'is-active':'')+'">'+escapeHtmlApp(statusLabel)+'</span></div></section>' +
     '<section class="card profile-section"><h3>Informasi Akun</h3><div class="profile-details">' +
