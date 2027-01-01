@@ -278,6 +278,37 @@ function reconciliationDifferences(snapshot: Record<string, unknown>, skpdId: st
  }
  return diffs;
 }
+async function operatorCanEditSkpd(userId: string, skpdId: string): Promise<boolean> {
+  const [responsibilityResult, membershipResult] = await Promise.all([
+    db.from("erekon_skpd_responsibilities")
+      .select("eligible:erekon_operator_eligible_names(claimed_by)")
+      .eq("skpd_id", skpdId).maybeSingle(),
+    db.from("erekon_reconciliation_group_members")
+      .select("group_id").eq("skpd_id", skpdId).maybeSingle(),
+  ]);
+  if (responsibilityResult.error || membershipResult.error) {
+    fail("Hak akses SKPD gagal diperiksa.", 500);
+  }
+  const responsibilityValue = responsibilityResult.data?.eligible as unknown;
+  const responsibility = (Array.isArray(responsibilityValue) ? responsibilityValue[0] : responsibilityValue) as Record<string, unknown> | null;
+  const ordinaryAssignment = !!responsibility && String(responsibility.claimed_by || "") === userId;
+  if (!membershipResult.data) return ordinaryAssignment;
+
+  const { data: group, error: groupError } = await db.from("erekon_reconciliation_groups")
+    .select("operator_eligible_name_id")
+    .eq("id", String(membershipResult.data.group_id)).eq("active", true).maybeSingle();
+  if (groupError) fail("Penanggung jawab kelompok gagal diperiksa.", 500);
+  if (!group) return ordinaryAssignment;
+
+  const { data: groupOperator, error: operatorError } = await db.from("erekon_operator_eligible_names")
+    .select("claimed_by").eq("id", String(group.operator_eligible_name_id)).maybeSingle();
+  if (operatorError) fail("Akun penanggung jawab kelompok gagal diperiksa.", 500);
+  const groupOwner = !!groupOperator?.claimed_by && String(groupOperator.claimed_by) === userId;
+  // The group owner can work across the group's members. Other operators retain
+  // only the exact SKPD access granted by the ordinary responsibility table.
+  return groupOwner || ordinaryAssignment;
+}
+
 async function canOperatorManageReconciliationBar(userId:string,row:Record<string,unknown>,skpdId:string){
  if(String(row.submitted_by||"")===userId)return true;
  const {data,error}=await db.from("erekon_skpd_responsibilities").select("eligible:erekon_operator_eligible_names(claimed_by)").eq("skpd_id",skpdId).maybeSingle();
@@ -821,6 +852,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         const before = current.data as Record<string, unknown>;
         const after = input.data as Record<string, unknown>;
         const activeId = String((after.id as Record<string, unknown>).skpd || "");
+        if (!activeId || !(await operatorCanEditSkpd(String(user.id), activeId))) {
+          fail("Anda tidak memiliki penugasan untuk mengelola SKPD ini.", 403);
+        }
         const beforeScope = ((before.dataSkpd as Record<string, unknown>) || {})[activeId];
         const afterScope = ((after.dataSkpd as Record<string, unknown>) || {})[activeId];
         const beforeIdentity = before.id as Record<string, unknown>;
@@ -991,6 +1025,47 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         "Permohonan akun Operator baru", String(eligible.full_name) + " mengajukan pendaftaran dengan username " + username + ".",
         null, [], null, true);
       return { ok: true, message: "Permohonan berhasil dikirim dan menunggu persetujuan Administrator." };
+    }
+    case "getMySkpdResponsibility": {
+      const { user } = await session(token);
+      if (user.role !== "operator") return { skpd: null };
+      const { data: eligibleRows, error: eligibleError } = await db.from("erekon_operator_eligible_names")
+        .select("id").eq("claimed_by", user.id).limit(2);
+      if (eligibleError) fail("Penugasan Operator gagal diperiksa.", 500);
+      if (!eligibleRows || eligibleRows.length === 0) return { skpd: null };
+      if (eligibleRows.length !== 1) fail("Identitas penugasan Operator tidak tunggal. Hubungi Administrator.", 409);
+      const [{ data: assignments, error: assignmentError }, { data: groups, error: groupsError }] = await Promise.all([
+        db.from("erekon_skpd_responsibilities")
+          .select("skpd_id").eq("eligible_operator_name_id", eligibleRows[0].id).order("skpd_id"),
+        db.from("erekon_reconciliation_groups")
+          .select("id,name,operator_eligible_name_id").eq("operator_eligible_name_id", eligibleRows[0].id).eq("active", true),
+      ]);
+      if (assignmentError || groupsError) fail("Penugasan Operator gagal dimuat.", 500);
+      const groupIds = (groups || []).map((group) => String(group.id));
+      const { data: groupMembers, error: groupMembersError } = groupIds.length
+        ? await db.from("erekon_reconciliation_group_members").select("group_id,skpd_id").in("group_id", groupIds)
+        : { data: [], error: null };
+      if (groupMembersError) fail("Anggota kelompok rekonsiliasi gagal dimuat.", 500);
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Master SKPD gagal dimuat.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const skpdById = new Map(skpdRows.map((row) => [String(row.id), row]));
+      const assignedIds = new Set<string>([
+        ...(assignments || []).map((assignment) => String(assignment.skpd_id)),
+        ...(groupMembers || []).map((member) => String(member.skpd_id)),
+      ]);
+      const assignedSkpds = Array.from(assignedIds).map((id) => skpdById.get(id))
+        .filter((row): row is Record<string, unknown> => !!row)
+        .map((row) => ({ id: String(row.id), name: String(row.nama || "") }));
+      if (assignedSkpds.length !== assignedIds.size) fail("Sebagian SKPD penugasan tidak ditemukan di Master SKPD.", 404);
+      const groupDetails = (groups || []).map((group) => ({
+        id: String(group.id), name: String(group.name),
+        memberSkpdIds: (groupMembers || []).filter((member) => String(member.group_id) === String(group.id))
+          .map((member) => String(member.skpd_id)),
+      }));
+      return { skpd: assignedSkpds.length === 1 ? assignedSkpds[0] : null, skpds: assignedSkpds, groups: groupDetails };
     }
     case "adminListSkpdResponsibilities": {
       await requireAdmin(token);
