@@ -2848,14 +2848,14 @@ function vCetak() {
 }
 function groupBARForSkpd(skpdId) {
   var groups = [
-    { id:'bagian-umum', name:'Bagian Umum', members:['s1797258102940-jlyas','s1797258102940-3tsz8','s1797258102940-z8q7b'], representative:'s1797258102940-3tsz8' },
-    { id:'dinas-pendidikan', name:'Dinas Pendidikan', members:['s1797258102940-k3cij','s1797258102940-79trd','s1797258102940-os3t9','s1797258102940-p5ba6','s1797258102940-9pkgj','s1797258102940-tccf9','s1797258102940-d7672','s1797258102940-e4rr4','s1797258102940-gzpgk','s1797258102940-sg5pa','s1797258102940-dnh0j','s1797258102940-c3646','s1797258102940-non2j','s1797258102940-q395s'], representative:'s1797258102940-k3cij' },
-    { id:'bkad', name:'Badan Keuangan dan Aset Daerah', members:['s1797258102940-87lhr','s1797258102940-ogq8k'], representative:'s1797258102940-87lhr' }
+    { id:'bagian_umum', name:'Bagian Umum', members:['s1797258102940-jlyas','s1797258102940-3tsz8','s1797258102940-z8q7b'], representative:'s1797258102940-3tsz8' },
+    { id:'dinas_pendidikan', name:'Dinas Pendidikan', members:['s1797258102940-k3cij','s1797258102940-79trd','s1797258102940-os3t9','s1797258102940-p5ba6','s1797258102940-9pkgj','s1797258102940-tccf9','s1797258102940-d7672','s1797258102940-e4rr4','s1797258102940-gzpgk','s1797258102940-sg5pa','s1797258102940-dnh0j','s1797258102940-c3646','s1797258102940-non2j','s1797258102940-q395s'], representative:'s1797258102940-k3cij' },
+    { id:'bkad_pbmd', name:'Badan Keuangan dan Aset Daerah', members:['s1797258102940-87lhr','s1797258102940-ogq8k'], representative:'s1797258102940-87lhr' }
   ];
   return groups.find(function(g){return g.members.some(function(id){return String(id)===String(skpdId);});}) || null;
 }
 function gabungNilaiBAR(values) {
-  if (values.every(function(v){return typeof v==='number' && isFinite(v);})) return values.reduce(function(a,b){return a+b;},0);
+  if (values.every(function(v){return v!==null && v!=='' && isFinite(Number(v));})) return values.reduce(function(a,b){return a+Number(b);},0);
   if (values.every(Array.isArray)) return values.reduce(function(a,b){return a.concat(b);},[]);
   if (values.every(function(v){return v && typeof v==='object' && !Array.isArray(v);})) {
     var out={}; values.forEach(function(v){Object.keys(v).forEach(function(k){(out[k]||(out[k]=[])).push(v[k]);});});
@@ -2882,6 +2882,8 @@ function siapkanScopeBARKelompok(group) {
   var synthetic=Object.assign({},representative,{id:syntheticId,kode:'__BAR_GROUP_'+group.id+'__',nama:group.name});
   var simdaRows=(previous.simda&&Array.isArray(previous.simda.rows)?previous.simda.rows:[]);
   var sourceRows=group.members.map(function(id){var s=(previous.skpd||[]).find(function(x){return String(x.id)===String(id);});return s&&simdaRows.find(function(r){return String(r.kode||'').trim()===String(s.kode||'').trim()&&!r.masterOnly;});});
+  var missingRows=sourceRows.filter(function(row){return !row;});
+  if(missingRows.length) throw new Error('Data SIMDA belum tersedia untuk '+missingRows.length+' anggota kelompok. Nilai gabungan tidak dapat dihitung secara lengkap.');
   var mappings=['tanah','peralatan_mesin','gedung_bangunan','jalan_irigasi_jaringan','aset_tetap_lainnya','konstruksi_dalam_pengerjaan','aset_rb','aset_tb','akum_amortisasi_atb','akum_penyusutan_aset_lainnya','sewa','pinjam_pakai','pdam'];
   var sumRow={kode:synthetic.kode};
   mappings.forEach(function(k){sumRow[k]=sourceRows.reduce(function(total,row){return total+Number(row&&row[k]||0);},0);});
