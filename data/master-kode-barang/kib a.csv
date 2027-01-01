@@ -1,383 +1,370 @@
-﻿1,Tanah,,,,
-1 . 1,,Tanah,,,
-1 . 1 . 1,,,Tanah Perkampungan,,
-1 . 1 . 1 . 1,,,,Kampung,
-1 . 1 . 1 . 1 . 1,,,,,Kampung
-1 . 1 . 1 . 1 . 2,,,,,Tanah Kampung Lain-lain
-1 . 1 . 1 . 2,,,,Emplasmen,
-1 . 1 . 1 . 2 . 1,,,,,Emplasmen
-1 . 1 . 1 . 2 . 2,,,,,Emlasemen Lainnya
-1 . 1 . 1 . 3,,,,Kuburan,
-1 . 1 . 1 . 3 . 1,,,,,Islam
-1 . 1 . 1 . 3 . 2,,,,,Kristen
-1 . 1 . 1 . 3 . 3,,,,,Cina
-1 . 1 . 1 . 3 . 4,,,,,Hindu
-1 . 1 . 1 . 3 . 5,,,,,Budha
-1 . 1 . 1 . 3 . 6,,,,,Makam Pahlawan
-1 . 1 . 1 . 3 . 7,,,,,Tempat Benda Bersejarah
-1 . 1 . 1 . 3 . 8,,,,,Makam Umum/Kuburan Umum
-1 . 1 . 1 . 3 . 9,,,,,Kuburan Lainnya
-1 . 1 . 2,,,Tanah Pertanian,,
-1 . 1 . 2 . 1,,,,Sawah Satu Tahun Ditanami,
-1 . 1 . 2 . 1 . 1,,,,,Padi
-1 . 1 . 2 . 1 . 2,,,,,Palawija
-1 . 1 . 2 . 1 . 3,,,,,Sawah Ditanami Tebu
-1 . 1 . 2 . 1 . 4,,,,,Sawah Ditanami Sayuran
-1 . 1 . 2 . 1 . 5,,,,,Sawah Ditanami Tembakau
-1 . 1 . 2 . 1 . 6,,,,,Sawah Ditanami Roselia
-1 . 1 . 2 . 1 . 7,,,,,Sawah Lain-lain
-1 . 1 . 2 . 2,,,,Tegalan,
-1 . 1 . 2 . 2 . 1,,,,,Buah-buahan
-1 . 1 . 2 . 2 . 2,,,,,Tembakau
-1 . 1 . 2 . 2 . 3,,,,,Jagung
-1 . 1 . 2 . 2 . 4,,,,,Ketela Pohon
-1 . 1 . 2 . 2 . 5,,,,,Kacang Tanah
-1 . 1 . 2 . 2 . 6,,,,,Kacang Hijau
-1 . 1 . 2 . 2 . 7,,,,,Kedelai
-1 . 1 . 2 . 2 . 8,,,,,Ubi Jalar
-1 . 1 . 2 . 2 . 9,,,,,Kedelai
-1 . 1 . 2 . 2 . 10,,,,,Tegalan Lain-lain
-1 . 1 . 2 . 3,,,,Ladang,
-1 . 1 . 2 . 3 . 1,,,,,Padi
-1 . 1 . 2 . 3 . 2,,,,,Jagung
-1 . 1 . 2 . 3 . 3,,,,,Ketela Pohon
-1 . 1 . 2 . 3 . 4,,,,,Kacang Tanah
-1 . 1 . 2 . 3 . 5,,,,,Kacang Hijau
-1 . 1 . 2 . 3 . 6,,,,,Kedelai
-1 . 1 . 2 . 3 . 7,,,,,Ubi Jalar
-1 . 1 . 2 . 3 . 8,,,,,Keladi
-1 . 1 . 2 . 3 . 9,,,,,Bengkuang
-1 . 1 . 2 . 3 . 10,,,,,Apel
-1 . 1 . 2 . 3 . 11,,,,,Kentang
-1 . 1 . 2 . 3 . 12,,,,,Jeruk
-1 . 1 . 2 . 3 . 13,,,,,Ladang Lainnya
-1 . 1 . 3,,,Tanah Perkebunan,,
-1 . 1 . 3 . 1,,,,Perkebunan,
-1 . 1 . 3 . 1 . 1,,,,,Karet
-1 . 1 . 3 . 1 . 2,,,,,Kopi
-1 . 1 . 3 . 1 . 3,,,,,Kelapa
-1 . 1 . 3 . 1 . 4,,,,,Randu
-1 . 1 . 3 . 1 . 5,,,,,Lada
-1 . 1 . 3 . 1 . 6,,,,,Teh
-1 . 1 . 3 . 1 . 7,,,,,Kina
-1 . 1 . 3 . 1 . 8,,,,,Coklat
-1 . 1 . 3 . 1 . 9,,,,,Kelapa Sawit
-1 . 1 . 3 . 1 . 10,,,,,Sereh
-1 . 1 . 3 . 1 . 11,,,,,Cengkeh
-1 . 1 . 3 . 1 . 12,,,,,Pala
-1 . 1 . 3 . 1 . 13,,,,,Sagu
-1 . 1 . 3 . 1 . 14,,,,,Jambu Mente
-1 . 1 . 3 . 1 . 15,,,,,Tengkawang
-1 . 1 . 3 . 1 . 16,,,,,Minyak Kayu Putih
-1 . 1 . 3 . 1 . 17,,,,,Kayu Manis
-1 . 1 . 3 . 1 . 18,,,,,Petai
-1 . 1 . 3 . 1 . 19,,,,,Perkebunan Lain-lain
-1 . 1 . 4,,,Tanah Kebun Campuran,,
-1 . 1 . 4 . 1,,,,Bidang Tanah Yang Tidak Ada Jaringan Pengairan,
-1 . 1 . 4 . 1 . 1,,,,,Tanaman Rupa-rupa
-1 . 1 . 4 . 1 . 2,,,,,Tanah Kebun CampuranLain-lain
-1 . 1 . 4 . 2,,,,Tumbuh Liar Bercampur Jenis Lain,
-1 . 1 . 4 . 2 . 1,,,,,Jenis Tanaman Rupa-rupa & tidak jelas mana yang me
-1 . 1 . 4 . 2 . 2,,,,,Tanaman Luar Pekarangan
-1 . 1 . 4 . 2 . 3,,,,,Tanah Kebun Campuran Lain-lain
-1 . 1 . 5,,,Tanah Hutan,,
-1 . 1 . 5 . 1,,,,Hutan Lebat,
-1 . 1 . 5 . 1 . 1,,,,,Meranti
-1 . 1 . 5 . 1 . 2,,,,,Rasamala
-1 . 1 . 5 . 1 . 3,,,,,Bulian
-1 . 1 . 5 . 1 . 4,,,,,Medang
-1 . 1 . 5 . 1 . 5,,,,,Jelutung
-1 . 1 . 5 . 1 . 6,,,,,Ramin
-1 . 1 . 5 . 1 . 7,,,,,Puspa
-1 . 1 . 5 . 1 . 8,,,,,Sunintem
-1 . 1 . 5 . 1 . 9,,,,,Albenia
-1 . 1 . 5 . 1 . 10,,,,,Kayu Besar/Ulin
-1 . 1 . 5 . 1 . 11,,,,, Tanah Hutan Lain-lain
-1 . 1 . 5 . 2,,,,Hutan Belukar,
-1 . 1 . 5 . 2 . 1,,,,,Semak-semak
-1 . 1 . 5 . 2 . 2,,,,,Hutan Belukar
-1 . 1 . 5 . 2 . 3,,,,,Hutan Belukar Lain-lain
-1 . 1 . 5 . 3,,,,Hutan Tanaman Jenis,
-1 . 1 . 5 . 3 . 1,,,,,Jati
-1 . 1 . 5 . 3 . 2,,,,,Pinus
-1 . 1 . 5 . 3 . 3,,,,,Rotan
-1 . 1 . 5 . 3 . 4,,,,,Hutan Tanaman Jenis Lain-lain
-1 . 1 . 5 . 4,,,,Hutan Alam Sejenis/Hutan Rawa,
-1 . 1 . 5 . 4 . 1,,,,,Bakau
-1 . 1 . 5 . 4 . 2,,,,,Cemara (yang tidak ditanam)
-1 . 1 . 5 . 4 . 3,,,,,Galam
-1 . 1 . 5 . 4 . 4,,,,,Nipah
-1 . 1 . 5 . 4 . 5,,,,,Bambu
-1 . 1 . 5 . 4 . 6,,,,,Rotan
-1 . 1 . 5 . 4 . 7,,,,,Hutan Alam Sejenis Lainnya
-1 . 1 . 5 . 5,,,,Hutan Untuk Penggunaan Khusus,
-1 . 1 . 5 . 5 . 1,,,,,Hutan Cadangan
-1 . 1 . 5 . 5 . 2,,,,,Hutan Lindung
-1 . 1 . 5 . 5 . 3,,,,,Hutan Cagar Alam
-1 . 1 . 5 . 5 . 4,,,,,Hutan Taman Wisata
-1 . 1 . 5 . 5 . 5,,,,,Hutan Taman Burung
-1 . 1 . 5 . 5 . 6,,,,,Hutan Suaka Marga Satwa
-1 . 1 . 5 . 5 . 7,,,,,Hutan Taman Nasional
-1 . 1 . 5 . 5 . 8,,,,,Hutan Produksi
-1 . 1 . 5 . 5 . 9,,,,,Hutan Untuk Penggunaan Khusus Lainnya
-1 . 1 . 6,,,Tanah Kolam Ikan,,
-1 . 1 . 6 . 1,,,,Tambak,
-1 . 1 . 6 . 1 . 1,,,,,Tambak
-1 . 1 . 6 . 1 . 2,,,,,Tambak Lainnya
-1 . 1 . 6 . 2,,,,Air Tawar,
-1 . 1 . 6 . 2 . 1,,,,,Kolam Air Tawar
-1 . 1 . 6 . 2 . 2,,,,,Air Tawar Lainnya
-1 . 1 . 7,,,Tanah Danau/Rawa,,
-1 . 1 . 7 . 1,,,,Rawa,
-1 . 1 . 7 . 1 . 1,,,,,Rawa
-1 . 1 . 7 . 1 . 2,,,,,Rawa Lain-lain
-1 . 1 . 7 . 2,,,,Danau,
-1 . 1 . 7 . 2 . 1,,,,,Danau/Situ
-1 . 1 . 7 . 2 . 2,,,,,Waduk
-1 . 1 . 7 . 2 . 3,,,,,Danau Lain-lain
-1 . 1 . 8,,,Tanah Tandus/Rusak,,
-1 . 1 . 8 . 1,,,,Tanah Tandus,
-1 . 1 . 8 . 1 . 1,,,,,Berbatu-batu
-1 . 1 . 8 . 1 . 2,,,,,Longsor
-1 . 1 . 8 . 1 . 3,,,,,Tanah Lahar
-1 . 1 . 8 . 1 . 4,,,,,Tanah Berpasir/Pasir
-1 . 1 . 8 . 1 . 5,,,,,Tanah Pengambilan/Kuasi
-1 . 1 . 8 . 1 . 6,,,,,Tanah Tandus Lainnya
-1 . 1 . 8 . 2,,,,Tanah Rusak,
-1 . 1 . 8 . 2 . 1,,,,,Tanah yang tererosi/Longsor
-1 . 1 . 8 . 2 . 2,,,,,Bekas Tambang/Galian
-1 . 1 . 8 . 2 . 3,,,,,Bekas Sawah/Rawa
-1 . 1 . 8 . 2 . 4,,,,,Tanah Rusak Lain-lain
-1 . 1 . 9,,,Tanah Alang-alang dan Padang Rumput,,
-1 . 1 . 9 . 1,,,,Alang-alang,
-1 . 1 . 9 . 1 . 1,,,,,Alang-Alang
-1 . 1 . 9 . 1 . 2,,,,,Alang-alang Lainnya
-1 . 1 . 9 . 2,,,,Padang Rumput,
-1 . 1 . 9 . 2 . 1,,,,,Semak Belukar
-1 . 1 . 9 . 2 . 2,,,,,Padang Rumput
-1 . 1 . 9 . 2 . 3,,,,,Padang Rumput Lainnya
-1 . 1 . 10,,,Tanah Pengguna Lain,,
-1 . 1 . 10 . 2,,,,Penggalian,
-1 . 1 . 10 . 2 . 7,,,,,Penggalian
-1 . 1 . 10 . 2 . 8,,,,,Tempat Air Hangat
-1 . 1 . 10 . 2 . 9,,,,,Penggalian Lainnya
-1 . 1 . 11,,,Tanah Untuk Bangunan Gedung,,
-1 . 1 . 11 . 1,,,,Tanah Bangunan Perumahan/G. Tempat Tinggal,
-1 . 1 . 11 . 1 . 1,,,,,Tanah Bangunan Rumah Negara Gol I
-1 . 1 . 11 . 1 . 2,,,,,Tanah Bangunan Rumah Negara Gol II
-1 . 1 . 11 . 1 . 3,,,,,Tanah Bangunan Rumah Negara Gol III
-1 . 1 . 11 . 1 . 4,,,,,Tanah Bangunan Rumah Negara Tanpa Golongan
-1 . 1 . 11 . 1 . 5,,,,,Tanah Bangunan Mess/Wisma/Asrama
-1 . 1 . 11 . 1 . 6,,,,,Tanah Bangunan Peristirahatan/Bungalow/Cottage
-1 . 1 . 11 . 1 . 7,,,,,Tanah Bangunan Rumah Penjaga
-1 . 1 . 11 . 1 . 8,,,,,Tanah Bangunan Rumah LP
-1 . 1 . 11 . 1 . 9,,,,,Tanah Bangunan Rumah Tahanan/Rutan
-1 . 1 . 11 . 1 . 10,,,,,Tanah Bangunan Rumah Fasilitas Tempat Tinggal Lain
-1 . 1 . 11 . 1 . 11,,,,,Tanah Bangunan Perumahan Lain-lain
-1 . 1 . 11 . 2,,,,Tanah Untuk Bangunan Gedung Perdagangan/Perusahaan,
-1 . 1 . 11 . 2 . 1,,,,,Tanah Bangunan Pasar
-1 . 1 . 11 . 2 . 2,,,,,Tanah Bangunan Pertokoan/Rumah Toko
-1 . 1 . 11 . 2 . 3,,,,,Tanah Bangunan Gedung
-1 . 1 . 11 . 2 . 4,,,,,Tanah Bangunan Stasiun Kereta Api
-1 . 1 . 11 . 2 . 5,,,,,Tanah Bangunan Bioskop
-1 . 1 . 11 . 2 . 6,,,,,Tanah Bangunan Hotel/Penginapan
-1 . 1 . 11 . 2 . 7,,,,,Tanah Bangunan Terminal Darat
-1 . 1 . 11 . 2 . 8,,,,,Tanah Bangunan Terminal Laut
-1 . 1 . 11 . 2 . 9,,,,,Tanah Bangunan Terminal Udara
-1 . 1 . 11 . 2 . 10,,,,,Tanah Bangunan Gedung Kesenian
-1 . 1 . 11 . 2 . 11,,,,,Tanah Bangunan Gedung Pameran
-1 . 1 . 11 . 2 . 12,,,,,Tanah Bangunan Gedung Pusat Perbelanjaan
-1 . 1 . 11 . 2 . 13,,,,,Tanah Bangunan Apotik
-1 . 1 . 11 . 2 . 14,,,,,Tanah Bangunan Gedung Perdaganagan Lainnya
-1 . 1 . 11 . 2 . 15,,,,,Tanah Utk Bangunan Gd. Perdagangan Lain-lain
-1 . 1 . 11 . 3,,,,Tanah Untuk Bangunan Industri,
-1 . 1 . 11 . 3 . 1,,,,,Tanah Bangunan Industri Makanan
-1 . 1 . 11 . 3 . 2,,,,,Tanah Bangunan Industri Minuman
-1 . 1 . 11 . 3 . 3,,,,,Tanah Bangunan Industri/Alat RT
-1 . 1 . 11 . 3 . 4,,,,,Tanah Bangunan Industri Pakaian/Garment
-1 . 1 . 11 . 3 . 5,,,,,Tanah Bangunan Industri Besi/Logam
-1 . 1 . 11 . 3 . 6,,,,,Tanah Bangunan Industri Baja
-1 . 1 . 11 . 3 . 7,,,,,Tanah Bangunan Industri Pengelengan
-1 . 1 . 11 . 3 . 8,,,,,Tanah Bangunan Industri Bengkel
-1 . 1 . 11 . 3 . 9,,,,,Tanah Bangunan Industri Penyulingan Minyak
-1 . 1 . 11 . 3 . 10,,,,,Tanah Bangunan Industri Semen
-1 . 1 . 11 . 3 . 11,,,,,Tanah Bangunan Industri Batu Bata/Batako
-1 . 1 . 11 . 3 . 12,,,,,Tanah Bangunan Industri Genteng
-1 . 1 . 11 . 3 . 13,,,,,Tanah Bangunan Industri Percetakan
-1 . 1 . 11 . 3 . 14,,,,,Tanah Bangunan Industri Tekstil
-1 . 1 . 11 . 3 . 15,,,,,Tanah Bangunan Industri Obat-obatan
-1 . 1 . 11 . 3 . 16,,,,,Tanah Bangunan Industri Alat Olah Raga
-1 . 1 . 11 . 3 . 17,,,,,Tanah Bangunan Industri Kendraan/Otomotif
-1 . 1 . 11 . 3 . 18,,,,,Tanah Bangunan Industri Persenjataan
-1 . 1 . 11 . 3 . 19,,,,,Tanah Bangunan Industri Kapal Udara
-1 . 1 . 11 . 3 . 20,,,,,Tanah Bangunan Industri Kapal Laut
-1 . 1 . 11 . 3 . 21,,,,,Tanah Bangunan Industri Kapal Api
-1 . 1 . 11 . 3 . 22,,,,,Tanah Bangunan Industri Keramik/Marmer
-1 . 1 . 11 . 3 . 23,,,,,Tanah Bangunan Industri Lainnya
-1 . 1 . 11 . 4,,,,Tanah Untuk Bangunan Tempat Kerja/Jasa,
-1 . 1 . 11 . 4 . 1,,,,,Tanah Bangunan Kantor Pemerintah
-1 . 1 . 11 . 4 . 2,,,,,Tanah Bangunan Pendidikan dan Latihan (Sekolah)
-1 . 1 . 11 . 4 . 3,,,,,Tanah Bangunan Rumah Sakit
-1 . 1 . 11 . 4 . 4,,,,,Tanah Bangunan Apotik
-1 . 1 . 11 . 4 . 5,,,,,Tanah Bangunan Tempat Ibadah
-1 . 1 . 11 . 4 . 6,,,,,Tanah Bangunan Dermaga
-1 . 1 . 11 . 4 . 7,,,,,Tanah Bangunan Pelabuhan Udara
-1 . 1 . 11 . 4 . 8,,,,,Tanah Bangunan Olah Raga
-1 . 1 . 11 . 4 . 9,,,,,Tanah Bangunan Taman/Wisata/Rekreasi
-1 . 1 . 11 . 4 . 10,,,,,Tanah Bangunan Balai Sidang/Pertemuan
-1 . 1 . 11 . 4 . 11,,,,,Tanah Bangunan Balai Nikah
-1 . 1 . 11 . 4 . 12,,,,,Tanah Bangunan Puskesmas/Posyandu
-1 . 1 . 11 . 4 . 13,,,,,Tanah Bangunan Poliklinik
-1 . 1 . 11 . 4 . 14,,,,,Tanah Bangunan Laboratorium
-1 . 1 . 11 . 4 . 15,,,,,Tanah Bangunan Fumigasi/Sterilisasi
-1 . 1 . 11 . 4 . 16,,,,,Tanah Bangunan Karantina
-1 . 1 . 11 . 4 . 17,,,,,Tanah Bangunan Bangsal Pengolahan Pondok Kerja
-1 . 1 . 11 . 4 . 18,,,,,Tanah Bangunan Kandang Hewan
-1 . 1 . 11 . 4 . 19,,,,,Tanah Bangunan Pembibitan
-1 . 1 . 11 . 4 . 20,,,,,Tanah Bangunan Rumah Pendingin
-1 . 1 . 11 . 4 . 21,,,,,Tanah Bangunan Rumah Pengering
-1 . 1 . 11 . 4 . 22,,,,,Tanah Bangunan Statiun Penelitian
-1 . 1 . 11 . 4 . 23,,,,,Tanah Bangunan Gedung Pelelangan Ikan
-1 . 1 . 11 . 4 . 24,,,,,Tanah Bangunan Pos Jaga/Menara Jaga
-1 . 1 . 11 . 4 . 25,,,,,Tanah Bangunan Tempat Kerja Lainnya
-1 . 1 . 11 . 4 . 26,,,,,Tanah BangunanTempat Kerja Lainnya
-1 . 1 . 11 . 5,,,,Tanah Kosong,
-1 . 1 . 11 . 5 . 1,,,,,Tanah kosong yang tidak diusahakan
-1 . 1 . 11 . 5 . 2,,,,,Tanah Sawah
-1 . 1 . 11 . 5 . 3,,,,,Tanah Tegalan
-1 . 1 . 11 . 5 . 4,,,,,Tanah Kebun
-1 . 1 . 11 . 5 . 5,,,,,Tanah kosong yang sudah diperuntukkan
-1 . 1 . 11 . 5 . 6,,,,,Kebun Pembibitan
-1 . 1 . 11 . 5 . 7,,,,,Tanah Kosong Lainnya
-1 . 1 . 11 . 6,,,,Tanah Peternakan,
-1 . 1 . 11 . 6 . 1,,,,,Tanah Peternakan
-1 . 1 . 11 . 6 . 2,,,,,Tanah Peternakan Lainnya
-1 . 1 . 11 . 7,,,,Tanah Bangunan Pengairan,
-1 . 1 . 11 . 7 . 1,,,,,Tanah Waduk
-1 . 1 . 11 . 7 . 2,,,,,Tanah Komplek Bendungan
-1 . 1 . 11 . 7 . 3,,,,,Tanah Jaringan/Saluran
-1 . 1 . 11 . 7 . 4,,,,,Tanah Bangunan Pengairan Lain-lain
-1 . 1 . 11 . 8,,,,Tanah Bangunan Jalan dan Jembatan,
-1 . 1 . 11 . 8 . 1,,,,,Tanah Jalan
-1 . 1 . 11 . 8 . 2,,,,,Tanah Jembatan
-1 . 1 . 11 . 8 . 3,,,,,Tanah Bangunan Jln dan Jembatan Lain-lain
-1 . 1 . 11 . 9,,,,Tanah Lembiran/Bantaran/Lepe-lepe/Setren dst,
-1 . 1 . 11 . 9 . 1,,,,,Tanah Lembiran Pengairan
-1 . 1 . 11 . 9 . 2,,,,,Tanah Lambiran Jalan dan Jembatan
-1 . 1 . 11 . 9 . 3,,,,,Tanah Lembiran/Bantaran/Lepe2 Lain-lain
-1 . 1 . 12,,,Tanah Untuk Pertambangan,,
-1 . 1 . 12 . 1,,,,Pertambangan,
-1 . 1 . 12 . 1 . 1,,,,,Intan
-1 . 1 . 12 . 1 . 2,,,,,Emas
-1 . 1 . 12 . 1 . 3,,,,,Perak
-1 . 1 . 12 . 1 . 4,,,,,Nekel
-1 . 1 . 12 . 1 . 5,,,,,Timah
-1 . 1 . 12 . 1 . 6,,,,,Uranium
-1 . 1 . 12 . 1 . 7,,,,,Tembaga
-1 . 1 . 12 . 1 . 8,,,,,Minyak Bumi
-1 . 1 . 12 . 1 . 9,,,,,Batu Bara
-1 . 1 . 12 . 1 . 10,,,,,Koslin
-1 . 1 . 12 . 1 . 11,,,,,Batu Bara Berharga
-1 . 1 . 12 . 1 . 12,,,,,Pasir Berharga
-1 . 1 . 12 . 1 . 13,,,,,Pertambangan Lain-lain
-1 . 1 . 13,,,Tanah Untuk Bangunan Bukan Gedung,,
-1 . 1 . 13 . 1,,,,Tanah Lapangan Olah Raga,
-1 . 1 . 13 . 1 . 1,,,,,Tanah Lapangan Tenis
-1 . 1 . 13 . 1 . 2,,,,,Tanah Lapangan Basket
-1 . 1 . 13 . 1 . 3,,,,,Tanah Lapangan Badminton/Bulutangkis
-1 . 1 . 13 . 1 . 4,,,,,Tanah Lapangan Golf
-1 . 1 . 13 . 1 . 5,,,,,Tanah Lapangan Sepak Bola
-1 . 1 . 13 . 1 . 6,,,,,Tanah Lapangan Bola Volly
-1 . 1 . 13 . 1 . 7,,,,,Tanah Lapangan Sepak Takraw
-1 . 1 . 13 . 1 . 8,,,,,Tanah Lapangan  Pacuan Kuda
-1 . 1 . 13 . 1 . 9,,,,,Tanah Lapangan  Balap Sepeda
-1 . 1 . 13 . 1 . 10,,,,,Tanah Lapangan  Atletik
-1 . 1 . 13 . 1 . 11,,,,,Tanah Lapangan  Softball
-1 . 1 . 13 . 1 . 12,,,,,Tanah Lapangan Olah Raga Lain-lain
-1 . 1 . 13 . 1 . 13,,,,,
-1 . 1 . 13 . 2,,,,Tanah Lapangan Parkir,
-1 . 1 . 13 . 2 . 1,,,,,Tanah Lapangan Parkir Konstruksi Beton
-1 . 1 . 13 . 2 . 2,,,,,Tanah Lapangan Parkir Konstruksi Aspal
-1 . 1 . 13 . 2 . 3,,,,,Tanah Lapangan Parkir Sirtu (Pasir Batu)
-1 . 1 . 13 . 2 . 4,,,,,Tanah Lapangan Parkir Konblok
-1 . 1 . 13 . 2 . 5,,,,,Tanah Lapangan Parkir Tanah Keras
-1 . 1 . 13 . 2 . 6,,,,,Tanah Lapngan Parkir Lain-lain
-1 . 1 . 13 . 3,,,,Tanah Lapangan Penimbun Barang,
-1 . 1 . 13 . 3 . 1,,,,,Tanah Lapangan Penimbun Barang Belum Diolah
-1 . 1 . 13 . 3 . 2,,,,,Tanah Lapangan Penimbun Barang Jadi
-1 . 1 . 13 . 3 . 3,,,,,Tanah Lapangan Penimbun Pembuangan Sampah
-1 . 1 . 13 . 3 . 4,,,,,Tanah Lapangan Penimbun Bahan Bangunan
-1 . 1 . 13 . 3 . 5,,,,,Tanah Lapangan Penimbun Barang Bukti
-1 . 1 . 13 . 3 . 6,,,,,Tanah Lapangan Penimbun Barang Lain-lain
-1 . 1 . 13 . 4,,,,Tanah Lapangan Pemancar dan Studio Alam,
-1 . 1 . 13 . 4 . 1,,,,,Tanah Lapangan Pemancar TV/Radio/Radar
-1 . 1 . 13 . 4 . 2,,,,,Tanah Lapangan Studio Alam
-1 . 1 . 13 . 4 . 3,,,,,Tanah Lapangan Pemancar Lainnya
-1 . 1 . 13 . 4 . 4,,,,,Tanah Lapangan Pemancar & Studi Lain-lain
-1 . 1 . 13 . 5,,,,Tanah Lapangan Pengujian/Pengolahan,
-1 . 1 . 13 . 5 . 1,,,,,Tanah Lapangan Pengujian Kendraan Bermotor
-1 . 1 . 13 . 5 . 2,,,,,Tanah Lapangan Pengelolaan Bahan Bangunan
-1 . 1 . 13 . 5 . 3,,,,,Tanah Lapangan  Pengujian Lainnya
-1 . 1 . 13 . 5 . 4,,,,,Tanah Lapangan Pengujian Lain-lain
-1 . 1 . 13 . 6,,,,Tanah Lapangan Terbang,
-1 . 1 . 13 . 6 . 1,,,,,Tanah Lapangan Terbang Perintis
-1 . 1 . 13 . 6 . 2,,,,,Tanah Lapangan Komersial
-1 . 1 . 13 . 6 . 3,,,,,Tanah Lapangan Terbang Khusus/Militer
-1 . 1 . 13 . 6 . 4,,,,,Tanah Lapangan Terbang Olah Raga
-1 . 1 . 13 . 6 . 5,,,,,Tanah Lapangan Terbang Pendidikan
-1 . 1 . 13 . 6 . 6,,,,,Tanah Lapangan Terbang Lainnya
-1 . 1 . 13 . 7,,,,Tanah Untuk Bangunan Jalan,
-1 . 1 . 13 . 7 . 1,,,,,Tanah Untuk Jalan Nasional
-1 . 1 . 13 . 7 . 2,,,,,Tanah Untuk Jalan Propinsi
-1 . 1 . 13 . 7 . 3,,,,,Tanah Untuk Jalan Kabupaten
-1 . 1 . 13 . 7 . 4,,,,,Tanah Untuk Jalan Kotamadya
-1 . 1 . 13 . 7 . 5,,,,,Tanah Untuk Jalan Desa
-1 . 1 . 13 . 7 . 6,,,,,Tanah Untuk Jalan Tol
-1 . 1 . 13 . 7 . 7,,,,,Tanah Untuk Jalan Kereta Api/Lori
-1 . 1 . 13 . 7 . 8,,,,,Tanah Untuk Jalan Landasan Pacu Pesawat Terbang
-1 . 1 . 13 . 7 . 9,,,,,Tanah Untuk Jalan Khusus/Komplek
-1 . 1 . 13 . 7 . 10,,,,,Tanah Utk Bangunan Jalan Lain-lain
-1 . 1 . 13 . 8,,,,Tanah Untuk Bangunan Air,
-1 . 1 . 13 . 8 . 1,,,,,Tanah Untuk Bangunan Air Irigasi
-1 . 1 . 13 . 8 . 2,,,,,Tanah Untuk Bangunan Pengairan Pasang Surut
-1 . 1 . 13 . 8 . 3,,,,,Tanah Untuk Bangunan Pengembangan Rawa dan Polder
-1 . 1 . 13 . 8 . 4,,,,,Tanah Untuk Bangunan Pengaman Sungai dan Penanggul
-1 . 1 . 13 . 8 . 5,,,,,Tanah Untuk Bangunan Pengembangan Sumber Air dan A
-1 . 1 . 13 . 8 . 6,,,,,Tanah Untuk Bangunan Air Bersih/Air Baku
-1 . 1 . 13 . 8 . 7,,,,,Tanah Untuk Bangunan Air Kotor
-1 . 1 . 13 . 8 . 8,,,,,Tanah Utk Bangunan Air Lain-lain
-1 . 1 . 13 . 9,,,,Tanah Untuk Bangunan Instalasi,
-1 . 1 . 13 . 9 . 1,,,,,Tanah Untuk Bangunan Instalasi Air Bersih/Air Baku
-1 . 1 . 13 . 9 . 2,,,,,Tanah Untuk Bangunan Instalasi Air Kotor/Air Limba
-1 . 1 . 13 . 9 . 3,,,,,Tanah Untuk Bangunan Instalasi Pengolahan Sampah
-1 . 1 . 13 . 9 . 4,,,,,Tanah Untuk Bangunan Instalasi Pengolahan Bahan Ba
-1 . 1 . 13 . 9 . 5,,,,,Tanah Untuk Bangunan Instalasi Listrik
-1 . 1 . 13 . 9 . 6,,,,,Tanah Untuk Bangunan Instalasi Gardu Listrik
-1 . 1 . 13 . 9 . 7,,,,,Tanah Untuk Bangunan Instalasi Pengolahan Limbah
-1 . 1 . 13 . 9 . 8,,,,,Tanah Utk Bangunan Instalsi Lain-lain
-1 . 1 . 13 . 10,,,,Tanah Untuk Bangunan Jaringan,
-1 . 1 . 13 . 10 . 1,,,,,Tanah Untuk Bangunan Jaringan Air Bersih/Air Baku
-1 . 1 . 13 . 10 . 2,,,,,Tanah Untuk Bangunan Jaringan Komunikasi
-1 . 1 . 13 . 10 . 3,,,,,Tanah Untuk Bangunan Jaringan Listrik
-1 . 1 . 13 . 10 . 4,,,,,Tanah Untuk Bangunan Jaringan Gas/BBM
-1 . 1 . 13 . 10 . 5,,,,,Tanah Utk Bangunan Jaringan Lain-lain
-1 . 1 . 13 . 11,,,,Tanah Untuk Bangunan Bersejarah,
-1 . 1 . 13 . 11 . 1,,,,,Tanah Untuk Monumen
-1 . 1 . 13 . 11 . 2,,,,,Tanah Untuk Tugu Peringatan
-1 . 1 . 13 . 11 . 3,,,,,Tanah Untuk Tugu Batas Wilayah
-1 . 1 . 13 . 11 . 4,,,,,Tanah Untuk Candi
-1 . 1 . 13 . 11 . 5,,,,,Tanah Untuk Bangunan Museum
-1 . 1 . 13 . 11 . 6,,,,,Tanah Untuk Bangunan Bersejarah
-1 . 1 . 13 . 11 . 7,,,,,Tanah Utk Bangunan Bersejarah Lain-lain
-1 . 1 . 13 . 12,,,,Tanah Untuk Bangunan Gedung Olah Raga,
-1 . 1 . 13 . 12 . 1,,,,,Tanah Bangunan Sarana Olah Raga Terbatas
-1 . 1 . 13 . 12 . 2,,,,,Tanah Bangunan Sarana Olah Raga Terbuka
-1 . 1 . 13 . 12 . 3,,,,,Tanah Bangunan Sarana Olah Raga Lainnya
-1 . 1 . 13 . 13,,,,Tanah Untuk Bangunan Tempat Ibadah,
-1 . 1 . 13 . 13 . 1,,,,,Tanah Untuk Bangunan Mesjid
-1 . 1 . 13 . 13 . 2,,,,,Tanah Untuk Bangunan Gereja
-1 . 1 . 13 . 13 . 3,,,,,Tanah Untuk Bangunan Pura
-1 . 1 . 13 . 13 . 4,,,,,Tanah Untuk Bangunan Vihara
-1 . 1 . 13 . 13 . 5,,,,,Tanah Untuk Bangunan Klenteng/Kuil
-1 . 1 . 13 . 13 . 6,,,,,Tanah Untuk Bangunan Krematorium
-1 . 1 . 13 . 13 . 7,,,,,Tanah Utk Bangunan Tempat Ibadah Lain-lain
+﻿KODE BARANG,LEVEL 1,LEVEL 4,LEVEL 5
+1,Tanah,,
+1.1.1.1,,Kampung,
+1.1.1.1.1,,,Kampung
+1.1.1.1.2,,,Tanah Kampung Lain-lain
+1.1.1.2,,Emplasmen,
+1.1.1.2.1,,,Emplasmen
+1.1.1.2.2,,,Emlasemen Lainnya
+1.1.1.3,,Kuburan,
+1.1.1.3.1,,,Islam
+1.1.1.3.2,,,Kristen
+1.1.1.3.3,,,Cina
+1.1.1.3.4,,,Hindu
+1.1.1.3.5,,,Budha
+1.1.1.3.6,,,Makam Pahlawan
+1.1.1.3.7,,,Tempat Benda Bersejarah
+1.1.1.3.8,,,Makam Umum/Kuburan Umum
+1.1.1.3.9,,,Kuburan Lainnya
+1.1.2.1,,Sawah Satu Tahun Ditanami,
+1.1.2.1.1,,,Padi
+1.1.2.1.2,,,Palawija
+1.1.2.1.3,,,Sawah Ditanami Tebu
+1.1.2.1.4,,,Sawah Ditanami Sayuran
+1.1.2.1.5,,,Sawah Ditanami Tembakau
+1.1.2.1.6,,,Sawah Ditanami Roselia
+1.1.2.1.7,,,Sawah Lain-lain
+1.1.2.2,,Tegalan,
+1.1.2.2.1,,,Buah-buahan
+1.1.2.2.2,,,Tembakau
+1.1.2.2.3,,,Jagung
+1.1.2.2.4,,,Ketela Pohon
+1.1.2.2.5,,,Kacang Tanah
+1.1.2.2.6,,,Kacang Hijau
+1.1.2.2.7,,,Kedelai
+1.1.2.2.8,,,Ubi Jalar
+1.1.2.2.9,,,Kedelai
+1.1.2.2.10,,,Tegalan Lain-lain
+1.1.2.3,,Ladang,
+1.1.2.3.1,,,Padi
+1.1.2.3.2,,,Jagung
+1.1.2.3.3,,,Ketela Pohon
+1.1.2.3.4,,,Kacang Tanah
+1.1.2.3.5,,,Kacang Hijau
+1.1.2.3.6,,,Kedelai
+1.1.2.3.7,,,Ubi Jalar
+1.1.2.3.8,,,Keladi
+1.1.2.3.9,,,Bengkuang
+1.1.2.3.10,,,Apel
+1.1.2.3.11,,,Kentang
+1.1.2.3.12,,,Jeruk
+1.1.2.3.13,,,Ladang Lainnya
+1.1.3.1,,Perkebunan,
+1.1.3.1.1,,,Karet
+1.1.3.1.2,,,Kopi
+1.1.3.1.3,,,Kelapa
+1.1.3.1.4,,,Randu
+1.1.3.1.5,,,Lada
+1.1.3.1.6,,,Teh
+1.1.3.1.7,,,Kina
+1.1.3.1.8,,,Coklat
+1.1.3.1.9,,,Kelapa Sawit
+1.1.3.1.10,,,Sereh
+1.1.3.1.11,,,Cengkeh
+1.1.3.1.12,,,Pala
+1.1.3.1.13,,,Sagu
+1.1.3.1.14,,,Jambu Mente
+1.1.3.1.15,,,Tengkawang
+1.1.3.1.16,,,Minyak Kayu Putih
+1.1.3.1.17,,,Kayu Manis
+1.1.3.1.18,,,Petai
+1.1.3.1.19,,,Perkebunan Lain-lain
+1.1.4.1,,Bidang Tanah Yang Tidak Ada Jaringan Pengairan,
+1.1.4.1.1,,,Tanaman Rupa-rupa
+1.1.4.1.2,,,Tanah Kebun CampuranLain-lain
+1.1.4.2,,Tumbuh Liar Bercampur Jenis Lain,
+1.1.4.2.1,,,Jenis Tanaman Rupa-rupa & tidak jelas mana yang me
+1.1.4.2.2,,,Tanaman Luar Pekarangan
+1.1.4.2.3,,,Tanah Kebun Campuran Lain-lain
+1.1.5.1,,Hutan Lebat,
+1.1.5.1.1,,,Meranti
+1.1.5.1.2,,,Rasamala
+1.1.5.1.3,,,Bulian
+1.1.5.1.4,,,Medang
+1.1.5.1.5,,,Jelutung
+1.1.5.1.6,,,Ramin
+1.1.5.1.7,,,Puspa
+1.1.5.1.8,,,Sunintem
+1.1.5.1.9,,,Albenia
+1.1.5.1.10,,,Kayu Besar/Ulin
+1.1.5.1.11,,,Tanah Hutan Lain-lain
+1.1.5.2,,Hutan Belukar,
+1.1.5.2.1,,,Semak-semak
+1.1.5.2.2,,,Hutan Belukar
+1.1.5.2.3,,,Hutan Belukar Lain-lain
+1.1.5.3,,Hutan Tanaman Jenis,
+1.1.5.3.1,,,Jati
+1.1.5.3.2,,,Pinus
+1.1.5.3.3,,,Rotan
+1.1.5.3.4,,,Hutan Tanaman Jenis Lain-lain
+1.1.5.4,,Hutan Alam Sejenis/Hutan Rawa,
+1.1.5.4.1,,,Bakau
+1.1.5.4.2,,,Cemara (yang tidak ditanam)
+1.1.5.4.3,,,Galam
+1.1.5.4.4,,,Nipah
+1.1.5.4.5,,,Bambu
+1.1.5.4.6,,,Rotan
+1.1.5.4.7,,,Hutan Alam Sejenis Lainnya
+1.1.5.5,,Hutan Untuk Penggunaan Khusus,
+1.1.5.5.1,,,Hutan Cadangan
+1.1.5.5.2,,,Hutan Lindung
+1.1.5.5.3,,,Hutan Cagar Alam
+1.1.5.5.4,,,Hutan Taman Wisata
+1.1.5.5.5,,,Hutan Taman Burung
+1.1.5.5.6,,,Hutan Suaka Marga Satwa
+1.1.5.5.7,,,Hutan Taman Nasional
+1.1.5.5.8,,,Hutan Produksi
+1.1.5.5.9,,,Hutan Untuk Penggunaan Khusus Lainnya
+1.1.6.1,,Tambak,
+1.1.6.1.1,,,Tambak
+1.1.6.1.2,,,Tambak Lainnya
+1.1.6.2,,Air Tawar,
+1.1.6.2.1,,,Kolam Air Tawar
+1.1.6.2.2,,,Air Tawar Lainnya
+1.1.7.1,,Rawa,
+1.1.7.1.1,,,Rawa
+1.1.7.1.2,,,Rawa Lain-lain
+1.1.7.2,,Danau,
+1.1.7.2.1,,,Danau/Situ
+1.1.7.2.2,,,Waduk
+1.1.7.2.3,,,Danau Lain-lain
+1.1.8.1,,Tanah Tandus,
+1.1.8.1.1,,,Berbatu-batu
+1.1.8.1.2,,,Longsor
+1.1.8.1.3,,,Tanah Lahar
+1.1.8.1.4,,,Tanah Berpasir/Pasir
+1.1.8.1.5,,,Tanah Pengambilan/Kuasi
+1.1.8.1.6,,,Tanah Tandus Lainnya
+1.1.8.2,,Tanah Rusak,
+1.1.8.2.1,,,Tanah yang tererosi/Longsor
+1.1.8.2.2,,,Bekas Tambang/Galian
+1.1.8.2.3,,,Bekas Sawah/Rawa
+1.1.8.2.4,,,Tanah Rusak Lain-lain
+1.1.9.1,,Alang-alang,
+1.1.9.1.1,,,Alang-Alang
+1.1.9.1.2,,,Alang-alang Lainnya
+1.1.9.2,,Padang Rumput,
+1.1.9.2.1,,,Semak Belukar
+1.1.9.2.2,,,Padang Rumput
+1.1.9.2.3,,,Padang Rumput Lainnya
+1.1.10.2,,Penggalian,
+1.1.10.2.7,,,Penggalian
+1.1.10.2.8,,,Tempat Air Hangat
+1.1.10.2.9,,,Penggalian Lainnya
+1.1.11.1,,Tanah Bangunan Perumahan/G. Tempat Tinggal,
+1.1.11.1.1,,,Tanah Bangunan Rumah Negara Gol I
+1.1.11.1.2,,,Tanah Bangunan Rumah Negara Gol II
+1.1.11.1.3,,,Tanah Bangunan Rumah Negara Gol III
+1.1.11.1.4,,,Tanah Bangunan Rumah Negara Tanpa Golongan
+1.1.11.1.5,,,Tanah Bangunan Mess/Wisma/Asrama
+1.1.11.1.6,,,Tanah Bangunan Peristirahatan/Bungalow/Cottage
+1.1.11.1.7,,,Tanah Bangunan Rumah Penjaga
+1.1.11.1.8,,,Tanah Bangunan Rumah LP
+1.1.11.1.9,,,Tanah Bangunan Rumah Tahanan/Rutan
+1.1.11.1.10,,,Tanah Bangunan Rumah Fasilitas Tempat Tinggal Lain
+1.1.11.1.11,,,Tanah Bangunan Perumahan Lain-lain
+1.1.11.2,,Tanah Untuk Bangunan Gedung Perdagangan/Perusahaan,
+1.1.11.2.1,,,Tanah Bangunan Pasar
+1.1.11.2.2,,,Tanah Bangunan Pertokoan/Rumah Toko
+1.1.11.2.3,,,Tanah Bangunan Gedung
+1.1.11.2.4,,,Tanah Bangunan Stasiun Kereta Api
+1.1.11.2.5,,,Tanah Bangunan Bioskop
+1.1.11.2.6,,,Tanah Bangunan Hotel/Penginapan
+1.1.11.2.7,,,Tanah Bangunan Terminal Darat
+1.1.11.2.8,,,Tanah Bangunan Terminal Laut
+1.1.11.2.9,,,Tanah Bangunan Terminal Udara
+1.1.11.2.10,,,Tanah Bangunan Gedung Kesenian
+1.1.11.2.11,,,Tanah Bangunan Gedung Pameran
+1.1.11.2.12,,,Tanah Bangunan Gedung Pusat Perbelanjaan
+1.1.11.2.13,,,Tanah Bangunan Apotik
+1.1.11.2.14,,,Tanah Bangunan Gedung Perdaganagan Lainnya
+1.1.11.2.15,,,Tanah Utk Bangunan Gd. Perdagangan Lain-lain
+1.1.11.3,,Tanah Untuk Bangunan Industri,
+1.1.11.3.1,,,Tanah Bangunan Industri Makanan
+1.1.11.3.2,,,Tanah Bangunan Industri Minuman
+1.1.11.3.3,,,Tanah Bangunan Industri/Alat RT
+1.1.11.3.4,,,Tanah Bangunan Industri Pakaian/Garment
+1.1.11.3.5,,,Tanah Bangunan Industri Besi/Logam
+1.1.11.3.6,,,Tanah Bangunan Industri Baja
+1.1.11.3.7,,,Tanah Bangunan Industri Pengelengan
+1.1.11.3.8,,,Tanah Bangunan Industri Bengkel
+1.1.11.3.9,,,Tanah Bangunan Industri Penyulingan Minyak
+1.1.11.3.10,,,Tanah Bangunan Industri Semen
+1.1.11.3.11,,,Tanah Bangunan Industri Batu Bata/Batako
+1.1.11.3.12,,,Tanah Bangunan Industri Genteng
+1.1.11.3.13,,,Tanah Bangunan Industri Percetakan
+1.1.11.3.14,,,Tanah Bangunan Industri Tekstil
+1.1.11.3.15,,,Tanah Bangunan Industri Obat-obatan
+1.1.11.3.16,,,Tanah Bangunan Industri Alat Olah Raga
+1.1.11.3.17,,,Tanah Bangunan Industri Kendraan/Otomotif
+1.1.11.3.18,,,Tanah Bangunan Industri Persenjataan
+1.1.11.3.19,,,Tanah Bangunan Industri Kapal Udara
+1.1.11.3.20,,,Tanah Bangunan Industri Kapal Laut
+1.1.11.3.21,,,Tanah Bangunan Industri Kapal Api
+1.1.11.3.22,,,Tanah Bangunan Industri Keramik/Marmer
+1.1.11.3.23,,,Tanah Bangunan Industri Lainnya
+1.1.11.4,,Tanah Untuk Bangunan Tempat Kerja/Jasa,
+1.1.11.4.1,,,Tanah Bangunan Kantor Pemerintah
+1.1.11.4.2,,,Tanah Bangunan Pendidikan dan Latihan (Sekolah)
+1.1.11.4.3,,,Tanah Bangunan Rumah Sakit
+1.1.11.4.4,,,Tanah Bangunan Apotik
+1.1.11.4.5,,,Tanah Bangunan Tempat Ibadah
+1.1.11.4.6,,,Tanah Bangunan Dermaga
+1.1.11.4.7,,,Tanah Bangunan Pelabuhan Udara
+1.1.11.4.8,,,Tanah Bangunan Olah Raga
+1.1.11.4.9,,,Tanah Bangunan Taman/Wisata/Rekreasi
+1.1.11.4.10,,,Tanah Bangunan Balai Sidang/Pertemuan
+1.1.11.4.11,,,Tanah Bangunan Balai Nikah
+1.1.11.4.12,,,Tanah Bangunan Puskesmas/Posyandu
+1.1.11.4.13,,,Tanah Bangunan Poliklinik
+1.1.11.4.14,,,Tanah Bangunan Laboratorium
+1.1.11.4.15,,,Tanah Bangunan Fumigasi/Sterilisasi
+1.1.11.4.16,,,Tanah Bangunan Karantina
+1.1.11.4.17,,,Tanah Bangunan Bangsal Pengolahan Pondok Kerja
+1.1.11.4.18,,,Tanah Bangunan Kandang Hewan
+1.1.11.4.19,,,Tanah Bangunan Pembibitan
+1.1.11.4.20,,,Tanah Bangunan Rumah Pendingin
+1.1.11.4.21,,,Tanah Bangunan Rumah Pengering
+1.1.11.4.22,,,Tanah Bangunan Statiun Penelitian
+1.1.11.4.23,,,Tanah Bangunan Gedung Pelelangan Ikan
+1.1.11.4.24,,,Tanah Bangunan Pos Jaga/Menara Jaga
+1.1.11.4.25,,,Tanah Bangunan Tempat Kerja Lainnya
+1.1.11.4.26,,,Tanah BangunanTempat Kerja Lainnya
+1.1.11.5,,Tanah Kosong,
+1.1.11.5.1,,,Tanah kosong yang tidak diusahakan
+1.1.11.5.2,,,Tanah Sawah
+1.1.11.5.3,,,Tanah Tegalan
+1.1.11.5.4,,,Tanah Kebun
+1.1.11.5.5,,,Tanah kosong yang sudah diperuntukkan
+1.1.11.5.6,,,Kebun Pembibitan
+1.1.11.5.7,,,Tanah Kosong Lainnya
+1.1.11.6,,Tanah Peternakan,
+1.1.11.6.1,,,Tanah Peternakan
+1.1.11.6.2,,,Tanah Peternakan Lainnya
+1.1.11.7,,Tanah Bangunan Pengairan,
+1.1.11.7.1,,,Tanah Waduk
+1.1.11.7.2,,,Tanah Komplek Bendungan
+1.1.11.7.3,,,Tanah Jaringan/Saluran
+1.1.11.7.4,,,Tanah Bangunan Pengairan Lain-lain
+1.1.11.8,,Tanah Bangunan Jalan dan Jembatan,
+1.1.11.8.1,,,Tanah Jalan
+1.1.11.8.2,,,Tanah Jembatan
+1.1.11.8.3,,,Tanah Bangunan Jln dan Jembatan Lain-lain
+1.1.11.9,,Tanah Lembiran/Bantaran/Lepe-lepe/Setren dst,
+1.1.11.9.1,,,Tanah Lembiran Pengairan
+1.1.11.9.2,,,Tanah Lambiran Jalan dan Jembatan
+1.1.11.9.3,,,Tanah Lembiran/Bantaran/Lepe2 Lain-lain
+1.1.12.1,,Pertambangan,
+1.1.12.1.1,,,Intan
+1.1.12.1.2,,,Emas
+1.1.12.1.3,,,Perak
+1.1.12.1.4,,,Nekel
+1.1.12.1.5,,,Timah
+1.1.12.1.6,,,Uranium
+1.1.12.1.7,,,Tembaga
+1.1.12.1.8,,,Minyak Bumi
+1.1.12.1.9,,,Batu Bara
+1.1.12.1.10,,,Koslin
+1.1.12.1.11,,,Batu Bara Berharga
+1.1.12.1.12,,,Pasir Berharga
+1.1.12.1.13,,,Pertambangan Lain-lain
+1.1.13.1,,Tanah Lapangan Olah Raga,
+1.1.13.1.1,,,Tanah Lapangan Tenis
+1.1.13.1.2,,,Tanah Lapangan Basket
+1.1.13.1.3,,,Tanah Lapangan Badminton/Bulutangkis
+1.1.13.1.4,,,Tanah Lapangan Golf
+1.1.13.1.5,,,Tanah Lapangan Sepak Bola
+1.1.13.1.6,,,Tanah Lapangan Bola Volly
+1.1.13.1.7,,,Tanah Lapangan Sepak Takraw
+1.1.13.1.8,,,Tanah Lapangan  Pacuan Kuda
+1.1.13.1.9,,,Tanah Lapangan  Balap Sepeda
+1.1.13.1.10,,,Tanah Lapangan  Atletik
+1.1.13.1.11,,,Tanah Lapangan  Softball
+1.1.13.1.12,,,Tanah Lapangan Olah Raga Lain-lain
+1.1.13.1.13,,,
+1.1.13.2,,Tanah Lapangan Parkir,
+1.1.13.2.1,,,Tanah Lapangan Parkir Konstruksi Beton
+1.1.13.2.2,,,Tanah Lapangan Parkir Konstruksi Aspal
+1.1.13.2.3,,,Tanah Lapangan Parkir Sirtu (Pasir Batu)
+1.1.13.2.4,,,Tanah Lapangan Parkir Konblok
+1.1.13.2.5,,,Tanah Lapangan Parkir Tanah Keras
+1.1.13.2.6,,,Tanah Lapngan Parkir Lain-lain
+1.1.13.3,,Tanah Lapangan Penimbun Barang,
+1.1.13.3.1,,,Tanah Lapangan Penimbun Barang Belum Diolah
+1.1.13.3.2,,,Tanah Lapangan Penimbun Barang Jadi
+1.1.13.3.3,,,Tanah Lapangan Penimbun Pembuangan Sampah
+1.1.13.3.4,,,Tanah Lapangan Penimbun Bahan Bangunan
+1.1.13.3.5,,,Tanah Lapangan Penimbun Barang Bukti
+1.1.13.3.6,,,Tanah Lapangan Penimbun Barang Lain-lain
+1.1.13.4,,Tanah Lapangan Pemancar dan Studio Alam,
+1.1.13.4.1,,,Tanah Lapangan Pemancar TV/Radio/Radar
+1.1.13.4.2,,,Tanah Lapangan Studio Alam
+1.1.13.4.3,,,Tanah Lapangan Pemancar Lainnya
+1.1.13.4.4,,,Tanah Lapangan Pemancar & Studi Lain-lain
+1.1.13.5,,Tanah Lapangan Pengujian/Pengolahan,
+1.1.13.5.1,,,Tanah Lapangan Pengujian Kendraan Bermotor
+1.1.13.5.2,,,Tanah Lapangan Pengelolaan Bahan Bangunan
+1.1.13.5.3,,,Tanah Lapangan  Pengujian Lainnya
+1.1.13.5.4,,,Tanah Lapangan Pengujian Lain-lain
+1.1.13.6,,Tanah Lapangan Terbang,
+1.1.13.6.1,,,Tanah Lapangan Terbang Perintis
+1.1.13.6.2,,,Tanah Lapangan Komersial
+1.1.13.6.3,,,Tanah Lapangan Terbang Khusus/Militer
+1.1.13.6.4,,,Tanah Lapangan Terbang Olah Raga
+1.1.13.6.5,,,Tanah Lapangan Terbang Pendidikan
+1.1.13.6.6,,,Tanah Lapangan Terbang Lainnya
+1.1.13.7,,Tanah Untuk Bangunan Jalan,
+1.1.13.7.1,,,Tanah Untuk Jalan Nasional
+1.1.13.7.2,,,Tanah Untuk Jalan Propinsi
+1.1.13.7.3,,,Tanah Untuk Jalan Kabupaten
+1.1.13.7.4,,,Tanah Untuk Jalan Kotamadya
+1.1.13.7.5,,,Tanah Untuk Jalan Desa
+1.1.13.7.6,,,Tanah Untuk Jalan Tol
+1.1.13.7.7,,,Tanah Untuk Jalan Kereta Api/Lori
+1.1.13.7.8,,,Tanah Untuk Jalan Landasan Pacu Pesawat Terbang
+1.1.13.7.9,,,Tanah Untuk Jalan Khusus/Komplek
+1.1.13.7.10,,,Tanah Utk Bangunan Jalan Lain-lain
+1.1.13.8,,Tanah Untuk Bangunan Air,
+1.1.13.8.1,,,Tanah Untuk Bangunan Air Irigasi
+1.1.13.8.2,,,Tanah Untuk Bangunan Pengairan Pasang Surut
+1.1.13.8.3,,,Tanah Untuk Bangunan Pengembangan Rawa dan Polder
+1.1.13.8.4,,,Tanah Untuk Bangunan Pengaman Sungai dan Penanggul
+1.1.13.8.5,,,Tanah Untuk Bangunan Pengembangan Sumber Air dan A
+1.1.13.8.6,,,Tanah Untuk Bangunan Air Bersih/Air Baku
+1.1.13.8.7,,,Tanah Untuk Bangunan Air Kotor
+1.1.13.8.8,,,Tanah Utk Bangunan Air Lain-lain
+1.1.13.9,,Tanah Untuk Bangunan Instalasi,
+1.1.13.9.1,,,Tanah Untuk Bangunan Instalasi Air Bersih/Air Baku
+1.1.13.9.2,,,Tanah Untuk Bangunan Instalasi Air Kotor/Air Limba
+1.1.13.9.3,,,Tanah Untuk Bangunan Instalasi Pengolahan Sampah
+1.1.13.9.4,,,Tanah Untuk Bangunan Instalasi Pengolahan Bahan Ba
+1.1.13.9.5,,,Tanah Untuk Bangunan Instalasi Listrik
+1.1.13.9.6,,,Tanah Untuk Bangunan Instalasi Gardu Listrik
+1.1.13.9.7,,,Tanah Untuk Bangunan Instalasi Pengolahan Limbah
+1.1.13.9.8,,,Tanah Utk Bangunan Instalsi Lain-lain
+1.1.13.10,,Tanah Untuk Bangunan Jaringan,
+1.1.13.10.1,,,Tanah Untuk Bangunan Jaringan Air Bersih/Air Baku
+1.1.13.10.2,,,Tanah Untuk Bangunan Jaringan Komunikasi
+1.1.13.10.3,,,Tanah Untuk Bangunan Jaringan Listrik
+1.1.13.10.4,,,Tanah Untuk Bangunan Jaringan Gas/BBM
+1.1.13.10.5,,,Tanah Utk Bangunan Jaringan Lain-lain
+1.1.13.11,,Tanah Untuk Bangunan Bersejarah,
+1.1.13.11.1,,,Tanah Untuk Monumen
+1.1.13.11.2,,,Tanah Untuk Tugu Peringatan
+1.1.13.11.3,,,Tanah Untuk Tugu Batas Wilayah
+1.1.13.11.4,,,Tanah Untuk Candi
+1.1.13.11.5,,,Tanah Untuk Bangunan Museum
+1.1.13.11.6,,,Tanah Untuk Bangunan Bersejarah
+1.1.13.11.7,,,Tanah Utk Bangunan Bersejarah Lain-lain
+1.1.13.12,,Tanah Untuk Bangunan Gedung Olah Raga,
+1.1.13.12.1,,,Tanah Bangunan Sarana Olah Raga Terbatas
+1.1.13.12.2,,,Tanah Bangunan Sarana Olah Raga Terbuka
+1.1.13.12.3,,,Tanah Bangunan Sarana Olah Raga Lainnya
+1.1.13.13,,Tanah Untuk Bangunan Tempat Ibadah,
+1.1.13.13.1,,,Tanah Untuk Bangunan Mesjid
+1.1.13.13.2,,,Tanah Untuk Bangunan Gereja
+1.1.13.13.3,,,Tanah Untuk Bangunan Pura
+1.1.13.13.4,,,Tanah Untuk Bangunan Vihara
+1.1.13.13.5,,,Tanah Untuk Bangunan Klenteng/Kuil
+1.1.13.13.6,,,Tanah Untuk Bangunan Krematorium
+1.1.13.13.7,,,Tanah Utk Bangunan Tempat Ibadah Lain-lain
