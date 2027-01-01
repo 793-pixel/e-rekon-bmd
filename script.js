@@ -2378,7 +2378,7 @@ window.importMasterSkpdExcel = function(ev) {
     });
 
     if (errors.length) {
-      alert('Impor dibatalkan:\\n' + errors.slice(0, 12).join('\\n'));
+      alert('Impor dibatalkan:\n' + errors.slice(0, 12).join('\n'));
       return;
     }
     if (!valid.length) {
@@ -2431,13 +2431,13 @@ window.importMasterSkpdExcel = function(ev) {
 
     var jumlahDipertahankan = lama.length - jumlahDiperbarui;
     if (!confirm(
-      'GABUNGKAN DATA MASTER SKPD DARI EXCEL?\\n\\n' +
-      'SKPD diperbarui: ' + jumlahDiperbarui + '\\n' +
-      'SKPD baru ditambahkan: ' + jumlahDitambahkan + '\\n' +
-      'SKPD lama di luar file Excel: ' + jumlahDipertahankan + '\\n\\n' +
-      'SKPD yang tidak tercantum dalam Excel TIDAK akan dihapus.\\n' +
-      'Seluruh data rekonsiliasi dan riwayat mutasi tetap dipertahankan.\\n' +
-      'Untuk Kode Satker yang sama, identitas diperbarui dari Excel.\\n\\n' +
+      'GABUNGKAN DATA MASTER SKPD DARI EXCEL?\n\n' +
+      'SKPD diperbarui: ' + jumlahDiperbarui + '\n' +
+      'SKPD baru ditambahkan: ' + jumlahDitambahkan + '\n' +
+      'SKPD lama di luar file Excel: ' + jumlahDipertahankan + '\n\n' +
+      'SKPD yang tidak tercantum dalam Excel TIDAK akan dihapus.\n' +
+      'Seluruh data rekonsiliasi dan riwayat mutasi tetap dipertahankan.\n' +
+      'Untuk Kode Satker yang sama, identitas diperbarui dari Excel.\n\n' +
       'Lanjutkan?'
     )) return;
 
@@ -2475,9 +2475,9 @@ window.importMasterSkpdExcel = function(ev) {
     sv();
     render();
     alert(
-      'Impor Master SKPD berhasil.\\n' +
-      'Diperbarui: ' + jumlahDiperbarui + '\\n' +
-      'Ditambahkan: ' + jumlahDitambahkan + '\\n' +
+      'Impor Master SKPD berhasil.\n' +
+      'Diperbarui: ' + jumlahDiperbarui + '\n' +
+      'Ditambahkan: ' + jumlahDitambahkan + '\n' +
       'SKPD lama yang dipertahankan: ' + jumlahDipertahankan + '.'
     );
   });
