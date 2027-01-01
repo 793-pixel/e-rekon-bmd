@@ -533,7 +533,10 @@ function vOperatorTabNav(items, activeKey, title, hint) {
       var active = item.k === activeKey;
       var count = Array.isArray(db.mut[item.k]) ? db.mut[item.k].length : 0;
       var parts = item.label.split(' · ');
-      return '<button type="button" role="tab" aria-selected="'+(active?'true':'false')+'" class="operator-tab'+(active?' active':'')+'" onclick="go(\''+item.k+'\',null)"><span class="operator-tab-code">'+parts[0]+'</span><span class="operator-tab-name">'+(parts[1]||'')+'</span><span class="operator-tab-count">'+count+'</span></button>';
+      var kibIcons = {kib_a:'icon-kib-a-tanah',kib_b:'icon-kib-b-mesin',kib_c:'icon-kib-c-gedung',kib_d:'icon-kib-d-jalan',kib_e:'icon-kib-e-lainnya',kib_f:'icon-kib-f-konstruksi'};
+      var icon = kibIcons[item.k] || '';
+      var iconHtml = icon ? '<svg class="operator-tab-icon" aria-hidden="true" focusable="false"><use href="#'+icon+'"></use></svg>' : '';
+      return '<button type="button" role="tab" aria-selected="'+(active?'true':'false')+'" class="operator-tab'+(active?' active':'')+(icon?' has-icon':'')+'" onclick="go(\\''+item.k+'\\',null)">'+iconHtml+'<span class="operator-tab-code">'+parts[0]+'</span><span class="operator-tab-name">'+(parts[1]||'')+'</span><span class="operator-tab-count">'+count+'</span></button>';
     }).join('') + '</div></div>';
 }
 function vOperatorMutasi() {
