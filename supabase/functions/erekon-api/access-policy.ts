@@ -26,6 +26,23 @@ export function validSnapshot(data: unknown): data is Record<string, unknown> {
   if (d.dataSkpd !== undefined && (!d.dataSkpd || typeof d.dataSkpd !== "object" || Array.isArray(d.dataSkpd))) return false;
   if (d.simda !== undefined && (!d.simda || typeof d.simda !== "object" || Array.isArray(d.simda) ||
       ((d.simda as Record<string, unknown>).rows !== undefined && !Array.isArray((d.simda as Record<string, unknown>).rows)))) return false;
+  if (d.identitasBAR !== undefined) {
+    if (!d.identitasBAR || typeof d.identitasBAR !== "object" || Array.isArray(d.identitasBAR)) return false;
+    const identityMap = d.identitasBAR as Record<string, unknown>;
+    const allowedRoles = new Set(["kepalaSkpd", "pengurusPengguna", "pengurusPengelola", "kepalaBkad"]);
+    for (const [scopeKey, rawScope] of Object.entries(identityMap)) {
+      if (!scopeKey || scopeKey.length > 250 || !rawScope || typeof rawScope !== "object" || Array.isArray(rawScope)) return false;
+      for (const [role, rawValue] of Object.entries(rawScope as Record<string, unknown>)) {
+        if (!allowedRoles.has(role) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) return false;
+        const value = rawValue as Record<string, unknown>;
+        if (!["master", "khusus"].includes(String(value.sumber || ""))) return false;
+        for (const field of ["nama", "nip", "gol", "jabatan"]) {
+          if (value[field] !== undefined && (typeof value[field] !== "string" || (value[field] as string).length > 200)) return false;
+        }
+        if (Object.keys(value).some((key) => !["sumber", "nama", "nip", "gol", "jabatan"].includes(key))) return false;
+      }
+    }
+  }
   const skpdRows = d.skpd as Array<Record<string, unknown>>;
   const scoped = d.dataSkpd as Record<string, unknown> | undefined;
   if (skpdRows.length && !scoped) return false;
@@ -117,11 +134,19 @@ export function operatorSnapshotAllowed(previous: unknown, next: Record<string, 
   if (selectedId && !selectedExists) return false;
   if (!selectedId && (next.skpd as unknown[]).length > 0) return false;
 
-  const allowedTop = new Set(["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat"]);
-  if (!sameKeys(oldData, next)) return false;
+  const allowedTop = new Set(["id", "dataSkpd", "awal", "peng", "ket", "mut", "cat", "identitasBAR"]);
+  const oldTopKeys = Object.keys(oldData).filter((key) => key !== "identitasBAR").sort();
+  const newTopKeys = Object.keys(next).filter((key) => key !== "identitasBAR").sort();
+  if (!sameJson(oldTopKeys, newTopKeys)) return false;
   for (const key of Object.keys(oldData)) {
-    if (!allowedTop.has(key) && !sameJson(oldData[key], next[key])) return false;
+    if (key !== "identitasBAR" && !allowedTop.has(key) && !sameJson(oldData[key], next[key])) return false;
   }
+  const oldIdentityMap = oldData.identitasBAR && typeof oldData.identitasBAR === "object" ? oldData.identitasBAR as Record<string, unknown> : {};
+  const newIdentityMap = next.identitasBAR && typeof next.identitasBAR === "object" ? next.identitasBAR as Record<string, unknown> : {};
+  const activePeriod = String(newId.per || "TAHUNAN") + (String(newId.tgl || "").slice(0, 4) ? " " + String(newId.tgl).slice(0, 4) : "");
+  const activeIdentityKey = selectedId + "::" + activePeriod;
+  const allIdentityKeys = new Set([...Object.keys(oldIdentityMap), ...Object.keys(newIdentityMap)]);
+  for (const key of allIdentityKeys) if (key !== activeIdentityKey && !sameJson(oldIdentityMap[key], newIdentityMap[key])) return false;
 
   const oldActive = oldScoped[selectedId];
   const newActive = newScoped[selectedId];
