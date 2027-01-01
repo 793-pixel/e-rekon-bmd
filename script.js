@@ -3,7 +3,7 @@ var sbImg = document.getElementById('sbLogo');
 if (sbImg) { sbImg.src = LOGO_SPN; sbImg.style.display = 'block'; }
 var DEF = {
   id: { skpd:"", no:"", tgl:"2026-12-31", per:"SEMESTER II", tmp:"Badan Keuangan dan Aset Kota Sungai Penuh" },
-  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaNip:"", kbNama:"", kbNip:"" },
+  pj: { inst:"BADAN KEUANGAN DAN ASET DAERAH", alm:"Jalan Gajah Mada Desa Aur Duri Kec. Pondok Tinggi Kota Sungai Penuh Provinsi Jambi 37114", kaNama:"", kaGol:"", kaNip:"", kbNama:"", kbNip:"", kbGol:"" },
   skpd: [],
   awal: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0, sewa:0, pinjam_pakai:0, pdam:0, keterangan:"" },
   peng: { persediaan:0, kib_a:0, kib_b:0, kib_c:0, kib_d:0, kib_e:0, kib_f:0, aset_rb:0, aset_tb:0, aset_mp:0, akum_amortisasi_atb:0, akum_penyusutan_aset_lainnya:0 },
@@ -2675,15 +2675,21 @@ window.muatAuditPengguna=function(){adminCall('apiGetAuditLog',[100],function(ro
 
 function vPejabat() {
   var p=db.pj;
-  return '<div class="card"><div class="ch"><h2>Master Pejabat BKAD Kota Sungai Penuh</h2></div><div class="g2">' +
-    '<div class="fg"><label>Instansi</label><input value="'+escapeHtmlApp(p.inst)+'" onchange="db.pj.inst=this.value;sv();"></div>' +
-    '<div class="fg"><label>Alamat Kop Surat</label><input value="'+escapeHtmlApp(p.alm)+'" onchange="db.pj.alm=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pengurus Barang Pengelola (Kabid Aset)</label><input value="'+escapeHtmlApp(p.kbNama)+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
-    '<div class="fg"><label>Pangkat/Gol Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbGol||'')+'" onchange="db.pj.kbGol=this.value;sv();" placeholder="Contoh: Penata Tk. I / III/d"></div>' +
-    '<div class="fg"><label>Pejabat Penatausahaan Barang (Kepala BKAD)</label><input value="'+escapeHtmlApp(p.kaNama)+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
-    '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNip)+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
-  '</div></div>';
+  return '<div class="card"><div class="ch"><h2>Master Pejabat BKAD Kota Sungai Penuh</h2></div>' +
+    '<section class="pejabat-section"><h3>Identitas Instansi</h3><div class="g2">' +
+      '<div class="fg"><label>Instansi</label><input value="'+escapeHtmlApp(p.inst)+'" onchange="db.pj.inst=this.value;sv();"></div>' +
+      '<div class="fg"><label>Alamat Kop Surat</label><input value="'+escapeHtmlApp(p.alm)+'" onchange="db.pj.alm=this.value;sv();"></div>' +
+    '</div></section>' +
+    '<section class="pejabat-section"><h3>Pengurus Barang Pengelola — Pihak II</h3><p class="hint">Jabatan formal: Kepala Bidang Pengelolaan Barang Milik Daerah.</p><div class="g2">' +
+      '<div class="fg"><label>Nama Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbNama)+'" onchange="db.pj.kbNama=this.value;sv();"></div>' +
+      '<div class="fg"><label>NIP Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbNip)+'" onchange="db.pj.kbNip=this.value;sv();"></div>' +
+      '<div class="fg"><label>Pangkat/Golongan Pengurus Barang Pengelola</label><input value="'+escapeHtmlApp(p.kbGol||'')+'" onchange="db.pj.kbGol=this.value;sv();" placeholder="Contoh: Penata Tk. I / III/d"></div>' +
+    '</div></section>' +
+    '<section class="pejabat-section"><h3>Pejabat Penatausahaan Barang — Kepala BKAD</h3><div class="g2">' +
+      '<div class="fg"><label>Nama Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNama)+'" onchange="db.pj.kaNama=this.value;sv();"></div>' +
+      '<div class="fg"><label>Pangkat/Golongan Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaGol||'')+'" onchange="db.pj.kaGol=this.value;sv();" placeholder="Contoh: Pembina / IV/a"></div>' +
+      '<div class="fg"><label>NIP Kepala BKAD</label><input value="'+escapeHtmlApp(p.kaNip)+'" onchange="db.pj.kaNip=this.value;sv();"></div>' +
+    '</div></section></div>';
 }
 function vCetak() {
   return '<div class="card"><div class="ch"><h2>Cetak Paket Lengkap BAR Format V.2 (Kertas A4)</h2></div><p>Klik tombol di bawah untuk mencetak Halaman Utama BA V.2 dan tepat 9 lampiran: Saldo Awal, Saldo Akhir, serta 7 lampiran rincian aset.</p><button class="btn btn-p" onclick="cetakSemua()">Cetak Sekarang / Simpan PDF</button></div>';
