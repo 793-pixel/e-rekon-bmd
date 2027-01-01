@@ -464,6 +464,9 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const skpdId = String(input.skpdId || "").trim();
       const period = String(input.period || "").trim();
       if (!skpdId || !period || period.length > 40) fail("SKPD dan periode wajib dipilih.");
+      const { data: groupMembership, error: groupMembershipError } = await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id", skpdId).maybeSingle();
+      if (groupMembershipError) fail("Keanggotaan kelompok gagal diperiksa.", 500);
+      if (groupMembership) fail("SKPD ini merupakan anggota rekonsiliasi gabungan. Gunakan proses pengajuan kelompok, bukan pengajuan SKPD tunggal.", 409);
       const { data: state, error: stateError } = await db.from("erekon_application_state")
         .select("data,revision").eq("singleton", true).maybeSingle();
       if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
@@ -552,7 +555,10 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
       const snapshot = state.data as Record<string, unknown>;
       const skpdRows = Array.isArray(snapshot.skpd) ? snapshot.skpd as Array<Record<string, unknown>> : [];
-      const assignedSkpd = skpdRows.filter(row => assignedIds.has(String(row.id)));
+      const { data: groupMembers, error: groupMembersError } = await db.from("erekon_reconciliation_group_members").select("skpd_id");
+      if (groupMembersError) fail("Daftar anggota kelompok gagal dimuat.", 500);
+      const groupedIds = new Set((groupMembers || []).map(x => String(x.skpd_id)));
+      const assignedSkpd = skpdRows.filter(row => assignedIds.has(String(row.id)) && !groupedIds.has(String(row.id)));
       if (!assignedSkpd.length) return { items: [], period };
       const ids = assignedSkpd.map(row => String(row.id));
       const { data: rows, error } = await db.from("erekon_reconciliation_status").select("skpd_id,period,status,submitted_at,verified_at,note,submitted_fingerprint,bar_object_path,bar_file_name,bar_file_size,bar_status,bar_uploaded_at,bar_verified_at,bar_note").eq("period", period).in("skpd_id", ids);
@@ -697,6 +703,12 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       const skpdId=String(input.skpdId||"").trim(),period=String(input.period||"").trim(),fileName=String(input.fileName||"").replace(/[\/\x00-\x1F]/g,"_").trim().slice(0,160);
       const fileSize=Number(input.fileSize||0),mimeType=String(input.mimeType||"");
       const barUploadChecks={hasSkpdId:!!skpdId,hasPeriod:!!period,fileNameLength:fileName.length,fileNameEndsPdf:fileName.toLowerCase().endsWith(".pdf"),rawFileSizeType:typeof input.fileSize,fileSize,fileSizeIsSafeInteger:Number.isSafeInteger(fileSize),fileSizeInRange:fileSize>=1&&fileSize<=52428800,mimeTypeLength:mimeType.length};const barUploadReason=!skpdId?"missing_skpd_id":!period?"missing_period":!barUploadChecks.fileNameEndsPdf?"invalid_pdf_filename":!barUploadChecks.fileSizeIsSafeInteger?"invalid_file_size_type":fileSize<1?"empty_file":fileSize>52428800?"file_over_50mb":null;console.warn("[BAR_UPLOAD_DIAG]",JSON.stringify({reason:barUploadReason,...barUploadChecks}));if(barUploadReason)fail("File BAR harus PDF dengan ukuran maksimal 50 MB.");
+      const {data:groupMember,error:groupMemberError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
+      if(groupMemberError)fail("Keanggotaan kelompok gagal diperiksa.",500);
+      if(groupMember)fail("BAR anggota kelompok harus diunggah sebagai satu BAR gabungan oleh penanggung jawab kelompok.",409);
+      const {data:groupMember,error:groupMemberError}=await db.from("erekon_reconciliation_group_members").select("group_id").eq("skpd_id",skpdId).maybeSingle();
+      if(groupMemberError)fail("Keanggotaan kelompok gagal diperiksa.",500);
+      if(groupMember)fail("BAR anggota kelompok harus dikonfirmasi melalui proses BAR gabungan.",409);
       const {data:row,error}=await db.from("erekon_reconciliation_status").select("*").eq("skpd_id",skpdId).eq("period",period).maybeSingle();
       if(error||!row||row.status!=="disetujui_menunggu_bar"||!["belum_diunggah","perlu_perbaikan"].includes(String(row.bar_status)))fail("BAR hanya dapat diunggah setelah hasil rekonsiliasi disetujui Admin atau dokumen sebelumnya diminta diperbaiki.",409);
       if(!await canOperatorManageReconciliationBar(String(user.id),row,skpdId))fail("Akun Operator ini tidak berwenang mengunggah BAR untuk SKPD tersebut.",403);
