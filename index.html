@@ -466,7 +466,7 @@
         window.EREKON_UPLOAD_BAR=function(file,skpdId,period,success,failure){if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}var uploadFileName=String(file&&file.name||'BAR');if(!/\.pdf$/i.test(uploadFileName)&&String(file&&file.type||'').toLowerCase()==='application/pdf')uploadFileName+='.pdf';call('apiOperatorCreateBarUpload',[token,skpdId,period,uploadFileName,file.size,file.type],function(upload){fetch(upload.signedUrl,{method:'PUT',headers:{'Content-Type':'application/pdf','x-upsert':'true'},body:file}).then(async function(res){if(!res.ok){var msg='File BAR gagal diunggah.';try{var body=await res.json();msg=body.message||body.error||msg;}catch(_){}throw new Error(msg);}}).then(function(){call('apiOperatorConfirmBarUpload',[token,skpdId,period,upload.path,upload.fileName||uploadFileName,file.size],success,failure);}).catch(function(err){if(failure)failure(err);});},failure);};
         window.EREKON_GET_BAR_URL=function(skpdId,period,success,failure){
           if(!token){if(failure)failure(new Error('Sesi tidak tersedia.'));return;}
-          var base=String((window.EREKON_SUPABASE_CONFIG||{}).url||'').replace(/\\/$/,'');
+          var base=String((window.EREKON_SUPABASE_CONFIG||{}).url||'').replace(/\/$/,'');
           if(!base){if(failure)failure(new Error('Alamat Supabase belum dikonfigurasi.'));return;}
           fetch(base+'/functions/v1/erekon-bar-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token,skpdId:String(skpdId||''),period:String(period||'')})})
             .then(async function(res){
