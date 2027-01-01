@@ -1227,7 +1227,7 @@ window.addMut = function(k, batchItem) {
       for(var bi=0;bi<batchRows.length;bi++){
         var namaBatch=(batchRows[bi].querySelector('.mutasi-aset-nama').value||'').trim(),nilaiBatchRaw=(batchRows[bi].querySelector('.mutasi-aset-nilai').value||'').trim(),nilaiBatch=Number(nilaiBatchRaw),digitBatch=(nilaiBatchRaw.split('.')[1]||'').length,tujuanBatch=(batchRows[bi].querySelector('.mutasi-aset-tujuan').value||'').trim();
         if(!namaBatch||!nilaiBatchRaw||!isFinite(nilaiBatch)||nilaiBatch<=0)return alert('Lengkapi nama dan nilai pada setiap baris aset. Nilai harus lebih dari nol.');
-        if(k==='aset_rb'&&j.asal==='rusak'&&!batchRows[bi].querySelector('.mutasi-aset-nama').dataset.kodeBarang)return alert('Pilih nama aset dari master KIB yang sesuai sebelum menyimpan mutasi keluar dari Rusak Berat.');
+        if(k==='aset_rb'&&j.asal==='rusak'){var namaBatchInput=batchRows[bi].querySelector('.mutasi-aset-nama');if(!namaBatchInput.dataset.kodeBarang)return alert('Pilih nama aset dari master KIB yang sesuai sebelum menyimpan mutasi keluar dari Rusak Berat.');if(namaBatchInput.dataset.masterKib!==j.to)return alert('KIB tujuan '+assetLabel(j.to)+' tidak cocok dengan master nama aset yang dipilih. Pilih kembali nama aset dari master '+assetLabel(j.to)+'.');}
         if(digitBatch>4)return alert('Nilai setiap aset maksimal 4 angka di belakang koma.');
         if(j.internalReclass&&!tujuanBatch)return alert('Nama aset tujuan wajib diisi pada setiap baris reklasifikasi.');
         daftarBatch.push({nama:namaBatch,nilRaw:nilaiBatchRaw,namaTujuan:tujuanBatch,kodeBarang:batchRows[bi].querySelector('.mutasi-aset-nama').dataset.kodeBarang||'',masterKib:batchRows[bi].querySelector('.mutasi-aset-nama').dataset.masterKib||''});
@@ -1276,6 +1276,7 @@ window.addMut = function(k, batchItem) {
   var inputNamaUtama=document.getElementById('mur'),ur=batchItem?batchItem.nama:inputNamaUtama.value.trim(),kodeBarangMutasi=batchItem?batchItem.kodeBarang:(inputNamaUtama.dataset.kodeBarang||''),masterKibMutasi=batchItem?batchItem.masterKib:(inputNamaUtama.dataset.masterKib||''),nilRaw=batchItem?batchItem.nilRaw:(document.getElementById('mnil').value||'0'),nil=Number(nilRaw),jumlahDesimal=(nilRaw.split('.')[1]||'').length,desimal=jumlahDesimal>2?4:2;
   if(!ur||!isFinite(nil)||nil<=0)return alert('Lengkapi nama aset dan nilai mutasi dengan angka yang valid!');
   if(k==='aset_rb'&&j.asal==='rusak'&&!kodeBarangMutasi)return alert('Pilih nama aset dari master KIB yang sesuai sebelum menyimpan mutasi keluar dari Rusak Berat.');
+  if(k==='aset_rb'&&j.asal==='rusak'&&masterKibMutasi!==j.to)return alert('KIB tujuan '+assetLabel(j.to)+' tidak cocok dengan master nama aset yang dipilih. Pilih kembali nama aset dari master '+assetLabel(j.to)+'.');
   if(jumlahDesimal>4)return alert('Nilai mutasi maksimal 4 angka di belakang koma.');
   var tanggalMutasi=isPenghapusan
     ? (document.getElementById('mtanggalSKPenghapusan')?document.getElementById('mtanggalSKPenghapusan').value:'')
