@@ -1,21 +1,14 @@
-﻿7,Aset Lainnya,,,,
-7 . 21,,Aset Kondisi Rusak Berat/Hilang/Lainnya,,,
-7 . 22,,Aset yang dimanfaatkan Pihak Lain,,,
-7 . 24,,Aset Tidak Berwujud,,,
-7 . 24 . 1,,,Perangkat Lunak,,
-7 . 24 . 1 . 1,,,,Perangkat Lunak,
-7 . 24 . 1 . 1 . 1,,,,,Perangkat Lunak Sistem Operasi
-7 . 24 . 1 . 2,,,,Software,
-7 . 24 . 1 . 2 . 1,,,,,Software
-7 . 24 . 2,,,Lisensi,,
-7 . 24 . 2 . 1,,,,Lisensi,
-7 . 24 . 2 . 1 . 1,,,,,Lisensi
-7 . 24 . 3,,,Hak Cipta,,
-7 . 24 . 3 . 1,,,,Hak Cipta,
-7 . 24 . 3 . 1 . 1,,,,,Hak Cipta (Copyright)
-7 . 24 . 4,,,Hasil Kajian (DED) / Penelitian,,
-7 . 24 . 4 . 1,,,,Hasil Kajian (DED),
-7 . 24 . 4 . 1 . 1,,,,,Hasil Kajian (DED)
-7 . 24 . 5,,,Warisan Budaya,,
-7 . 24 . 5 . 1,,,,Warisan Budaya,
-7 . 24 . 5 . 1 . 1,,,,,Film Dokumenter
+﻿KODE BARANG,LEVEL 1,LEVEL 4,LEVEL 5
+7,Aset Lainnya,,
+7.24.1.1,,Perangkat Lunak,
+7.24.1.1.1,,,Perangkat Lunak Sistem Operasi
+7.24.1.2,,Software,
+7.24.1.2.1,,,Software
+7.24.2.1,,Lisensi,
+7.24.2.1.1,,,Lisensi
+7.24.3.1,,Hak Cipta,
+7.24.3.1.1,,,Hak Cipta (Copyright)
+7.24.4.1,,Hasil Kajian (DED),
+7.24.4.1.1,,,Hasil Kajian (DED)
+7.24.5.1,,Warisan Budaya,
+7.24.5.1.1,,,Film Dokumenter
