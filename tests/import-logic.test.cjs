@@ -135,7 +135,7 @@ function simdaRow(kode, nama, offset) {
   };
   const result = runImport("importSimdaExcel", { db, rows: [simdaRow("001", "Nama Excel A", 0), simdaRow("002", "Nama Excel B", 1)] });
   assert.equal(result.saves, 1);
-  assert.equal(db.simda.rows.length, 2);
+  assert.equal(db.simda.rows.length, 3);
   assert.equal(db.simda.rows[0].nama_satker, "Nama Master A");
   assert.equal(db.simda.rows[1].nama_satker, "Nama Master B");
   assert.equal(db.simda.rows[0].tanah, 1000);
@@ -179,19 +179,21 @@ function simdaRow(kode, nama, offset) {
   const result = runImport("importMasterSkpdExcel", { db, rows });
   assert.equal(result.saves, 1);
   assert.equal(result.renders, 1);
-  assert.deepEqual(db.skpd.map((x) => x.kode), ["001", "004"]);
+  assert.deepEqual(db.skpd.map((x) => x.kode), ["001", "002", "004"]);
   assert.equal(db.skpd[0].id, "A");
   assert.equal(db.skpd[0].nama, "SKPD A Baru");
   assert.ok(db.dataSkpd.A);
-  assert.ok(!db.dataSkpd.B && !db.dataSkpd.C);
-  assert.equal(db.dataSkpd.A.mut.kib_a.length, 0);
+  assert.ok(db.dataSkpd.B && db.dataSkpd.C);
+  assert.equal(db.dataSkpd.A.mut.kib_a.length, 1);
   assert.equal(db.simda.rows.length, 2);
   assert.equal(db.simda.rows[0].masterOnly, false);
   assert.equal(db.simda.rows[0].tanah, 777);
   assert.equal(db.simda.rows[0].nama_satker, "SKPD A Baru");
   assert.equal(db.simda.rows[1].masterOnly, true);
-  assert.equal(db.simda.rows[1].kode, "004");
-  assert.equal(db.id.skpd, "A");
+  assert.equal(db.simda.rows[1].kode, "002");
+  assert.equal(db.simda.rows[2].masterOnly, true);
+  assert.equal(db.simda.rows[2].kode, "004");
+  assert.equal(db.id.skpd, "B");
 }
 
 assert.ok(!source.includes("downloadSimdaTemplate"), "obsolete SIMDA template helper must stay removed");
