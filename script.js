@@ -539,12 +539,18 @@ function syncActiveSkpdSelector() {
   var select = document.getElementById('activeSkpdSelect');
   if (!select) return;
   var list = Array.isArray(db.skpd) ? db.skpd : [];
+  var currentUser = window.EREKON_CURRENT_USER;
+  if (currentUser && currentUser.role === 'operator' && Array.isArray(window.EREKON_PROFILE_SKPDS)) {
+    var allowedIds = window.EREKON_PROFILE_SKPDS.map(function(item) { return String(item.id); });
+    list = list.filter(function(sk) { return allowedIds.indexOf(String(sk.id)) !== -1; });
+  }
   var current = String(db.id && db.id.skpd != null ? db.id.skpd : '');
   select.innerHTML = list.map(function(sk) {
     return '<option value="' + escapeHtmlApp(sk.id) + '">' + escapeHtmlApp(sk.nama) + '</option>';
   }).join('');
   if (!list.length) {
-    select.innerHTML = '<option value="">Belum ada Master SKPD</option>';
+    var isOperator = currentUser && currentUser.role === 'operator';
+    select.innerHTML = '<option value="">' + (isOperator ? 'Belum ada SKPD penugasan' : 'Belum ada Master SKPD') + '</option>';
     select.disabled = true;
     return;
   }
@@ -556,6 +562,14 @@ function syncActiveSkpdSelector() {
 window.gantiSkpdAktif = function(id) {
   var target = (db.skpd || []).find(function(sk) { return String(sk.id) === String(id); });
   if (!target) { syncActiveSkpdSelector(); return; }
+  var currentUser = window.EREKON_CURRENT_USER;
+  if (currentUser && currentUser.role === 'operator' &&
+      (!Array.isArray(window.EREKON_PROFILE_SKPDS) ||
+       !window.EREKON_PROFILE_SKPDS.some(function(item) { return String(item.id) === String(target.id); }))) {
+    syncActiveSkpdSelector();
+    window.alert('Anda hanya dapat memilih SKPD yang tercantum dalam penugasan akun.');
+    return;
+  }
   var sebelumnya = db.id.skpd;
   if (String(sebelumnya) === String(target.id)) return;
 
