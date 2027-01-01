@@ -388,6 +388,171 @@ button,.btn,.nav{touch-action:manipulation}
   }
 }
 
+/* SALDO AKHIR & REKON — tabel adaptif khusus layar HP */
+@media screen and (max-width:760px) {
+  .saldo-rekon-card .saldo-scroll {
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+
+  .saldo-rekon-card .saldo-table.saldo-simda-table {
+    width:780px;
+    min-width:780px;
+    table-layout:fixed;
+    font-size:10px;
+  }
+
+  .saldo-rekon-card .saldo-table th,
+  .saldo-rekon-card .saldo-table td {
+    padding:7px 5px;
+    line-height:1.25;
+    vertical-align:middle;
+  }
+
+  .saldo-rekon-card .saldo-table thead th {
+    white-space:normal;
+    overflow-wrap:normal;
+    font-size:9px;
+    line-height:1.2;
+  }
+
+  /* Identitas dibuat ringkas agar area angka yang terlihat lebih luas. */
+  .saldo-rekon-card .saldo-table th:nth-child(1),
+  .saldo-rekon-card .saldo-table td:nth-child(1) {
+    width:48px;
+    min-width:48px;
+    max-width:48px;
+    left:0;
+    padding-left:3px;
+    padding-right:3px;
+    font-size:9px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(2),
+  .saldo-rekon-card .saldo-table td:nth-child(2) {
+    width:116px;
+    min-width:116px;
+    max-width:116px;
+    left:48px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:9.5px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(1),
+  .saldo-rekon-card .saldo-table th:nth-child(2) {
+    z-index:7;
+    background:#f8fafc;
+  }
+
+  .saldo-rekon-card .saldo-table tbody td:nth-child(1),
+  .saldo-rekon-card .saldo-table tbody td:nth-child(2) {
+    z-index:4;
+    background:#fff;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(3),
+  .saldo-rekon-card .saldo-table td:nth-child(3),
+  .saldo-rekon-card .saldo-table th:nth-child(4),
+  .saldo-rekon-card .saldo-table td:nth-child(4),
+  .saldo-rekon-card .saldo-table th:nth-child(5),
+  .saldo-rekon-card .saldo-table td:nth-child(5) {
+    width:84px;
+    min-width:84px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(6),
+  .saldo-rekon-card .saldo-table td:nth-child(6),
+  .saldo-rekon-card .saldo-table th:nth-child(7),
+  .saldo-rekon-card .saldo-table td:nth-child(7) {
+    width:108px;
+    min-width:108px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(8),
+  .saldo-rekon-card .saldo-table td:nth-child(8) {
+    width:92px;
+    min-width:92px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(9),
+  .saldo-rekon-card .saldo-table td:nth-child(9) {
+    width:58px;
+    min-width:58px;
+  }
+
+  .saldo-rekon-card .saldo-table td.num {
+    white-space:nowrap;
+    font-size:9.5px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .saldo-rekon-card .saldo-table td input.num {
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    padding:5px 3px;
+    font-size:10px;
+  }
+}
+
+@media screen and (max-width:400px) {
+  .saldo-rekon-card .saldo-table.saldo-simda-table {
+    width:720px;
+    min-width:720px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(1),
+  .saldo-rekon-card .saldo-table td:nth-child(1) {
+    width:44px;
+    min-width:44px;
+    max-width:44px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(2),
+  .saldo-rekon-card .saldo-table td:nth-child(2) {
+    width:104px;
+    min-width:104px;
+    max-width:104px;
+    left:44px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(3),
+  .saldo-rekon-card .saldo-table td:nth-child(3),
+  .saldo-rekon-card .saldo-table th:nth-child(4),
+  .saldo-rekon-card .saldo-table td:nth-child(4),
+  .saldo-rekon-card .saldo-table th:nth-child(5),
+  .saldo-rekon-card .saldo-table td:nth-child(5) {
+    width:78px;
+    min-width:78px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(6),
+  .saldo-rekon-card .saldo-table td:nth-child(6),
+  .saldo-rekon-card .saldo-table th:nth-child(7),
+  .saldo-rekon-card .saldo-table td:nth-child(7) {
+    width:100px;
+    min-width:100px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(8),
+  .saldo-rekon-card .saldo-table td:nth-child(8) {
+    width:84px;
+    min-width:84px;
+  }
+
+  .saldo-rekon-card .saldo-table th:nth-child(9),
+  .saldo-rekon-card .saldo-table td:nth-child(9) {
+    width:54px;
+    min-width:54px;
+  }
+}
+
+
 /* IKON SIDEBAR MODERN */
 .sb .nav-ico{width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(145deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff16;color:#a9d8ff;transition:background .18s ease,color .18s ease,transform .18s ease;opacity:1}
 .sb .nav-ico svg{width:17px;height:17px;display:block}
