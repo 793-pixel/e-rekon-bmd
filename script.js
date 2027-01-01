@@ -666,24 +666,6 @@ function vProfilAkun() {
   var username = escapeHtmlApp(user.username || '-');
   var status = String(user.status || user.accountStatus || 'active').toLowerCase();
   var statusLabel = /inactive|nonaktif|disabled/.test(status) ? 'Nonaktif' : /pending|menunggu/.test(status) ? 'Menunggu Persetujuan' : 'Aktif';
-  var skpdNames = Array.isArray(window.EREKON_PROFILE_SKPDS) ? window.EREKON_PROFILE_SKPDS.map(function(item){return item && item.name ? item.name : '';}).filter(Boolean) : [];
-  if (user.role === 'operator') {
-    if (!window.EREKON_PROFILE_SKPD_LOADING && !window.EREKON_PROFILE_SKPD_LOADED && typeof window.EREKON_API_CALL_PROFILE_SKPD === 'function') {
-      window.EREKON_PROFILE_SKPD_LOADING = true;
-      window.EREKON_API_CALL_PROFILE_SKPD(function(result) {
-        window.EREKON_PROFILE_SKPD_LOADING = false;
-        window.EREKON_PROFILE_SKPD_LOADED = true;
-        window.EREKON_PROFILE_SKPDS = Array.isArray(result && result.skpds) ? result.skpds : (result && result.skpd ? [result.skpd] : []);
-        if (window.view === 'profil') render();
-      }, function(error) {
-        window.EREKON_PROFILE_SKPD_LOADING = false;
-        window.EREKON_PROFILE_SKPD_LOADED = true;
-        window.EREKON_PROFILE_SKPD_ERROR = true;
-        window.EREKON_PROFILE_SKPD_ERROR_MESSAGE = error && error.message ? error.message : 'Kesalahan tidak diketahui';
-        if (window.view === 'profil') render();
-      });
-    }
-  }
   var initials = String(user.name || user.username || 'U').trim().split(/\s+/).slice(0,2).map(function(part){return part.charAt(0).toUpperCase();}).join('');
   return '<div class="profile-page">' +
     '<section class="card profile-hero"><div class="profile-avatar">'+escapeHtmlApp(initials || 'U')+'</div><div class="profile-hero-copy"><span class="profile-eyebrow">PROFIL PENGGUNA</span><h2>'+nama+'</h2><p>'+escapeHtmlApp(role)+'</p><span class="profile-status '+(statusLabel==='Aktif'?'is-active':'')+'">'+escapeHtmlApp(statusLabel)+'</span></div></section>' +
@@ -691,7 +673,6 @@ function vProfilAkun() {
       '<div class="profile-detail"><span>Nama lengkap</span><strong>'+nama+'</strong></div>' +
       '<div class="profile-detail"><span>Username</span><strong>'+username+'</strong></div>' +
       '<div class="profile-detail"><span>Peran akun</span><strong>'+escapeHtmlApp(role)+'</strong></div>' +
-      (user.role === 'operator' ? '<div class="profile-detail profile-skpd-detail"><span>SKPD penugasan</span>'+(skpdNames.length ? '<ol class="profile-skpd-list">'+skpdNames.map(function(name){return '<li>'+escapeHtmlApp(name)+'</li>';}).join('')+'</ol>' : '<strong>'+escapeHtmlApp(window.EREKON_PROFILE_SKPD_ERROR ? 'Gagal memuat penugasan' : (window.EREKON_PROFILE_SKPD_LOADING ? 'Memuat penugasan…' : 'Belum terhubung'))+'</strong>')+'</div>' : '') +
       '<div class="profile-detail"><span>Status akun</span><strong>'+escapeHtmlApp(statusLabel)+'</strong></div>' +
     '</div><p class="profile-note">Informasi identitas ditampilkan sesuai data akun dan tidak dapat diubah dari halaman ini.</p></section>' +
     '<section class="card profile-section"><h3>Keamanan Akun</h3><div class="profile-action-row"><div><strong>Kata sandi</strong><p>Perbarui kata sandi untuk menjaga keamanan akun.</p></div><button type="button" class="btn btn-p" onclick="window.gantiPasswordAkun&&window.gantiPasswordAkun()">Ganti Password</button></div></section>' +
