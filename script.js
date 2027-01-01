@@ -656,7 +656,7 @@ function vOperatorAsetLainnya() {
 function render() {
   var toolbar = document.querySelector('.skpd-toolbar');
   var currentUser = window.EREKON_CURRENT_USER || {};
-  var showSkpdToolbar = view === 'dashboard' || currentUser.role === 'operator';
+  var showSkpdToolbar = view !== 'profil' && (view === 'dashboard' || currentUser.role === 'operator');
   if (toolbar) toolbar.style.setProperty('display', showSkpdToolbar ? 'flex' : 'none', 'important');
   var el = document.getElementById('app'), pt = document.getElementById('ptitle');
 function vProfilAkun() {
