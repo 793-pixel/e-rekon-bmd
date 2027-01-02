@@ -583,26 +583,13 @@ window.gantiSkpdAktif = function(id) {
     editIdx = null;
     sv();
 
-    // Saat berada di Dashboard, pertahankan kartu Monitoring beserta DOM dan datanya.
-    // Pergantian SKPD hanya mengubah ringkasan yang bergantung pada SKPD aktif.
-    var app = document.getElementById('app');
-    var monitoringCard = view === 'dashboard' && app
-      ? app.querySelector('.admin-monitoring-card')
-      : null;
-    if (monitoringCard && monitoringCard.parentNode) {
-      monitoringCard.parentNode.removeChild(monitoringCard);
-      window.__skipDashboardMonitoringRefresh = true;
-    }
-
-    render();
-
-    if (monitoringCard) {
-      var refreshedCard = app && app.querySelector('.admin-monitoring-card');
-      if (refreshedCard) refreshedCard.replaceWith(monitoringCard);
-      else {
-        var grid = app && app.querySelector('.dash-grid');
-        if (grid) grid.appendChild(monitoringCard);
-      }
+    // Dashboard: perbarui hanya bagian yang bergantung pada SKPD aktif.
+    // Halaman dan kartu Monitoring tidak perlu dirender atau dimuat ulang.
+    if (view === 'dashboard') {
+      perbaruiRingkasanDashboardAktif();
+      syncActiveSkpdSelector();
+    } else {
+      render();
     }
 
     if (typeof window.EREKON_WAIT_FOR_SAVE === 'function') {
@@ -725,7 +712,7 @@ function vProfilAkun() {
 }
 
   if(view==='profil') { pt.innerText="Profil Akun"; el.innerHTML=vProfilAkun(); }
-  else if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.__skipDashboardMonitoringRefresh)window.__skipDashboardMonitoringRefresh=false; else if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
+  else if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='operator_mutasi') { pt.innerText="Aset Tetap"; el.innerHTML=vOperatorMutasi(); }
   else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
   else if(view==='operator_monitoring') { pt.innerText="Monitoring Rekonsiliasi"; el.innerHTML=vOperatorMonitoring(); muatOperatorMonitoring(); }
@@ -1255,29 +1242,31 @@ function vDash() {
   '<div class="card"><div class="ch"><h2>Identitas BAR</h2></div><p style="font-size:12px;color:#64748b">Periksa nomor, tanggal, periode, dan para pihak sebelum mencetak atau mengajukan verifikasi.</p><button class="btn btn-p" onclick="go(\'identitas\')">Buka Identitas BAR</button><button class="btn" style="margin-left:6px" onclick="go(\'cetak\')">Cetak Paket BAR</button></div>'+
   '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi · '+kategori.nama+'</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rpMutasi(totalAwal,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rpMutasi(totalAkhir,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rpMutasi(totalSel,2)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>';
 }
-window.gantiKategoriDashboard=function(){
-  var urutan=['tetap','lainnya','persediaan'];
-  var i=urutan.indexOf(dashboardAssetMode);
-  dashboardAssetMode=urutan[(i+1)%urutan.length];
-
-  // Perbarui hanya bagian yang bergantung pada kategori aset.
-  // Monitoring SKPD tetap berada di DOM dan tidak dimuat ulang.
-  if(view!=='dashboard')return;
-  var app=document.getElementById('app');
-  if(!app)return;
-  var fresh=document.createElement('div');
-  fresh.innerHTML=vDash();
+function perbaruiRingkasanDashboardAktif() {
+  if (view !== 'dashboard') return false;
+  var app = document.getElementById('app');
+  if (!app) return false;
+  var fresh = document.createElement('div');
+  fresh.innerHTML = vDash();
 
   [
     '.kpi-grid',
     '.dash-grid > .card:first-child',
     '.dash-lower > .card:first-child',
     '.dash-lower .status-card'
-  ].forEach(function(selector){
-    var current=app.querySelector(selector);
-    var updated=fresh.querySelector(selector);
-    if(current&&updated)current.replaceWith(updated);
+  ].forEach(function(selector) {
+    var current = app.querySelector(selector);
+    var updated = fresh.querySelector(selector);
+    if (current && updated) current.replaceWith(updated);
   });
+  return true;
+}
+
+window.gantiKategoriDashboard=function(){
+  var urutan=['tetap','lainnya','persediaan'];
+  var i=urutan.indexOf(dashboardAssetMode);
+  dashboardAssetMode=urutan[(i+1)%urutan.length];
+  perbaruiRingkasanDashboardAktif();
 };
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
