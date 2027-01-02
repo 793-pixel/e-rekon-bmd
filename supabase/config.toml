@@ -1,4 +1,4 @@
-project_id = "erekon-bmd"
+project_id = "ecitdyqbmazmtciphqwv"
 
 [functions.erekon-api]
 verify_jwt = false
