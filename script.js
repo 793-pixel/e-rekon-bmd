@@ -155,6 +155,7 @@ function attachScopeGetters() {
 attachScopeGetters();
 db.identitasBAR = db.identitasBAR && typeof db.identitasBAR === 'object' && !Array.isArray(db.identitasBAR) ? db.identitasBAR : {};
 var view = 'dashboard';
+var dashboardAssetMode = 'tetap';
 
 var AKUN = [
   { k:'persediaan', kd:'1.1.7', nm:'Persediaan', gol:'ASET LANCAR' },
@@ -1144,30 +1145,46 @@ window.muatOperatorMonitoring=function(){
 
 function vDash() {
   var s = db.skpd.find(function(x){ return String(x.id)===String(db.id.skpd); }) || db.skpd[0] || { ka:'', kaNip:'', pb:'', pbNip:'' };
-  var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0,rekaps={};
-  // Hitung rekap tiap akun sekali; gunakan kembali hasilnya untuk KPI dan KIB.
-  AKUN.forEach(function(a){var r=rekap(a.k);rekaps[a.k]=r;totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
+  var rekaps={};
+  AKUN.forEach(function(a){rekaps[a.k]=rekap(a.k);});
+  var kategoriDashboard=[
+    {id:'tetap',nama:'ASET TETAP',catatan:'Akumulasi KIB A sampai KIB F',keys:['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f']},
+    {id:'lainnya',nama:'ASET LAINNYA',catatan:'Aset Rusak Berat, ATB, dan Aset Dimanfaatkan Pihak Lain',keys:['aset_rb','aset_tb','aset_mp']},
+    {id:'persediaan',nama:'PERSEDIAAN',catatan:'Akumulasi saldo akhir Persediaan',keys:['persediaan']}
+  ];
+  if(!kategoriDashboard.some(function(x){return x.id===dashboardAssetMode;}))dashboardAssetMode='tetap';
+  var kategori=kategoriDashboard.find(function(x){return x.id===dashboardAssetMode;});
+  var totalAkhir=0,totalAwal=0,totalTambah=0,totalKurang=0,totalSel=0;
+  kategori.keys.forEach(function(k){var r=rekaps[k];totalAkhir+=r.ap;totalAwal+=r.aw;totalTambah+=r.t;totalKurang+=r.k;totalSel+=Math.abs(r.sel);});
   var opts=db.skpd.map(function(x){return '<option value="'+escapeHtmlApp(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+escapeHtmlApp(x.nama)+'</option>';}).join('');
   var komposisiAset=[
+    {k:'persediaan',nm:'Persediaan'},
     {k:'kib_a',nm:'Tanah'},{k:'kib_b',nm:'Peralatan dan Mesin'},
     {k:'kib_c',nm:'Gedung dan Bangunan'},{k:'kib_d',nm:'Jalan, Irigasi dan Jaringan'},
     {k:'kib_e',nm:'Aset Tetap Lainnya'},{k:'kib_f',nm:'Konstruksi Dalam Pengerjaan'},
     {k:'aset_rb',nm:'Aset Rusak Berat'},{k:'aset_tb',nm:'Aset Tidak Berwujud'},
     {k:'aset_mp',nm:'Aset Dimanfaatkan Pihak Lain'}
-  ];
-  var kibHtml=komposisiAset.map(function(a,i){var r=rekaps[a.k];var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b','#d97706','#64748b','#0d9488'];return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm)+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
-
-  var activity=[];AKUN.forEach(function(a){db.mut[a.k].forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
-  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rpMutasi(Number(z.x.t||0)+Number(z.x.k||0),2)+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi. Mulai dengan menambahkan mutasi aset.</div></div>';
+  ].filter(function(a){return kategori.keys.indexOf(a.k)>=0;});
+  var colors=['#2676c9','#19a8a0','#f1a72b','#7c67ce','#28a879','#e16b7b','#d97706','#64748b','#0d9488','#0f766e'];
+  var kibHtml=komposisiAset.map(function(a){var r=rekaps[a.k],i=AKUN.findIndex(function(x){return x.k===a.k;});return '<div class="kib-item"><span class="kib-name"><i class="dot" style="background:'+colors[i]+'"></i>'+escapeHtmlApp(a.nm)+'</span><b>Rp '+rpMutasi(r.ap,2)+'</b></div>';}).join('');
+  var activity=[];kategori.keys.forEach(function(k){var a=AKUN.find(function(x){return x.k===k;});(db.mut[k]||[]).forEach(function(x){activity.push({a:a.nm,x:x});});});activity.sort(function(a,b){return (b.x.tgl||'').localeCompare(a.x.tgl||'');});
+  var act=activity.slice(0,4).map(function(z){return '<div class="activity"><div class="activity-icon">↗</div><div><b>'+escapeHtmlApp(z.a)+'</b><div>'+escapeHtmlApp(z.x.ur)+'</div><small style="color:#8393a8">'+escapeHtmlApp(z.x.tgl||'-')+' · Rp '+rpMutasi(Number(z.x.t||0)+Number(z.x.k||0),2)+'</small></div></div>';}).join('')||'<div class="activity"><div class="activity-icon">✓</div><div>Belum ada aktivitas mutasi pada kategori '+escapeHtmlApp(kategori.nama.toLowerCase())+'.</div></div>';
   var balance=totalSel===0;
+  var klikKategori=' role="button" tabindex="0" onclick="gantiKategoriDashboard()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gantiKategoriDashboard();}" title="Klik untuk mengganti kategori aset"';
   return '<div id="operatorReconNotice" style="display:none;margin-bottom:14px"></div><section class="hero"><h2>Selamat Datang di Sikayangan V.1</h2><span class="hero-tag">✦ Satu data · Rekonsiliasi · Akuntabilitas</span></section>'+
-  '<div class="kpi-grid"><div class="kpi blue"><div class="k-label">TOTAL SALDO AKHIR BMD</div><div class="k-value">Rp '+rpMutasi(totalAkhir,2)+'</div><div class="k-note">Akumulasi seluruh kelompok aset</div></div><div class="kpi green"><div class="k-label">MUTASI TAMBAH</div><div class="k-value">Rp '+rpMutasi(totalTambah,2)+'</div><div class="k-note">Total penambahan tercatat</div></div><div class="kpi amber"><div class="k-label">MUTASI KURANG</div><div class="k-value">Rp '+rpMutasi(totalKurang,2)+'</div><div class="k-note">Total pengurangan tercatat</div></div><div class="kpi '+(balance?'green':'red')+'"><div class="k-label">STATUS REKONSILIASI</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rpMutasi(totalSel,2))+'</div></div></div>'+
-  '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi Saldo Aset</h2><span class="bdg">9 Kelompok Aset</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Nilai ditarik langsung dari saldo awal dan mutasi masing-masing KIB.</p></div>'+
+  '<div class="kpi-grid"><div class="kpi blue dashboard-category-card"'+klikKategori+'><div class="k-label">TOTAL NILAI '+kategori.nama+'</div><div class="k-value">Rp '+rpMutasi(totalAkhir,2)+'</div><div class="k-note">'+escapeHtmlApp(kategori.catatan)+' · Klik untuk ganti kategori</div></div><div class="kpi green dashboard-category-card"'+klikKategori+'><div class="k-label">MUTASI TAMBAH · '+kategori.nama+'</div><div class="k-value">Rp '+rpMutasi(totalTambah,2)+'</div><div class="k-note">Total penambahan pada kategori ini</div></div><div class="kpi amber dashboard-category-card"'+klikKategori+'><div class="k-label">MUTASI KURANG · '+kategori.nama+'</div><div class="k-value">Rp '+rpMutasi(totalKurang,2)+'</div><div class="k-note">Total pengurangan pada kategori ini</div></div><div class="kpi '+(balance?'green':'red')+' dashboard-category-card"'+klikKategori+'><div class="k-label">STATUS REKONSILIASI · '+kategori.nama+'</div><div class="k-value">'+(balance?'BALANCE':'SELISIH')+'</div><div class="k-note">'+(balance?'Tidak terdapat selisih':'Total selisih Rp '+rpMutasi(totalSel,2))+' · Klik untuk ganti kategori</div></div></div>'+
+  '<div class="dash-grid"><div class="card"><div class="ch"><h2>Komposisi '+(kategori.id==='tetap'?'Aset Tetap':kategori.id==='lainnya'?'Aset Lainnya':'Persediaan')+'</h2><span class="bdg">'+komposisiAset.length+' '+(komposisiAset.length===1?'Kelompok':'Kelompok')+'</span></div><div class="kib-list">'+kibHtml+'</div><p style="font-size:10px;color:#8393a8;margin:12px 0 0">Rincian saldo akhir mengikuti kategori yang dipilih pada kartu Dashboard.</p></div>'+
   '<div class="card admin-monitoring-card"><div id="monitoringSummary" class="kpi-grid dashboard-monitoring-summary">Memuat data monitoring...</div><div id="monitoringTable" class="table-wrap admin-monitoring-table" style="display:none"></div></div></div>'+
-  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Mutasi Terakhir</h2></div>'+act+'</div>'+
+  '<div class="dash-lower"><div class="card"><div class="ch"><h2>Aktivitas Mutasi Terakhir · '+kategori.nama+'</h2></div>'+act+'</div>'+
   '<div class="card"><div class="ch"><h2>Identitas BAR</h2></div><p style="font-size:12px;color:#64748b">Periksa nomor, tanggal, periode, dan para pihak sebelum mencetak atau mengajukan verifikasi.</p><button class="btn btn-p" onclick="go(\'identitas\')">Buka Identitas BAR</button><button class="btn" style="margin-left:6px" onclick="go(\'cetak\')">Cetak Paket BAR</button></div>'+
-  '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi BMD</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rpMutasi(totalAwal,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rpMutasi(totalAkhir,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rpMutasi(totalSel,2)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>';
+  '<div class="card status-card"><div class="ch"><h2>Rekonsiliasi · '+kategori.nama+'</h2></div><div class="status-ring"><div><strong>'+(balance?'100%':'Perlu cek')+'</strong><small>'+(balance?'Balance':'Ada selisih')+'</small></div></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Awal</span><b>Rp '+rpMutasi(totalAwal,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Saldo Akhir</span><b>Rp '+rpMutasi(totalAkhir,2)+'</b></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:6px 0"><span>Total Selisih</span><b style="color:'+(balance?'var(--ok)':'var(--er)')+'">Rp '+rpMutasi(totalSel,2)+'</b></div><button class="btn btn-p" style="width:100%;margin-top:9px" onclick="go(\'saldo_akhir\')">Buka Rekonsiliasi</button></div></div>';
 }
+window.gantiKategoriDashboard=function(){
+  var urutan=['tetap','lainnya','persediaan'];
+  var i=urutan.indexOf(dashboardAssetMode);
+  dashboardAssetMode=urutan[(i+1)%urutan.length];
+  render();
+};
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
 function jenisDokumenBuktiPenghapusan(alasan) {
