@@ -2609,8 +2609,3 @@ body .skpd-export-actions>.btn{
 }
 
 
-/* Donut dashboard: render berbasis CSS agar tidak bergantung pada SVG inline. */
-.arc-gauge-card{position:relative;width:210px;height:195px;max-width:100%;margin:4px auto 10px;display:block;isolation:isolate;overflow:visible}
-.arc-gauge-ring{position:absolute;left:50%;top:55%;width:164px;height:164px;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 135deg,#0284c7 0deg,#10b981 var(--arc-progress,0deg),#e5e7eb var(--arc-progress,0deg) 270deg,transparent 270deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 20px),#000 calc(100% - 19px));mask:radial-gradient(farthest-side,transparent calc(100% - 20px),#000 calc(100% - 19px))}
-.arc-gauge-knob{position:absolute;width:12px;height:12px;border:2px solid #10b981;border-radius:50%;background:#fff;transform:translate(-50%,-50%);z-index:1;box-shadow:0 1px 3px #0f172a22}
-.arc-center-text{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center;min-width:90px;pointer-events:none;z-index:2}
