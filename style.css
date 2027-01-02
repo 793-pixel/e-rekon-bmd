@@ -311,93 +311,104 @@ button,.btn,.nav{touch-action:manipulation}
   .hint { color:#64748b; font-size:11px; margin:6px 0 0; }
   @media(max-width:760px){ .nav-parent{padding:12px}.nav-link{padding:11px 10px} }
 
-/* SATU AREA SCROLL HORIZONTAL UNTUK TABEL SALDO */
-.saldo-scroll {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  display: block;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
+/* TABEL SALDO AWAL & SIMDA — sticky native dan responsif */
+.card:has(.saldo-scroll){min-width:0;overflow:visible}
+.saldo-scroll{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  max-height:68vh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  border:1px solid #e2eaf3;
+  border-radius:7px;
 }
-
-.card:has(.saldo-scroll) {
-  overflow: visible;
+.saldo-scroll::-webkit-scrollbar{width:0;height:0}
+.saldo-scroll-top{
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:block;
+  width:100%;
+  height:18px;
+  margin:0 0 6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#8da3bc #edf2f7;
+  background:#f8fafc;
+  border:1px solid #dce5ef;
+  border-radius:7px;
 }
-
-/* KOLOM TETAP TABEL SIMDA */
-.saldo-simda-table {
-  border-collapse: separate;
-  border-spacing: 0;
+.saldo-scroll-top-track{height:1px}
+.saldo-simda-table{
+  width:1900px;
+  min-width:1900px;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  margin:0;
 }
-
-/* HEADER KODE DAN NAMA SATKER */
-.saldo-simda-table thead tr:first-child th:nth-child(1),
-.saldo-simda-table thead tr:first-child th:nth-child(2) {
-  position: sticky;
-  background: #f8fafc;
-  z-index: 5;
+.saldo-simda-table th,
+.saldo-simda-table td{box-sizing:border-box}
+.saldo-simda-table thead th{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#f1f5f9;
+  box-shadow:0 1px 0 #dce5ef;
+  white-space:normal;
 }
-
-.saldo-simda-table thead tr:first-child th:nth-child(1) {
-  left: 0;
-  min-width: 70px;
+.saldo-simda-table thead th:nth-child(1),
+.saldo-simda-table tbody td:nth-child(1){
+  position:sticky;
+  left:0;
+  width:76px;
+  min-width:76px;
+  max-width:76px;
+  background:#f8fafc;
+  z-index:8;
 }
-
-.saldo-simda-table thead tr:first-child th:nth-child(2) {
-  left: 70px;
-  min-width: 220px;
+.saldo-simda-table thead th:nth-child(2),
+.saldo-simda-table tbody td:nth-child(2){
+  position:sticky;
+  left:76px;
+  width:240px;
+  min-width:240px;
+  max-width:240px;
+  background:#f8fafc;
+  z-index:8;
 }
-
-/* ISI TABEL KODE DAN NAMA SATKER */
 .saldo-simda-table tbody td:nth-child(1),
-.saldo-simda-table tbody td:nth-child(2) {
-  position: sticky;
-  background: #fff;
-  z-index: 3;
-}
-
-.saldo-simda-table tbody td:nth-child(1) {
-  left: 0;
-  min-width: 70px;
-}
-
-.saldo-simda-table tbody td:nth-child(2) {
-  left: 70px;
-  min-width: 220px;
-}
-
-/* Prioritas sticky mobile: samakan offset dengan lebar kolom Kode aktual. */
-@media screen and (max-width:760px) {
-  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(1),
-  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(1) {
-    left:0;
-    width:48px;
-    min-width:48px;
-    max-width:48px;
+.saldo-simda-table tbody td:nth-child(2){background:#fff}
+.saldo-simda-table thead th:nth-child(1),
+.saldo-simda-table thead th:nth-child(2){z-index:12;background:#eaf1f8}
+@media(max-width:760px){
+  .saldo-scroll{max-height:62vh;border-radius:6px}
+  .saldo-scroll-top{height:20px;margin-bottom:5px}
+  .saldo-simda-table{width:1700px;min-width:1700px;font-size:10px}
+  .saldo-simda-table th,.saldo-simda-table td{padding:7px 5px;line-height:1.25}
+  .saldo-simda-table thead th:nth-child(1),
+  .saldo-simda-table tbody td:nth-child(1){
+    left:0;width:52px;min-width:52px;max-width:52px;
   }
-  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(2),
-  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(2) {
-    left:48px;
-    width:116px;
-    min-width:116px;
-    max-width:116px;
+  .saldo-simda-table thead th:nth-child(2),
+  .saldo-simda-table tbody td:nth-child(2){
+    left:52px;width:142px;min-width:142px;max-width:142px;
   }
 }
-@media screen and (max-width:400px) {
-  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(1),
-  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(1) {
-    width:44px;
-    min-width:44px;
-    max-width:44px;
+@media(max-width:400px){
+  .saldo-simda-table thead th:nth-child(1),
+  .saldo-simda-table tbody td:nth-child(1){
+    width:46px;min-width:46px;max-width:46px;
   }
-  .saldo-rekon-card .saldo-table.saldo-simda-table thead tr:first-child th:nth-child(2),
-  .saldo-rekon-card .saldo-table.saldo-simda-table tbody td:nth-child(2) {
-    left:44px;
-    width:104px;
-    min-width:104px;
-    max-width:104px;
+  .saldo-simda-table thead th:nth-child(2),
+  .saldo-simda-table tbody td:nth-child(2){
+    left:46px;width:126px;min-width:126px;max-width:126px;
   }
 }
 
@@ -2606,141 +2617,4 @@ body .skpd-export-actions>.btn{
  #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:20px;height:20px}
  #monitoringSummary .admin-monitoring-metrics .k-label{font-size:8px}
  #monitoringSummary .admin-monitoring-metrics .k-value{font-size:16px}
-}
-
-
-
-
-/* SALDO AWAL & SALDO AKHIR SIMDA: scrollbar horizontal di atas tabel */
-.saldo-scroll-top{
-  position:sticky;
-  top:0;
-  z-index:24;
-  display:block;
-  width:100%;
-  height:18px;
-  margin:0 0 5px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:#8da3bc #edf2f7;
-  background:#f8fafc;
-  border:1px solid #e2eaf3;
-  border-radius:7px;
-}
-.saldo-scroll-top-track{height:1px}
-.saldo-scroll{
-  scrollbar-width:none;
-  -ms-overflow-style:none;
-}
-.saldo-scroll::-webkit-scrollbar{height:0!important}
-.saldo-simda-table thead th{
-  position:sticky;
-  top:var(--saldo-header-top, 70px);
-  z-index:4;
-  background:#f8fafc;
-  box-shadow:0 1px 0 #dce5ef;
-}
-.saldo-simda-table thead th:nth-child(1),
-.saldo-simda-table thead th:nth-child(2){z-index:7}
-.saldo-simda-table tbody td:nth-child(1),
-.saldo-simda-table tbody td:nth-child(2){z-index:3}
-@media(max-width:760px){
-  .saldo-scroll-top{height:20px;margin-bottom:4px}
-}
-
-/* Keep the table itself out of the scroll-container chain so its column
-   headings can remain sticky while the top scrollbar translates the table. */
-.saldo-scroll{
-  overflow-x:clip!important;
-  overflow-y:visible!important;
-}
-.saldo-simda-table{
-  will-change:transform;
-}
-
-
-/* REVISI STICKY SALDO: header tetap di viewport, dua kolom identitas tidak ikut bergeser. */
-.saldo-scroll{
-  width:100%;
-  max-width:100%;
-  overflow-x:clip!important;
-  overflow-y:visible!important;
-  position:relative;
-}
-.saldo-simda-table{
-  position:relative;
-  border-collapse:separate;
-  border-spacing:0;
-  will-change:auto;
-}
-.saldo-simda-table thead th{
-  position:sticky!important;
-  top:var(--saldo-header-top, 76px)!important;
-  z-index:8!important;
-  background:#f8fafc!important;
-  box-shadow:0 1px 0 #dce5ef;
-}
-.saldo-simda-table thead tr:first-child th:nth-child(1),
-.saldo-simda-table tbody td:nth-child(1){
-  position:sticky!important;
-  left:0!important;
-  width:70px!important;
-  min-width:70px!important;
-  max-width:70px!important;
-  background:#f8fafc;
-  z-index:10!important;
-}
-.saldo-simda-table thead tr:first-child th:nth-child(2),
-.saldo-simda-table tbody td:nth-child(2){
-  position:sticky!important;
-  left:70px!important;
-  width:220px!important;
-  min-width:220px!important;
-  max-width:220px!important;
-  background:#f8fafc;
-  z-index:10!important;
-}
-.saldo-simda-table tbody td:nth-child(1),
-.saldo-simda-table tbody td:nth-child(2){background:#fff!important}
-.saldo-scroll-top{
-  position:sticky;
-  z-index:24;
-  top:0;
-  width:100%;
-  height:18px;
-  margin:0 0 5px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:#8da3bc #edf2f7;
-  background:#f8fafc;
-  border:1px solid #e2eaf3;
-  border-radius:7px;
-}
-.saldo-scroll-top-track{height:1px}
-@media(max-width:760px){
-  .saldo-simda-table thead tr:first-child th:nth-child(1),
-  .saldo-simda-table tbody td:nth-child(1){
-    left:0!important;width:48px!important;min-width:48px!important;max-width:48px!important;
-  }
-  .saldo-simda-table thead tr:first-child th:nth-child(2),
-  .saldo-simda-table tbody td:nth-child(2){
-    left:48px!important;width:116px!important;min-width:116px!important;max-width:116px!important;
-  }
-  .saldo-scroll-top{height:20px;margin-bottom:4px}
-}
-@media(max-width:400px){
-  .saldo-simda-table thead tr:first-child th:nth-child(1),
-  .saldo-simda-table tbody td:nth-child(1){
-    width:44px!important;min-width:44px!important;max-width:44px!important;
-  }
-  .saldo-simda-table thead tr:first-child th:nth-child(2),
-  .saldo-simda-table tbody td:nth-child(2){
-    left:44px!important;width:104px!important;min-width:104px!important;max-width:104px!important;
-  }
 }
