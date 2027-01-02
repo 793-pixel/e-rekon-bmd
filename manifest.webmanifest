@@ -1,8 +1,8 @@
 {
-  "id": "./",
-  "name": "Sikayangan V.1",
-  "short_name": "Sikayangan",
-  "description": "Aplikasi Rekonsiliasi Barang Milik Daerah Kota Sungai Penuh",
+  "id": "./?app=sikayangan-preview",
+  "name": "Sikayangan Preview",
+  "short_name": "Preview",
+  "description": "Aplikasi Preview Sikayangan untuk pengujian rekonsiliasi Barang Milik Daerah.",
   "lang": "id-ID",
   "start_url": "./",
   "scope": "./",
