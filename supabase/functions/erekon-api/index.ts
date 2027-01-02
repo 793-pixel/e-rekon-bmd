@@ -796,30 +796,26 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await requireAdmin(token);
       const period = String(input.period || "").trim();
       if (!period || period.length > 40) fail("Periode wajib dipilih.");
-      const [{ data: state, error: stateError }, { data: groupMembers, error: groupMembersError }, { data, error }] = await Promise.all([
+      const [{ data: state, error: stateError }, { data: groupMembers, error: groupMembersError }, { data, error }, { data: operatorRows, error: operatorRowsError }] = await Promise.all([
         db.from("erekon_application_state").select("data,revision").eq("singleton", true).maybeSingle(),
         db.from("erekon_reconciliation_group_members").select("skpd_id"),
         db.from("erekon_reconciliation_status")
           .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note,bar_object_path,bar_file_name,bar_file_size,bar_uploaded_at,bar_status,bar_verified_at,bar_note")
           .eq("period", period),
+        db.from("erekon_users").select("id,display_name,role").eq("role", "operator"),
       ]);
       if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
       if (groupMembersError) fail("Daftar anggota kelompok gagal dimuat.", 500);
       if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
+      if (operatorRowsError) fail("Nama operator monitoring gagal dimuat.", 500);
       const snapshot = state.data as Record<string, unknown>;
       const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
       const groupedIds = new Set((groupMembers || []).map(x => String(x.skpd_id)));
       const ordinaryRows = (data || []).filter(row => !groupedIds.has(String(row.skpd_id)));
       const ordinarySkpd = (skpd as Array<Record<string, unknown>>).filter(row => !groupedIds.has(String(row.id)));
-      const submittedIds = Array.from(new Set(ordinaryRows.map((row) => String(row.submitted_by || "")).filter(Boolean)));
       const operatorNames = new Map<string, string>();
-      if (submittedIds.length) {
-        const { data: operators, error: operatorsError } = await db.from("erekon_users")
-          .select("id,display_name,role").in("id", submittedIds);
-        if (operatorsError) fail("Nama operator monitoring gagal dimuat.", 500);
-        for (const operator of operators || []) {
-          if (operator.role === "operator") operatorNames.set(String(operator.id), String(operator.display_name || ""));
-        }
+      for (const operator of operatorRows || []) {
+        operatorNames.set(String(operator.id), String(operator.display_name || ""));
       }
       const statuses = await Promise.all(ordinaryRows.map(async (row) => {
         const submittedFingerprint = String(row.submitted_fingerprint || "");
