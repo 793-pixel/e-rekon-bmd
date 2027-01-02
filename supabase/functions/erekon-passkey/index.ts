@@ -8,8 +8,8 @@ import {
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_ORIGIN = "https://793-pixel.github.io";
-const RP_ID = "793-pixel.github.io";
+const APP_ORIGIN = "https://e-rekon-bmd-preview.onrender.com";
+const RP_ID = "e-rekon-bmd-preview.onrender.com";
 const RP_NAME = "Sikayangan";
 const db = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const enc = new TextEncoder();
