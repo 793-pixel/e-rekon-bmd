@@ -768,15 +768,14 @@ function vProfilAkun() {
 
 function initSaldoScroll() {
   var targetViews = ['saldo_awal', 'saldo_simda'];
-
   if (targetViews.indexOf(view) === -1) return;
 
   var app = document.getElementById('app');
   if (!app) return;
-
   var table = app.querySelector('table.saldo-table');
   if (!table) return;
 
+  // Pastikan hanya ada satu pembungkus tanpa overflow scroll lama.
   var wrap = table.parentElement;
   if (!wrap.classList.contains('saldo-scroll')) {
     var newWrap = document.createElement('div');
@@ -785,10 +784,8 @@ function initSaldoScroll() {
     newWrap.appendChild(table);
     wrap = newWrap;
   }
-
   table.classList.add('saldo-simda-table');
 
-  // Scrollbar dipindahkan ke atas tabel dan disinkronkan dengan isi tabel.
   var topScroll = wrap.previousElementSibling;
   if (!topScroll || !topScroll.classList.contains('saldo-scroll-top')) {
     topScroll = document.createElement('div');
@@ -805,20 +802,29 @@ function initSaldoScroll() {
 
   var trackEl = topScroll.firstElementChild;
   var syncing = false;
+  function applyHorizontalOffset(offset) {
+    // Dua kolom identitas (Kode dan Nama Satker) tetap diam.
+    Array.prototype.forEach.call(table.rows, function(row) {
+      Array.prototype.forEach.call(row.cells, function(cell, index) {
+        cell.style.transform = index < 2 ? '' : 'translateX(-' + offset + 'px)';
+      });
+    });
+  }
   function updateTrack() {
-    var width = Math.max(table.scrollWidth, wrap.clientWidth);
-    trackEl.style.width = width + 'px';
-    topScroll.style.display = width > wrap.clientWidth + 1 ? 'block' : 'none';
-    topScroll.scrollLeft = wrap.scrollLeft;
+    var width = table.scrollWidth;
+    var available = wrap.clientWidth;
+    trackEl.style.width = Math.max(width, available) + 'px';
+    topScroll.style.display = width > available + 1 ? 'block' : 'none';
     var appBar = document.querySelector('.main .bar');
     var barHeight = appBar ? appBar.getBoundingClientRect().height : 0;
     topScroll.style.top = barHeight + 'px';
     table.style.setProperty('--saldo-header-top', (barHeight + topScroll.offsetHeight) + 'px');
+    applyHorizontalOffset(topScroll.scrollLeft);
   }
   topScroll.onscroll = function() {
     if (syncing) return;
     syncing = true;
-    table.style.transform = 'translateX(-' + topScroll.scrollLeft + 'px)';
+    applyHorizontalOffset(topScroll.scrollLeft);
     syncing = false;
   };
   topScroll.onkeydown = function(event) {
@@ -842,7 +848,6 @@ function initSaldoScroll() {
     window.addEventListener('resize', updateTrack);
   }
 }
-
 function periodeRekonsiliasiAktif() {
   var tahun = String(db.id.tgl || "").slice(0, 4);
   return String(db.id.per || "TAHUNAN") + (tahun ? " " + tahun : "");
@@ -1874,8 +1879,7 @@ function vSaldoSimda() {
         <h2>Tabel Saldo Akhir SIMDA Seluruh SKPD</h2>
       </div>
 
-      <div style="overflow-x:auto">
-        <table class="saldo-table" style="min-width:1900px">
+      <table class="saldo-table" style="min-width:1900px">
           <thead>
             <tr>
               ${kolom.map(function(k) {
@@ -1902,8 +1906,7 @@ function vSaldoSimda() {
                 '" class="ctr">Belum ada data SIMDA. Silakan impor file Excel.</td></tr>'
             }
           </tbody>
-        </table>
-      </div>
+      </table>
     </div>
   `;
 
