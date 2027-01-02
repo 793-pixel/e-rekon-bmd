@@ -767,15 +767,14 @@ function vProfilAkun() {
 }
 
 function initSaldoScroll() {
-  var targetViews = ['saldo_awal', 'saldo_simda'];
-  if (targetViews.indexOf(view) === -1) return;
+  if (view !== 'saldo_awal' && view !== 'saldo_simda') return;
 
   var app = document.getElementById('app');
-  if (!app) return;
-  var table = app.querySelector('table.saldo-table');
+  var table = app && app.querySelector('table.saldo-table');
   if (!table) return;
 
-  // Pastikan hanya ada satu pembungkus tanpa overflow scroll lama.
+  // Satu area scroll dua arah: header dan dua kolom identitas memakai
+  // native CSS sticky, bukan transform pada setiap sel.
   var wrap = table.parentElement;
   if (!wrap.classList.contains('saldo-scroll')) {
     var newWrap = document.createElement('div');
@@ -793,7 +792,7 @@ function initSaldoScroll() {
     topScroll.setAttribute('role', 'scrollbar');
     topScroll.setAttribute('aria-label', 'Geser tabel secara horizontal');
     topScroll.setAttribute('aria-orientation', 'horizontal');
-    topScroll.tabIndex = 0;
+    topScroll.setAttribute('tabindex', '0');
     var track = document.createElement('div');
     track.className = 'saldo-scroll-top-track';
     topScroll.appendChild(track);
@@ -802,45 +801,42 @@ function initSaldoScroll() {
 
   var trackEl = topScroll.firstElementChild;
   var syncing = false;
-  function applyHorizontalOffset(offset) {
-    // Dua kolom identitas (Kode dan Nama Satker) tetap diam.
-    Array.prototype.forEach.call(table.rows, function(row) {
-      Array.prototype.forEach.call(row.cells, function(cell, index) {
-        cell.style.transform = index < 2 ? '' : 'translateX(-' + offset + 'px)';
-      });
-    });
-  }
+
   function updateTrack() {
-    var width = table.scrollWidth;
-    var available = wrap.clientWidth;
-    trackEl.style.width = Math.max(width, available) + 'px';
-    topScroll.style.display = width > available + 1 ? 'block' : 'none';
+    var fullWidth = Math.max(table.scrollWidth, table.offsetWidth);
+    var visibleWidth = wrap.clientWidth;
+    trackEl.style.width = Math.max(fullWidth, visibleWidth) + 'px';
+    topScroll.style.display = fullWidth > visibleWidth + 1 ? 'block' : 'none';
     var appBar = document.querySelector('.main .bar');
-    var barHeight = appBar ? appBar.getBoundingClientRect().height : 0;
-    topScroll.style.top = barHeight + 'px';
-    table.style.setProperty('--saldo-header-top', (barHeight + topScroll.offsetHeight) + 'px');
-    applyHorizontalOffset(topScroll.scrollLeft);
+    topScroll.style.top = (appBar ? appBar.getBoundingClientRect().height : 0) + 'px';
+    topScroll.scrollLeft = wrap.scrollLeft;
   }
+
   topScroll.onscroll = function() {
     if (syncing) return;
     syncing = true;
-    applyHorizontalOffset(topScroll.scrollLeft);
+    wrap.scrollLeft = topScroll.scrollLeft;
+    syncing = false;
+  };
+  wrap.onscroll = function() {
+    if (syncing) return;
+    syncing = true;
+    topScroll.scrollLeft = wrap.scrollLeft;
     syncing = false;
   };
   topScroll.onkeydown = function(event) {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       topScroll.scrollLeft += event.key === 'ArrowRight' ? 80 : -80;
-    }
-    if (event.key === 'Home' || event.key === 'End') {
+    } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       topScroll.scrollLeft = event.key === 'Home' ? 0 : topScroll.scrollWidth;
     }
   };
 
   updateTrack();
+  if (topScroll._saldoResizeObserver) topScroll._saldoResizeObserver.disconnect();
   if (typeof ResizeObserver !== 'undefined') {
-    if (topScroll._saldoResizeObserver) topScroll._saldoResizeObserver.disconnect();
     topScroll._saldoResizeObserver = new ResizeObserver(updateTrack);
     topScroll._saldoResizeObserver.observe(wrap);
     topScroll._saldoResizeObserver.observe(table);
