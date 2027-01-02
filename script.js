@@ -818,13 +818,7 @@ function initSaldoScroll() {
   topScroll.onscroll = function() {
     if (syncing) return;
     syncing = true;
-    wrap.scrollLeft = topScroll.scrollLeft;
-    syncing = false;
-  };
-  wrap.onscroll = function() {
-    if (syncing) return;
-    syncing = true;
-    topScroll.scrollLeft = wrap.scrollLeft;
+    table.style.transform = 'translateX(-' + topScroll.scrollLeft + 'px)';
     syncing = false;
   };
   topScroll.onkeydown = function(event) {
