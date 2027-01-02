@@ -22,6 +22,7 @@
     apiGetMySkpdResponsibility: function (a) { return { action: 'getMySkpdResponsibility', token: a[0] }; },
     apiAdminListSkpdResponsibilities: function (a) { return { action: 'adminListSkpdResponsibilities', token: a[0] }; },
     apiAdminSetSkpdResponsibility: function (a) { return { action: 'adminSetSkpdResponsibility', token: a[0], skpdId: a[1], eligibleOperatorNameId: a[2] }; },
+    apiAdminClearSkpdResponsibility: function (a) { return { action: 'adminClearSkpdResponsibility', token: a[0], skpdId: a[1] }; },
     apiAdminListEligibleOperatorNames: function (a) { return { action: 'adminListEligibleOperatorNames', token: a[0] }; },
     apiAdminAddEligibleOperatorName: function (a) { return { action: 'adminAddEligibleOperatorName', token: a[0], fullName: a[1] }; },
     apiAdminBulkAddEligibleOperatorNames: function (a) { return { action: 'adminBulkAddEligibleOperatorNames', token: a[0], names: a[1] }; },
