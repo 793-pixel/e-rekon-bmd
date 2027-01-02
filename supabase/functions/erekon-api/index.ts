@@ -278,35 +278,12 @@ function reconciliationDifferences(snapshot: Record<string, unknown>, skpdId: st
  }
  return diffs;
 }
-async function operatorCanEditSkpd(userId: string, skpdId: string): Promise<boolean> {
-  const [responsibilityResult, membershipResult] = await Promise.all([
-    db.from("erekon_skpd_responsibilities")
-      .select("eligible:erekon_operator_eligible_names(claimed_by)")
-      .eq("skpd_id", skpdId).maybeSingle(),
-    db.from("erekon_reconciliation_group_members")
-      .select("group_id").eq("skpd_id", skpdId).maybeSingle(),
-  ]);
-  if (responsibilityResult.error || membershipResult.error) {
-    fail("Hak akses SKPD gagal diperiksa.", 500);
-  }
-  const responsibilityValue = responsibilityResult.data?.eligible as unknown;
-  const responsibility = (Array.isArray(responsibilityValue) ? responsibilityValue[0] : responsibilityValue) as Record<string, unknown> | null;
-  const ordinaryAssignment = !!responsibility && String(responsibility.claimed_by || "") === userId;
-  if (!membershipResult.data) return ordinaryAssignment;
-
-  const { data: group, error: groupError } = await db.from("erekon_reconciliation_groups")
-    .select("operator_eligible_name_id")
-    .eq("id", String(membershipResult.data.group_id)).eq("active", true).maybeSingle();
-  if (groupError) fail("Penanggung jawab kelompok gagal diperiksa.", 500);
-  if (!group) return ordinaryAssignment;
-
-  const { data: groupOperator, error: operatorError } = await db.from("erekon_operator_eligible_names")
-    .select("claimed_by").eq("id", String(group.operator_eligible_name_id)).maybeSingle();
-  if (operatorError) fail("Akun penanggung jawab kelompok gagal diperiksa.", 500);
-  const groupOwner = !!groupOperator?.claimed_by && String(groupOperator.claimed_by) === userId;
-  // The group owner can work across the group's members. Other operators retain
-  // only the exact SKPD access granted by the ordinary responsibility table.
-  return groupOwner || ordinaryAssignment;
+async function operatorCanEditSkpd(_userId: string, skpdId: string): Promise<boolean> {
+  // Every authenticated active Operator may help maintain any SKPD's operational
+  // data. The snapshot policy still limits edits to the currently selected SKPD
+  // and protects master data, opening balances, SIMDA, and application settings.
+  // Group submission and group BAR upload remain separately owner-authorized.
+  return String(skpdId || "").trim().length > 0;
 }
 
 async function loadReconciliationGroup(groupId: string) {
