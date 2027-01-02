@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.erekon-bar-preview]
 verify_jwt = false
+
+[functions.erekon-passkey]
+verify_jwt = false
