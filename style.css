@@ -2606,3 +2606,9 @@ body .skpd-export-actions>.btn{
 
 /* Badge biru: samakan warna teks menjadi putih di seluruh halaman. */
 .bdg{color:#fff}
+
+
+/* Dashboard category cards: indicate that all four cards switch together. */
+.dashboard-category-card{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;}
+.dashboard-category-card:hover{transform:translateY(-2px);}
+.dashboard-category-card:focus-visible{outline:3px solid rgba(39,134,91,.45);outline-offset:3px;}
