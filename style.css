@@ -2616,7 +2616,7 @@ body .skpd-export-actions>.btn{
 /* Kontrol pembaruan data Monitoring Dashboard */
 .admin-monitoring-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:8px 0 0 47px}
 .admin-monitoring-toolbar span{min-width:0;color:#8393a8;font-size:9px;line-height:1.3}
-.admin-monitoring-refresh{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:4px 8px;border:1px solid #d7e4f2;border-radius:7px;background:#fff;color:#17599c;font:600 10px inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.admin-monitoring-refresh{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:4px 8px;border:1px solid #d7e4f2;border-radius:7px;background:#fff;color:#17599c;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
 .admin-monitoring-refresh:hover{background:#eef6ff;border-color:#9fc3e8}
 .admin-monitoring-refresh:focus-visible{outline:2px solid #2676c9;outline-offset:2px}
 .admin-monitoring-refresh span{font-size:14px;line-height:1;color:inherit}
@@ -2626,4 +2626,13 @@ body .skpd-export-actions>.btn{
 @media(max-width:420px){
  .admin-monitoring-toolbar{margin-left:0}
  .admin-monitoring-toolbar span{font-size:8px}
+}
+
+@media(max-width:520px){
+ #monitoringSummary .admin-monitoring-metrics{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,auto));gap:6px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric{gap:6px;padding:6px 7px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon{flex-basis:20px;width:20px;height:20px}
+ #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:20px;height:20px}
+ #monitoringSummary .admin-monitoring-metrics .k-label{font-size:8px}
+ #monitoringSummary .admin-monitoring-metrics .k-value{font-size:16px}
 }
