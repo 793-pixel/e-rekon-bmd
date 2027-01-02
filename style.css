@@ -2609,3 +2609,44 @@ body .skpd-export-actions>.btn{
 }
 
 
+
+
+/* SALDO AWAL & SALDO AKHIR SIMDA: scrollbar horizontal di atas tabel */
+.saldo-scroll-top{
+  position:sticky;
+  top:0;
+  z-index:24;
+  display:block;
+  width:100%;
+  height:18px;
+  margin:0 0 5px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#8da3bc #edf2f7;
+  background:#f8fafc;
+  border:1px solid #e2eaf3;
+  border-radius:7px;
+}
+.saldo-scroll-top-track{height:1px}
+.saldo-scroll{
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.saldo-scroll::-webkit-scrollbar{height:0!important}
+.saldo-simda-table thead th{
+  position:sticky;
+  top:var(--saldo-header-top, 70px);
+  z-index:4;
+  background:#f8fafc;
+  box-shadow:0 1px 0 #dce5ef;
+}
+.saldo-simda-table thead th:nth-child(1),
+.saldo-simda-table thead th:nth-child(2){z-index:7}
+.saldo-simda-table tbody td:nth-child(1),
+.saldo-simda-table tbody td:nth-child(2){z-index:3}
+@media(max-width:760px){
+  .saldo-scroll-top{height:20px;margin-bottom:4px}
+}
