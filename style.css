@@ -1982,7 +1982,7 @@ body .skpd-nav-buttons button:disabled{
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon svg{width:23px;height:23px;stroke-width:2;fill:currentColor;stroke:none}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-clock{fill:none;stroke:currentColor}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-clock path{fill:none;stroke:currentColor}
-#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-check path,
+#monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-check path{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric-icon .metric-icon-pause path{stroke:none;fill:#fff}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric.blue .monitoring-metric-icon{color:#1675d1}
 #monitoringSummary .admin-monitoring-metrics .monitoring-metric.green .monitoring-metric-icon{color:#0b9b50}
