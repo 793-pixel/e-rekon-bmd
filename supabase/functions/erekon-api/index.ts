@@ -1438,6 +1438,41 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         String(skpd.nama || skpdId) + ": " + oldName + " → " + String(operator.full_name));
       return { ok: true, oldOperator: oldName, newOperator: String(operator.full_name) };
     }
+    case "adminClearSkpdResponsibility": {
+      const { user: admin } = await requireAdmin(token);
+      const skpdId = String(input.skpdId || "").trim();
+      if (!skpdId) fail("SKPD tidak valid.");
+      const { data: state, error: stateError } = await db.from("erekon_application_state")
+        .select("data").eq("singleton", true).maybeSingle();
+      if (stateError || !state) fail("Data Master SKPD gagal diperiksa.", 500);
+      const skpdRows = Array.isArray((state.data as Record<string, unknown>).skpd)
+        ? (state.data as Record<string, unknown>).skpd as Array<Record<string, unknown>> : [];
+      const skpd = skpdRows.find((row) => String(row.id) === skpdId);
+      if (!skpd) fail("SKPD tidak ditemukan dalam Master SKPD.", 404);
+      const { data: previous, error: previousError } = await db.from("erekon_skpd_responsibilities")
+        .select("eligible_operator_name_id").eq("skpd_id", skpdId).maybeSingle();
+      if (previousError) fail("Penanggung jawab sebelumnya gagal diperiksa.", 500);
+      if (!previous) return { ok: true, unchanged: true };
+      const { data: oldOperator, error: oldOperatorError } = await db.from("erekon_operator_eligible_names")
+        .select("id,full_name,claimed_by").eq("id", previous.eligible_operator_name_id).maybeSingle();
+      if (oldOperatorError) fail("Data penanggung jawab gagal diperiksa.", 500);
+      const { error: deleteError } = await db.from("erekon_skpd_responsibilities")
+        .delete().eq("skpd_id", skpdId);
+      if (deleteError) fail("Penugasan SKPD gagal dikosongkan.", 500);
+      const recipients: Array<{ userId?: string; eligibleNameId?: string }> = [];
+      if (oldOperator) recipients.push(oldOperator.claimed_by
+        ? { userId: String(oldOperator.claimed_by) } : { eligibleNameId: String(oldOperator.id) });
+      const oldName = String(oldOperator?.full_name || "Penanggung jawab sebelumnya");
+      await createGeneralNotification(
+        "responsibility-cleared:" + skpdId + ":" + Date.now(), "skpd_responsibility_cleared",
+        "Penugasan SKPD dikosongkan",
+        String(skpd.nama || skpdId) + " · penanggung jawab sebelumnya: " + oldName + " · penugasan dikosongkan oleh Admin.",
+        admin, recipients, skpdId, true,
+      );
+      await audit(admin, "skpd_responsibility_cleared", "users",
+        String(skpd.nama || skpdId) + ": " + oldName + " → penugasan dikosongkan");
+      return { ok: true, oldOperator: oldName, cleared: true };
+    }
     case "adminListEligibleOperatorNames": {
       await requireAdmin(token);
       const { data, error } = await db.from("erekon_operator_eligible_names")
