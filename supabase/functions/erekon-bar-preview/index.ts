@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_ORIGIN = "https://793-pixel.github.io";
+const APP_ORIGIN = "https://raw.githack.com";
+const APP_REFERER_PREFIX = "https://raw.githack.com/793-pixel/e-rekon-bmd/preview/";
 const MAX_BAR_BYTES = 50 * 1024 * 1024;
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -15,6 +16,9 @@ function jsonError(message: string, status: number, origin: string | null) {
   }});
 }
 function fail(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
+function isAllowedAppRequest(origin: string | null, referer: string | null): boolean {
+  return origin === APP_ORIGIN && !!referer && referer.startsWith(APP_REFERER_PREFIX);
+}
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -41,11 +45,11 @@ async function operatorMayViewBar(userId: string, skpdId: string) {
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
-    if (origin !== APP_ORIGIN) return jsonError("Asal permintaan tidak diizinkan.", 403, origin);
+    if (!isAllowedAppRequest(origin, req.headers.get("referer"))) return jsonError("Asal permintaan tidak diizinkan.", 403, origin);
     return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": APP_ORIGIN, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "600", "Vary": "Origin" } });
   }
   if (req.method !== "POST") return jsonError("Metode tidak diizinkan.", 405, origin);
-  if (origin !== APP_ORIGIN) return jsonError("Asal permintaan tidak diizinkan.", 403, origin);
+  if (!isAllowedAppRequest(origin, req.headers.get("referer"))) return jsonError("Asal permintaan tidak diizinkan.", 403, origin);
   try {
     const input = await req.json(), skpdId = String(input?.skpdId || "").trim(), period = String(input?.period || "").trim();
     const groupId=String(input?.groupId||"").trim();
