@@ -1011,7 +1011,7 @@ window.muatStatusRekonsiliasi=function(){
     window._adminMonitoringLoading=false;
     var m=escapeHtmlApp(err&&err.message||"Monitoring gagal dimuat.");
     var dashboardCard=document.querySelector(".admin-monitoring-card");
-    if(dashboardCard&&window._adminMonitoringHasLoaded){
+    if(dashboardCard&&dashboardCard.querySelector('.admin-monitoring-metrics')){
       window.updateAdminMonitoringRefreshInfo("Gagal memperbarui · data terakhir tetap ditampilkan");
       return;
     }
