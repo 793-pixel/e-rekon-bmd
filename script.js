@@ -767,7 +767,7 @@ function vProfilAkun() {
 }
 
 function initSaldoScroll() {
-  var targetViews = ['saldo_awal', 'saldo_akhir', 'saldo_simda'];
+  var targetViews = ['saldo_awal', 'saldo_simda'];
 
   if (targetViews.indexOf(view) === -1) return;
 
@@ -778,15 +778,71 @@ function initSaldoScroll() {
   if (!table) return;
 
   var wrap = table.parentElement;
-
   if (!wrap.classList.contains('saldo-scroll')) {
     var newWrap = document.createElement('div');
     newWrap.className = 'saldo-scroll';
     table.parentNode.insertBefore(newWrap, table);
     newWrap.appendChild(table);
+    wrap = newWrap;
   }
 
   table.classList.add('saldo-simda-table');
+
+  // Scrollbar dipindahkan ke atas tabel dan disinkronkan dengan isi tabel.
+  var topScroll = wrap.previousElementSibling;
+  if (!topScroll || !topScroll.classList.contains('saldo-scroll-top')) {
+    topScroll = document.createElement('div');
+    topScroll.className = 'saldo-scroll-top';
+    topScroll.setAttribute('role', 'scrollbar');
+    topScroll.setAttribute('aria-label', 'Geser tabel secara horizontal');
+    topScroll.setAttribute('aria-orientation', 'horizontal');
+    topScroll.tabIndex = 0;
+    var track = document.createElement('div');
+    track.className = 'saldo-scroll-top-track';
+    topScroll.appendChild(track);
+    wrap.parentNode.insertBefore(topScroll, wrap);
+  }
+
+  var trackEl = topScroll.firstElementChild;
+  var syncing = false;
+  function updateTrack() {
+    var width = Math.max(table.scrollWidth, wrap.clientWidth);
+    trackEl.style.width = width + 'px';
+    topScroll.style.display = width > wrap.clientWidth + 1 ? 'block' : 'none';
+    topScroll.scrollLeft = wrap.scrollLeft;
+  }
+  topScroll.onscroll = function() {
+    if (syncing) return;
+    syncing = true;
+    wrap.scrollLeft = topScroll.scrollLeft;
+    syncing = false;
+  };
+  wrap.onscroll = function() {
+    if (syncing) return;
+    syncing = true;
+    topScroll.scrollLeft = wrap.scrollLeft;
+    syncing = false;
+  };
+  topScroll.onkeydown = function(event) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      topScroll.scrollLeft += event.key === 'ArrowRight' ? 80 : -80;
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      topScroll.scrollLeft = event.key === 'Home' ? 0 : topScroll.scrollWidth;
+    }
+  };
+
+  updateTrack();
+  if (typeof ResizeObserver !== 'undefined') {
+    if (topScroll._saldoResizeObserver) topScroll._saldoResizeObserver.disconnect();
+    topScroll._saldoResizeObserver = new ResizeObserver(updateTrack);
+    topScroll._saldoResizeObserver.observe(wrap);
+    topScroll._saldoResizeObserver.observe(table);
+  } else {
+    window.addEventListener('resize', updateTrack);
+  }
 }
 
 function periodeRekonsiliasiAktif() {
