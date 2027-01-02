@@ -1237,7 +1237,25 @@ window.gantiKategoriDashboard=function(){
   var urutan=['tetap','lainnya','persediaan'];
   var i=urutan.indexOf(dashboardAssetMode);
   dashboardAssetMode=urutan[(i+1)%urutan.length];
-  render();
+
+  // Perbarui hanya bagian yang bergantung pada kategori aset.
+  // Monitoring SKPD tetap berada di DOM dan tidak dimuat ulang.
+  if(view!=='dashboard')return;
+  var app=document.getElementById('app');
+  if(!app)return;
+  var fresh=document.createElement('div');
+  fresh.innerHTML=vDash();
+
+  [
+    '.kpi-grid',
+    '.dash-grid > .card:first-child',
+    '.dash-lower > .card:first-child',
+    '.dash-lower .status-card'
+  ].forEach(function(selector){
+    var current=app.querySelector(selector);
+    var updated=fresh.querySelector(selector);
+    if(current&&updated)current.replaceWith(updated);
+  });
 };
 var editIdx = null;
 function isTransferOut(k, jns) { return ['kib_a','kib_b','kib_c','kib_d','kib_e','kib_f','aset_tb'].indexOf(k)>=0 && jns==='Transfer Keluar (Mutasi Antar-SKPD)'; }
