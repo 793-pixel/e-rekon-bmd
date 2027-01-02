@@ -796,18 +796,19 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
       await requireAdmin(token);
       const period = String(input.period || "").trim();
       if (!period || period.length > 40) fail("Periode wajib dipilih.");
-      const { data: state, error: stateError } = await db.from("erekon_application_state")
-        .select("data,revision").eq("singleton", true).maybeSingle();
+      const [{ data: state, error: stateError }, { data: groupMembers, error: groupMembersError }, { data, error }] = await Promise.all([
+        db.from("erekon_application_state").select("data,revision").eq("singleton", true).maybeSingle(),
+        db.from("erekon_reconciliation_group_members").select("skpd_id"),
+        db.from("erekon_reconciliation_status")
+          .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note,bar_object_path,bar_file_name,bar_file_size,bar_uploaded_at,bar_status,bar_verified_at,bar_note")
+          .eq("period", period),
+      ]);
       if (stateError || !state) fail("Data aplikasi belum tersedia.", 500);
+      if (groupMembersError) fail("Daftar anggota kelompok gagal dimuat.", 500);
+      if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
       const snapshot = state.data as Record<string, unknown>;
       const skpd = Array.isArray(snapshot.skpd) ? snapshot.skpd : [];
-      const { data: groupMembers, error: groupMembersError } = await db.from("erekon_reconciliation_group_members").select("skpd_id");
-      if (groupMembersError) fail("Daftar anggota kelompok gagal dimuat.", 500);
       const groupedIds = new Set((groupMembers || []).map(x => String(x.skpd_id)));
-      const { data, error } = await db.from("erekon_reconciliation_status")
-        .select("skpd_id,period,status,submitted_revision,submitted_fingerprint,submitted_at,submitted_by,verified_at,verified_by,note,bar_object_path,bar_file_name,bar_file_size,bar_uploaded_at,bar_status,bar_verified_at,bar_note")
-        .eq("period", period);
-      if (error) fail("Monitoring rekonsiliasi gagal dimuat. Pastikan migrasi workflow telah diterapkan.", 500);
       const ordinaryRows = (data || []).filter(row => !groupedIds.has(String(row.skpd_id)));
       const ordinarySkpd = (skpd as Array<Record<string, unknown>>).filter(row => !groupedIds.has(String(row.id)));
       const submittedIds = Array.from(new Set(ordinaryRows.map((row) => String(row.submitted_by || "")).filter(Boolean)));
@@ -821,15 +822,23 @@ async function handle(action: string, input: Record<string, unknown>, clientIpKe
         }
       }
       const statuses = await Promise.all(ordinaryRows.map(async (row) => {
-        const skpdId = String(row.skpd_id);
-        const identity = snapshot.id as Record<string, unknown>;
-        const fingerprint = await sha256(JSON.stringify({
-          skpdId, period,
-          scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
-          identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
-        }));
-        const changedAfterAction = !!row.submitted_fingerprint && row.submitted_fingerprint !== fingerprint;
-        const status = changedAfterAction ? (["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status)) ? "perlu_perbaikan" : "dalam_proses") : row.status;
+        const submittedFingerprint = String(row.submitted_fingerprint || "");
+        let status = row.status;
+        // Rows that have never been submitted cannot have changed-after-submission.
+        // Skip cryptographic fingerprint work for these common dashboard rows.
+        if (submittedFingerprint) {
+          const skpdId = String(row.skpd_id);
+          const identity = snapshot.id as Record<string, unknown>;
+          const fingerprint = await sha256(JSON.stringify({
+            skpdId, period,
+            scope: ((snapshot.dataSkpd as Record<string, unknown>) || {})[skpdId] || null,
+            identity: { no: identity.no || "", tgl: identity.tgl || "", per: identity.per || "" },
+          }));
+          if (submittedFingerprint !== fingerprint) {
+            status = ["disetujui_menunggu_bar","menunggu_verifikasi_bar","selesai"].includes(String(row.status))
+              ? "perlu_perbaikan" : "dalam_proses";
+          }
+        }
         return { ...row, operator_name: operatorNames.get(String(row.submitted_by || "")) || "", status };
       }));
       return { skpd: ordinarySkpd, statuses, revision: Number(state.revision) || 0 };
