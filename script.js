@@ -985,6 +985,14 @@ window.muatStatusRekonsiliasi=function(){
 
     var map={};(data.statuses||[]).forEach(function(x){map[String(x.skpd_id)]=x;});
     var rows=(data.skpd||[]).map(function(sk){return {skpd:sk,status:map[String(sk.id)]||{status:"belum_mulai"}};});
+    window.adminMonitoringRows=rows;
+    var renderKey=period+"|"+JSON.stringify(rows);
+    var currentSummary=document.getElementById("monitoringSummary");
+    if(dashboardAdmin&&currentSummary&&currentSummary.querySelector(".admin-monitoring-metrics")&&window._adminMonitoringRenderKey===renderKey){
+      window.updateAdminMonitoringRefreshInfo();
+      return;
+    }
+    window._adminMonitoringRenderKey=renderKey;
     var counts={belum_mulai:0,dalam_proses:0,menunggu_verifikasi:0,disetujui_menunggu_bar:0,menunggu_verifikasi_bar:0,selesai:0,perlu_perbaikan:0};
     rows.forEach(function(x){counts[x.status.status]=(counts[x.status.status]||0)+1;});
     var sum=document.getElementById("monitoringSummary");
