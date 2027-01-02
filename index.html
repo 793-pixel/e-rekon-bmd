@@ -152,10 +152,6 @@
     <div class="nav-link" data-operator-only="true" onclick="go('operator_mutasi',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-aset-tetap"></use></svg></span>Aset Tetap</div>
     <div class="nav-link" data-operator-only="true" onclick="go('operator_aset_lainnya',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-aset-lainnya"></use></svg></span>Aset Lainnya</div>
     <div class="nav-link" data-operator-only="true" onclick="go('operator_monitoring',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-monitoring"></use></svg></span>Monitoring Rekonsiliasi</div>
-    <div class="grp" data-account-menu="true">Akun</div>
-    <div class="nav-link" data-account-menu="true" onclick="go('profil',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-profil-akun"></use></svg></span>Profil Akun</div>
-    <div class="nav-link" data-account-menu="true" onclick="keluarOperatorSidebar()"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-keluar"></use></svg></span>Keluar</div>
-
     <div class="grp" data-admin-only="true">Menu Utama</div>
     <div class="nav-group" id="group-rekonsiliasi" data-admin-only="true">
       <button class="nav-parent" onclick="toggleNavGroup('group-rekonsiliasi',this)"><span class="nav-label"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-pekerjaan-rekonsiliasi"></use></svg></span>Rekonsiliasi</span><span class="chev">›</span></button>
@@ -189,6 +185,11 @@
         <label class="nav-link" style="cursor:pointer"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-identitas-bar"></use></svg></span>Restore dBase<input type="file" accept=".json,application/json" style="display:none" onchange="impJSON(event)"></label>
       </div>
     </div>
+
+    <div class="grp" data-account-menu="true">Akun</div>
+    <div class="nav-link" data-account-menu="true" onclick="go('profil',this)"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-profil-akun"></use></svg></span>Profil Akun</div>
+    <div class="nav-link" data-account-menu="true" onclick="keluarOperatorSidebar()"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#icon-keluar"></use></svg></span>Keluar</div>
+
   </aside>
   <div id="mobileShade" onclick="toggleMenu(false)"></div>
   <main class="main">
