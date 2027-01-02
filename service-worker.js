@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v300";
+const CACHE_NAME = "erekon-shell-v301";
 const APP_SHELL = [
   "./",
   "./index.html",
