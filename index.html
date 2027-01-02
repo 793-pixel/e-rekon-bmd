@@ -720,16 +720,10 @@
         if(user.role==='operator'){
           call('apiGetMySkpdResponsibility',[token],function(access){
             var assigned=Array.isArray(access&&access.skpds)?access.skpds:[];
-            if(!assigned.length){
-              finishSessionRestore();say('Akun Operator belum memiliki penugasan SKPD. Silakan hubungi Administrator.');
-              call('apiLogout',[token],function(){});token=null;clearStoredToken();return;
-            }
-            if(!data.id||typeof data.id!=='object')data.id={};
-            if(!assigned.some(function(item){return String(item.id)===String(data.id.skpd||'');}))data.id.skpd=String(assigned[0].id);
             startApp(data,user,revision,assigned);
           },function(err){
-            finishSessionRestore();say('Penugasan SKPD gagal dimuat. '+(err&&err.message?err.message:'Silakan coba kembali.'));
-            call('apiLogout',[token],function(){});token=null;clearStoredToken();
+            console.warn('Daftar penugasan operator tidak dapat dimuat; akses pengelolaan lintas-SKPD tetap tersedia.',err);
+            startApp(data,user,revision,[]);
           });
           return;
         }
