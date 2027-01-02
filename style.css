@@ -2650,3 +2650,13 @@ body .skpd-export-actions>.btn{
 @media(max-width:760px){
   .saldo-scroll-top{height:20px;margin-bottom:4px}
 }
+
+/* Keep the table itself out of the scroll-container chain so its column
+   headings can remain sticky while the top scrollbar translates the table. */
+.saldo-scroll{
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+}
+.saldo-simda-table{
+  will-change:transform;
+}
