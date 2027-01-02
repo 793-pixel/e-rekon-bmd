@@ -810,6 +810,10 @@ function initSaldoScroll() {
     trackEl.style.width = width + 'px';
     topScroll.style.display = width > wrap.clientWidth + 1 ? 'block' : 'none';
     topScroll.scrollLeft = wrap.scrollLeft;
+    var appBar = document.querySelector('.main .bar');
+    var barHeight = appBar ? appBar.getBoundingClientRect().height : 0;
+    topScroll.style.top = barHeight + 'px';
+    table.style.setProperty('--saldo-header-top', (barHeight + topScroll.offsetHeight) + 'px');
   }
   topScroll.onscroll = function() {
     if (syncing) return;
