@@ -1,4 +1,4 @@
-const CACHE_NAME = "erekon-shell-v314";
+const CACHE_NAME = "erekon-preview-shell-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,7 +35,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("erekon-shell-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith("erekon-preview-shell-") && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
