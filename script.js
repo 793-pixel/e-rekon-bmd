@@ -2693,8 +2693,8 @@ window.renderPenanggungJawabSKPD=function(){
   var rows=data.assignments||[],operators=data.operators||[];
   if(!rows.length){el.innerHTML='<p style="color:#64748b;font-size:12px">Belum ada penugasan SKPD.</p>';return;}
   el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>SKPD</th><th>Penanggung Jawab</th><th>Status Akun</th></tr></thead><tbody>'+rows.map(function(row){
-    var options=operators.map(function(op){return '<option value="'+escapeHtmlApp(op.id)+'" '+(op.id===row.eligibleNameId?'selected':'')+'>'+escapeHtmlApp(op.name)+'</option>';}).join('');
-    return '<tr data-responsibility-row data-search="'+escapeHtmlApp((row.skpdName+' '+row.operatorName).toLowerCase())+'"><td>'+escapeHtmlApp(row.skpdName)+'</td><td><select aria-label="Penanggung jawab '+escapeHtmlApp(row.skpdName)+'" data-skpd-id="'+escapeHtmlApp(row.skpdId)+'" onchange="ubahPenanggungJawabSKPD(this)">'+options+'</select></td><td>'+(row.accountCreated?'Akun sudah terdaftar':'Akun belum dibuat / belum terdaftar')+'</td></tr>';
+    var options='<option value="'+escapeHtmlApp(row.eligibleNameId)+'" selected>'+escapeHtmlApp(row.operatorName)+'</option>'+operators.filter(function(op){return op.id!==row.eligibleNameId;}).map(function(op){return '<option value="'+escapeHtmlApp(op.id)+'">'+escapeHtmlApp(op.name)+'</option>';}).join('')+'<option value="__clear__">— Kosongkan Penugasan —</option>';
+    return '<tr data-responsibility-row data-search="'+escapeHtmlApp((row.skpdName+' '+row.operatorName).toLowerCase())+'"><td>'+escapeHtmlApp(row.skpdName)+'</td><td><select aria-label="Penanggung jawab '+escapeHtmlApp(row.skpdName)+'" data-skpd-id="'+escapeHtmlApp(row.skpdId)+'" data-old-value="'+escapeHtmlApp(row.eligibleNameId)+'" onchange="ubahPenanggungJawabSKPD(this)">'+options+'</select></td><td>'+(row.accountCreated?'Akun sudah terdaftar':'Akun belum dibuat / belum terdaftar')+'</td></tr>';
   }).join('')+'</tbody></table></div><p style="font-size:11px;color:#64748b;margin-top:8px">Jumlah SKPD dengan penugasan: '+rows.length+'. SKPD yang memang tidak menjalani rekonsiliasi tidak ditampilkan.</p>';
   window.filterPenanggungJawabSKPD();
 };
@@ -2708,11 +2708,15 @@ window.ubahPenanggungJawabSKPD=function(select){
   var row=(window._penanggungJawabSKPDData&&window._penanggungJawabSKPDData.assignments||[]).find(function(x){return x.skpdId===skpdId;});
   if(!row||row.eligibleNameId===nextId)return;
   var oldId=row.eligibleNameId,oldName=row.operatorName;
+  var clearing=nextId==='__clear__';
   var next=(window._penanggungJawabSKPDData.operators||[]).find(function(x){return x.id===nextId;});
-  if(!confirm('Alihkan tanggung jawab '+row.skpdName+' dari '+oldName+' kepada '+(next?next.name:'Operator baru')+'? Admin dan kedua penanggung jawab akan menerima notifikasi.')){select.value=oldId;return;}
+  var question=clearing
+    ?'Kosongkan penanggung jawab SKPD '+row.skpdName+' yang saat ini ditangani '+oldName+'? Penugasan formal akan dilepas, tetapi akun operator, data, dan riwayat rekonsiliasi tetap aman.'
+    :'Alihkan tanggung jawab '+row.skpdName+' dari '+oldName+' kepada '+(next?next.name:'Operator baru')+'? Admin dan kedua penanggung jawab akan menerima notifikasi.';
+  if(!confirm(question)){select.value=oldId;return;}
   select.disabled=true;
-  adminCall('apiAdminSetSkpdResponsibility',[skpdId,nextId],function(){
-    alert('Penanggung jawab SKPD berhasil diperbarui. Notifikasi telah dikirim ke Admin dan penanggung jawab terkait.');
+  adminCall(clearing?'apiAdminClearSkpdResponsibility':'apiAdminSetSkpdResponsibility',[skpdId,nextId],function(){
+    alert(clearing?'Penugasan SKPD berhasil dikosongkan.':'Penanggung jawab SKPD berhasil diperbarui. Notifikasi telah dikirim ke Admin dan penanggung jawab terkait.');
     muatPenanggungJawabSKPD();
   });
   setTimeout(function(){if(select.isConnected)select.disabled=false;},5000);
