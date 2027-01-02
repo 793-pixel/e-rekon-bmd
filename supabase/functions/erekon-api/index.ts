@@ -6,7 +6,7 @@ import { trustedClientIp } from "./client-ip.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_ORIGIN = Deno.env.get("APP_ORIGIN") || "https://e-rekon-bmd-preview.onrender.com";
+const APP_ORIGIN = "https://e-rekon-bmd-preview.onrender.com";
 const PREVIEW_ORIGIN = "https://ecitdyqbmazmtciphqwv.supabase.co";
 const isAllowedOriginForApp = (origin: string | null) => isAllowedOrigin(origin, APP_ORIGIN, PREVIEW_ORIGIN);
 const isAllowedRequestOriginForApp = (origin: string | null, referer: string | null) => isAllowedRequestOrigin(origin, referer, APP_ORIGIN, PREVIEW_ORIGIN);
