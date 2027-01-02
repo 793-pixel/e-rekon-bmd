@@ -582,7 +582,29 @@ window.gantiSkpdAktif = function(id) {
     db.id.skpd = target.id;
     editIdx = null;
     sv();
+
+    // Saat berada di Dashboard, pertahankan kartu Monitoring beserta DOM dan datanya.
+    // Pergantian SKPD hanya mengubah ringkasan yang bergantung pada SKPD aktif.
+    var app = document.getElementById('app');
+    var monitoringCard = view === 'dashboard' && app
+      ? app.querySelector('.admin-monitoring-card')
+      : null;
+    if (monitoringCard && monitoringCard.parentNode) {
+      monitoringCard.parentNode.removeChild(monitoringCard);
+      window.__skipDashboardMonitoringRefresh = true;
+    }
+
     render();
+
+    if (monitoringCard) {
+      var refreshedCard = app && app.querySelector('.admin-monitoring-card');
+      if (refreshedCard) refreshedCard.replaceWith(monitoringCard);
+      else {
+        var grid = app && app.querySelector('.dash-grid');
+        if (grid) grid.appendChild(monitoringCard);
+      }
+    }
+
     if (typeof window.EREKON_WAIT_FOR_SAVE === 'function') {
       window.EREKON_WAIT_FOR_SAVE(function(ok, error) {
         if (ok) return;
@@ -703,7 +725,7 @@ function vProfilAkun() {
 }
 
   if(view==='profil') { pt.innerText="Profil Akun"; el.innerHTML=vProfilAkun(); }
-  else if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
+  else if(view==='dashboard') { var loggedInUser=window.EREKON_CURRENT_USER||{}; pt.innerText=loggedInUser.name||loggedInUser.username||"Dasboard"; el.innerHTML=vDash(); if(window.__skipDashboardMonitoringRefresh)window.__skipDashboardMonitoringRefresh=false; else if(window.EREKON_CURRENT_USER&&window.EREKON_CURRENT_USER.role==="admin")muatStatusRekonsiliasi(); else { muatDashboardMonitoringOperator(); } }
   else if(view==='operator_mutasi') { pt.innerText="Aset Tetap"; el.innerHTML=vOperatorMutasi(); }
   else if(view==='operator_aset_lainnya') { pt.innerText="Aset Lainnya"; el.innerHTML=vOperatorAsetLainnya(); }
   else if(view==='operator_monitoring') { pt.innerText="Monitoring Rekonsiliasi"; el.innerHTML=vOperatorMonitoring(); muatOperatorMonitoring(); }
