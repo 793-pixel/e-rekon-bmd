@@ -2,8 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_ORIGIN = "https://raw.githack.com";
-const APP_REFERER_PREFIX = "https://raw.githack.com/793-pixel/e-rekon-bmd/preview/";
+const APP_ORIGIN = "https://e-rekon-bmd-preview.onrender.com";
 const MAX_BAR_BYTES = 50 * 1024 * 1024;
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -16,8 +15,8 @@ function jsonError(message: string, status: number, origin: string | null) {
   }});
 }
 function fail(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
-function isAllowedAppRequest(origin: string | null, referer: string | null): boolean {
-  return origin === APP_ORIGIN && !!referer && referer.startsWith(APP_REFERER_PREFIX);
+function isAllowedAppRequest(origin: string | null, _referer: string | null): boolean {
+  return origin === APP_ORIGIN;
 }
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
